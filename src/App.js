@@ -35,8 +35,8 @@ function App() {
             <Route exact path='/project' element={<Layout><Project/></Layout>}>                    
             </Route>
 
-        </Routes>   
-    </BrowserRouter>  
+        </Routes>
+    </BrowserRouter>   
     
 
      
