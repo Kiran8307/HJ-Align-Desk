@@ -17,7 +17,7 @@ const Login = () => {
           <input type="text" placeholder="Email" />
           <input type="password" placeholder="Password" />
         </div>
-        <button className="submit-button" onClick={()=>navigate('/dashboard')}>Log in</button>
+        <button className="submit-button" onClick={()=>navigate('/dashboard')}>Log in new</button>
       </div>
     </div>
   );
