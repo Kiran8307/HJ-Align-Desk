@@ -1,0 +1,48 @@
+
+import './App.css';
+import Login from './login/Login';
+import { BrowserRouter } from 'react-router-dom';
+import { Route } from 'react-router-dom';
+import { Routes } from 'react-router-dom';
+import Admindashboard from './Pages/Admindashboard';
+import { useState, useEffect } from 'react';
+import Admin from './Admin/Admin';
+import Layout from './Layout/Layout';
+import Company from './Pages/Company';
+import Manager from './Pages/Manager';
+import Employee from './Pages/Employee';
+import Project from './Pages/Project';
+
+
+function App() {
+ 
+  return (
+    <div className="App">
+    <BrowserRouter>
+        <Routes>
+            <Route exact path='/' element={<Login/>}>                    
+            </Route>
+            <Route exact path='/dashboard' element={<Layout><Admindashboard/></Layout>}>                    
+            </Route>
+            <Route exact path='/admin' element={<Layout><Admin/></Layout>}>                    
+            </Route>
+            <Route exact path='/company' element={<Layout><Company/></Layout>}>                    
+            </Route>
+            <Route exact path='/manager' element={<Layout><Manager/></Layout>}>                    
+            </Route>
+            <Route exact path='/employee' element={<Layout><Employee/></Layout>}>                    
+            </Route>
+            <Route exact path='/project' element={<Layout><Project/></Layout>}>                    
+            </Route>
+
+        </Routes>   
+    </BrowserRouter>  
+    
+
+     
+    </div>
+    
+  );
+}
+
+export default App;
