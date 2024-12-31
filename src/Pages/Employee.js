@@ -11,34 +11,34 @@ const Employees = () => {
   const [loading, setLoading] = useState(true);
 
   // Fetch employees data from the API
-  // const fetchEmployees = async () => {
-  //   setLoading(true);
-  //   try {
-  //     const response = await axios.get(
-  //       "https://panel.radhetowing.com/api/employees"
-  //     );
-  //     const employeeData = response.data.data.map((emp) => ({
-  //       id: emp.id,
-  //       Username: emp.Username,
-  //       FirstName: emp.FirstName,
-  //       LastName: emp.LastName,
-  //       DOB: emp.DOB,
-  //       DOJ: emp.DOJ,
-  //       Contact: emp.Contact,
-  //       Email: emp.Email,
-  //       IsActive: emp.IsActive,
-  //     }));
-  //     setEmployees(employeeData);
-  //   } catch (error) {
-  //     console.error("Error fetching employee data:", error);
-  //   //   toast.error("Error fetching employee data.");
-  //   }
-  //   setLoading(false);
-  // };
+  const fetchEmployees = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://panel.radhetowing.com/api/employees"
+      );
+      const employeeData = response.data.data.map((emp) => ({
+        id: emp.id,
+        Username: emp.Username,
+        FirstName: emp.FirstName,
+        LastName: emp.LastName,
+        DOB: emp.DOB,
+        DOJ: emp.DOJ,
+        Contact: emp.Contact,
+        Email: emp.Email,
+        IsActive: emp.IsActive,
+      }));
+      setEmployees(employeeData);
+    } catch (error) {
+      console.error("Error fetching employee data:", error);
+    //   toast.error("Error fetching employee data.");
+    }
+    setLoading(false);
+  };
 
-  // useEffect(() => {
-  //   fetchEmployees();
-  // }, []);
+  useEffect(() => {
+    fetchEmployees();
+  }, []);
 
   // Table columns
   const columns = [
