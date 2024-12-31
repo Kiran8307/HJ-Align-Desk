@@ -34,7 +34,7 @@ useEffect(() => {
   return (
     <div>
       
-        <h1 style={{ color: "green" }}>Using JavaScript inbuilt FETCH API</h1>
+        <h1 style={{ color: "green" }}>Dashboard</h1>
       <center>
         {hospitals.map((hospital, index) => {
           return (
