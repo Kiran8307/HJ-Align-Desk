@@ -13,6 +13,13 @@ import Manager from './Pages/Manager';
 import Employee from './Pages/Employee';
 import Project from './Pages/Project';
 
+import Department from './Pages/Department';
+import Team from './Pages/Team';
+import Report from './Pages/Report';
+
+
+
+
 
 function App() {
  
@@ -34,7 +41,14 @@ function App() {
             </Route>
             <Route exact path='/project' element={<Layout><Project/></Layout>}>                    
             </Route>
-
+            <Route exact path='/team' element={<Layout><Team/></Layout>}>                    
+            </Route>
+            <Route exact path='/department' element={<Layout><Department/></Layout>}>                    
+            </Route>
+            <Route exact path='/report' element={<Layout><Report/></Layout>}>                    
+            </Route>
+            
+            
         </Routes>
     </BrowserRouter>   
     

@@ -26,7 +26,18 @@ const Sidebar = () => {
         <li>
           <Link to="/project">Project</Link>
         </li>
-
+        <li>
+          <Link to="/task">Task</Link>
+        </li>
+        <li>
+          <Link to="/team">Team</Link>
+        </li>
+        <li>
+          <Link to="/department">Department</Link>
+        </li>
+        <li>
+          <Link to="/report">Report</Link>
+        </li>
 
         <li>
           <a href="#help">Help</a>
