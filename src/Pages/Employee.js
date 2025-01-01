@@ -51,12 +51,16 @@ const Employees = () => {
     { Header: "Last Name", accessor: "LastName" },
     { Header: "Email", accessor: "Email" },
     { Header: "Address", accessor: "Address" },
-    { Header: "Contact", accessor: "Contact" },
     { Header: "Gender", accessor: "Gender" },
+    { Header: "Contact", accessor: "Contact" },
+    { Header: "Profile", accessor: "Profile" },
+    { Header: "File", accessor: "File" },
+    { Header: "Role", accessor: "Role" },
+    { Header: "EmpType", accessor: "EmpType" },
   ];
 
   return (
-    <div className="employees-page">
+    <div>
       {/* <ToastContainer /> */}
       <h1
         style={{

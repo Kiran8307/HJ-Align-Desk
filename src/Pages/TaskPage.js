@@ -1,9 +1,81 @@
+import { useEffect, useState } from 'react';
 import React from 'react'
-
+import axios from 'axios';
+import TableOne from "../Table/TableOne"; // Import your table component
+import { FaUserTie } from "react-icons/fa";
 const TaskPage = () => {
+    const [tasks,setTasks]=useState([]);
+    const [loading,setLoading]=useState(true);
+
+    //featch Task data frome the API
+    const fetchTasks= async()=>{
+        setLoading(true);
+        try {
+            const response = await axios.get("https://aligndesk.dropyourbusiness.com/api/tasks");
+            const taskData=response.data.task.map((t)=>({
+            TaskId:t.project_task_id,
+            ProjectId:t.project_task_project_id,
+            TaskAssignTo:t.project_task_assignto,
+            TaskAssignBy:t.project_task_assignby,
+            Priority:t.project_task_priority,
+            TaskTitle:t.project_task_title,
+            TaskDescription:t.project_task_Description,
+            TaskDuration:t.project_task_duration,
+            TaskIsStart:t.project_task_isstart,
+            TaskIsCompleted:t.project_task_iscompleted,
+            TaskIsActive:t.project_task_isactive,
+            TaskStatus:t.project_task_status,
+            TaskFile:t.project_task_attach_file,
+            }));
+            console.log("task-->",taskData)
+            setTasks(taskData);
+        } catch (error) {
+            console.error("Error Ferching Employee Data: ",error);
+        }
+        setLoading(false);
+    }
+
+useEffect(()=>{
+    fetchTasks();
+},[]);
+
+//Table columns
+const columns=[
+    { Header: "TaskID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "ProjectId", accessor: "ProjectId"},
+    { Header: "TaskAssignTo", accessor: "TaskAssignTo"},
+    { Header: "TaskAssignBy", accessor: "TaskAssignBy"},
+    { Header: "Priority", accessor: "Priority"},
+    { Header: "TaskTitle", accessor: "TaskTitle"},
+    { Header: "TaskDescription", accessor: "TaskDescription"},
+    { Header: "TaskDuration", accessor: "TaskDuration"},
+    { Header: "TaskIsStart", accessor: "TaskIsStart"},
+    { Header: "TaskIsCompleted", accessor: "TaskIsCompleted"},
+    { Header: "TaskIsActive", accessor: "TaskIsActive"},
+    { Header: "TaskStatus", accessor: "TaskStatus"},
+    { Header: "TaskFile", accessor: "TaskFile"},
+];
   return (
     <div>
-      TaskPage
+        <h1
+            style={{
+            display: "flex",
+            textAlign: "center",
+            gap: "6px",
+            alignItems: "center",
+            fontSize: "25px",
+        }}
+        >
+        <FaUserTie /> Tasks
+    </h1>
+    {loading ? (
+        <div className="loader-container">
+          <div className="loader"></div>
+          <p>Loading...</p>
+        </div>
+      ) : (
+        <TableOne columns={columns} data={tasks.slice().reverse()} />
+      )}
     </div>
   )
 }
