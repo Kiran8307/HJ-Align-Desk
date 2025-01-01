@@ -1,11 +1,75 @@
-import React from 'react'
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import TableOne from "../Table/TableOne"; // Import your table component
+import { FaUserTie } from "react-icons/fa";
+// import { ToastContainer, toast } from "react-toastify";
+// import "react-toastify/dist/ReactToastify.css";
+
 
 const Department = () => {
-  return (
-    <div>
-      Department
-    </div>
-  )
-}
+  const [department, setDepartment] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-export default Department
+  // Fetch employees data from the API
+  const fetchDepartment = async () => {
+    setLoading(true); 
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/dept"
+      );
+      const deptData = response.data.department.map((dept) => ({
+        DepartmentId : dept.department_id,
+        DepartmentName : dept.department_name,
+        DepartmentIsActive : dept.department_isactive,
+       }));
+      console.log("department-->",deptData)
+      setDepartment(deptData);
+    } catch (error) {
+      console.error("Error fetching department data:", error);
+    //   toast.error("Error fetching employee data.");
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchDepartment();
+  }, []);
+
+  // Table columns
+  const columns = [
+    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Department Id", accessor:"DepartmentId"},
+    { Header: "Department Name", accessor:"DepartmentName"},
+    { Header: "Department IsActive", accessor:"DepartmentIsActive",
+       Cell: ({ value }) => value ? "Active" : "Inactive" 
+  }
+  ];
+
+  return (
+    <div className="department-page">
+      {/* <ToastContainer /> */}
+      <h1
+        style={{
+          display: "flex",
+          textAlign: "center",
+          gap: "6px",
+          alignItems: "center",
+          fontSize: "25px",
+        }}
+      >
+        <FaUserTie /> department
+      </h1>
+
+      {loading ? (
+        <div className="loader-container">
+          <div className="loader"></div>
+          <p>Loading...</p>
+        </div>
+      ) : (
+        <TableOne columns={columns} data={department.slice().reverse()} />
+      )}
+    </div>
+  );
+};
+
+export default Department;
