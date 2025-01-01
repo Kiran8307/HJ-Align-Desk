@@ -11,9 +11,6 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-
-
-
   const handlelogin = async (event) => {
     event.preventDefault();
     setLoading(true);
@@ -49,12 +46,11 @@ const Login = () => {
       <div className="image-section">
         {/* <img src="./images/login.png" alt="Login Illustration" /> */}
         <h1> Welcome to Align Desk!!</h1>
-        <h3></h3>
       </div>
-
       <div className="form-section">
         <div className="logo">Align Desk</div>
         <h2>Log in</h2>
+        
         <div className="input-field">
           <input
             type="text"
@@ -71,9 +67,10 @@ const Login = () => {
           <button className="submit-button" onClick={handlelogin}>
             Log in{" "}
           </button>
-        </div>
-      </div>
-    </div>
+          </div>
+          
+       </div>
+     </div>
   );
 };
 

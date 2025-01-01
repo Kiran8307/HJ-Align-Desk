@@ -1,4 +1,4 @@
-import {React,useState} from "react";
+import {React,useState,useEffect} from "react";
 import "./Header.css";
 import  {useNavigate} from "react-router-dom";
 
@@ -21,14 +21,17 @@ const Header = () => {
     navigate("/ "); // Navigate to the login page
   };
 
-
+    // Retrieve user role from localStorage
+    const role = JSON.parse(localStorage.getItem('user'));
+       
+  
   return (
     <div className="header">
       <div className="header-left">
         {/* You can add a logo here if needed */}
       </div>
       <div className="header-right" onClick={toggleDropdown}>
-        <span className="greeting">Hello Admin</span>
+        <span className="greeting">Hello {role.role} </span>
         <div className="profile-icon">
           <img
             src="https://via.placeholder.com/40"
