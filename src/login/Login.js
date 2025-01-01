@@ -6,17 +6,15 @@ import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 
 const Login = () => {
-  const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-
-
-
+  const navigate = useNavigate(); //Navigate to the dashboard
+  const [email, setEmail] = useState(""); //store email
+  const [password, setPassword] = useState(""); //store password
+  const [loading, setLoading] = useState(false); //loading state for the form
 
   const handlelogin = async (event) => {
     event.preventDefault();
     setLoading(true);
+
     const payload = {
       Email: email,
       Password: password,
@@ -26,10 +24,10 @@ const Login = () => {
       const result = await axios.post(
         "https://aligndesk.dropyourbusiness.com/api/login",
         payload
-      );   
+      );
       if (result.status === 200) {
         toast.success("Login successful");
-        const user = result.data.data;    
+        const user = result.data.data;
         localStorage.setItem("user", JSON.stringify(user));
         navigate("/dashboard");
       } else {
@@ -51,27 +49,30 @@ const Login = () => {
         <h1> Welcome to Align Desk!!</h1>
         <h3></h3>
       </div>
+        <div className="form-section">
+      <div className="loader-container">
+        {loading ? (
+          <div className="loader"></div>
+        ) : (
+          <div className="right-section-login">
+            <><div className="logo">Align Desk</div><h2>Log in</h2><div className="input-field">
+                <input
+                  type="text"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)} />
+                <input
+                  type="password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)} />
 
-      <div className="form-section">
-        <div className="logo">Align Desk</div>
-        <h2>Log in</h2>
-        <div className="input-field">
-          <input
-            type="text"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <button className="submit-button" onClick={handlelogin}>
-            Log in{" "}
-          </button>
-        </div>
+                <button className="submit-button" onClick={handlelogin}>
+                  Log in{" "}
+                </button>
+              </div></>
+         </div>
+        )} </div>
       </div>
     </div>
   );
