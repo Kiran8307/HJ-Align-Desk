@@ -31,7 +31,7 @@ const Header = () => {
         {/* You can add a logo here if needed */}
       </div>
       <div className="header-right" onClick={toggleDropdown}>
-        <span className="greeting">Hello {role.role} </span>
+        <span className="greeting">Hello {role.role},</span>
         <div className="profile-icon">
           <img
             src="https://via.placeholder.com/40"

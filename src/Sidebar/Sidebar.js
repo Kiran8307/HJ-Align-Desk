@@ -8,7 +8,6 @@ const Sidebar = () => {
       <h2 className="sidebar-title">Align Desk</h2>
       <ul className="sidebar-menu">
         <li>
-       
           <Link to="/dashboard">Dashboard</Link>
         </li>
         <li>

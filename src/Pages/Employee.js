@@ -12,22 +12,26 @@ const Employees = () => {
 
   // Fetch employees data from the API
   const fetchEmployees = async () => {
-    setLoading(true);
+    setLoading(true); 
     try {
       const response = await axios.get(
-        "https://panel.radhetowing.com/api/employees"
+        "https://aligndesk.dropyourbusiness.com/api/emp"
       );
-      const employeeData = response.data.data.map((emp) => ({
-        id: emp.id,
-        Username: emp.Username,
-        FirstName: emp.FirstName,
-        LastName: emp.LastName,
-        DOB: emp.DOB,
-        DOJ: emp.DOJ,
-        Contact: emp.Contact,
-        Email: emp.Email,
-        IsActive: emp.IsActive,
+      const employeeData = response.data.employee.map((emp) => ({
+        id: emp.employee_id,
+        FirstName: emp.employee_first_name,
+        MiddleName: emp.employee_middle_name,
+        LastName: emp.employee_last_name,
+       Email:emp.employee_email,
+       Address:emp.employee_address,
+       Gender: emp.employee_gender,
+        Contact: emp.employee_contact,
+        Profile: emp.employee_profile,
+        File: emp.employee_attachfile,
+        Role:emp.employee_role,
+        EmpType:emp.employee_type
       }));
+      console.log("emp-->",employeeData)
       setEmployees(employeeData);
     } catch (error) {
       console.error("Error fetching employee data:", error);
@@ -43,25 +47,12 @@ const Employees = () => {
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "Username", accessor: "Username" },
     { Header: "First Name", accessor: "FirstName" },
     { Header: "Last Name", accessor: "LastName" },
-    { Header: "DOB", accessor: "DOB" },
-    { Header: "DOJ", accessor: "DOJ" },
-    { Header: "Contact", accessor: "Contact" },
     { Header: "Email", accessor: "Email" },
-    {
-      Header: "Status",
-      accessor: "status",
-      Cell: ({ row }) => {
-        const isActive = row.original.IsActive;
-        return (
-          <span style={{ color: isActive ? "green" : "red" }}>
-            {isActive ? "Active" : "Inactive"}
-          </span>
-        );
-      },
-    },
+    { Header: "Address", accessor: "Address" },
+    { Header: "Contact", accessor: "Contact" },
+    { Header: "Gender", accessor: "Gender" },
   ];
 
   return (

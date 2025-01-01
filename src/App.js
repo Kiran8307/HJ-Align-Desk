@@ -16,6 +16,7 @@ import Project from './Pages/Project';
 import Department from './Pages/Department';
 import Team from './Pages/Team';
 import Report from './Pages/Report';
+import TaskPage from './Pages/TaskPage';
 
 
 
@@ -47,7 +48,8 @@ function App() {
             </Route>
             <Route exact path='/report' element={<Layout><Report/></Layout>}>                    
             </Route>
-            
+            <Route exact path='/task' element={<Layout><TaskPage/></Layout>}>                    
+            </Route>
             
         </Routes>
     </BrowserRouter>   

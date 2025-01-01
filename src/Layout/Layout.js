@@ -1,6 +1,6 @@
 import React from "react";
 import Sidebar from "../Sidebar/Sidebar";
-import Header from "../Header";
+import Header from "../Header/Header";
 
 
 const Layout = ({ children }) => {
