@@ -41,7 +41,8 @@ useEffect(()=>{
 
 //Table columns
 const columns=[
-    { Header: "TaskID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "TaskId", accessor: "TaskId"},
     { Header: "ProjectId", accessor: "ProjectId"},
     { Header: "TaskAssignTo", accessor: "TaskAssignTo"},
     { Header: "TaskAssignBy", accessor: "TaskAssignBy"},

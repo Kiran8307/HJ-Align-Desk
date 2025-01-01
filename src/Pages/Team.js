@@ -33,7 +33,8 @@ useEffect(()=>{
 
 //Table columns
 const columns=[
-    { Header: "TeamID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "TeamId", accessor: "TeamId"},
     {
       Header: "TeamProjectID",
       accessor: "TeamProjectID", // Matches the property name in the data
