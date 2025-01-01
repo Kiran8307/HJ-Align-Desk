@@ -38,12 +38,7 @@ const Sidebar = () => {
           <Link to="/report">Report</Link>
         </li>
 
-        <li>
-          <a href="#help">Help</a>
-        </li>
-        <li>
-          <a href="#logout">Logout</a>
-        </li>
+     
       </ul>
     </div>
   );
