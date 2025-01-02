@@ -68,7 +68,7 @@ const Project = () => {
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "Project Id", accessor: "id" },
+    // { Header: "Project Id", accessor: "id" },
     { Header: "Company Name", accessor: "companyName" },
     { Header: "Project Name", accessor: "ProjectName" },
     { Header: "Project Description", accessor: "ProjectDescription" },
@@ -94,6 +94,7 @@ const Project = () => {
           gap: "6px",
           alignItems: "center",
           fontSize: "25px",
+          marginLeft:"15%",
         }}
       >
         <FaUserTie /> Project

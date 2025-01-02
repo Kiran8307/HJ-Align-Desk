@@ -55,6 +55,7 @@ const Department = () => {
           gap: "6px",
           alignItems: "center",
           fontSize: "25px",
+          marginLeft:"15%",
         }}
       >
         <FaUserTie /> department

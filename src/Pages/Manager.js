@@ -57,7 +57,7 @@ const Manager = () => {
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "Employee Id", accessor: "Employee_id" },
+    // { Header: "Employee Id", accessor: "Employee_id" },
     { Header: "Department Name", accessor: "DeptName" }, // Show department name
     {
       Header: "Name",
@@ -92,6 +92,7 @@ const Manager = () => {
           gap: "6px",
           alignItems: "center",
           fontSize: "25px",
+          marginLeft:"15%",
         }}
       >
         <FaUserTie /> Manager

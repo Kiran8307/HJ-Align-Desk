@@ -87,17 +87,21 @@ const Employees = () => {
   return (
     <div>
       {/* <ToastContainer /> */}
-      <h1
-        style={{
-          display: "flex",
-          textAlign: "center",
-          gap: "6px",
-          alignItems: "center",
-          fontSize: "25px",
-        }}
-      >
+      <div className="page-head" 
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        fontSize:"10px",
+        marginLeft: "15%",
+        marginRight:"2%"
+      }}>
+      <h1>
         <FaUserTie /> Employees
       </h1>
+      <button>+Add Employee   </button>
+        </div>
+      
 
       {loading ? (
         <div className="loader-container">
