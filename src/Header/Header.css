@@ -1,7 +1,7 @@
 /* General header styling */
 .header {
     height: 60px;
-    width: 82%;
+    width: 83%;
     background-color:#002946 ;
     display: flex;
     justify-content: space-between;
@@ -10,6 +10,7 @@
     padding: 0 20px;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     color: #ecf0f1;
+    /* position: fixed; */
   }
   
   /* Left section of the header (logo, optional) */

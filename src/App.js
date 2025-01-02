@@ -17,10 +17,6 @@ import Team from './Pages/Team';
 import Report from './Pages/Report';
 import TaskPage from './Pages/TaskPage';
 
-
-
-
-
 function App() {
  
   return (
