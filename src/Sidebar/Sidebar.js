@@ -34,9 +34,9 @@ const Sidebar = () => {
         <li>
           <Link to="/department">Department</Link>
         </li>
-        <li>
+        {/* <li>
           <Link to="/report">Report</Link>
-        </li>
+        </li> */}
 
      
       </ul>

@@ -34,22 +34,22 @@ useEffect(()=>{
 //Table columns
 const columns=[
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "TeamId", accessor: "TeamId"},
+    { Header: "Team Id", accessor: "TeamId"},
     {
-      Header: "TeamProjectID",
-      accessor: "TeamProjectID", // Matches the property name in the data
+      Header: "Team Project ID",
+      accessor: "TeamProjectID", 
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A")
     },
     {
-      Header: "TemEmpId",
-      accessor: "TemEmpId", // Matches the property name in the data
+      Header: "Team Emp Id",
+      accessor: "TemEmpId", 
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A")
     }
     
     ,
     
-    { Header: "TeamName", accessor: "TeamName"},
-    { Header: "TeamIsActive", accessor: "TeamIsActive",
+    { Header: "Team Name", accessor: "TeamName"},
+    { Header: "IsActive", accessor: "TeamIsActive",
       Cell: ({ value }) => value ? "Active" : "Inactive"
     },
 ];
