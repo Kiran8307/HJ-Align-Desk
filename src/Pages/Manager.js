@@ -5,26 +5,25 @@ import { FaUserTie } from "react-icons/fa";
 // import { ToastContainer, toast } from "react-toastify";
 // import "react-toastify/dist/ReactToastify.css";
 
-
 const Manager = () => {
-  const [employees, setEmployees] = useState([]);
+  const [managers, setManagers] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch employees data from the API
-  const fetchEmployees = async () => {
-    setLoading(true); 
+  // Fetch manager data from the API
+  const fetchManagers = async () => {
+    setLoading(true);
     try {
       const response = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
-      const employeeData = response.data.employee
-        .filter((emp) => emp.employee_role === "M") // Filter only roles with "E"
+      const managerData = response.data.employees
+        .filter((emp) => emp.employee_role === "M") // Filter managers only
         .map((emp) => ({
           Employee_id: emp.employee_id,
-          dept_id: emp.employee_dept_id,
-          country_id: emp.employee_country,
-          state_id: emp.employee_state,
-          city_id: emp.employee_city,
+          DeptName: emp.department?.department_name || "N/A", // Extract department name
+          Country: emp.employee_country,
+          State: emp.employee_state,
+          City: emp.employee_city,
           FirstName: emp.employee_first_name,
           MiddleName: emp.employee_middle_name,
           LastName: emp.employee_last_name,
@@ -42,48 +41,45 @@ const Manager = () => {
           Role: emp.employee_role,
           EmpType: emp.employee_type,
         }));
-      console.log("Filtered employees:", employeeData);
-      setEmployees(employeeData);
+      console.log("Filtered managers:", managerData);
+      setManagers(managerData);
     } catch (error) {
-      console.error("Error fetching employee data:", error);
-      // toast.error("Error fetching employee data.");
+      console.error("Error fetching manager data:", error);
+      // toast.error("Error fetching manager data.");
     }
     setLoading(false);
   };
-  
 
   useEffect(() => {
-    fetchEmployees();
+    fetchManagers();
   }, []);
 
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: " Employee Id", accessor: "Employee_id" },
-    { Header: "Dept Id", accessor: "dept_id" },
+    { Header: "Employee Id", accessor: "Employee_id" },
+    { Header: "Department Name", accessor: "DeptName" }, // Show department name
     {
       Header: "Name",
       accessor: (row) =>
         `${row.FirstName || ""} ${row.MiddleName || ""} ${row.LastName || ""}`.trim(),
-      id: "FullName" // Provide a unique ID for the column
-    }
-,    
+      id: "FullName", // Provide a unique ID for the column
+    },
     { Header: "Email", accessor: "Email" },
-    // { Header: "IsLastLogin", accessor: "IsLastLogin" },
     { Header: "Address", accessor: "Address" },
     { Header: "Pincode", accessor: "Pincode" },
-    { Header: "DateofJoin", accessor: "DateofJoin" },
-    { Header: "DateofLeave", accessor: "DateofLeave" },
-    { Header: "IsActive", accessor: "IsActive", Cell: ({ value }) => value ? "Active" : "Inactive"  },
+    { Header: "Date of Join", accessor: "DateofJoin" },
+    { Header: "Date of Leave", accessor: "DateofLeave" },
+    { Header: "Is Active", accessor: "IsActive", Cell: ({ value }) => value ? "Active" : "Inactive" },
     { Header: "Gender", accessor: "Gender" },
     { Header: "Contact", accessor: "Contact" },
-    { Header: "City Id", accessor: "city_id" },
-    { Header: "State Id", accessor: "state_id" },
-    { Header: "Country id", accessor: "country_id" },
+    { Header: "City", accessor: "City" },
+    { Header: "State", accessor: "State" },
+    { Header: "Country", accessor: "Country" },
     { Header: "Profile", accessor: "Profile" },
     { Header: "File", accessor: "File" },
     { Header: "Role", accessor: "Role" },
-    { Header: "EmpType", accessor: "EmpType" },
+    { Header: "Emp Type", accessor: "EmpType" },
   ];
 
   return (
@@ -98,7 +94,7 @@ const Manager = () => {
           fontSize: "25px",
         }}
       >
-        <FaUserTie /> Manager 
+        <FaUserTie /> Manager
       </h1>
 
       {loading ? (
@@ -107,12 +103,10 @@ const Manager = () => {
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={employees.slice().reverse()} />
+        <TableOne columns={columns} data={managers.slice().reverse()} />
       )}
     </div>
   );
 };
 
 export default Manager;
-
-

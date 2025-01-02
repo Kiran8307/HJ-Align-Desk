@@ -4,6 +4,7 @@ import  {useNavigate} from "react-router-dom";
 
 const Header = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [role, setRole] = useState(null);
   const navigate = useNavigate();
    // Toggle the dropdown visibility
    const toggleDropdown = () => {
@@ -22,7 +23,18 @@ const Header = () => {
   };
 
     // Retrieve user role from localStorage
-    const role = JSON.parse(localStorage.getItem('user'));
+    useEffect(() => {
+      // Retrieve the user object from localStorage
+      const user = JSON.parse(localStorage.getItem('user'));
+  
+      // If user exists and has a role, set the role in state
+      if (user && user.role) {
+        setRole(user.role);
+      } else {
+        setRole('Role not found.');
+      }
+    }, []); // Empty dependency array ensures this runs once on component mount
+  
        
   
   return (
@@ -31,7 +43,7 @@ const Header = () => {
         {/* You can add a logo here if needed */}
       </div>
       <div className="header-right" onClick={toggleDropdown}>
-        <span className="greeting">Hello {role.role},</span>
+        <span className="greeting">Hello {role},</span>
         <div className="profile-icon">
           <img
             src="https://via.placeholder.com/40"

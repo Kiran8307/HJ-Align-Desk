@@ -12,19 +12,20 @@ const Employees = () => {
 
   // Fetch employees data from the API
   const fetchEmployees = async () => {
-    setLoading(true); 
+    setLoading(true);
     try {
       const response = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
-      const employeeData = response.data.employee
-        .filter((emp) => emp.employee_role === "E") 
+      console.log(response);
+      const employeeData = response.data.employees
+        .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
         .map((emp) => ({
           Employee_id: emp.employee_id,
-          dept_id: emp.employee_dept_id,
-          country_id: emp.employee_country,
-          state_id: emp.employee_state,
-          city_id: emp.employee_city,
+          DeptName: emp.department?.department_name || "N/A", // Extract department name
+          Country: emp.employee_country,
+          State: emp.employee_state,
+          City: emp.employee_city,
           FirstName: emp.employee_first_name,
           MiddleName: emp.employee_middle_name,
           LastName: emp.employee_last_name,
@@ -46,10 +47,10 @@ const Employees = () => {
       setEmployees(employeeData);
     } catch (error) {
       console.error("Error fetching employee data:", error);
-      // toast.error("Error fetching employee data.");
     }
     setLoading(false);
   };
+  
   
 
   useEffect(() => {
@@ -63,27 +64,25 @@ const Employees = () => {
       Header: "Name",
       accessor: (row) =>
         `${row.FirstName || ""} ${row.MiddleName || ""} ${row.LastName || ""}`.trim(),
-      id: "FullName" // Provide a unique ID for the column
+      id: "FullName", // Provide a unique ID for the column
     },
-    // { Header: " Employee Id", accessor: "Employee_id" },
-    { Header: "Dept Id", accessor: "dept_id" },
+    { Header: "Department Name", accessor: "DeptName" }, // Display department name
     { Header: "Contact", accessor: "Contact" },
     { Header: "Email", accessor: "Email" },
-    // { Header: "IsLastLogin", accessor: "IsLastLogin" },
     { Header: "Address", accessor: "Address" },
     { Header: "Pincode", accessor: "Pincode" },
-    { Header: "DateofJoin", accessor: "DateofJoin" },
-    { Header: "DateofLeave", accessor: "DateofLeave" },
-    { Header: "IsActive", accessor: "IsActive", Cell: ({ value }) => value ? "Active" : "Inactive"  },
+    { Header: "Date of Join", accessor: "DateofJoin" },
+    { Header: "Date of Leave", accessor: "DateofLeave" },
+    { Header: "Is Active", accessor: "IsActive", Cell: ({ value }) => value ? "Active" : "Inactive" },
     { Header: "Gender", accessor: "Gender" },
-    { Header: "Country id", accessor: "country_id" },
-    { Header: "State Id", accessor: "state_id" },
-    { Header: "City Id", accessor: "city_id" },
+    { Header: "Country", accessor: "Country" },
+    { Header: "State", accessor: "State" },
+    { Header: "City", accessor: "City" },
     { Header: "Profile", accessor: "Profile" },
     { Header: "File", accessor: "File" },
     { Header: "Role", accessor: "Role" },
-    { Header: "EmpType", accessor: "EmpType" },
-  ];
+    { Header: "Emp Type", accessor: "EmpType" },
+  ];  
 
   return (
     <div>

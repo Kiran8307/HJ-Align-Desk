@@ -2,40 +2,61 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaUserTie } from "react-icons/fa";
-// import { ToastContainer, toast } from "react-toastify";
-// import "react-toastify/dist/ReactToastify.css";
-
 
 const Project = () => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [companyMap, setCompanyMap] = useState({});
 
   // Fetch project data from the API
   const fetchProjects = async () => {
-    setLoading(true); 
+    setLoading(true);
     try {
       const response = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/projects"
       );
-     
+
       const projectData = response.data.project.map((pro) => ({
         id: pro.project_id,
-        Company_id:pro.project_company_id,
-        ProjectName:pro.project_name,
-        ProjectDescription:pro.project_description,
-        ProjectPriority:pro.project_priority,
-        ProjectDuration:pro.project_duration,
-        ProjectIsStart:pro.project_isstart,
-        ProjectIsCompleted:pro.project_iscompleted,
-        ProjectIsActive:pro.project_isactive,
-        ProjectStatus:pro.project_status,
-        ProjectAttachFile:pro.project_attach_file,
-       
+        company_id: pro.project_company_id,
+        ProjectName: pro.project_name,
+        ProjectDescription: pro.project_description,
+        ProjectPriority: pro.project_priority,
+        ProjectDuration: pro.project_duration,
+        ProjectIsStart: pro.project_isstart,
+        ProjectIsCompleted: pro.project_iscompleted,
+        ProjectIsActive: pro.project_isactive,
+        ProjectStatus: pro.project_status,
+        ProjectAttachFile: pro.project_attach_file,
       }));
-      setProjects(projectData);
+
+      // Get unique company IDs
+      const uniqueCompanyIds = [...new Set(projectData.map((p) => p.company_id))];
+
+      // Fetch company names for each unique company ID
+      const companyPromises = uniqueCompanyIds.map((id) =>
+        axios.get(`https://aligndesk.dropyourbusiness.com/api/company/${id}`)
+      );
+      const companyResponses = await Promise.all(companyPromises);
+
+      // Map company IDs to company names
+      const companyMap = {};
+      companyResponses.forEach((res) => {
+        const company = res.data.company;
+        companyMap[company.company_id] = company.company_name;
+      });
+
+      setCompanyMap(companyMap);
+
+      // Add company name to each project
+      const projectsWithCompanyName = projectData.map((project) => ({
+        ...project,
+        companyName: companyMap[project.company_id],
+      }));
+
+      setProjects(projectsWithCompanyName);
     } catch (error) {
-      console.error("Error fetching project data:", error);
-    //   toast.error("Error fetching project data.");
+      console.error("Error fetching project or company data:", error);
     }
     setLoading(false);
   };
@@ -47,8 +68,8 @@ const Project = () => {
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "Project Id", accessor:"id"},
-    { Header: "Company Id", accessor:"Company_id"},
+    { Header: "Project Id", accessor: "id" },
+    { Header: "Company Name", accessor: "companyName" },
     { Header: "Project Name", accessor: "ProjectName" },
     { Header: "Project Description", accessor: "ProjectDescription" },
     { Header: "Project Priority", accessor: "ProjectPriority" },
@@ -58,16 +79,14 @@ const Project = () => {
     {
       Header: "Project IsActive",
       accessor: "ProjectIsActive",
-      Cell: ({ value }) => value ? "Active" : "Inactive" 
+      Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
-    
     { Header: "Project Status", accessor: "ProjectStatus" },
-    { Header: "Project AttachFile", accessor: "ProjectAttachFile" }
+    { Header: "Project AttachFile", accessor: "ProjectAttachFile" },
   ];
 
   return (
     <div className="project-page">
-      {/* <ToastContainer /> */}
       <h1
         style={{
           display: "flex",
@@ -93,5 +112,3 @@ const Project = () => {
 };
 
 export default Project;
-
-
