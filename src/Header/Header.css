@@ -1,7 +1,7 @@
 /* General header styling */
 .header {
     height: 60px;
-    width: 82%;
+    width: 81%;
     background-color:#002946 ;
     display: flex;
     justify-content: space-between;

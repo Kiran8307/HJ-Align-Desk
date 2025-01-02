@@ -6,7 +6,7 @@ import { FaUserTie } from "react-icons/fa";
 const Team = () => {
   const [team,setTeam]=useState([]);
     const [loading,setLoading]=useState(true);
-
+  const [teanMap,setTeamMap]=useState({})
     //featch Team data frome the API
     const fetchTeam= async()=>{
         setLoading(true);
@@ -41,7 +41,7 @@ const columns=[
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A")
     },
     {
-      Header: "Team Emp Id",
+      Header: "Team Emp Name",
       accessor: "TemEmpId", 
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A")
     }
@@ -62,6 +62,7 @@ const columns=[
             gap: "6px",
             alignItems: "center",
             fontSize: "25px",
+            marginLeft:"15%",
         }}
         >
         <FaUserTie /> Tasks
