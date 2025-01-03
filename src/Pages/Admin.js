@@ -1,5 +1,8 @@
 import React from "react";
 import "../Admin/admin.css";
+import { MdAttachFile } from "react-icons/md"; //import attach file
+// import { IoMdRadioButtonOn } from "react-icons/io"; //import radio button
+
 const Admin = () => {
 
   const handleAdmin = () =>{
@@ -9,58 +12,68 @@ const Admin = () => {
     <div className="admin">
       
       <form className="form" onSubmit={handleAdmin}>
-        <h2>AdminForm</h2>
+        <h2>Employee Form</h2>
         <div className="main-form">
 
           <div className="left-side">
             <div className="form-group">
-              <label htmlFor="country">Country Name</label>
-              <input type="text" id="countryname" placeholder="Country Name" />
+              <label htmlFor="fname">First Name</label>
+              <input type="text" id="fname" placeholder="First Name" />
             </div>
             <div className="form-group">
-              <label htmlFor="state">State Name</label>
-              <input type="text" id="statename" placeholder="State Name" />
+              <label htmlFor="mname">Middle Name</label>
+              <input type="text" id="mname" placeholder="Middle Name" />
             </div>
             <div className="form-group">
-              <label htmlFor="city">City Name</label>
-              <input type="text" id="cityname" placeholder="City Name" />
+              <label htmlFor="lname">Last Name</label>
+              <input type="text" id="lname" placeholder="Last Name" />
             </div>
             <div className="form-group">
-              <label htmlFor="username">Admin Full Name</label>
-              <input type="text" id="adminname" placeholder="Your Name" />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="email">Admin Email</label>
-              <input type="email" id="email" placeholder="Your Email" />
+              <label htmlFor="email">Email</label>
+              <input type="text" id="email" placeholder="Your Email" />
             </div>
             <div className="form-group">
-              <label htmlFor="password">Password</label>
-              <input type="password" id="password" placeholder="Password" />
+              <label htmlFor="city">City</label>
+              <select name="city" id="city">
+                <option value={{}}>Anand</option>
+              </select>
+              {/* <input type="text" id="city" placeholder="City" /> */}
             </div>
             <div className="form-group">
-              <label htmlFor="state">Address</label>
+              <label htmlFor="state">State</label>
+              {/* <input type="text" id="state" placeholder="State" /> */}
+              <select name="state" id="state">
+                <option value={{}}>Gujarat</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label htmlFor="country">Country</label>
+              {/* <input type="text" id="country" placeholder="Country" /> */}
+              <select name="state" id="state">
+                <option value={{}}>India</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label htmlFor="address">Address</label>
               <input type="text" id="address" placeholder="Address" />
+            </div>
+            <div className="form-group">
+              <label htmlFor="pincode">Pincode</label>
+              <input type="text" id="pincode" placeholder="Pincode" />
             </div>
           </div>
 
-          <div className="right-side">
-            {/* <div className="form-group">
-              <label htmlFor="islastlogin">IsLastLogin</label>
-              <input type="text" id="islastlogin" placeholder="IsLastLogin" />
-            </div> */}
-       
+          <div className="right-side">           
             <div className="form-group">
-              <label htmlFor="city">Pincode</label>
-              <input type="text" id="pincode" placeholder="Pincode" />
+            <label htmlFor="contact">Contact</label>
+            <input type="text" id="contact" placeholder="Contact" />
             </div>
             <div className="form-group">
-              <label htmlFor="gender">Gender</label>
-              <input type="text" id="gender" placeholder="Gender" />
-            </div>
-            <div className="form-group">
-              <label htmlFor="contact">Contact</label>
-              <input type="text" id="contact" placeholder="Contact" />
+              <label htmlFor="contact">Gender</label>
+              Male<input type="radio" id="gender" name="male"/>
+              Female<input type="radio" id="gender" name="Female"/>
+              {/* <IoMdRadioButtonOn />Male
+              <IoMdRadioButtonOn />FeMale */}
             </div>
             <div className="form-group">
               <label htmlFor="dateofjoin">Date Of Join</label>
@@ -73,6 +86,23 @@ const Admin = () => {
             <div className="form-group">
               <label htmlFor="profile">Profile</label>
               <input type="text" id="profile" placeholder="Profile" />
+            </div>
+            <div className="form-group">
+              <label htmlFor="attachfile">AttachFile</label>
+              {/* <input type="text" id="attachfile" placeholder="AttachFile" /> */}
+              <MdAttachFile />
+            </div>
+            <div className="form-group">
+              <label htmlFor="isactive">IsActive</label>
+              <input type="text" id="isactive" placeholder="IsActive" />
+            </div>
+            <div className="form-group">
+              <label htmlFor="role">Role</label>
+              <input type="text" id="role" placeholder="Role" />
+            </div>
+            <div className="form-group">
+              <label htmlFor="type">Type</label>
+              <input type="text" id="type" placeholder="Type" />
             </div>
           </div>
         </div>
