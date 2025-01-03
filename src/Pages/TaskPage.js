@@ -3,6 +3,7 @@ import React from 'react'
 import axios from 'axios';
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaUserTie } from "react-icons/fa";
+
 const TaskPage = () => {
     const [tasks,setTasks]=useState([]);
     const [loading,setLoading]=useState(true);
@@ -58,18 +59,27 @@ const columns=[
 ];
   return (
     <div>
-        <h1
+        <div className="page-head" 
             style={{
-            display: "flex",
-            textAlign: "center",
-            gap: "6px",
-            alignItems: "center",
-            fontSize: "25px",
-            marginLeft:"15%",
-        }}
-        >
-        <FaUserTie /> Tasks
-    </h1>
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              fontSize:"10px",
+              marginLeft: "15%",
+              marginRight:"2%"
+            }}>
+            <h1>
+              <FaUserTie /> Task
+            </h1>
+            <button style={{width: "150px",
+            padding: "10px",
+            border: "none",
+            borderRadius: "5px", 
+            background:  "#669999",
+            fontSize: "16px",
+            color: "#fff",
+            cursor: "pointer"}}>+Add SubTask</button>
+              </div>
     {loading ? (
         <div className="loader-container">
           <div className="loader"></div>

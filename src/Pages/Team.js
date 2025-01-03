@@ -55,18 +55,27 @@ const columns=[
 ];
   return (
     <div>
-        <h1
-            style={{
-            display: "flex",
-            textAlign: "center",
-            gap: "6px",
-            alignItems: "center",
-            fontSize: "25px",
-            marginLeft:"15%",
-        }}
-        >
-        <FaUserTie /> Tasks
-    </h1>
+        <div className="page-head" 
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      fontSize:"10px",
+                      marginLeft: "15%",
+                      marginRight:"2%"
+                    }}>
+                    <h1>
+                      <FaUserTie /> Team
+                    </h1>
+                    <button style={{width: "150px",
+                    padding: "10px",
+                    border: "none",
+                    borderRadius: "5px", 
+                    background:  "#669999",
+                    fontSize: "16px",
+                    color: "#fff",
+                    cursor: "pointer"}}>+Add Members</button>
+                      </div>
     {loading ? (
         <div className="loader-container">
           <div className="loader"></div>

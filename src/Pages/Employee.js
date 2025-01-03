@@ -99,9 +99,15 @@ const Employees = () => {
       <h1>
         <FaUserTie /> Employees
       </h1>
-      <button>+Add Employee   </button>
+      <button style={{width: "150px",
+      padding: "10px",
+      border: "none",
+      borderRadius: "5px", 
+      background:  "#669999",
+      fontSize: "16px",
+      color: "#fff",
+      cursor: "pointer"}}>+Add Employee  </button>
         </div>
-      
 
       {loading ? (
         <div className="loader-container">
