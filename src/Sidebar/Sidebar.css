@@ -42,4 +42,7 @@
   .sidebar-menu li a:hover {
     background-color: #34495e;
   }
-  
+  .sidebar-link.active-link {
+    background-color: #ffffffd7;
+    color: #767676;
+  }

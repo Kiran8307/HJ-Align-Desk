@@ -11,6 +11,7 @@ const Manager = () => {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
+    
     employee_dept_id: "",
     employee_country: "",
     employee_state: "",

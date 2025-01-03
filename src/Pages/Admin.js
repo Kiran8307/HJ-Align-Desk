@@ -1,7 +1,5 @@
 import React from "react";
-import "../Admin/admin.css";
-import { MdAttachFile } from "react-icons/md"; //import attach file
-// import { IoMdRadioButtonOn } from "react-icons/io"; //import radio button
+import "../Form/admin.css";
 
 const Admin = () => {
 
@@ -37,18 +35,18 @@ const Admin = () => {
               <select name="city" id="city">
                 <option value={{}}>Anand</option>
               </select>
-              {/* <input type="text" id="city" placeholder="City" /> */}
+           
             </div>
             <div className="form-group">
               <label htmlFor="state">State</label>
-              {/* <input type="text" id="state" placeholder="State" /> */}
+            
               <select name="state" id="state">
                 <option value={{}}>Gujarat</option>
               </select>
             </div>
             <div className="form-group">
               <label htmlFor="country">Country</label>
-              {/* <input type="text" id="country" placeholder="Country" /> */}
+        
               <select name="state" id="state">
                 <option value={{}}>India</option>
               </select>
@@ -72,8 +70,7 @@ const Admin = () => {
               <label htmlFor="contact">Gender</label>
               Male<input type="radio" id="gender" name="male"/>
               Female<input type="radio" id="gender" name="Female"/>
-              {/* <IoMdRadioButtonOn />Male
-              <IoMdRadioButtonOn />FeMale */}
+           
             </div>
             <div className="form-group">
               <label htmlFor="dateofjoin">Date Of Join</label>
@@ -89,12 +86,16 @@ const Admin = () => {
             </div>
             <div className="form-group">
               <label htmlFor="attachfile">AttachFile</label>
-              {/* <input type="text" id="attachfile" placeholder="AttachFile" /> */}
-              <MdAttachFile />
+              <input type="file" id="attachfile" placeholder="AttachFile" />
+         
             </div>
             <div className="form-group">
               <label htmlFor="isactive">IsActive</label>
-              <input type="text" id="isactive" placeholder="IsActive" />
+          
+              <select name="isactive" id="isactive">
+                <option value={{}}>Active</option>
+                <option value={{}}>InActive</option>
+              </select>
             </div>
             <div className="form-group">
               <label htmlFor="role">Role</label>

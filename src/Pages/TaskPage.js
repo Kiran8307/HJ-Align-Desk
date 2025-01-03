@@ -3,11 +3,31 @@ import React from 'react'
 import axios from 'axios';
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaUserTie } from "react-icons/fa";
+import Modal from "react-modal";
+import "./../style/modal.css";
+import "./../style/common.css";
 
 const TaskPage = () => {
     const [tasks,setTasks]=useState([]);
     const [loading,setLoading]=useState(true);
+     const [isModalOpen, setIsModalOpen] = useState(false);
+      const [formData, setFormData] = useState({
 
+        project_task_project_id:"",
+        project_task_assignto:"",
+        project_task_assignby:"",
+        project_task_priority:"",
+        project_task_title:"",
+        project_task_Description:"",
+        project_task_duration:"",
+        project_task_isstart:"",
+        project_task_iscompleted:"",
+        project_task_isactiv:"",
+        project_task_status:"",
+        project_task_attach_file:""
+    });
+
+    const [editMode, setEditMode] = useState(false); // Edit mode flag
     //featch Task data frome the API
     const fetchTasks= async()=>{
         setLoading(true);
@@ -39,6 +59,59 @@ const TaskPage = () => {
 useEffect(()=>{
     fetchTasks();
 },[]);
+
+const handleInputChange = (e) => {
+  const { name, value } = e.target;
+  setFormData({ ...formData, [name]: value });
+};
+
+const openModal = (employee = null) => {
+  if (employee) {
+    setFormData(employee);
+    setEditMode(true);
+  } else {
+    setFormData({
+      project_task_project_id:"",
+      project_task_assignto:"",
+      project_task_assignby:"",
+      project_task_priority:"",
+      project_task_title:"",
+      project_task_Description:"",
+      project_task_duration:"",
+      project_task_isstart:"",
+      project_task_iscompleted:"",
+      project_task_isactiv:"",
+      project_task_status:"",
+      project_task_attach_file:""
+    });
+    setEditMode(false);
+  }
+  setIsModalOpen(true);
+};
+const closeModal = () => {
+  setIsModalOpen(false);
+};
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const url = editMode
+      ? `https://aligndesk.dropyourbusiness.com/api/emp/edit/${formData.Employee_id}`
+      : "https://aligndesk.dropyourbusiness.com/api/emp/add";
+
+    const method = editMode ? "put" : "post";
+
+    await axios({
+      method,
+      url,
+      data: formData,
+    });
+
+    // fetchManagers(); // Refresh data
+    closeModal();
+  } catch (error) {
+    console.error("Error submitting data:", error);
+  }
+};
 
 //Table columns
 const columns=[
