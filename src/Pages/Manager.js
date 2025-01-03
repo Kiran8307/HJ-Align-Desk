@@ -32,6 +32,7 @@ const Manager = () => {
     employee_attachfile: "",
     employee_role: "E",
     employee_type: "emp",
+    
   });
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
@@ -41,7 +42,7 @@ const Manager = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+        "https://aligndesk.dropyourbusiness.com/api/emp" 
       );
       const managerData = response.data.employees
         .filter((emp) => emp.employee_role === "M")
@@ -87,7 +88,7 @@ const Manager = () => {
   const openModal = (employee = null) => {
     if (employee) {
       setFormData(employee);
-      setEditMode(true);
+      // setEditMode(true);
     } else {
       setFormData({
         employee_first_name: "",
@@ -106,11 +107,12 @@ const Manager = () => {
         employee_islastlogin: "",
         employee_dateofjoin: "",
         employee_dateofleave: "",
-        employee_isactive: false,
+        employee_isactive: true,
         employee_profile: "",
         employee_attachfile: "",
         employee_role: "E",
-        employee_type: "emp",
+        employee_type: "Developer role",
+        Employee_id:""
       });
       setEditMode(false);
     }
@@ -143,6 +145,21 @@ const Manager = () => {
     }
   };
 
+  const columns=[
+    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Department Name", accessor: "DeptName" },
+    {
+      Header: "Name",
+      accessor: (row) =>
+        `${row.FirstName || ""} ${row.MiddleName || ""} ${
+          row.LastName || ""
+        }`.trim(),
+      id: "FullName",
+    },
+    { Header: "Email", accessor: "Email" },
+
+  ]
+
   return (
     <div>
       <div
@@ -170,23 +187,13 @@ const Manager = () => {
         </div>
       ) : (
         <TableOne
-          columns={[
-            { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-            { Header: "Department Name", accessor: "DeptName" },
-            {
-              Header: "Name",
-              accessor: (row) =>
-                `${row.FirstName || ""} ${row.MiddleName || ""} ${
-                  row.LastName || ""
-                }`.trim(),
-              id: "FullName",
-            },
-            { Header: "Email", accessor: "Email" },
-            // { Header: "Actions", accessor: (row) => <button onClick={() => openModal(row)}>Edit</button> },
-          ]}
+          columns={columns}
           data={managers.slice().reverse()}
         />
       )}
+
+
+      
 
       <Modal
         isOpen={isModalOpen}
@@ -224,7 +231,7 @@ const Manager = () => {
                 Last Name:
                 <input
                   type="text"
-                  name="employee_first_name"
+                  name="employee_last_name"
                   value={formData.employee_last_name}
                   onChange={handleInputChange}
                 />
@@ -269,6 +276,9 @@ const Manager = () => {
                   onChange={handleInputChange}
                 />
               </label>
+              </div>
+
+         <div className="middle-class">
 
               <label>
                 Employee Pincode:
@@ -293,7 +303,7 @@ const Manager = () => {
               <label>
                 IsActive:
                 <input
-                  type="url"
+                  type="text"
                   name="employee_isactive"
                   value={formData.employee_isactive}
                   onChange={handleInputChange}
@@ -303,46 +313,49 @@ const Manager = () => {
               <label>
                 Department:
                 <input
-                  type="text"
+                  type="number"
                   name="employee_dept_id"
                   value={formData.employee_dept_id}
                   onChange={handleInputChange}
                 />
               </label>
 
-            </div>
+              
 
-            <div className="form-right">
+            
               <label>
                 country:
                 <input
-                  type="text"
+                  type="number"
                   name="employee_country"
                   value={formData.employee_country}
                   onChange={handleInputChange}
                 />
               </label>
+{/* 
+              <label>
+                State:
+                <input
+                  type="number"
+                  name="employee_state"
+                  value={formData.employee_state}
+                  onChange={handleInputChange}
+                />
+              </label> */}
 
               <label>
                 State:
                 <input
-                  type="text"
+                  type="number"
                   name="employee_state"
                   value={formData.employee_state}
                   onChange={handleInputChange}
                 />
               </label>
 
-              <label>
-                State:
-                <input
-                  type="text"
-                  name="employee_state"
-                  value={formData.employee_state}
-                  onChange={handleInputChange}
-                />
-              </label>
-
+              </div>
+              <div className="form-right">
+          
               <label>
                 City:
                 <input
@@ -387,15 +400,7 @@ const Manager = () => {
                 />
               </label>
 
-              <label>
-                Attach File:
-                <input
-                  type="file"
-                  name="employee_attachfile"
-                  value={formData.employee_attachfile}
-                  onChange={handleInputChange}
-                />
-              </label>
+      
 
               <label>
                 Employee Role:
@@ -416,7 +421,15 @@ const Manager = () => {
                   onChange={handleInputChange}
                 />
               </label>
-
+              <label>
+                Attach File:
+                <input
+                  type="file"
+                  name="employee_attachfile"
+                  value={formData.employee_attachfile}
+                  onChange={handleInputChange}
+                />
+              </label>
             </div>
           </div>
           <div className="all-button-form">

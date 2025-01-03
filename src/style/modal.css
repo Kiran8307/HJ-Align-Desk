@@ -15,7 +15,7 @@
   
   /* Modal Content */
   .ReactModal__Content {
-    width: 500px;
+    width: 750px;
     background: #ffffff;
     border-radius: 10px;
     padding: 20px;
@@ -66,7 +66,7 @@
   
   .ReactModal__Content input:focus,
   .ReactModal__Content select:focus {
-    border-color: #669999;
+    border-color: #7c99f7;
   }
   
   /* Buttons */
@@ -122,3 +122,6 @@
     align-items: center;
 
   }
+  input[type="file"] {
+    height: 20px;
+}
