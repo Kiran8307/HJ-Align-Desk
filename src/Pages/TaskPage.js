@@ -1,159 +1,174 @@
-import { useEffect, useState } from 'react';
-import React from 'react'
-import axios from 'axios';
+import { useEffect, useState } from "react";
+import React from "react";
+import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaUserTie } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
 
+
 const TaskPage = () => {
-    const [tasks,setTasks]=useState([]);
-    const [loading,setLoading]=useState(true);
-     const [isModalOpen, setIsModalOpen] = useState(false);
-      const [formData, setFormData] = useState({
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    project_task_project_id: "",
+    project_task_assignto: null,
+    project_task_assignby: null,
+    project_task_priority: "",
+    project_task_title: "",
+    project_task_Description: "",
+    project_task_duration: "",
+    project_task_isstart: "",
+    project_task_iscompleted: "",
+    project_task_isactive: true,
+    project_task_status: "",
+    project_task_attach_file: "",
+  });
 
-        project_task_project_id:"",
-        project_task_assignto:"",
-        project_task_assignby:"",
-        project_task_priority:"",
-        project_task_title:"",
-        project_task_Description:"",
-        project_task_duration:"",
-        project_task_isstart:"",
-        project_task_iscompleted:"",
-        project_task_isactiv:"",
-        project_task_status:"",
-        project_task_attach_file:""
-    });
-
-    const [editMode, setEditMode] = useState(false); // Edit mode flag
-    //featch Task data frome the API
-    const fetchTasks= async()=>{
-        setLoading(true);
-        try {
-            const response = await axios.get("https://aligndesk.dropyourbusiness.com/api/tasks");
-            const taskData=response.data.task.map((t)=>({
-            TaskId:t.project_task_id,
-            ProjectId:t.project_task_project_id,
-            TaskAssignTo:t.project_task_assignto,
-            TaskAssignBy:t.project_task_assignby,
-            Priority:t.project_task_priority,
-            TaskTitle:t.project_task_title,
-            TaskDescription:t.project_task_Description,
-            TaskDuration:t.project_task_duration,
-            TaskIsStart:t.project_task_isstart,
-            TaskIsCompleted:t.project_task_iscompleted,
-            TaskIsActive:t.project_task_isactive,
-            TaskStatus:t.project_task_status,
-            TaskFile:t.project_task_attach_file,
-            }));
-            console.log("task-->",taskData)
-            setTasks(taskData);
-        } catch (error) {
-            console.error("Error Ferching Employee Data: ",error);
-        }
-        setLoading(false);
+  const [editMode, setEditMode] = useState(false); // Edit mode flag
+  //featch Task data frome the API
+  const fetchTasks = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/tasks"
+      );
+      const taskData = response.data.task.map((t) => ({
+        TaskId: t.project_task_id,
+        ProjectId: t.project_task_project_id,
+        TaskAssignTo: t.project_task_assignto,
+        TaskAssignBy: t.project_task_assignby,
+        Priority: t.project_task_priority,
+        TaskTitle: t.project_task_title,
+        TaskDescription: t.project_task_Description,
+        TaskDuration: t.project_task_duration,
+        TaskIsStart: t.project_task_isstart,
+        TaskIsCompleted: t.project_task_iscompleted,
+        TaskIsActive: t.project_task_isactive,
+        TaskStatus: t.project_task_status,
+        TaskFile: t.project_task_attach_file,
+      }));
+      console.log("task-->", taskData);
+      setTasks(taskData);
+    } catch (error) {
+      console.error("Error Ferching Employee Data: ", error);
     }
+    setLoading(false);
+  };
 
-useEffect(()=>{
+  useEffect(() => {
     fetchTasks();
-},[]);
+  }, []);
 
-const handleInputChange = (e) => {
-  const { name, value } = e.target;
-  setFormData({ ...formData, [name]: value });
-};
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
 
-const openModal = (employee = null) => {
-  if (employee) {
-    setFormData(employee);
-    setEditMode(true);
-  } else {
-    setFormData({
-      project_task_project_id:"",
-      project_task_assignto:"",
-      project_task_assignby:"",
-      project_task_priority:"",
-      project_task_title:"",
-      project_task_Description:"",
-      project_task_duration:"",
-      project_task_isstart:"",
-      project_task_iscompleted:"",
-      project_task_isactiv:"",
-      project_task_status:"",
-      project_task_attach_file:""
-    });
-    setEditMode(false);
-  }
-  setIsModalOpen(true);
-};
-const closeModal = () => {
-  setIsModalOpen(false);
-};
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  try {
-    const url = editMode
-      ? `https://aligndesk.dropyourbusiness.com/api/emp/edit/${formData.Employee_id}`
-      : "https://aligndesk.dropyourbusiness.com/api/emp/add";
+  const openModal = (taskData = null) => {
+    if (taskData) {
+      setFormData(taskData);
+      setEditMode(true);
+    } else {
+      setFormData({
+        project_task_project_id: "",
+        project_task_assignto: "",
+        project_task_assignby: "",
+        project_task_priority: "",
+        project_task_title: "",
+        project_task_Description: "",
+        project_task_duration: "",
+        project_task_isstart: "",
+        project_task_iscompleted: "",
+        project_task_isactive: true,
+        project_task_status: "",
+        project_task_attach_file: "",
+      });
+      setEditMode(false);
+    }
+    setIsModalOpen(true);
+  };
+  const closeModal = () => {
+    setIsModalOpen(false);
+  };
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const url = editMode
+        ? `https://aligndesk.dropyourbusiness.com/api/task/edit/${formData.project_task_id}`
+        : "https://aligndesk.dropyourbusiness.com/api/task/add";
 
-    const method = editMode ? "put" : "post";
+      const method = editMode ? "put" : "post";
 
-    await axios({
-      method,
-      url,
-      data: formData,
-    });
+      await axios({
+        method,
+        url,
+        data: formData,
+      });
 
-    // fetchManagers(); // Refresh data
-    closeModal();
-  } catch (error) {
-    console.error("Error submitting data:", error);
-  }
-};
+      fetchTasks(); // Refresh data
+      closeModal();
+    } catch (error) {
+      console.error("Error submitting data:", error);
+    }
+  };
 
-//Table columns
-const columns=[
+  //Table columns
+  const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "TaskId", accessor: "TaskId"},
-    { Header: "ProjectId", accessor: "ProjectId"},
-    { Header: "TaskAssignTo", accessor: "TaskAssignTo"},
-    { Header: "TaskAssignBy", accessor: "TaskAssignBy"},
-    { Header: "Priority", accessor: "Priority"},
-    { Header: "TaskTitle", accessor: "TaskTitle"},
-    { Header: "TaskDescription", accessor: "TaskDescription"},
-    { Header: "TaskDuration", accessor: "TaskDuration"},
-    { Header: "TaskIsStart", accessor: "TaskIsStart"},
-    { Header: "TaskIsCompleted", accessor: "TaskIsCompleted"},
-    { Header: "TaskIsActive", accessor: "TaskIsActive"},
-    { Header: "TaskStatus", accessor: "TaskStatus"},
-    { Header: "TaskFile", accessor: "TaskFile"},
-];
+    { Header: "TaskId", accessor: "TaskId" },
+    { Header: "ProjectId", accessor: "ProjectId" },
+    { Header: "TaskAssignTo", accessor: "TaskAssignTo" },
+    { Header: "TaskAssignBy", accessor: "TaskAssignBy" },
+    { Header: "Priority", accessor: "Priority" },
+    { Header: "TaskTitle", accessor: "TaskTitle" },
+    { Header: "TaskDescription", accessor: "TaskDescription" },
+    { Header: "TaskDuration", accessor: "TaskDuration" },
+    { Header: "TaskIsStart", accessor: "TaskIsStart" },
+    { Header: "TaskIsCompleted", accessor: "TaskIsCompleted" },
+    {
+      Header: "TaskIsActive",
+      accessor: "TaskIsActive",
+      Cell: ({ value }) => (value ? "Active" : "Inactive"),
+    },
+    { Header: "TaskStatus", accessor: "TaskStatus" },
+    { Header: "TaskFile", accessor: "TaskFile" },
+  ];
   return (
     <div>
-        <div className="page-head" 
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              fontSize:"10px",
-              marginLeft: "15%",
-              marginRight:"2%"
-            }}>
-            <h1>
-              <FaUserTie /> Task
-            </h1>
-            <button style={{width: "150px",
+      <div
+        className="page-head"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          fontSize: "10px",
+          marginLeft: "15%",
+          marginRight: "2%",
+        }}
+      >
+        <h1>
+          <FaUserTie /> Task
+        </h1>
+        <button
+          style={{
+            width: "150px",
             padding: "10px",
             border: "none",
-            borderRadius: "5px", 
-            background:  "#669999",
+            borderRadius: "5px",
+            background: "#669999",
             fontSize: "16px",
             color: "#fff",
-            cursor: "pointer"}}>+Add SubTask</button>
-              </div>
-    {loading ? (
+            cursor: "pointer",
+          }}
+          onClick={() => openModal()}
+        >
+          +Add Task
+        </button>
+      </div>
+      {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
           <p>Loading...</p>
@@ -161,8 +176,169 @@ const columns=[
       ) : (
         <TableOne columns={columns} data={tasks.slice().reverse()} />
       )}
-    </div>
-  )
-}
+      <Modal
+        isOpen={isModalOpen}
+        onRequestClose={closeModal}
+        contentLabel="Task Form"
+        className="add-task-modal"
+        style={{
+          content: {
+            width: "550px",
+          },
+        }}
+      >
+        <h2>{editMode ? "Edit Task" : "Add Task"}</h2>
 
-export default TaskPage
+        <form onSubmit={handleSubmit}>
+          <div className="form-main">
+            <div className="form-left">
+              <label>
+                Title:
+                <input
+                  type="text"
+                  name="project_task_title"
+                  value={formData.project_task_title}
+                  onChange={handleInputChange}
+                />
+              </label>
+              <label>
+                Project Task Id:
+                <input
+                  type="text"
+                  name="project_task_project_id"
+                  value={formData.project_task_project_id}
+                  onChange={handleInputChange}
+                />
+              </label>
+              <label>
+                Assign To:
+                <select
+                  name="project_task_assignto"
+                  value={formData.project_task_assignto}
+                  onChange={handleInputChange}
+                >
+                  <option value="">Select Employee</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">3</option>
+
+                </select>
+              </label>
+              <label>
+                Assign By:
+                <select
+                  name="project_task_assignby"
+                  value={formData.project_task_assignby}
+                  onChange={handleInputChange}
+                >
+                  <option value="">Select Manager</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                </select>
+              </label>
+
+              <label>
+                Priority:
+                <select
+                  name="project_task_priority"
+                  value={formData.project_task_priority}
+                  onChange={handleInputChange}
+                >
+                  <option value="">Select Priority</option>
+                  <option value="Heigh">Heigh</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </label>
+
+              <label>
+                Description:
+                <input
+                  type="text"
+                  name="project_task_Description"
+                  value={formData.project_task_Description}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Task Duration:
+                <input
+                  type="text"
+                  name="project_task_duration"
+                  value={formData.project_task_duration}
+                  onChange={handleInputChange}
+                />
+              </label>
+            </div>
+
+            <div className="middle-class">
+              <label>
+                Start:
+                <input
+                  type="date"
+                  name="project_task_isstart"
+                  value={formData.project_task_isstart}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Completed:
+                <input
+                  type="date"
+                  name="project_task_iscompleted"
+                  value={formData.project_task_iscompleted}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              {/* <label>
+                IsActive:
+                <input
+                  type="text"
+                  name="project_task_isactive"
+                  value={formData.project_task_isactive}
+                  onChange={handleInputChange}
+                />
+              </label> */}
+
+              <label>
+                Status:
+                <input
+                  type="text"
+                  name="project_task_status"
+                  value={formData.project_task_status}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Attach File:
+                <input
+                  type="file"
+                  name="project_task_attach_file"
+                  value={formData.project_task_attach_file}
+                  onChange={handleInputChange}
+                />
+              </label>
+            </div>
+          </div>
+          <div className="all-button-form">
+            <button type="submit">
+              {editMode ? "Save Changes" : "Add Task"}
+            </button>
+            <button type="button" onClick={closeModal}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+};
+
+export default TaskPage;

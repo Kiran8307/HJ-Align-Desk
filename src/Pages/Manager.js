@@ -145,7 +145,7 @@ const Manager = () => {
       console.error("Error submitting data:", error);
     }
   };
-
+//Table columns
   const columns=[
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
     { Header: "Department Name", accessor: "DeptName" },
