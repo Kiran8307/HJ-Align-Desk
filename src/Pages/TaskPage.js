@@ -7,7 +7,6 @@ import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
 
-
 const TaskPage = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -193,7 +192,7 @@ const TaskPage = () => {
           <div className="form-main">
             <div className="form-left">
               <label>
-                Title:
+                Task Name:
                 <input
                   type="text"
                   name="project_task_title"
@@ -222,7 +221,6 @@ const TaskPage = () => {
                   <option value="2">2</option>
                   <option value="3">3</option>
                   <option value="4">3</option>
-
                 </select>
               </label>
               <label>
@@ -255,6 +253,23 @@ const TaskPage = () => {
               </label>
 
               <label>
+                Status:
+                <select
+                  name="project_task_status"
+                  value={formData.project_task_status}
+                  onChange={handleInputChange}
+                >
+                  <option value="">Select Status</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Hold">Hold</option>
+                  <option value="Progressing">Progressing</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="middle-class">
+              <label>
                 Description:
                 <input
                   type="text"
@@ -263,19 +278,15 @@ const TaskPage = () => {
                   onChange={handleInputChange}
                 />
               </label>
-
               <label>
                 Task Duration:
                 <input
-                  type="text"
+                  type="date"
                   name="project_task_duration"
                   value={formData.project_task_duration}
                   onChange={handleInputChange}
                 />
               </label>
-            </div>
-
-            <div className="middle-class">
               <label>
                 Start:
                 <input
@@ -305,16 +316,6 @@ const TaskPage = () => {
                   onChange={handleInputChange}
                 />
               </label> */}
-
-              <label>
-                Status:
-                <input
-                  type="text"
-                  name="project_task_status"
-                  value={formData.project_task_status}
-                  onChange={handleInputChange}
-                />
-              </label>
 
               <label>
                 Attach File:

@@ -19,12 +19,12 @@ const Project = () => {
     project_duration: "",
     project_isstart: "",
     project_iscompleted: "",
-    project_isactive: "",
+    project_isactive: true,
     project_status: "",
-    project_attach_file: "", 
+    project_attach_file: "",
   });
 
-    const [editMode, setEditMode] = useState(false); // Edit mode flag
+  const [editMode, setEditMode] = useState(false); // Edit mode flag
 
   // Fetch project data from the API
   const fetchProjects = async () => {
@@ -47,8 +47,6 @@ const Project = () => {
         ProjectStatus: pro.project_status,
         ProjectAttachFile: pro.project_attach_file,
       }));
-
-      
 
       setProjects(projectData);
     } catch (error) {
@@ -79,9 +77,9 @@ const Project = () => {
         project_duration: "",
         project_isstart: "",
         project_iscompleted: "",
-        project_isactive: "",
+        project_isactive: true,
         project_status: "",
-        project_attach_file: "", 
+        project_attach_file: "",
       });
       setEditMode(false);
     }
@@ -114,7 +112,6 @@ const Project = () => {
     }
   };
 
-
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
@@ -137,20 +134,24 @@ const Project = () => {
 
   return (
     <div className="project-page">
-        <div className="page-head" 
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            fontSize:"10px",
-            marginLeft: "15%",
-            marginRight:"2%"
-          }}>
-          <h1>
-            <FaUserTie /> Project
-          </h1>
-          <button className="add-button" onClick={() => openModal()}>+Add Project</button>
-        </div>
+      <div
+        className="page-head"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          fontSize: "10px",
+          marginLeft: "15%",
+          marginRight: "2%",
+        }}
+      >
+        <h1>
+          <FaUserTie /> Project
+        </h1>
+        <button className="add-button" onClick={() => openModal()}>
+          +Add Project
+        </button>
+      </div>
 
       {loading ? (
         <div className="loader-container">
@@ -161,132 +162,143 @@ const Project = () => {
         <TableOne columns={columns} data={projects.slice().reverse()} />
       )}
 
- <Modal
-          isOpen={isModalOpen}
-          onRequestClose={closeModal}
-          contentLabel="Project Form"
-          className="add-employee-modal"
-        >
-          <h2>{editMode ? "Edit Project" : "Add Project"}</h2>
+      <Modal
+        isOpen={isModalOpen}
+        onRequestClose={closeModal}
+        contentLabel="Project Form"
+        className="add-employee-modal"
+        style={{
+          content: {
+            width: "620px",
+          },
+        }}
+      >
+        <h2>{editMode ? "Edit Project" : "Add Project"}</h2>
 
-          <form onSubmit={handleSubmit}>
-            <div className="form-main">
-              <div className="form-left">
-              
-                <label>
-                  Project Company Name:
-                  <input
-                    type="text"
-                    name="project_company_id"
-                    value={formData.project_company_id}
-                    onChange={handleInputChange}
-                  />
-                </label>
+        <form onSubmit={handleSubmit}>
+          <div className="form-main">
+            <div className="form-left">
+              <label>
+                Project Company Name:
+                <input
+                  type="text"
+                  name="project_company_id"
+                  value={formData.project_company_id}
+                  onChange={handleInputChange}
+                />
+              </label>
 
-                <label>
-                  Project Name:
-                  <input
-                    type="text"
-                    name="project_name"
-                    value={formData.project_name}
-                    onChange={handleInputChange}
-                  />
-                </label>
+              <label>
+                Project Name:
+                <input
+                  type="text"
+                  name="project_name"
+                  value={formData.project_name}
+                  onChange={handleInputChange}
+                />
+              </label>
 
-                <label>
-                  Project Description:
-                  <input
-                    type="text"
-                    name="project_description"
-                    value={formData.project_description}
-                    onChange={handleInputChange}
-                  />
-                </label>
+              <label>
+                Project Description:
+                <input
+                  type="text"
+                  name="project_description"
+                  value={formData.project_description}
+                  onChange={handleInputChange}
+                />
+              </label>
 
-                <label>
-                  Project Priority:
-                  <input
-                    type="text"
-                    name="project_priority"
-                    value={formData.project_priority}
-                    onChange={handleInputChange}
-                  />
-                </label>
+              <label>
+                Project Priority:
+                <select
+                  name="project_priority"
+                  value={formData.project_priority}
+                  onChange={handleInputChange}
+                >
+                  <option value="">Select Priority</option>
+                  <option value="Heigh">Heigh</option>
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  
+                </select>
+              </label>
 
-                <label>
-                  Project Duration:
-                  <input
-                    type="date"
-                    name="project_duration"
-                    value={formData.project_duration}
-                    onChange={handleInputChange}
-                  />
-                </label>
+              <label>
+                Project Duration:
+                <input
+                  type="date"
+                  name="project_duration"
+                  value={formData.project_duration}
+                  onChange={handleInputChange}
+                />
+              </label>
+            </div>
+            <div className="form-right">
+              <label>
+                Project Start Date:
+                <input
+                  type="date"
+                  name="project_isstart"
+                  value={formData.project_isstart}
+                  onChange={handleInputChange}
+                />
+              </label>
 
-              </div>
-              <div className="form-right">
-                        
-                <label>
-                  Project Start Date:
-                  <input
-                    type="date"
-                    name="project_isstart"
-                    value={formData.project_isstart}
-                    onChange={handleInputChange}
-                  />
-                </label>
+              <label>
+                Project Completed Date:
+                <input
+                  type="date"
+                  name="project_iscompleted"
+                  value={formData.project_iscompleted}
+                  onChange={handleInputChange}
+                />
+              </label>
 
-                <label>
-                  Project Completed Date:
-                  <input
-                    type="date"
-                    name="project_iscompleted"
-                    value={formData.project_iscompleted}
-                    onChange={handleInputChange}
-                  />
-                </label>
-
-               <label>
+              {/* <label>
                 Project IsActive:
-                  <input
-                    type="type"
-                    name="project_isactive"
-                    value={formData.project_isactive}
-                    onChange={handleInputChange}
-                  />
-                </label>
+                <input
+                  type="type"
+                  name="project_isactive"
+                  value={formData.project_isactive}
+                  onChange={handleInputChange}
+                />
+              </label> */}
 
-                <label>
+              <label>
                 Project Status:
-                  <input
-                    type="type"
-                    name="project_status"
-                    value={formData.project_status}
-                    onChange={handleInputChange}
-                  />
-                </label>
-                <label>
-                  Attach File:
-                  <input
-                    type="file"
-                    name="project_attach_file"
-                    value={formData.project_attach_file}
-                    onChange={handleInputChange}
-                  />
-                </label>
-              </div>
+                <select
+                  name="project_status"
+                  value={formData.project_status}
+                  onChange={handleInputChange}
+                >
+                  <option value="">Select Status</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Hold">Hold</option>
+                  <option value="Progressing">Progressing</option>
+                </select>
+              </label>
+              <label>
+                Attach File:
+                <input
+                  type="file"
+                  name="project_attach_file"
+                  value={formData.project_attach_file}
+                  onChange={handleInputChange}
+                />
+              </label>
             </div>
-            <div className="all-button-form">
-              <button type="submit" className="add-button">
-                {editMode ? "Save Changes" : "Add Project"}
-              </button>
-              <button type="button" className="add-button" onClick={closeModal}>
-                Cancel
-              </button>
-            </div>
-          </form>
-        </Modal>
-
+          </div>
+          <div className="all-button-form">
+            <button type="submit" className="add-button">
+              {editMode ? "Save Changes" : "Add Project"}
+            </button>
+            <button type="button" className="add-button" onClick={closeModal}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

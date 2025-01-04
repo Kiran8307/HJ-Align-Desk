@@ -1,40 +1,38 @@
-import React from 'react'
+import React from "react";
 
-import { useState,useEffect } from 'react'
-import axios from 'axios'
+import { useState, useEffect } from "react";
+import axios from "axios";
 const Admindashboard = () => {
+  const [data, setData] = useState([]);
+  const [hospitals, setHospitals] = useState([]);
 
- const [data, setData] = useState([]);
-  const [hospitals,setHospitals] = useState([]);
-
-
-useEffect(() => {
+  useEffect(() => {
     const fetchData = async () => {
-        try {
-            const hospitalsData = await axios.get("https://hjhelthcare.kisskross.life/api/hospital");
-            // const doctorsData = await getRequest("doctor/get-all");
-          console.log("hospitals-->",hospitalsData.data)
-            // Map hospital names to doctors
-           
-                return {
-                    // hospital_name: hospital ? hospital.hospital_name : "Unknown",
-                    // address: `${doctor.doctor_address}, ${doctor.doctor_city}, ${doctor.doctor_state}`,       
-                }
-            setHospitals(hospitalsData.data);
-            // setDoctors(mappedDoctors);
-        } catch (error) {
-            console.error("Error fetching data:", error);
-        }
+      try {
+        const hospitalsData = await axios.get(
+          "https://hjhelthcare.kisskross.life/api/hospital"
+        );
+        // const doctorsData = await getRequest("doctor/get-all");
+        console.log("hospitals-->", hospitalsData.data);
+        // Map hospital names to doctors
+
+        return {
+          // hospital_name: hospital ? hospital.hospital_name : "Unknown",
+          // address: `${doctor.doctor_address}, ${doctor.doctor_city}, ${doctor.doctor_state}`,
+        };
+        setHospitals(hospitalsData.data);
+        // setDoctors(mappedDoctors);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
     };
 
     fetchData();
-}, []);
+  }, []);
 
-    
   return (
     <div>
-      
-        <h1 style={{ color: "green" }}>Dashboard</h1>
+      <h1 style={{ color: "green" }}>Dashboard</h1>
       <center>
         {hospitals.map((hospital, index) => {
           return (
@@ -47,13 +45,15 @@ useEffect(() => {
                 marginBlock: 10,
               }}
             >
-              <p style={{ fontSize: 20, color: 'white' }}>{hospital.hospital_name}</p>
+              <p style={{ fontSize: 20, color: "white" }}>
+                {hospital.hospital_name}
+              </p>
             </div>
           );
         })}
       </center>
     </div>
-  )
-}
+  );
+};
 
-export default Admindashboard
+export default Admindashboard;

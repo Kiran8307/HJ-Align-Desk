@@ -7,37 +7,35 @@ import "./../style/common.css";
 // import { ToastContainer, toast } from "react-toastify";
 // import "react-toastify/dist/ReactToastify.css";
 
-
 const Employees = () => {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
-    const [formData, setFormData] = useState({
-      employee_dept_id: "",
-      employee_country: "",
-      employee_state: "",
-      employee_city: "",
-      employee_first_name: "",
-      employee_middle_name: "",
-      employee_last_name: "",
-      employee_email: "",
-      employee_password: "",
-      employee_islastlogin: "",
-      employee_address: "",
-      employee_pincode: "",
-      employee_gender: "",
-      employee_contact: "",
-      employee_dateofjoin: "",
-      employee_dateofleave: "",
-      employee_isactive: false,
-      employee_profile: "",
-      employee_attachfile: "",
-      employee_role: "E",
-      employee_type: "emp",
-      
-    });
+  const [formData, setFormData] = useState({
+    employee_dept_id: "",
+    employee_country: "",
+    employee_state: "",
+    employee_city: "",
+    employee_first_name: "",
+    employee_middle_name: "",
+    employee_last_name: "",
+    employee_email: "",
+    employee_password: "",
+    employee_islastlogin: "",
+    employee_address: "",
+    employee_pincode: "",
+    employee_gender: "",
+    employee_contact: "",
+    employee_dateofjoin: "",
+    employee_dateofleave: "",
+    employee_isactive: false,
+    employee_profile: "",
+    employee_attachfile: "",
+    employee_role: "E",
+    employee_type: "emp",
+  });
 
-    const [editMode, setEditMode] = useState(false); // Edit mode flag
+  const [editMode, setEditMode] = useState(false); // Edit mode flag
   // Fetch employees data from the API
   const fetchEmployees = async () => {
     setLoading(true);
@@ -115,7 +113,7 @@ const Employees = () => {
         employee_attachfile: "",
         employee_role: "E",
         employee_type: "Developer role",
-        Employee_id:""
+        Employee_id: "",
       });
       setEditMode(false);
     }
@@ -148,14 +146,15 @@ const Employees = () => {
     }
   };
 
-
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
     {
       Header: "Name",
       accessor: (row) =>
-        `${row.FirstName || ""} ${row.MiddleName || ""} ${row.LastName || ""}`.trim(),
+        `${row.FirstName || ""} ${row.MiddleName || ""} ${
+          row.LastName || ""
+        }`.trim(),
       id: "FullName", // Provide a unique ID for the column
     },
     { Header: "Email", accessor: "Email" },
@@ -165,7 +164,11 @@ const Employees = () => {
     { Header: "Pincode", accessor: "Pincode" },
     { Header: "Date of Join", accessor: "DateofJoin" },
     { Header: "Date of Leave", accessor: "DateofLeave" },
-    { Header: "Is Active", accessor: "IsActive", Cell: ({ value }) => value ? "Active" : "Inactive" },
+    {
+      Header: "Is Active",
+      accessor: "IsActive",
+      Cell: ({ value }) => (value ? "Active" : "Inactive"),
+    },
     { Header: "Gender", accessor: "Gender" },
     { Header: "Country", accessor: "Country" },
     { Header: "State", accessor: "State" },
@@ -174,27 +177,29 @@ const Employees = () => {
     { Header: "File", accessor: "File" },
     { Header: "Role", accessor: "Role" },
     { Header: "Emp Type", accessor: "EmpType" },
-  ];  
+  ];
 
   return (
     <div>
       {/* <ToastContainer /> */}
-      <div className="page-head" 
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        fontSize:"10px",
-        marginLeft: "15%",
-        marginRight:"2%"
-      }}>
-      <h1>
-        <FaUserTie /> Employees
-      </h1>
-      <button className="add-button" onClick={() => openModal()}>
-            + Add Employee
-          </button>
-        </div>
+      <div
+        className="page-head"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          fontSize: "10px",
+          marginLeft: "15%",
+          marginRight: "2%",
+        }}
+      >
+        <h1>
+          <FaUserTie /> Employees
+        </h1>
+        <button className="add-button" onClick={() => openModal()}>
+          + Add Employee
+        </button>
+      </div>
 
       {loading ? (
         <div className="loader-container">
@@ -205,112 +210,118 @@ const Employees = () => {
         <TableOne columns={columns} data={employees.slice().reverse()} />
       )}
 
-    <Modal
-              isOpen={isModalOpen}
-              onRequestClose={closeModal}
-              contentLabel="Employee Form"
-              className="add-employee-modal"
-            >
-              <h2>{editMode ? "Edit Employee" : "Add Employee"}</h2>
-    
-              <form onSubmit={handleSubmit}>
-                <div className="form-main">
-                  <div className="form-left">
-                  
-                    <label>
-                      First Name:
-                      <input
-                        type="text"
-                        name="employee_first_name"
-                        value={formData.employee_first_name}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    <label>
-                      Middle Name:
-                      <input
-                        type="text"
-                        name="employee_middle_name"
-                        value={formData.employee_middle_name}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    <label>
-                      Last Name:
-                      <input
-                        type="text"
-                        name="employee_last_name"
-                        value={formData.employee_last_name}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    <label>
-                      Email:
-                      <input
-                        type="email"
-                        name="employee_email"
-                        value={formData.employee_email}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    <label>
-                      PassWord:
-                      <input
-                        type="password"
-                        name="employee_password"
-                        value={formData.employee_password}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    <label>
-                      Contact:
-                      <input
-                        type="number"
-                        name="employee_contact"
-                        value={formData.employee_contact}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    <label>
-                      Employee Address:
-                      <input
-                        type="text"
-                        name="employee_address"
-                        value={formData.employee_address}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-                  </div>
-    
-              <div className="middle-class">
-    
-                    <label>
-                      Employee Pincode:
-                      <input
-                        type="number"
-                        name="employee_pincode"
-                        value={formData.employee_pincode}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    <label>
-                      Employee Gender:
-                      <input
-                        type="text"
-                        name="employee_gender"
-                        value={formData.employee_gender}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    {/* <label>
+      <Modal
+        isOpen={isModalOpen}
+        onRequestClose={closeModal}
+        contentLabel="Employee Form"
+        className="add-employee-modal"
+        style={{
+          content: {
+            width: "820px",
+          },
+        }}
+      >
+        <h2>{editMode ? "Edit Employee" : "Add Employee"}</h2>
+
+        <form onSubmit={handleSubmit}>
+          <div className="form-main">
+            <div className="form-left">
+              <label>
+                First Name:
+                <input
+                  type="text"
+                  name="employee_first_name"
+                  value={formData.employee_first_name}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Middle Name:
+                <input
+                  type="text"
+                  name="employee_middle_name"
+                  value={formData.employee_middle_name}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Last Name:
+                <input
+                  type="text"
+                  name="employee_last_name"
+                  value={formData.employee_last_name}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Email:
+                <input
+                  type="email"
+                  name="employee_email"
+                  value={formData.employee_email}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                PassWord:
+                <input
+                  type="password"
+                  name="employee_password"
+                  value={formData.employee_password}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Contact:
+                <input
+                  type="number"
+                  name="employee_contact"
+                  value={formData.employee_contact}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Employee Address:
+                <input
+                  type="text"
+                  name="employee_address"
+                  value={formData.employee_address}
+                  onChange={handleInputChange}
+                />
+              </label>
+            </div>
+
+            <div className="middle-class">
+              <label>
+                Employee Pincode:
+                <input
+                  type="number"
+                  name="employee_pincode"
+                  value={formData.employee_pincode}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Employee Gender:
+                <select
+                  type="text"
+                  name="employee_gender"
+                  value={formData.employee_gender}
+                  onChange={handleInputChange}                >
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  </select>
+              </label>
+
+              {/* <label>
                       IsActive:
                       <input
                         type="text"
@@ -319,27 +330,27 @@ const Employees = () => {
                         onChange={handleInputChange}
                       />
                     </label> */}
-    
-                    <label>
-                      Department:
-                      <input
-                        type="number"
-                        name="employee_dept_id"
-                        value={formData.employee_dept_id}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-                  
-                    <label>
-                      country:
-                      <input
-                        type="number"
-                        name="employee_country"
-                        value={formData.employee_country}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-                {/* 
+
+              <label>
+                Department:
+                <input
+                  type="number"
+                  name="employee_dept_id"
+                  value={formData.employee_dept_id}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                country:
+                <input
+                  type="number"
+                  name="employee_country"
+                  value={formData.employee_country}
+                  onChange={handleInputChange}
+                />
+              </label>
+              {/* 
                     <label>
                       State:
                       <input
@@ -349,104 +360,101 @@ const Employees = () => {
                         onChange={handleInputChange}
                       />
                     </label> */}
-    
-                    <label>
-                      State:
-                      <input
-                        type="number"
-                        name="employee_state"
-                        value={formData.employee_state}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    <label>
-                      City:
-                      <input
-                        type="text"
-                        name="employee_city"
-                        value={formData.employee_city}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-                  </div>
-    
-                  <div className="form-right">
-                            
-                    <label>
-                      Date of Join:
-                      <input
-                        type="date"
-                        name="employee_dateofjoin"
-                        value={formData.employee_dateofjoin}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    <label>
-                      Date of leave:
-                      <input
-                        type="date"
-                        name="employee_dateofleave"
-                        value={formData.employee_dateofleave}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    <label>
-                      Profile:
-                      <input
-                        type="url"
-                        name="employee_profile"
-                        value={formData.employee_profile}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    <label>
-                      Employee Role:
-                      <input
-                        type="type"
-                        name="employee_role"
-                        value={formData.employee_role}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-    
-                    <label>
-                      Employee Type:
-                      <input
-                        type="type"
-                        name="employee_type"
-                        value={formData.employee_type}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-                    <label>
-                      Attach File:
-                      <input
-                        type="file"
-                        name="employee_attachfile"
-                        value={formData.employee_attachfile}
-                        onChange={handleInputChange}
-                      />
-                    </label>
-                  </div>
-                </div>
-                <div className="all-button-form">
-                  <button type="submit" className="add-button">
-                    {editMode ? "Save Changes" : "Add Employee"}
-                  </button>
-                  <button type="button" onClick={closeModal}>
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </Modal>
+
+              <label>
+                State:
+                <input
+                  type="number"
+                  name="employee_state"
+                  value={formData.employee_state}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                City:
+                <input
+                  type="text"
+                  name="employee_city"
+                  value={formData.employee_city}
+                  onChange={handleInputChange}
+                />
+              </label>
+            </div>
+
+            <div className="form-right">
+              <label>
+                Date of Join:
+                <input
+                  type="date"
+                  name="employee_dateofjoin"
+                  value={formData.employee_dateofjoin}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Date of leave:
+                <input
+                  type="date"
+                  name="employee_dateofleave"
+                  value={formData.employee_dateofleave}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Profile:
+                <input
+                  type="url"
+                  name="employee_profile"
+                  value={formData.employee_profile}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Employee Role:
+                <input
+                  type="type"
+                  name="employee_role"
+                  value={formData.employee_role}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Employee Type:
+                <input
+                  type="type"
+                  name="employee_type"
+                  value={formData.employee_type}
+                  onChange={handleInputChange}
+                />
+              </label>
+              <label>
+                Attach File:
+                <input
+                  type="file"
+                  name="employee_attachfile"
+                  value={formData.employee_attachfile}
+                  onChange={handleInputChange}
+                />
+              </label>
+            </div>
+          </div>
+          <div className="all-button-form">
+            <button type="submit" className="add-button">
+              {editMode ? "Save Changes" : "Add Employee"}
+            </button>
+            <button type="button" onClick={closeModal}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };
 
 export default Employees;
-
-
