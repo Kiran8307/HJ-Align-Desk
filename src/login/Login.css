@@ -37,8 +37,10 @@
   height: 100vh;
 }
 
-.logo {
-  font-size: 28px;
+.logo img{
+  font-size: 2px;
+  height: 50%;
+  width: 50%;
   font-weight: bold;
   color: #1e73be;
   /* margin-bottom: 20px; */
@@ -55,6 +57,7 @@
   width: 100%;
   max-width: 300px;
   margin-bottom: 10px;
+  margin-left: 25%;
 }
 
 .input-field input {
