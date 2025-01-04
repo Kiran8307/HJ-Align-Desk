@@ -92,21 +92,21 @@
   }
   
   .ReactModal__Content button[type="submit"] {
-    background-color: #669999;
+    background-color:#135ec0;
     color: #fff;
   }
   
   .ReactModal__Content button[type="submit"]:hover {
-    background-color: #557777;
+    background-color: #6aa5f3;
   }
   
   .ReactModal__Content button[type="button"] {
-    background-color: #ccc;
-    color: #333;
+    background-color: #c92424;
+    color: #ffffff;
   }
   
   .ReactModal__Content button[type="button"]:hover {
-    background-color: #bbb;
+    background-color: #dd5353;
   }
   
   /* Responsive Design */
