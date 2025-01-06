@@ -16,7 +16,7 @@ const Department = () => {
     department_isactive: true,
   });
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-  // Fetch employees data from the API
+  // Fetch Department data from the API
   const fetchDepartment = async () => {
     setLoading(true);
     try {
@@ -36,7 +36,6 @@ const Department = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchDepartment();
   }, []);

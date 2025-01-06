@@ -11,6 +11,11 @@ const Employees = () => {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [department, setDepartment] = useState([]);
+  const [country, setCountry] = useState([]);
+  const [state, setState] = useState([]);
+  const [city, setCity] = useState([]);
+
   const [formData, setFormData] = useState({
     employee_dept_id: "",
     employee_country: "",
@@ -36,6 +41,99 @@ const Employees = () => {
   });
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
+  // Fetch Department data from the API
+  const fetchDepartment = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/dept"                                                                                                                   
+      );
+      const deptData = response.data.department.map((dept) => ({
+        DepartmentId: dept.department_id,
+        DepartmentName: dept.department_name,
+        DepartmentIsActive: dept.department_isactive,
+      }));
+      console.log("department-->", deptData.DepartmentName);
+      setDepartment(deptData);
+    } catch (error) {
+      console.error("Error fetching department data:", error);
+      //   toast.error("Error fetching employee data.");
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchDepartment();
+  }, []);
+
+// Fetch Country data from the API
+const fetchCountry = async () => {
+  setLoading(true);
+  try {
+    const response = await axios.get(
+      "https://aligndesk.dropyourbusiness.com/api/countries"
+    );
+    const countryData = response.data.country.map((country) => ({
+      CountryId: country.id,
+      CountryName: country.name
+    }));
+    console.log("country-->",countryData.CountryName);
+    setCountry(countryData);
+  } catch (error) {
+    console.error("Error fetching country data:", error);
+    //   toast.error("Error fetching employee data.");
+  }
+  setLoading(false);
+};
+  useEffect(() => {
+    fetchCountry();
+  }, []);
+
+// Fetch State data from the API
+const fetchState = async () => {
+  setLoading(true);
+  try {
+    const response = await axios.get(
+      "https://aligndesk.dropyourbusiness.com/api/states/{id}"
+    );
+    const stateData = response.data.state.map((data) => ({
+      StateId: data.id,
+      StateName: data.name
+    }));
+    console.log("state-->",stateData.StateName);
+    setState(stateData);
+  } catch (error) {
+    console.error("Error fetching state data:", error);
+    //   toast.error("Error fetching employee data.");
+  }
+  setLoading(false);
+};
+
+
+
+  // Fetch State data from the API
+const fetchCity = async () => {
+  setLoading(true);
+  try {
+    const response = await axios.get(
+      "https://aligndesk.dropyourbusiness.com/api/cities/{id}"
+    );
+    const cityData = response.data.city.map((data) => ({
+      CityId: data.id,
+      CityName: data.name
+    }));
+    console.log("city-->",cityData.CityName);
+    setCity(cityData);
+  } catch (error) {
+    console.error("Error fetching state data:", error);
+    //   toast.error("Error fetching employee data.");
+  }
+  setLoading(false);
+};
+
+
+
   // Fetch manager data from the API
   const fetchEmployees = async () => {
     setLoading(true);

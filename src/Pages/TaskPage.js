@@ -11,6 +11,8 @@ const TaskPage = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [project, setProject] = useState([]);
+
   const [formData, setFormData] = useState({
     project_task_project_id: "",
     project_task_assignto: null,
@@ -27,6 +29,32 @@ const TaskPage = () => {
   });
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
+
+  // Fetch Project data from the API
+  const fetchProject = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/projects"
+      );
+      const projectData = response.data.project.map((project) => ({
+        ProjectId:project.project_id,
+        ProjectName: project.project_name,
+      }));
+      console.log("project-->", projectData.ProjectName);
+      setProject(projectData);
+    } catch (error) {
+      console.error("Error fetching project data:", error);
+      //   toast.error("Error fetching employee data.");
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchProject();
+  }, []);
+
+
   //featch Task data frome the API
   const fetchTasks = async () => {
     setLoading(true);

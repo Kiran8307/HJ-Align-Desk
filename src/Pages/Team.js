@@ -11,6 +11,9 @@ const Team = () => {
   const [team, setTeam] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [project, setProjects] = useState([]);
+  const [employee, setEmployees]  = useState([]);
+
   const [formData, setFormData] = useState({
     team_id: "",
     team_project_id: null,
@@ -19,6 +22,62 @@ const Team = () => {
     team_isactive: true,
   });
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
+
+   // Fetch project data from the API
+   const fetchProjects = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/projects"
+      );
+
+      const projectData = response.data.project.map((pro) => ({
+        id: pro.project_id,
+        ProjectName: pro.project_name,
+       
+      }));
+
+      setProjects(projectData);
+    } catch (error) {
+      console.error("Error fetching project or company data:", error);
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchProjects();
+  }, []);
+
+  // Fetch employees data from the API
+  const fetchEmployees = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/emp"
+      );
+      console.log(response);
+      const employeeData = response.data.employees
+        .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
+        .map((emp) => ({
+          Employee_id: emp.employee_id,
+          FirstName: emp.employee_first_name,
+          MiddleName: emp.employee_middle_name,
+          LastName: emp.employee_last_name,
+       
+        }));
+      console.log("Filtered employees:", employeeData);
+      setEmployees(employeeData);
+    } catch (error) {
+      console.error("Error fetching employee data:", error);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchEmployees();
+  }, []);
+
+
   //featch Team data frome the API
   const fetchTeams = async () => {
     setLoading(true);

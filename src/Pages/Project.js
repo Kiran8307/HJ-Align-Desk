@@ -11,6 +11,8 @@ const Project = () => {
   const [loading, setLoading] = useState(true);
   const [companyMap, setCompanyMap] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [company, setCompany] = useState([]);
+
   const [formData, setFormData] = useState({
     project_company_id: "",
     project_name: "",
@@ -25,6 +27,31 @@ const Project = () => {
   });
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
+
+  // Fetch Company data from the API
+  const fetchCompany = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/company"
+      );
+      const companyData = response.data.company.map((company) => ({
+        CompanyId:company.company_id,
+        CompanyName: company.company_name,
+      }));
+      console.log("company-->", companyData.CompanyName);
+      setCompany(companyData);
+    } catch (error) {
+      console.error("Error fetching company data:", error);
+      //   toast.error("Error fetching employee data.");
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchCompany();
+  }, []);
+  
 
   // Fetch project data from the API
   const fetchProjects = async () => {
