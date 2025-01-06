@@ -202,12 +202,15 @@ const TaskPage = () => {
               </label>
               <label>
                 Project Task Id:
-                <input
-                  type="text"
+                <select
+                  type="number"
                   name="project_task_project_id"
                   value={formData.project_task_project_id}
                   onChange={handleInputChange}
-                />
+                >
+                  <option value="">Select Project Name</option>
+                  <option value="1">1</option>
+                </select>
               </label>
               <label>
                 Assign To:

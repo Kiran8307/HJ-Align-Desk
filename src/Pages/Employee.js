@@ -314,11 +314,12 @@ const Employees = () => {
                   type="text"
                   name="employee_gender"
                   value={formData.employee_gender}
-                  onChange={handleInputChange}                >
+                  onChange={handleInputChange}
+                >
                   <option value="">Select Gender</option>
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
-                  </select>
+                </select>
               </label>
 
               {/* <label>
@@ -333,22 +334,28 @@ const Employees = () => {
 
               <label>
                 Department:
-                <input
+                <select
                   type="number"
                   name="employee_dept_id"
                   value={formData.employee_dept_id}
                   onChange={handleInputChange}
-                />
+                >
+                  <option value="">Select Department</option>
+                  <option value="4">4</option>
+                </select>
               </label>
 
               <label>
                 country:
-                <input
-                  type="number"
+                <select
+                  type="text"
                   name="employee_country"
                   value={formData.employee_country}
                   onChange={handleInputChange}
-                />
+                >
+                  <option value="">Select Country</option>
+                  <option value="1">1</option>
+                </select>
               </label>
               {/* 
                     <label>
@@ -363,22 +370,28 @@ const Employees = () => {
 
               <label>
                 State:
-                <input
-                  type="number"
+                <select
+                  type="text"
                   name="employee_state"
                   value={formData.employee_state}
                   onChange={handleInputChange}
-                />
+                >
+                  <option value="">Select State</option>
+                  <option value="1">1</option>
+                </select>
               </label>
 
               <label>
                 City:
-                <input
+                <select
                   type="text"
                   name="employee_city"
                   value={formData.employee_city}
                   onChange={handleInputChange}
-                />
+                >
+                  <option value="">Select City</option>
+                  <option value="1">1</option>
+                </select>
               </label>
             </div>
 

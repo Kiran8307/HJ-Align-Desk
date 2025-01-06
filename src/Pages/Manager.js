@@ -31,12 +31,12 @@ const Employees = () => {
     employee_isactive: false,
     employee_profile: "",
     employee_attachfile: "",
-    employee_role: "E",
-    employee_type: "emp",
+    employee_role: "M",
+    employee_type: "Developer role",
   });
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-  // Fetch employees data from the API
+  // Fetch manager data from the API
   const fetchEmployees = async () => {
     setLoading(true);
     try {
@@ -45,7 +45,7 @@ const Employees = () => {
       );
       console.log(response);
       const employeeData = response.data.employees
-        .filter((emp) => emp.employee_role === "M") // Filter only employees with role "E"
+        .filter((emp) => emp.employee_role === "M") // Filter only employees with role "Mz"
         .map((emp) => ({
           Employee_id: emp.employee_id,
           DeptName: emp.department?.department_name || "N/A", // Extract department name
@@ -111,7 +111,7 @@ const Employees = () => {
         employee_isactive: true,
         employee_profile: "",
         employee_attachfile: "",
-        employee_role: "E",
+        employee_role: "M",
         employee_type: "Developer role",
         Employee_id: "",
       });
@@ -213,15 +213,15 @@ const Employees = () => {
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
-        contentLabel="Employee Form"
-        className="add-employee-modal"
+        contentLabel="Manager Form"
+        className="add-manager-modal"
         style={{
           content: {
             width: "820px",
           },
         }}
       >
-        <h2>{editMode ? "Edit Employee" : "Add Employee"}</h2>
+        <h2>{editMode ? "Edit Manager" : "Add Manager"}</h2>
 
         <form onSubmit={handleSubmit}>
           <div className="form-main">
@@ -314,11 +314,12 @@ const Employees = () => {
                   type="text"
                   name="employee_gender"
                   value={formData.employee_gender}
-                  onChange={handleInputChange}                >
+                  onChange={handleInputChange}
+                >
                   <option value="">Select Gender</option>
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
-                  </select>
+                </select>
               </label>
 
               {/* <label>
@@ -333,22 +334,28 @@ const Employees = () => {
 
               <label>
                 Department:
-                <input
+                <select
                   type="number"
                   name="employee_dept_id"
                   value={formData.employee_dept_id}
                   onChange={handleInputChange}
-                />
+                >
+                  <option value="">Select Department</option>
+                  <option value="4">4</option>
+                </select>
               </label>
 
               <label>
                 country:
-                <input
-                  type="number"
+                <select
+                  type="text"
                   name="employee_country"
                   value={formData.employee_country}
                   onChange={handleInputChange}
-                />
+                >
+                  <option value="">Select Country</option>
+                  <option value="1">1</option>
+                </select>
               </label>
               {/* 
                     <label>
@@ -363,22 +370,28 @@ const Employees = () => {
 
               <label>
                 State:
-                <input
-                  type="number"
+                <select
+                  type="text"
                   name="employee_state"
                   value={formData.employee_state}
                   onChange={handleInputChange}
-                />
+                >
+                  <option value="">Select State</option>
+                  <option value="1">1</option>
+                </select>
               </label>
 
               <label>
                 City:
-                <input
+                <select
                   type="text"
                   name="employee_city"
                   value={formData.employee_city}
                   onChange={handleInputChange}
-                />
+                >
+                  <option value="">Select City</option>
+                  <option value="1">1</option>
+                </select>
               </label>
             </div>
 

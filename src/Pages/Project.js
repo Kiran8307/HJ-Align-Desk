@@ -219,7 +219,6 @@ const Project = () => {
                   <option value="Heigh">Heigh</option>
                   <option value="Low">Low</option>
                   <option value="Medium">Medium</option>
-                  
                 </select>
               </label>
 
