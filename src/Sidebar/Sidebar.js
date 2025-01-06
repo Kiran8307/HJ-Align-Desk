@@ -5,7 +5,10 @@ import { Link } from "react-router-dom";
 const Sidebar = () => {
   return (
     <div className="sidebar">
-      <h2 className="sidebar-title">Align Desk</h2>
+      <div className="image">
+        <img src="./images/175x65.png" alt="Align Desk"/>
+      </div>
+      {/* <h2 className="sidebar-title">Align Desk</h2> */}
       <ul className="sidebar-menu">
         <li>
           <Link to="/dashboard">Dashboard</Link>

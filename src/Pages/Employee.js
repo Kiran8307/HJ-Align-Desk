@@ -10,6 +10,9 @@ import "./../style/common.css";
 const Employees = () => {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [country,setCountry]=useState([]);
+  const [state,setState]=useState([]);
+  const [city,setCity]=useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     employee_dept_id: "",
@@ -35,7 +38,78 @@ const Employees = () => {
     employee_type: "emp",
   });
 
-  const [editMode, setEditMode] = useState(false); // Edit mode flag
+ // Fetch employees data from the API
+ const fetchCountry = async () => {
+  setLoading(true);
+  try {
+    const response = await axios.get(
+      "https://aligndesk.dropyourbusiness.com/api/countries"
+    );
+    const countryData = response.data.country.map((country) => ({
+      CountryId: country.id,
+      CountryName: country.name,
+    }));
+    console.log("country-->", countryData);
+    setCountry(countryData);
+  } catch (error) {
+    console.error("Error fetching Country data:", error);
+    //   toast.error("Error fetching employee data.");
+  }
+  setLoading(false);
+};
+
+useEffect(() => {
+  fetchCountry();
+}, []);
+
+// Fetch State data from the API
+const fetchState = async () => {
+  setLoading(true);
+  try {
+    const response = await axios.get(
+      "https://aligndesk.dropyourbusiness.com/api/states/"
+    );
+    const stateData = response.data.state.map((data) => ({
+      StateId: data.id,
+      StateName: data.name
+    }));
+    console.log("state-->",stateData.StateName);
+    setState(stateData);
+  } catch (error) {
+    console.error("Error fetching state data:", error);
+    //   toast.error("Error fetching employee data.");
+  }
+  setLoading(false);
+};
+// useEffect(() => {
+//   fetchState();
+// }, []);
+
+  // Fetch City data from the API
+const fetchCity = async () => {
+  setLoading(true);
+  try {
+    const response = await axios.get(
+      "https://aligndesk.dropyourbusiness.com/api/cities/"
+    );
+    const cityData = response.data.city.map((data) => ({
+      CityId: data.id,
+      CityName: data.name
+    }));
+    console.log("city-->",cityData.CityName);
+    setCity(cityData);
+  } catch (error) {
+    console.error("Error fetching state data:", error);
+    //   toast.error("Error fetching employee data.");
+  }
+  setLoading(false);
+};
+  // useEffect(() => {
+  //   fetchCity();
+  // }, []);
+
+
+  const [editMode, setEditMode] = useState(false); //Edit mode flag
   // Fetch employees data from the API
   const fetchEmployees = async () => {
     setLoading(true);
