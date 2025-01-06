@@ -55,7 +55,7 @@ const Login = () => {
           <div className="loader"></div>
         ) : (
           <div className="right-section-login">
-            <><div className="logo"><img src="./images/aligndesk.png" alt="Login Illustration" /></div><h2>Log in</h2><div className="input-field">
+            <><div className="logo"><img src="./images/aligndesk.png" alt="Align Desk" /></div><h2>Log in</h2><div className="input-field">
                 <input
                   type="text"
                   placeholder="Email"

@@ -9,6 +9,7 @@ import "./../style/common.css";
 
 const Employees = () => {
   const [employees, setEmployees] = useState([]);
+  const [country, setCountry] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -221,7 +222,7 @@ const Employees = () => {
           },
         }}
       >
-        <h2>{editMode ? "Edit Employee" : "Add Employee"}</h2>
+        <h2>{editMode ? "Edit Employee" : "Add Manager"}</h2>
 
         <form onSubmit={handleSubmit}>
           <div className="form-main">
@@ -287,7 +288,7 @@ const Employees = () => {
               </label>
 
               <label>
-                Employee Address:
+                Manager Address:
                 <input
                   type="text"
                   name="employee_address"
@@ -299,7 +300,7 @@ const Employees = () => {
 
             <div className="middle-class">
               <label>
-                Employee Pincode:
+                Manager Pincode:
                 <input
                   type="number"
                   name="employee_pincode"
@@ -309,7 +310,7 @@ const Employees = () => {
               </label>
 
               <label>
-                Employee Gender:
+                Manager Gender:
                 <select
                   type="text"
                   name="employee_gender"

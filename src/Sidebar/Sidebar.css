@@ -11,7 +11,11 @@
     position: fixed;
    
   }
-  
+  .image img{
+    height: 50px;
+    margin-top: 0px;
+    margin-bottom: 10px;
+  }
   .sidebar-title {
     font-size: 24px;
     margin-bottom: 20px;

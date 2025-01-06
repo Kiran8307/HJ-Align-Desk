@@ -115,19 +115,9 @@ const Department = () => {
           <FaUserTie /> Department
         </h1>
         <button
-          style={{
-            width: "150px",
-            padding: "10px",
-            border: "none",
-            borderRadius: "5px",
-            background: "#669999",
-            fontSize: "16px",
-            color: "#fff",
-            cursor: "pointer",
-          }}
+          className="add-button"
           onClick={() => openModal()}
-        >
-          +Add Department
+        >+ Add Department
         </button>
       </div>
 
@@ -140,15 +130,15 @@ const Department = () => {
         <TableOne columns={columns} data={department.slice().reverse()} />
       )}
       <Modal
-        isOpen={isModalOpen}
-        onRequestClose={closeModal}
-        contentLabel="Department Form"
-        className="add-department-modal"
-        style={{
-          content: {
-            width: "400px",
-          },
-        }}
+      isOpen={isModalOpen}
+      onRequestClose={closeModal}
+      contentLabel="Department Form"
+      className="add-department-modal"
+      style={{
+        content: {
+          width: "400px",
+        },
+      }}
       >
         <h2>{editMode ? "Edit Department" : "Add  Department"}</h2>
 
@@ -162,7 +152,7 @@ const Department = () => {
                   name="department_name"
                   value={formData.department_name}
                   onChange={handleInputChange}
-                />
+                  />
               </label>
             </div>
           </div>

@@ -151,20 +151,10 @@ const TaskPage = () => {
         <h1>
           <FaUserTie /> Task
         </h1>
-        <button
-          style={{
-            width: "150px",
-            padding: "10px",
-            border: "none",
-            borderRadius: "5px",
-            background: "#669999",
-            fontSize: "16px",
-            color: "#fff",
-            cursor: "pointer",
-          }}
+        <button className="add-button"
           onClick={() => openModal()}
         >
-          +Add Task
+          + Add Task
         </button>
       </div>
       {loading ? (
