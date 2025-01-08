@@ -12,7 +12,8 @@ const TaskPage = () => {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [project, setProject] = useState([]);
-
+  const [employee, setEmployees] = useState([]);
+  
   const [formData, setFormData] = useState({
     project_task_project_id: "",
     project_task_assignto: null,
@@ -29,6 +30,35 @@ const TaskPage = () => {
   });
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
+   // Fetch employees data from the API
+   const fetchEmployees = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/emp"
+      );
+      console.log(response);
+      const employeeData = response.data.employees
+        .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
+        .map((emp) => ({
+          Employee_id: emp.employee_id,
+          FirstName: emp.employee_first_name,
+          MiddleName: emp.employee_middle_name,
+          LastName: emp.employee_last_name,
+       
+        }));
+      console.log("Filtered employees:", employeeData);
+      setEmployees(employeeData);
+    } catch (error) {
+      console.error("Error fetching employee data:", error);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchEmployees();
+  }, []);
 
 
   // Fetch Project data from the API

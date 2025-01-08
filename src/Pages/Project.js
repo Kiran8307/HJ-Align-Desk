@@ -207,12 +207,15 @@ const Project = () => {
             <div className="form-left">
               <label>
                 Project Company Name:
-                <input
+                <select
                   type="text"
                   name="project_company_id"
                   value={formData.project_company_id}
-                  onChange={handleInputChange}
-                />
+                  onChange={handleInputChange}  >
+                <option value="">Select Company Name</option>
+                <option value="1">1</option>
+                <option value="7">7</option>
+                </select>
               </label>
 
               <label>

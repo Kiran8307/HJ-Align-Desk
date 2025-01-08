@@ -13,7 +13,9 @@ const Employees = () => {
   const [country,setCountry]=useState([]);
   const [state,setState]=useState([]);
   const [city,setCity]=useState([]);
+  const [department, setDepartment] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
   const [formData, setFormData] = useState({
     employee_dept_id: "",
     employee_country: "",
@@ -38,38 +40,59 @@ const Employees = () => {
     employee_type: "emp",
   });
 
- // Fetch employees data from the API
+  // Fetch Department data from the API
+  const fetchDepartment = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/dept"
+      );
+      const deptData = response.data.department.map((dept) => ({
+        DepartmentId: dept.department_id,
+        DepartmentName: dept.department_name,
+        DepartmentIsActive: dept.department_isactive,
+      }));
+      console.log("department-->", deptData.DepartmentName);
+      setDepartment(deptData);
+    } catch (error) {
+      console.error("Error fetching department data:", error);
+      //   toast.error("Error fetching employee data.");
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchDepartment();
+  }, []);
+
+
+ // Fetch country data from the API
  const fetchCountry = async () => {
   setLoading(true);
   try {
     const response = await axios.get(
       "https://aligndesk.dropyourbusiness.com/api/countries"
     );
-    const countryData = response.data.country.map((country) => ({
+    const countryData = response.data.data.map((country) => ({
       CountryId: country.id,
       CountryName: country.name,
     }));
-    console.log("country-->", countryData);
+    console.log("countryData-->",country)
     setCountry(countryData);
   } catch (error) {
-    console.error("Error fetching Country data:", error);
-    //   toast.error("Error fetching employee data.");
+    console.error("Error fetching country data:", error);
   }
   setLoading(false);
 };
 
-useEffect(() => {
-  fetchCountry();
-}, []);
 
 // Fetch State data from the API
-const fetchState = async () => {
+const fetchState = async (countryId) => {
   setLoading(true);
   try {
     const response = await axios.get(
-      "https://aligndesk.dropyourbusiness.com/api/states/"
+      `https://aligndesk.dropyourbusiness.com/api/states/${countryId}`
     );
-    const stateData = response.data.state.map((data) => ({
+    const stateData = response.data.data.map((data) => ({
       StateId: data.id,
       StateName: data.name
     }));
@@ -81,18 +104,15 @@ const fetchState = async () => {
   }
   setLoading(false);
 };
-// useEffect(() => {
-//   fetchState();
-// }, []);
 
   // Fetch City data from the API
-const fetchCity = async () => {
+const fetchCity = async (stateId) => {
   setLoading(true);
   try {
     const response = await axios.get(
-      "https://aligndesk.dropyourbusiness.com/api/cities/"
+      `https://aligndesk.dropyourbusiness.com/api/cities/${stateId}`
     );
-    const cityData = response.data.city.map((data) => ({
+    const cityData = response.data.data.map((data) => ({
       CityId: data.id,
       CityName: data.name
     }));
@@ -104,12 +124,27 @@ const fetchCity = async () => {
   }
   setLoading(false);
 };
-  // useEffect(() => {
-  //   fetchCity();
-  // }, []);
 
+
+ useEffect(() => {
+    if (formData.employee_country) {
+      fetchState(formData.employee_country); // Fetch states when a country is selected
+    }
+  }, [formData.employee_country]);
+
+  useEffect(() => {
+    if (formData.employee_state) {
+      fetchCity(formData.employee_state); // Fetch cities when a state is selected
+    }
+  }, [formData.employee_state]);
+
+ useEffect(() => {
+    fetchDepartment();
+    fetchCountry();
+  }, []);
 
   const [editMode, setEditMode] = useState(false); //Edit mode flag
+
   // Fetch employees data from the API
   const fetchEmployees = async () => {
     setLoading(true);
@@ -150,7 +185,6 @@ const fetchCity = async () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchEmployees();
   }, []);
@@ -219,18 +253,29 @@ const fetchCity = async () => {
       console.error("Error submitting data:", error);
     }
   };
+  const capitalize = (name) => {
+    if (!name) return "";
+    return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+  };
 
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    // {
+    //   Header: "Name",
+    //   accessor: (row) =>
+    //     `${row.FirstName || ""} ${row.MiddleName || ""} ${
+    //       row.LastName || ""
+    //     }`.trim(),
+    //   id: "FullName", // Provide a unique ID for the column
+    // },
     {
       Header: "Name",
       accessor: (row) =>
-        `${row.FirstName || ""} ${row.MiddleName || ""} ${
-          row.LastName || ""
-        }`.trim(),
+        `${capitalize(row.FirstName || "")} ${capitalize(row.MiddleName || "")} ${capitalize(row.LastName || "")}`.trim(),
       id: "FullName", // Provide a unique ID for the column
     },
+,    
     { Header: "Email", accessor: "Email" },
     { Header: "Department Name", accessor: "DeptName" }, // Display department name
     { Header: "Contact", accessor: "Contact" },
@@ -396,15 +441,7 @@ const fetchCity = async () => {
                 </select>
               </label>
 
-              {/* <label>
-                      IsActive:
-                      <input
-                        type="text"
-                        name="employee_isactive"
-                        value={formData.employee_isactive}
-                        onChange={handleInputChange}
-                      />
-                    </label> */}
+         
 
               <label>
                 Department:
@@ -415,7 +452,11 @@ const fetchCity = async () => {
                   onChange={handleInputChange}
                 >
                   <option value="">Select Department</option>
-                  <option value="4">4</option>
+                  {department.map((dept) => (
+                    <option key={dept.DepartmentId} value={dept.DepartmentId}>
+                      {dept.DepartmentName}
+                    </option>
+                  ))}
                 </select>
               </label>
 
@@ -428,19 +469,14 @@ const fetchCity = async () => {
                   onChange={handleInputChange}
                 >
                   <option value="">Select Country</option>
-                  <option value="1">1</option>
+                  {country.map((countryData) => (
+                    <option key={countryData.CountryId} value={countryData.CountryId}>
+                      {countryData.CountryName}
+                    </option>
+                  ))}
                 </select>
               </label>
-              {/* 
-                    <label>
-                      State:
-                      <input
-                        type="number"
-                        name="employee_state"
-                        value={formData.employee_state}
-                        onChange={handleInputChange}
-                      />
-                    </label> */}
+            
 
               <label>
                 State:
@@ -451,7 +487,11 @@ const fetchCity = async () => {
                   onChange={handleInputChange}
                 >
                   <option value="">Select State</option>
-                  <option value="1">1</option>
+                  {state.map((stateData) => (
+                    <option key={stateData.StateId} value={stateData.StateId}>
+                      {stateData.StateName}
+                    </option>
+                  ))}
                 </select>
               </label>
 
@@ -464,7 +504,11 @@ const fetchCity = async () => {
                   onChange={handleInputChange}
                 >
                   <option value="">Select City</option>
-                  <option value="1">1</option>
+                  {city.map((cityData) => (
+                    <option key={cityData.CityId} value={cityData.CityId}>
+                      {cityData.CityName}
+                    </option>
+                  ))}
                 </select>
               </label>
             </div>
@@ -498,17 +542,7 @@ const fetchCity = async () => {
                   value={formData.employee_profile}
                   onChange={handleInputChange}
                 />
-              </label>
-
-              <label>
-                Employee Role:
-                <input
-                  type="type"
-                  name="employee_role"
-                  value={formData.employee_role}
-                  onChange={handleInputChange}
-                />
-              </label>
+              </label>            
 
               <label>
                 Employee Type:
@@ -519,6 +553,7 @@ const fetchCity = async () => {
                   onChange={handleInputChange}
                 />
               </label>
+
               <label>
                 Attach File:
                 <input

@@ -47,7 +47,7 @@ const Login = () => {
       <div className="image-section">
         {/* <img src="./images/login.png" alt="Login Illustration" /> */}
         <h1> Welcome to Align Desk!!</h1>
-        <h3></h3>
+        {/* <h3></h3> */}
       </div>
         <div className="form-section">
       <div className="loader-container">
