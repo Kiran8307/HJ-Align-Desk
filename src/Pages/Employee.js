@@ -52,6 +52,7 @@ const Employees = () => {
         DepartmentName: dept.department_name,
         DepartmentIsActive: dept.department_isactive,
       }));
+      
       console.log("department-->", deptData.DepartmentName);
       setDepartment(deptData);
     } catch (error) {
@@ -439,9 +440,7 @@ const fetchCity = async (stateId) => {
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                 </select>
-              </label>
-
-         
+              </label>         
 
               <label>
                 Department:

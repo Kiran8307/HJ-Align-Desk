@@ -15,9 +15,9 @@ const Team = () => {
   const [employee, setEmployees]  = useState([]);
 
   const [formData, setFormData] = useState({
-    team_id: "",
-    team_project_id: null,
-    team_employee_id: null,
+    // team_id: "",
+    team_project_id: "",
+    team_employee_id: "",
     team_name: "",
     team_isactive: true,
   });
@@ -57,8 +57,8 @@ const Team = () => {
       );
       console.log(response);
       const employeeData = response.data.employees
-        .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
-        .map((emp) => ({
+      .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
+      .map((emp) => ({
           Employee_id: emp.employee_id,
           FirstName: emp.employee_first_name,
           MiddleName: emp.employee_middle_name,
@@ -112,12 +112,12 @@ const Team = () => {
   const openModal = (teamData = null) => {
     if (teamData) {
       setFormData(teamData);
-      setEditMode(true);
+      // setEditMode(true);
     } else {
       setFormData({
         team_id: "",
-        team_project_id: null,
-        team_employee_id: null,
+        team_project_id: "",
+        team_employee_id: "",
         team_name: "",
         team_isactive: true,
       });
@@ -154,14 +154,14 @@ const Team = () => {
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "Team Id", accessor: "TeamId" },
+    // { Header: "Team Id", accessor: "TeamId" },
     {
-      Header: "Team Project ID",
+      Header: "Project Name",
       accessor: "TeamProjectID",
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A"),
     },
     {
-      Header: "Team Emp Name",
+      Header: "Employee Name",
       accessor: "TemEmpId",
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A"),
     },
@@ -229,30 +229,33 @@ const Team = () => {
                 />
               </label>
               <label>
-                Team Project Id:
-                <select
+                Project Name:
+                <select                
                   name="team_project_id"
                   value={formData.team_project_id}
                   onChange={handleInputChange}
                 >
                   <option value="">Select Project</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="4">4</option>
+                  {project.map((project) => (
+                    <option key={project.project_id} value={project.project_id}>
+                      {project.ProjectName}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label>
-                Team Employee Id:
-                <select
-                  type="text"
+                Employee Name:
+                <select           
                   name="team_employee_id"
                   value={formData.team_employee_id}
                   onChange={handleInputChange}
                 >
                   <option value="">Select Employee</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="4">4</option>
+                  {employee.map((employeeData) => (
+                    <option key={employeeData.employee_id} value={employeeData.employee_id}>
+                      {employeeData.FirstName}
+                    </option>
+                  ))}
                 </select>
               </label>
               {/* <label>
