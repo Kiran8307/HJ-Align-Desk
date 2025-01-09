@@ -317,7 +317,7 @@ const fetchCity = async (stateId) => {
           <FaUserTie /> Employees
         </h1>
         <button className="add-button" onClick={() => openModal()}>
-          + Add Employee
+          + Add
         </button>
       </div>
 
@@ -387,7 +387,7 @@ const fetchCity = async (stateId) => {
               </label>
 
               <label>
-                PassWord:
+                Password:
                 <input
                   type="password"
                   name="employee_password"
@@ -407,19 +407,17 @@ const fetchCity = async (stateId) => {
               </label>
 
               <label>
-                Employee Address:
-                <input
-                  type="text"
-                  name="employee_address"
+                Residential Address:
+                <textarea style={{height:"80px"}} name="employee_address"
                   value={formData.employee_address}
-                  onChange={handleInputChange}
-                />
+                  onChange={handleInputChange}>
+                </textarea>
               </label>
             </div>
 
             <div className="middle-class">
               <label>
-                Employee Pincode:
+                Pincode:
                 <input
                   type="number"
                   name="employee_pincode"
@@ -429,7 +427,7 @@ const fetchCity = async (stateId) => {
               </label>
 
               <label>
-                Employee Gender:
+                Gender:
                 <select
                   type="text"
                   name="employee_gender"
@@ -460,7 +458,7 @@ const fetchCity = async (stateId) => {
               </label>
 
               <label>
-                country:
+                Country:
                 <select
                   type="text"
                   name="employee_country"
@@ -544,7 +542,7 @@ const fetchCity = async (stateId) => {
               </label>            
 
               <label>
-                Employee Type:
+                Designation:
                 <input
                   type="type"
                   name="employee_type"
@@ -566,7 +564,7 @@ const fetchCity = async (stateId) => {
           </div>
           <div className="all-button-form">
             <button type="submit" className="add-button">
-              {editMode ? "Save Changes" : "Add Employee"}
+              {editMode ? "Save Changes" : "Add"}
             </button>
             <button type="button" onClick={closeModal}>
               Cancel

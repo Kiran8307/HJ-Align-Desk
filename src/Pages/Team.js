@@ -191,7 +191,7 @@ const Team = () => {
         </h1>
         <button className="add-button"
           onClick={() => openModal()}
-        >+ Add Team
+        >+ Add
         </button>
       </div>
       {loading ? (
@@ -272,7 +272,7 @@ const Team = () => {
 
           <div className="all-button-form">
             <button type="submit">
-              {editMode ? "Save Changes" : "Add Team"}
+              {editMode ? "Save Changes" : "Add"}
             </button>
             <button type="button" onClick={closeModal}>
               Cancel

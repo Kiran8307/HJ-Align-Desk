@@ -175,7 +175,7 @@ const Project = () => {
           <FaUserTie /> Project
         </h1>
         <button className="add-button" onClick={() => openModal()}>
-          +Add Project
+          + Add
         </button>
       </div>
 
@@ -185,7 +185,7 @@ const Project = () => {
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={projects.slice().reverse()} />
+        <TableOne columns={columns} data={projects.slice().reverse()}/>
       )}
 
       <Modal
@@ -322,7 +322,7 @@ const Project = () => {
           </div>
           <div className="all-button-form">
             <button type="submit" className="add-button">
-              {editMode ? "Save Changes" : "Add Project"}
+              {editMode ? "Save Changes" : "Add"} 
             </button>
             <button type="button" className="add-button" onClick={closeModal}>
               Cancel

@@ -116,7 +116,7 @@ const Department = () => {
         <button
           className="add-button"
           onClick={() => openModal()}
-        >+ Add Department
+        >+ Add
         </button>
       </div>
 
@@ -158,7 +158,7 @@ const Department = () => {
 
           <div className="all-button-form">
             <button type="submit">
-              {editMode ? "Save Changes" : "Add Department"}
+              {editMode ? "Save Changes" : "Add"}
             </button>
             <button type="button" onClick={closeModal}>
               Cancel

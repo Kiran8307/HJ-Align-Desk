@@ -13,7 +13,6 @@ const TaskPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [project, setProject] = useState([]);
   const [employee, setEmployees] = useState([]);
-  
   const [formData, setFormData] = useState({
     project_task_project_id: "",
     project_task_assignto: null,
@@ -131,8 +130,8 @@ const TaskPage = () => {
     } else {
       setFormData({
         project_task_project_id: "",
-        project_task_assignto: "",
-        project_task_assignby: "",
+        project_task_assignto: null,
+        project_task_assignby: null,
         project_task_priority: "",
         project_task_title: "",
         project_task_Description: "",
@@ -212,7 +211,7 @@ const TaskPage = () => {
         <button className="add-button"
           onClick={() => openModal()}
         >
-          + Add Task
+          + Add
         </button>
       </div>
       {loading ? (
@@ -240,7 +239,7 @@ const TaskPage = () => {
           <div className="form-main">
             <div className="form-left">
               <label>
-                Task Name:
+                Task Title:
                 <input
                   type="text"
                   name="project_task_title"
@@ -273,7 +272,7 @@ const TaskPage = () => {
                 >
                   <option value="">Select Employee</option>
                   {employee.map((employees) => (
-                    <option key={employees.employee_id} value={employees.employee_id}>
+                    <option key={employees.Employee_id} value={employees.Employee_id}>
                       {employees.FirstName}
                     </option>
                   ))}
@@ -288,7 +287,7 @@ const TaskPage = () => {
                 >
                   <option value="">Select Manager</option>
                   {employee.map((employees) => (
-                    <option key={employees.employee_id} value={employees.employee_id}>
+                    <option key={employees.Employee_id} value={employees.Employee_id}>
                       {employees.FirstName}
                     </option>
                   ))}
@@ -327,13 +326,11 @@ const TaskPage = () => {
 
             <div className="middle-class">
               <label>
-                Description:
-                <input
-                  type="text"
-                  name="project_task_Description"
+              Description:
+                  <textarea style={{height:"80px"}}  name="project_task_Description"
                   value={formData.project_task_Description}
-                  onChange={handleInputChange}
-                />
+                  onChange={handleInputChange}>
+                  </textarea>                
               </label>
               <label>
                 Task Duration:
@@ -387,7 +384,7 @@ const TaskPage = () => {
           </div>
           <div className="all-button-form">
             <button type="submit">
-              {editMode ? "Save Changes" : "Add Task"}
+              {editMode ? "Save Changes" : "Add"}
             </button>
             <button type="button" onClick={closeModal}>
               Cancel
