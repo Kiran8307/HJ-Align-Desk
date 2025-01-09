@@ -40,7 +40,7 @@ const Project = () => {
         CompanyId:company.company_id,
         CompanyName: company.company_name,
       }));
-      console.log("company-->", companyData.CompanyName);
+      console.log("company-->", companyData);
       setCompany(companyData);
     } catch (error) {
       console.error("Error fetching company data:", error);
@@ -142,7 +142,7 @@ const Project = () => {
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
     // { Header: "Project Id", accessor: "id" },
-    { Header: "Company Name", accessor: "company_id" },
+    { Header: "Company Name", accessor: "CompanyName" },
     { Header: "Project Name", accessor: "ProjectName" },
     { Header: "Project Description", accessor: "ProjectDescription" },
     { Header: "Project Priority", accessor: "ProjectPriority" },

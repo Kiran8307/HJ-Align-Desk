@@ -13,7 +13,11 @@ const TaskPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [project, setProject] = useState([]);
   const [employee, setEmployees] = useState([]);
-  
+
+  const userData = JSON.parse(localStorage.getItem("user"));  //get id from local storage
+  const userId = userData.id;
+  console.log("userId-->",userId)
+
   const [formData, setFormData] = useState({
     project_task_project_id: "",
     project_task_assignto: null,
@@ -25,11 +29,14 @@ const TaskPage = () => {
     project_task_isstart: "",
     project_task_iscompleted: "",
     project_task_isactive: true,
-    project_task_status: "",
+    project_task_status: "Pending",
     project_task_attach_file: "",
   });
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
+  // const userId = localStorage.getItem("id");
+
 
    // Fetch employees data from the API
    const fetchEmployees = async () => {
@@ -86,34 +93,65 @@ const TaskPage = () => {
 
 
   //featch Task data frome the API
-  const fetchTasks = async () => {
-    setLoading(true);
-    try {
-      const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/tasks"
-      );
-      const taskData = response.data.task.map((t) => ({
-        TaskId: t.project_task_id,
-        ProjectId: t.project_task_project_id,
-        TaskAssignTo: t.project_task_assignto,
-        TaskAssignBy: t.project_task_assignby,
-        Priority: t.project_task_priority,
-        TaskTitle: t.project_task_title,
-        TaskDescription: t.project_task_Description,
-        TaskDuration: t.project_task_duration,
-        TaskIsStart: t.project_task_isstart,
-        TaskIsCompleted: t.project_task_iscompleted,
-        TaskIsActive: t.project_task_isactive,
-        TaskStatus: t.project_task_status,
-        TaskFile: t.project_task_attach_file,
-      }));
-      console.log("task-->", taskData);
-      setTasks(taskData);
-    } catch (error) {
-      console.error("Error Ferching Employee Data: ", error);
-    }
-    setLoading(false);
-  };
+// Fetch Task data and map with project and employee data
+const fetchTasks = async () => {
+  setLoading(true);
+  try {
+    // Fetch task data
+    const response = await axios.get("https://aligndesk.dropyourbusiness.com/api/tasks");
+    const taskData = response.data.task.map((t) => ({
+      TaskId: t.project_task_id,
+      ProjectId: t.project_task_project_id,
+      TaskAssignTo: t.project_task_assignto,
+      TaskAssignBy: t.project_task_assignby,
+      Priority: t.project_task_priority,
+      TaskTitle: t.project_task_title,
+      TaskDescription: t.project_task_Description,
+      TaskDuration: t.project_task_duration,
+      TaskIsStart: t.project_task_isstart,
+      TaskIsCompleted: t.project_task_iscompleted,
+      TaskIsActive: t.project_task_isactive,
+      TaskStatus: t.project_task_status,
+      TaskFile: t.project_task_attach_file,
+    }));
+
+    // Fetch project data
+    const projectResponse = await axios.get("https://aligndesk.dropyourbusiness.com/api/projects");
+    const projectData = projectResponse.data.project;
+
+    // Fetch employee data
+    const employeeResponse = await axios.get("https://aligndesk.dropyourbusiness.com/api/emp");
+    const employeeData = employeeResponse.data.employees;
+
+    // Map task data with project and employee details
+    const teamDataWithDetails = taskData.map((task) => {
+      // Find the corresponding project
+      const project = projectData.find((proj) => proj.project_id === task.ProjectId);
+      // Find the corresponding employee
+      const employee = employeeData.find((emp) => emp.employee_id === task.TaskAssignTo);
+
+      // Return enriched task data
+      return {
+        ...task,
+        ProjectName: project ? project.project_name : "Unknown Project",
+        EmployeeName: employee
+          ? `${employee.employee_first_name} ${employee.employee_last_name}`
+          : "Unknown Employee",
+      };
+    });
+
+    // Update tasks state with the enriched data
+    setTasks(teamDataWithDetails);
+  } catch (error) {
+    console.error("Error fetching task, project or employee data:", error);
+  }
+  setLoading(false);
+};
+
+useEffect(() => {
+  fetchTasks();
+}, []);
+
 
   useEffect(() => {
     fetchTasks();
@@ -131,22 +169,23 @@ const TaskPage = () => {
     } else {
       setFormData({
         project_task_project_id: "",
-        project_task_assignto: "",
-        project_task_assignby: "",
-        project_task_priority: "",
+        project_task_assignto: "", 
+        project_task_assignby: userId, // Set to current user's ID by default from localstorage id 
+        project_task_priority: "", 
         project_task_title: "",
         project_task_Description: "",
         project_task_duration: "",
         project_task_isstart: "",
         project_task_iscompleted: "",
         project_task_isactive: true,
-        project_task_status: "",
+        project_task_status: "Pending",
         project_task_attach_file: "",
       });
       setEditMode(false);
     }
     setIsModalOpen(true);
   };
+  
   const closeModal = () => {
     setIsModalOpen(false);
   };
@@ -175,10 +214,10 @@ const TaskPage = () => {
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "TaskId", accessor: "TaskId" },
-    { Header: "ProjectId", accessor: "ProjectId" },
-    { Header: "TaskAssignTo", accessor: "TaskAssignTo" },
-    { Header: "TaskAssignBy", accessor: "TaskAssignBy" },
+    // { Header: "TaskId", accessor: "TaskId" },
+    { Header: "Project Name", accessor: "ProjectName" },
+    { Header: "Task Assign To", accessor: "EmployeeName" },
+    // { Header: "TaskAssignBy", accessor: "TaskAssignBy" },
     { Header: "Priority", accessor: "Priority" },
     { Header: "TaskTitle", accessor: "TaskTitle" },
     { Header: "TaskDescription", accessor: "TaskDescription" },
@@ -273,13 +312,13 @@ const TaskPage = () => {
                 >
                   <option value="">Select Employee</option>
                   {employee.map((employees) => (
-                    <option key={employees.employee_id} value={employees.employee_id}>
+                    <option key={employees.Employee_id} value={employees.Employee_id}>
                       {employees.FirstName}
                     </option>
                   ))}
                 </select>
               </label>
-              <label>
+              {/* <label>
                 Assign By:
                 <select
                   name="project_task_assignby"
@@ -293,7 +332,7 @@ const TaskPage = () => {
                     </option>
                   ))}
                 </select>
-              </label>
+              </label> */}
 
               <label>
                 Priority:
@@ -309,7 +348,7 @@ const TaskPage = () => {
                 </select>
               </label>
 
-              <label>
+              {/* <label>
                 Status:
                 <select
                   name="project_task_status"
@@ -322,7 +361,7 @@ const TaskPage = () => {
                   <option value="Hold">Hold</option>
                   <option value="Progressing">Progressing</option>
                 </select>
-              </label>
+              </label> */}
             </div>
 
             <div className="middle-class">
