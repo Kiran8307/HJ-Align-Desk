@@ -12,7 +12,7 @@ const Team = () => {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [project, setProjects] = useState([]);
-  const [employee, setEmployees]  = useState([]);
+  const [employee, setEmployees] = useState([]);
 
   const [formData, setFormData] = useState({
     // team_id: "",
@@ -21,23 +21,22 @@ const Team = () => {
     team_name: "",
     team_isactive: true,
   });
+
   const [editMode, setEditMode] = useState(false); // Edit mode flag
 
-
-   // Fetch project data from the API
-   const fetchProjects = async () => {
+  // Fetch project data from the API
+  const fetchProjects = async () => {
     setLoading(true);
     try {
       const response = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/projects"
       );
-
+    console.log("response-->",response)
       const projectData = response.data.project.map((pro) => ({
-        id: pro.project_id,
+        ProjectId: pro.project_id,
         ProjectName: pro.project_name,
-       
       }));
-
+       console.log("projectData-->",projectData)
       setProjects(projectData);
     } catch (error) {
       console.error("Error fetching project or company data:", error);
@@ -48,7 +47,7 @@ const Team = () => {
     fetchProjects();
   }, []);
 
-  // Fetch employees data from the API
+  // // Fetch employees data from the API
   const fetchEmployees = async () => {
     setLoading(true);
     try {
@@ -57,13 +56,12 @@ const Team = () => {
       );
       console.log(response);
       const employeeData = response.data.employees
-      .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
-      .map((emp) => ({
+        .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
+        .map((emp) => ({
           Employee_id: emp.employee_id,
           FirstName: emp.employee_first_name,
           MiddleName: emp.employee_middle_name,
           LastName: emp.employee_last_name,
-       
         }));
       console.log("Filtered employees:", employeeData);
       setEmployees(employeeData);
@@ -77,14 +75,12 @@ const Team = () => {
     fetchEmployees();
   }, []);
 
-
   //featch Team data frome the API
   const fetchTeams = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/teams"
-      );
+      // Fetch the teams
+      const response = await axios.get("https://aligndesk.dropyourbusiness.com/api/teams");
       const teamData = response.data.team.map((t) => ({
         TeamId: t.team_id,
         TeamProjectID: t.team_project_id,
@@ -92,14 +88,38 @@ const Team = () => {
         TeamName: t.team_name,
         TeamIsActive: t.team_isactive,
       }));
-      console.log("team-->", teamData);
-      setTeam(teamData);
+  
+      // Fetch the projects
+      const projectResponse = await axios.get("https://aligndesk.dropyourbusiness.com/api/projects");
+      const projectData = projectResponse.data.project;
+  
+      // Fetch the employees
+      const employeeResponse = await axios.get("https://aligndesk.dropyourbusiness.com/api/emp");
+      const employeeData = employeeResponse.data.employees;
+  
+      // Map team data with the corresponding project name and employee name
+      const teamDataWithDetails = teamData.map((team) => {
+        // Find the corresponding project
+        const project = projectData.find((proj) => proj.project_id === team.TeamProjectID);
+        // Find the corresponding employee
+        const employee = employeeData.find((emp) => emp.employee_id === team.TemEmpId);
+  
+        return {
+          ...team,
+          ProjectName: project ? project.project_name : "Unknown Project",
+          EmployeeName: employee
+            ? `${employee.employee_first_name} ${employee.employee_last_name}`
+            : "Unknown Employee",
+        };
+      });
+  
+      console.log("Team with Project Names and Employee Names -->", teamDataWithDetails);
+      setTeam(teamDataWithDetails);
     } catch (error) {
-      console.error("Error Ferching Employee Data: ", error);
+      console.error("Error Fetching Team, Project, or Employee Data: ", error);
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchTeams();
   }, []);
@@ -154,15 +174,15 @@ const Team = () => {
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    // { Header: "Team Id", accessor: "TeamId" },
+    // { Header: "Team Id", accessor: "TeamId" }, 
     {
       Header: "Project Name",
-      accessor: "TeamProjectID",
+      accessor: "ProjectName",
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A"),
     },
     {
       Header: "Employee Name",
-      accessor: "TemEmpId",
+      accessor: "EmployeeName",
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A"),
     },
 
@@ -230,14 +250,14 @@ const Team = () => {
               </label>
               <label>
                 Project Name:
-                <select                
+                <select
                   name="team_project_id"
                   value={formData.team_project_id}
                   onChange={handleInputChange}
                 >
                   <option value="">Select Project</option>
                   {project.map((project) => (
-                    <option key={project.project_id} value={project.project_id}>
+                    <option key={project.ProjectId} value={project.ProjectId}>
                       {project.ProjectName}
                     </option>
                   ))}
@@ -245,14 +265,17 @@ const Team = () => {
               </label>
               <label>
                 Employee Name:
-                <select           
+                <select
                   name="team_employee_id"
                   value={formData.team_employee_id}
                   onChange={handleInputChange}
                 >
                   <option value="">Select Employee</option>
                   {employee.map((employeeData) => (
-                    <option key={employeeData.employee_id} value={employeeData.employee_id}>
+                    <option
+                      key={employeeData.Employee_id}
+                      value={employeeData.Employee_id}
+                    >
                       {employeeData.FirstName}
                     </option>
                   ))}
