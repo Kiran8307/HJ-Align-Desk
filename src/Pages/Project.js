@@ -51,7 +51,6 @@ const Project = () => {
   useEffect(() => {
     fetchCompany();
   }, []);
-  
 
   // Fetch project data from the API
   const fetchProjects = async () => {
@@ -210,11 +209,14 @@ const Project = () => {
                 <select
                   type="text"
                   name="project_company_id"
-                  value={formData.project_company_id}
+                  value={formData.project_company_name}
                   onChange={handleInputChange}  >
                 <option value="">Select Company Name</option>
-                <option value="1">1</option>
-                <option value="7">7</option>
+                {company.map((company) => (
+                    <option key={company.CompanyId} value={company.CompanyId}>
+                      {company.CompanyName}
+                    </option>
+                  ))}
                 </select>
               </label>
 

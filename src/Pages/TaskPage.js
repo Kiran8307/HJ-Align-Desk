@@ -257,7 +257,11 @@ const TaskPage = () => {
                   onChange={handleInputChange}
                 >
                   <option value="">Select Project Name</option>
-                  <option value="1">1</option>
+                  {project.map((project) => (
+                    <option key={project.ProjectId} value={project.ProjectId}>
+                      {project.ProjectName}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label>
@@ -268,10 +272,11 @@ const TaskPage = () => {
                   onChange={handleInputChange}
                 >
                   <option value="">Select Employee</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">3</option>
+                  {employee.map((employees) => (
+                    <option key={employees.employee_id} value={employees.employee_id}>
+                      {employees.FirstName}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label>
@@ -282,10 +287,11 @@ const TaskPage = () => {
                   onChange={handleInputChange}
                 >
                   <option value="">Select Manager</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
+                  {employee.map((employees) => (
+                    <option key={employees.employee_id} value={employees.employee_id}>
+                      {employees.FirstName}
+                    </option>
+                  ))}
                 </select>
               </label>
 
