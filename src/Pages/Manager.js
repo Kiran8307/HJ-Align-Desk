@@ -302,7 +302,7 @@ const Employees = () => {
           <FaUserTie /> Manager
         </h1>
         <button className="add-button" onClick={() => openModal()}>
-          + Add Manager
+          + Add
         </button>
       </div>
 
@@ -373,7 +373,7 @@ const Employees = () => {
               </label>
 
               <label>
-                PassWord:
+                Password:
                 <input
                   type="password"
                   name="employee_password"
@@ -393,19 +393,17 @@ const Employees = () => {
               </label>
 
               <label>
-                Manager Address:
-                <input
-                  type="text"
-                  name="employee_address"
+                Residential Address:
+                <textarea style={{height:"80px"}} name="employee_address"
                   value={formData.employee_address}
-                  onChange={handleInputChange}
-                />
+                  onChange={handleInputChange}>
+                </textarea>
               </label>
             </div>
 
             <div className="middle-class">
               <label>
-                Manager Pincode:
+                Pincode:
                 <input
                   type="number"
                   name="employee_pincode"
@@ -415,7 +413,7 @@ const Employees = () => {
               </label>
 
               <label>
-                Manager Gender:
+                Gender:
                 <select
                   type="text"
                   name="employee_gender"
@@ -545,7 +543,7 @@ const Employees = () => {
               </label> */}
 
               <label>
-                Employee Type:
+                Designation:
                 <input
                   type="type"
                   name="employee_type"
@@ -566,7 +564,7 @@ const Employees = () => {
           </div>
           <div className="all-button-form">
             <button type="submit" className="add-button">
-              {editMode ? "Save Changes" : "Add Employee"}
+              {editMode ? "Save Changes" : "Add"}
             </button>
             <button type="button" onClick={closeModal}>
               Cancel
