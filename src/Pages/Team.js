@@ -6,6 +6,9 @@ import { FaUserTie } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
+import { TextField, Select, MenuItem, Button } from "@mui/material";
+import { Upload, message, Modal as AntdModal } from "antd";
+import { InboxOutlined } from "@ant-design/icons";
 
 const Team = () => {
   const [team, setTeam] = useState([]);
@@ -31,12 +34,12 @@ const Team = () => {
       const response = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/projects"
       );
-    console.log("response-->",response)
+      console.log("response-->", response);
       const projectData = response.data.project.map((pro) => ({
         ProjectId: pro.project_id,
         ProjectName: pro.project_name,
       }));
-       console.log("projectData-->",projectData)
+      console.log("projectData-->", projectData);
       setProjects(projectData);
     } catch (error) {
       console.error("Error fetching project or company data:", error);
@@ -80,7 +83,9 @@ const Team = () => {
     setLoading(true);
     try {
       // Fetch the teams
-      const response = await axios.get("https://aligndesk.dropyourbusiness.com/api/teams");
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/teams"
+      );
       const teamData = response.data.team.map((t) => ({
         TeamId: t.team_id,
         TeamProjectID: t.team_project_id,
@@ -88,22 +93,30 @@ const Team = () => {
         TeamName: t.team_name,
         TeamIsActive: t.team_isactive,
       }));
-  
+
       // Fetch the projects
-      const projectResponse = await axios.get("https://aligndesk.dropyourbusiness.com/api/projects");
+      const projectResponse = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/projects"
+      );
       const projectData = projectResponse.data.project;
-  
+
       // Fetch the employees
-      const employeeResponse = await axios.get("https://aligndesk.dropyourbusiness.com/api/emp");
+      const employeeResponse = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/emp"
+      );
       const employeeData = employeeResponse.data.employees;
-  
+
       // Map team data with the corresponding project name and employee name
       const teamDataWithDetails = teamData.map((team) => {
         // Find the corresponding project
-        const project = projectData.find((proj) => proj.project_id === team.TeamProjectID);
+        const project = projectData.find(
+          (proj) => proj.project_id === team.TeamProjectID
+        );
         // Find the corresponding employee
-        const employee = employeeData.find((emp) => emp.employee_id === team.TemEmpId);
-  
+        const employee = employeeData.find(
+          (emp) => emp.employee_id === team.TemEmpId
+        );
+
         return {
           ...team,
           ProjectName: project ? project.project_name : "Unknown Project",
@@ -112,8 +125,11 @@ const Team = () => {
             : "Unknown Employee",
         };
       });
-  
-      console.log("Team with Project Names and Employee Names -->", teamDataWithDetails);
+
+      console.log(
+        "Team with Project Names and Employee Names -->",
+        teamDataWithDetails
+      );
       setTeam(teamDataWithDetails);
     } catch (error) {
       console.error("Error Fetching Team, Project, or Employee Data: ", error);
@@ -174,7 +190,7 @@ const Team = () => {
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    // { Header: "Team Id", accessor: "TeamId" }, 
+    // { Header: "Team Id", accessor: "TeamId" },
     {
       Header: "Project Name",
       accessor: "ProjectName",
@@ -209,9 +225,8 @@ const Team = () => {
         <h1>
           <FaUserTie /> Team
         </h1>
-        <button className="add-button"
-          onClick={() => openModal()}
-        >+ Add
+        <button className="add-button" onClick={() => openModal()}>
+          + Add
         </button>
       </div>
       {loading ? (
@@ -228,8 +243,7 @@ const Team = () => {
         onRequestClose={closeModal}
         contentLabel="Team Form"
         className="add-team-modal"
-        shouldCloseOnOverlayClick={false}
-        
+        shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
         style={{
           content: {
             width: "400px",
@@ -238,67 +252,61 @@ const Team = () => {
       >
         <h2>{editMode ? "Edit Team" : "Add Team"}</h2>
 
-        <form onSubmit={handleSubmit}>
-          <div className="form-main">
-            <div className="form-left">
-              <label>
-                Team Name:
-                <input
-                  type="text"
+        <form className="team-form" onSubmit={handleSubmit}>
+          <div className="form-container">
+            {/* Row 1 */}
+            <div className="form-row">
+              <div className="form-field">
+                <TextField
+                  label="Team Name"
                   name="team_name"
                   value={formData.team_name}
                   onChange={handleInputChange}
+                  fullWidth
                 />
-              </label>
-              <label>
-                Project Name:
-                <select
+              </div>
+              <div className="form-field">
+                <TextField
+                  select
+                  label="Project Name"
                   name="team_project_id"
                   value={formData.team_project_id}
                   onChange={handleInputChange}
+                  fullWidth
                 >
-                  <option value="">Select Project</option>
+                  <MenuItem value="">Select Project</MenuItem>
                   {project.map((project) => (
-                    <option key={project.ProjectId} value={project.ProjectId}>
+                    <MenuItem key={project.ProjectId} value={project.ProjectId}>
                       {project.ProjectName}
-                    </option>
+                    </MenuItem>
                   ))}
-                </select>
-              </label>
-              <label>
-                Employee Name:
-                <select
+                </TextField>
+              </div>
+              <div className="form-field">
+                <TextField
+                  select
+                  label="Employee Name"
                   name="team_employee_id"
                   value={formData.team_employee_id}
                   onChange={handleInputChange}
+                  fullWidth
                 >
-                  <option value="">Select Employee</option>
+                  <MenuItem value="">Select Employee</MenuItem>
                   {employee.map((employeeData) => (
-                    <option
+                    <MenuItem
                       key={employeeData.Employee_id}
                       value={employeeData.Employee_id}
                     >
                       {employeeData.FirstName} {employeeData.LastName}
-                    </option>
+                    </MenuItem>
                   ))}
-                </select>
-              </label>
-              {/* <label>
-                IsActive:
-                <input
-                  type="text"
-                  name="team_isactive"
-                  value={formData.team_isactive}
-                  onChange={handleInputChange}
-                />
-              </label>              */}
+                </TextField>
+              </div>
             </div>
           </div>
 
           <div className="all-button-form">
-            <button type="submit">
-              {editMode ? "Save Changes" : "Add"}
-            </button>
+            <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
             <button type="button" onClick={closeModal}>
               Cancel
             </button>

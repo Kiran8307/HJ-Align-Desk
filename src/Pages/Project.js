@@ -15,10 +15,12 @@ const Project = () => {
   const [companyMap, setCompanyMap] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [company, setCompany] = useState([]);
+  //This is for File uploading 
   const [fileList, setFileList] = useState([]);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
   const [previewTitle, setPreviewTitle] = useState("");
+  
   const [formData, setFormData] = useState({
     project_company_id: "",
     project_name: "",
@@ -89,6 +91,7 @@ const Project = () => {
     fetchProjects();
   }, []);
 
+  //for file uploading
   const handleFileChange = (info) => {
     const file = info.file.originFileObj || info.file; // Use raw file object if available
     if (file && file instanceof Blob) {
@@ -99,6 +102,7 @@ const Project = () => {
     }
   };
 
+  //for file uploading
   const handlePreview = async (file) => {
     setPreviewImage(file.thumbUrl || file.url);
     setPreviewVisible(true);
@@ -221,7 +225,7 @@ const Project = () => {
         onRequestClose={closeModal}
         contentLabel="Project Form"
         className="add-employee-modal"
-        shouldCloseOnOverlayClick={false}
+        shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
         style={{
           content: {
             width: "620px",
@@ -229,6 +233,7 @@ const Project = () => {
         }}
       >
         <h2>{editMode ? "Edit Project" : "Add Project"}</h2>
+       
         <form className="project-form" onSubmit={handleSubmit}>
           <div className="form-container">
             {/* Row 1 */}

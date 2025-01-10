@@ -87,22 +87,22 @@ input.project_isstart{
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); */
 }
 
-.project-form .form-container {
+ .form-container {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.project-form .form-row {
+ .form-row {
   display: flex;
   gap: 20px;
 }
 
-.project-form .form-field {
+ .form-field {
   flex: 1;
 }
 
-.project-form .form-actions {
+ .form-actions {
   display: flex;
   justify-content: space-between;
   gap: 10px;
