@@ -228,6 +228,8 @@ const Team = () => {
         onRequestClose={closeModal}
         contentLabel="Team Form"
         className="add-team-modal"
+        shouldCloseOnOverlayClick={false}
+        
         style={{
           content: {
             width: "400px",
@@ -276,7 +278,7 @@ const Team = () => {
                       key={employeeData.Employee_id}
                       value={employeeData.Employee_id}
                     >
-                      {employeeData.FirstName}
+                      {employeeData.FirstName} {employeeData.LastName}
                     </option>
                   ))}
                 </select>

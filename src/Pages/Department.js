@@ -131,6 +131,7 @@ const Department = () => {
       <Modal
       isOpen={isModalOpen}
       onRequestClose={closeModal}
+      shouldCloseOnOverlayClick={false}
       contentLabel="Department Form"
       className="add-department-modal"
       style={{

@@ -267,6 +267,7 @@ useEffect(() => {
         onRequestClose={closeModal}
         contentLabel="Task Form"
         className="add-task-modal"
+        shouldCloseOnOverlayClick={false}
         style={{
           content: {
             width: "550px",
@@ -277,7 +278,8 @@ useEffect(() => {
 
         <form onSubmit={handleSubmit}>
           <div className="form-main">
-            <div className="form-left">
+            
+            <div className="task-form-title">
               <label>
                 Task Title:
                 <input
@@ -287,15 +289,16 @@ useEffect(() => {
                   onChange={handleInputChange}
                 />
               </label>
+            
               <label>
-                Project Task Id:
+                Project Name:
                 <select
                   type="number"
                   name="project_task_project_id"
                   value={formData.project_task_project_id}
                   onChange={handleInputChange}
                 >
-                  <option value="">Select Project Name</option>
+                  <option value="">Select Project</option>
                   {project.map((project) => (
                     <option key={project.ProjectId} value={project.ProjectId}>
                       {project.ProjectName}
@@ -303,6 +306,9 @@ useEffect(() => {
                   ))}
                 </select>
               </label>
+              </div>
+
+              <div className="task-assign-to">
               <label>
                 Assign To:
                 <select
@@ -313,26 +319,11 @@ useEffect(() => {
                   <option value="">Select Employee</option>
                   {employee.map((employees) => (
                     <option key={employees.Employee_id} value={employees.Employee_id}>
-                      {employees.FirstName}
+                      {employees.FirstName}{employees.LastName}
                     </option>
                   ))}
                 </select>
               </label>
-              {/* <label>
-                Assign By:
-                <select
-                  name="project_task_assignby"
-                  value={formData.project_task_assignby}
-                  onChange={handleInputChange}
-                >
-                  <option value="">Select Manager</option>
-                  {employee.map((employees) => (
-                    <option key={employees.Employee_id} value={employees.Employee_id}>
-                      {employees.FirstName}
-                    </option>
-                  ))}
-                </select>
-              </label> */}
 
               <label>
                 Priority:
@@ -347,6 +338,67 @@ useEffect(() => {
                   <option value="Low">Low</option>
                 </select>
               </label>
+              </div>
+
+              <div className="task-duration">
+              <label>
+                Task Duration:
+                <input
+                  type="date"
+                  name="project_task_duration"
+                  value={formData.project_task_duration}
+                  onChange={handleInputChange}
+                />
+              </label>
+
+              <label>
+                Start:
+                <input
+                  type="date"
+                  name="project_task_isstart"
+                  value={formData.project_task_isstart}
+                  onChange={handleInputChange}
+                />
+              </label>
+              </div>
+
+              <div className="task-description">
+              <label>
+              Description:
+                  <textarea style={{height:"80px"}}  name="project_task_Description"
+                  value={formData.project_task_Description}
+                  onChange={handleInputChange}>
+                  </textarea>                
+              </label>
+              </div>
+
+              <div className="task-attach">
+              <label>
+                Attach File:
+                <input
+                  type="file"
+                  name="project_task_attach_file"
+                  value={formData.project_task_attach_file}
+                  onChange={handleInputChange}
+                />
+              </label>
+              </div>
+
+              {/* <label>
+                Assign By:
+                <select
+                  name="project_task_assignby"
+                  value={formData.project_task_assignby}
+                  onChange={handleInputChange}
+                >
+                  <option value="">Select Manager</option>
+                  {employee.map((employees) => (
+                    <option key={employees.Employee_id} value={employees.Employee_id}>
+                      {employees.FirstName}
+                    </option>
+                  ))}
+                </select>
+              </label> */}          
 
               {/* <label>
                 Status:
@@ -362,36 +414,7 @@ useEffect(() => {
                   <option value="Progressing">Progressing</option>
                 </select>
               </label> */}
-            </div>
-
-            <div className="middle-class">
-              <label>
-              Description:
-                  <textarea style={{height:"80px"}}  name="project_task_Description"
-                  value={formData.project_task_Description}
-                  onChange={handleInputChange}>
-                  </textarea>                
-              </label>
-              <label>
-                Task Duration:
-                <input
-                  type="date"
-                  name="project_task_duration"
-                  value={formData.project_task_duration}
-                  onChange={handleInputChange}
-                />
-              </label>
-              <label>
-                Start:
-                <input
-                  type="date"
-                  name="project_task_isstart"
-                  value={formData.project_task_isstart}
-                  onChange={handleInputChange}
-                />
-              </label>
-
-              <label>
+              {/* <label>
                 Completed:
                 <input
                   type="date"
@@ -399,8 +422,7 @@ useEffect(() => {
                   value={formData.project_task_iscompleted}
                   onChange={handleInputChange}
                 />
-              </label>
-
+              </label> */}
               {/* <label>
                 IsActive:
                 <input
@@ -410,18 +432,8 @@ useEffect(() => {
                   onChange={handleInputChange}
                 />
               </label> */}
+           </div>
 
-              <label>
-                Attach File:
-                <input
-                  type="file"
-                  name="project_task_attach_file"
-                  value={formData.project_task_attach_file}
-                  onChange={handleInputChange}
-                />
-              </label>
-            </div>
-          </div>
           <div className="all-button-form">
             <button type="submit">
               {editMode ? "Save Changes" : "Add"}

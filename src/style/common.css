@@ -11,13 +11,120 @@
     transition: background-color 0.3s ease-in-out;
   }
   
-  .form-main{
+  .form-main-project{
     display: flex;
     justify-content: center;
     align-items: center;
-    flex-direction: row;
+    flex-direction: column;
     gap: 20px;
   }
   td.table-cell {
     text-transform: capitalize;
 }    
+.form-company-name {
+  display: flex;
+  /* justify-content: space-between !important; */
+  flex-direction: row;
+  gap: 20px;
+}
+.form-project{
+  display: flex;
+  justify-content: space-between !important;
+  flex-direction: row;
+  gap: 20px;
+}
+/* .form-project-start{
+  display: flex;
+  justify-content: space-between !important;
+  flex-direction: row;
+  gap: 20px;
+}
+.task-form-title{
+  display: flex;
+  justify-content: space-between !important;
+  flex-direction: row;
+  gap: 20px;
+}
+.task-assign-to{
+  display: flex;
+  justify-content: space-between !important;
+  flex-direction: row;
+  gap: 24px;
+}
+.task-duration{
+  display: flex;
+  justify-content: space-between !important;
+  flex-direction: row;
+  gap: 20px;
+}
+.task-description{
+  display: flex;
+  justify-content: space-between !important;
+  flex-direction: row;
+  gap: 20px;
+}
+.task-attach{
+  display: flex;
+  justify-content: space-between !important;
+  flex-direction: row;
+  gap: 20px;
+}
+input.project-duration {
+  width: 350px;
+}
+input.project_isstart{
+
+} */
+
+
+.project-form {
+  width: 400px !important;
+  margin: 0 auto;
+  padding: 20px;
+  /* border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); */
+}
+
+.project-form .form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.project-form .form-row {
+  display: flex;
+  gap: 20px;
+}
+
+.project-form .form-field {
+  flex: 1;
+}
+
+.project-form .form-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+p.ant-upload-text {
+  font-size: 10px !important;
+}
+span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
+  display: flex !important;
+  justify-content: center;
+  /* align-items: center; */
+  /* gap: 25px;  */
+}
+
+
+.ant-modal-content {
+  width: 250px;
+}
+.ant-modal.css-dev-only-do-not-override-7ny38l {   width: 520px;
+  transform-origin: 368.498px 499px;
+  display: flex
+;
+  justify-content: center;
+  align-items: center;
+  height: 78%;}

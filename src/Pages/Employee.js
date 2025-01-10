@@ -334,6 +334,7 @@ const fetchCity = async (stateId) => {
         isOpen={isModalOpen}
         onRequestClose={closeModal}
         contentLabel="Employee Form"
+        shouldCloseOnOverlayClick={false}
         className="add-employee-modal"
         style={{
           content: {

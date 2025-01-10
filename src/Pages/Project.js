@@ -5,6 +5,9 @@ import { FaUserTie } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
+import { TextField, Select, MenuItem, Button } from "@mui/material";
+import { Upload, message, Modal as AntdModal } from "antd";
+import { InboxOutlined } from "@ant-design/icons";
 
 const Project = () => {
   const [projects, setProjects] = useState([]);
@@ -12,7 +15,10 @@ const Project = () => {
   const [companyMap, setCompanyMap] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [company, setCompany] = useState([]);
-
+  const [fileList, setFileList] = useState([]);
+  const [previewVisible, setPreviewVisible] = useState(false);
+  const [previewImage, setPreviewImage] = useState("");
+  const [previewTitle, setPreviewTitle] = useState("");
   const [formData, setFormData] = useState({
     project_company_id: "",
     project_name: "",
@@ -22,12 +28,11 @@ const Project = () => {
     project_isstart: "",
     project_iscompleted: "",
     project_isactive: true,
-    project_status: "",
+    project_status: "pending",
     project_attach_file: "",
   });
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-
 
   // Fetch Company data from the API
   const fetchCompany = async () => {
@@ -37,7 +42,7 @@ const Project = () => {
         "https://aligndesk.dropyourbusiness.com/api/company"
       );
       const companyData = response.data.company.map((company) => ({
-        CompanyId:company.company_id,
+        CompanyId: company.company_id,
         CompanyName: company.company_name,
       }));
       console.log("company-->", companyData);
@@ -80,10 +85,27 @@ const Project = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchProjects();
   }, []);
+
+  const handleFileChange = (info) => {
+    const file = info.file.originFileObj || info.file; // Use raw file object if available
+    if (file && file instanceof Blob) {
+      setFileList([file]); // Update file list
+      setPreviewImage(URL.createObjectURL(file)); // Generate preview URL
+    } else {
+      message.error("Invalid file type. Please upload a valid image file.");
+    }
+  };
+
+  const handlePreview = async (file) => {
+    setPreviewImage(file.thumbUrl || file.url);
+    setPreviewVisible(true);
+    setPreviewTitle(
+      file.name || file.url.substring(file.url.lastIndexOf("/") + 1)
+    );
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -104,7 +126,7 @@ const Project = () => {
         project_isstart: "",
         project_iscompleted: "",
         project_isactive: true,
-        project_status: "",
+        project_status: "pending",
         project_attach_file: "",
       });
       setEditMode(false);
@@ -124,7 +146,13 @@ const Project = () => {
         : "https://aligndesk.dropyourbusiness.com/api/project/add";
 
       const method = editMode ? "put" : "post";
-
+      const formDataToSend = new FormData();
+      Object.keys(formData).forEach((key) => {
+        formDataToSend.append(key, formData[key]);
+      });
+      if (fileList.length > 0) {
+        formDataToSend.append("project_attach_file", fileList[0]);
+      }
       await axios({
         method,
         url,
@@ -185,7 +213,7 @@ const Project = () => {
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={projects.slice().reverse()}/>
+        <TableOne columns={columns} data={projects.slice().reverse()} />
       )}
 
       <Modal
@@ -193,6 +221,7 @@ const Project = () => {
         onRequestClose={closeModal}
         contentLabel="Project Form"
         className="add-employee-modal"
+        shouldCloseOnOverlayClick={false}
         style={{
           content: {
             width: "620px",
@@ -200,133 +229,157 @@ const Project = () => {
         }}
       >
         <h2>{editMode ? "Edit Project" : "Add Project"}</h2>
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-main">
-            <div className="form-left">
-              <label>
-                Project Company Name:
-                <select
-                  type="text"
+        <form className="project-form" onSubmit={handleSubmit}>
+          <div className="form-container">
+            {/* Row 1 */}
+            <div className="form-row">
+              <div className="form-field">
+                <TextField
+                  select
+                  label="Company Name"
                   name="project_company_id"
                   value={formData.project_company_name}
-                  onChange={handleInputChange}  >
-                <option value="">Select Company Name</option>
-                {company.map((company) => (
-                    <option key={company.CompanyId} value={company.CompanyId}>
+                  onChange={handleInputChange}
+                  fullWidth
+                >
+                  <MenuItem value="">Select Company</MenuItem>
+                  {company.map((company) => (
+                    <MenuItem key={company.CompanyId} value={company.CompanyId}>
                       {company.CompanyName}
-                    </option>
+                    </MenuItem>
                   ))}
-                </select>
-              </label>
-
-              <label>
-                Project Name:
-                <input
-                  type="text"
+                </TextField>
+              </div>
+              <div className="form-field">
+                <TextField
+                  label="Project Name"
                   name="project_name"
                   value={formData.project_name}
                   onChange={handleInputChange}
+                  fullWidth
                 />
-              </label>
+              </div>
+            </div>
 
-              <label>
-                Project Description:
-                <input
-                  type="text"
-                  name="project_description"
-                  value={formData.project_description}
-                  onChange={handleInputChange}
-                />
-              </label>
-
-              <label>
-                Project Priority:
-                <select
-                  name="project_priority"
-                  value={formData.project_priority}
-                  onChange={handleInputChange}
-                >
-                  <option value="">Select Priority</option>
-                  <option value="Heigh">Heigh</option>
-                  <option value="Low">Low</option>
-                  <option value="Medium">Medium</option>
-                </select>
-              </label>
-
-              <label>
-                Project Duration:
-                <input
+            {/* Row 2 */}
+            <div className="form-row">
+              <div className="form-field">
+                <TextField
                   type="date"
+                  label="Project Duration"
                   name="project_duration"
                   value={formData.project_duration}
                   onChange={handleInputChange}
+                  InputLabelProps={{ shrink: true }}
+                  fullWidth
                 />
-              </label>
-            </div>
-            <div className="form-right">
-              <label>
-                Project Start Date:
-                <input
+              </div>
+              <div className="form-field">
+                <TextField
                   type="date"
+                  label="Start Date"
                   name="project_isstart"
                   value={formData.project_isstart}
                   onChange={handleInputChange}
+                  InputLabelProps={{ shrink: true }}
+                  fullWidth
                 />
-              </label>
-
-              <label>
-                Project Completed Date:
-                <input
-                  type="date"
-                  name="project_iscompleted"
-                  value={formData.project_iscompleted}
-                  onChange={handleInputChange}
-                />
-              </label>
-
-              {/* <label>
-                Project IsActive:
-                <input
-                  type="type"
-                  name="project_isactive"
-                  value={formData.project_isactive}
-                  onChange={handleInputChange}
-                />
-              </label> */}
-
-              <label>
-                Project Status:
-                <select
-                  name="project_status"
-                  value={formData.project_status}
-                  onChange={handleInputChange}
-                >
-                  <option value="">Select Status</option>
-                  <option value="Completed">Completed</option>
-                  <option value="Pending">Pending</option>
-                  <option value="Hold">Hold</option>
-                  <option value="Progressing">Progressing</option>
-                </select>
-              </label>
-              <label>
-                Attach File:
-                <input
-                  type="file"
-                  name="project_attach_file"
-                  value={formData.project_attach_file}
-                  onChange={handleInputChange}
-                />
-              </label>
+              </div>
             </div>
-          </div>
-          <div className="all-button-form">
-            <button type="submit" className="add-button">
-              {editMode ? "Save Changes" : "Add"} 
-            </button>
-            <button type="button" className="add-button" onClick={closeModal}>
-              Cancel
-            </button>
+
+            {/* Row 3 */}
+            <div className="form-row">
+              <div className="form-field">
+                <TextField
+                  select
+                  label="Project Priority"
+                  name="project_priority"
+                  value={formData.project_priority}
+                  onChange={handleInputChange}
+                  fullWidth
+                >
+                  <MenuItem value="">Select Priority</MenuItem>
+                  <MenuItem value="High">High</MenuItem>
+                  <MenuItem value="Medium">Medium</MenuItem>
+                  <MenuItem value="Low">Low</MenuItem>
+                </TextField>
+              </div>
+            </div>
+            <div className="form-field">
+              <TextField
+                label="Project Description"
+                name="project_description"
+                id="outlined-textarea"
+                value={formData.project_description}
+                onChange={handleInputChange}
+                fullWidth
+                multiline
+                rows={1} // You can adjust the number of rows as needed
+              />
+            </div>
+
+            {/* Row 4 */}
+            <div className="form-field">
+              <Upload.Dragger
+                name="project_attach_file"
+                fileList={fileList.map((file) => ({
+                  uid: file.uid || file.name,
+                  name: file.name,
+                  status: "done",
+                  url: previewImage, // Set URL for preview
+                }))}
+                onPreview={handlePreview}
+                beforeUpload={(file) => {
+                  if (file instanceof Blob) {
+                    setFileList([file]); // Update state with the selected file
+                    setPreviewImage(URL.createObjectURL(file)); // Generate preview URL
+                  } else {
+                    message.error(
+                      "Invalid file type. Please upload a valid image file."
+                    );
+                  }
+                  return false; // Prevent auto-upload
+                }}
+                onChange={handleFileChange}
+                multiple={false}
+              >
+                <p className="ant-upload-drag-icon">
+                  <InboxOutlined />
+                </p>
+                <p className="ant-upload-text">Click or drag file to upload</p>
+              </Upload.Dragger>
+              {/* {previewImage && (
+        <div className="image-preview" style={{ marginTop: "10px" }}>
+          <img
+            src={previewImage}
+            alt="Preview"
+            style={{ maxWidth: "100%", maxHeight: "150px" }}
+          />
+        </div>
+      )} */}
+            </div>
+
+            {/* Actions */}
+            <div className="form-actions">
+              <Button variant="contained" color="primary" type="submit">
+                {editMode ? "Save Changes" : "Add"}
+              </Button>
+              <Button
+                variant="outlined"
+                onClick={closeModal}
+                className="close-button"
+              >
+                Cancel
+              </Button>
+            </div>
+            <AntdModal
+              visible={previewVisible}
+              title={previewTitle}
+              footer={null}
+              onCancel={() => setPreviewVisible(false)}
+            >
+              <img alt="Preview" style={{ width: "100%" }} src={previewImage} />
+            </AntdModal>
           </div>
         </form>
       </Modal>
