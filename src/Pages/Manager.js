@@ -339,8 +339,9 @@ const Employees = () => {
         isOpen={isModalOpen}
         onRequestClose={closeModal}
         contentLabel="Manager Form"
-        className="add-manager-modal"
         shouldCloseOnOverlayClick={false}
+        className="add-manager-modal"
+        // shouldCloseOnOverlayClick={false}
         style={{
           content: {
             width: "900px",
