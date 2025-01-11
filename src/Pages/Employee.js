@@ -355,7 +355,7 @@ const Employees = () => {
         contentLabel="Employee Form"
         shouldCloseOnOverlayClick={false}
         className="add-employee-modal"
-        shouldCloseOnOverlayClick={false}
+ 
         style={{
           content: {
             width: "900px",
