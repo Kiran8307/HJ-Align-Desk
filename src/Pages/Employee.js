@@ -2,14 +2,12 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaUserTie,FaUser, FaAddressCard} from "react-icons/fa";
-import { MdEmail } from "react-icons/md";
-import { TbMapPinCode } from "react-icons/tb";
-import { RiLockPasswordFill } from "react-icons/ri";
-import { SlOrganization } from "react-icons/sl";
-import { FaMobileRetro } from "react-icons/fa6";
-import {InputAdornment} from "@mui/material";
+// import { MdEmail } from "react-icons/md";
+// import { TbMapPinCode } from "react-icons/tb";
 
-import { FaUserTie, FaUser, FaAddressCard } from "react-icons/fa";
+
+
+// import {   FaAddressCard } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { TbMapPinCode } from "react-icons/tb";
 import { RiLockPasswordFill } from "react-icons/ri";
