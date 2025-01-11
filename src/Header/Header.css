@@ -1,5 +1,15 @@
 /* General header styling */
-.header {
+
+.header{
+  display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    color: #ecf0f1;
+    background-color: #002946;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    /* margin-top: 10px; */
+}
+/* .header {
     height: 60px;
     width: 83%;
     background-color:#002946 ;
@@ -11,7 +21,7 @@
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     color: #ecf0f1;
     /* position: fixed; */
-  }
+  /* } */ */
   
   /* Left section of the header (logo, optional) */
   .header-left {

@@ -1,7 +1,8 @@
 import {React,useState,useEffect} from "react";
 import "./Header.css";
 import  {useNavigate} from "react-router-dom";
-
+import { FaUserTie } from "react-icons/fa";
+import { RxFontStyle } from "react-icons/rx";
 const Header = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [role, setRole] = useState(null);
@@ -45,11 +46,12 @@ const Header = () => {
       <div className="header-right" onClick={toggleDropdown}>
         <span className="greeting">Hello {role},</span>
         <div className="profile-icon">
-          <img
+          {/* <img
             src="https://via.placeholder.com/40"
             alt="Profile"
             className="profile-image"
-          />
+          /> */}
+          <FaUserTie/>
         </div>
       </div>
 

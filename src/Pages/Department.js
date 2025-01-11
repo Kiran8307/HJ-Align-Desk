@@ -5,17 +5,24 @@ import { FaUserTie } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
+import { TextField, Select, MenuItem, Button } from "@mui/material";
+import { Upload, message, Modal as AntdModal } from "antd";
+import { InboxOutlined } from "@ant-design/icons";
 
 const Department = () => {
   const [department, setDepartment] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  
+
   const [formData, setFormData] = useState({
     department_id: "",
     department_name: "",
     department_isactive: true,
   });
+
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
   // Fetch Department data from the API
   const fetchDepartment = async () => {
     setLoading(true);
@@ -90,7 +97,7 @@ const Department = () => {
     // { Header: "Department Id", accessor: "DepartmentId" },
     { Header: "Department Name", accessor: "DepartmentName" },
     {
-      Header: "Department IsActive",
+      Header: "Active",
       accessor: "DepartmentIsActive",
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
@@ -113,10 +120,8 @@ const Department = () => {
         <h1>
           <FaUserTie /> Department
         </h1>
-        <button
-          className="add-button"
-          onClick={() => openModal()}
-        >+ Add
+        <button className="add-button" onClick={() => openModal()}>
+          + Add
         </button>
       </div>
 
@@ -129,37 +134,37 @@ const Department = () => {
         <TableOne columns={columns} data={department.slice().reverse()} />
       )}
       <Modal
-      isOpen={isModalOpen}
-      onRequestClose={closeModal}
-      contentLabel="Department Form"
-      className="add-department-modal"
-      style={{
-        content: {
-          width: "400px",
-        },
-      }}
+        isOpen={isModalOpen}
+        onRequestClose={closeModal}
+        shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
+        contentLabel="Department Form"
+        className="add-department-modal"
+        style={{
+          content: {
+            width: "400px",
+          },
+        }}
       >
         <h2>{editMode ? "Edit Department" : "Add  Department"}</h2>
 
-        <form onSubmit={handleSubmit}>
-          <div className="form-main">
-            <div className="form-left">
-              <label>
-                Department Name:
-                <input
-                  type="text"
+        <form className="department-form" onSubmit={handleSubmit}>
+          <div className="form-container">
+            {/* Row 1 */}
+            <div className="form-row">
+              <div className="form-field">
+                <TextField
+                  label="Department Name"
                   name="department_name"
                   value={formData.department_name}
                   onChange={handleInputChange}
-                  />
-              </label>
+                  fullWidth
+                />
+              </div>
             </div>
           </div>
 
           <div className="all-button-form">
-            <button type="submit">
-              {editMode ? "Save Changes" : "Add"}
-            </button>
+            <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
             <button type="button" onClick={closeModal}>
               Cancel
             </button>

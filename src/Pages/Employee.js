@@ -349,10 +349,11 @@ const Employees = () => {
         <TableOne columns={columns} data={employees.slice().reverse()} />
       )}
 
-      <Modal
+<Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
         contentLabel="Employee Form"
+        shouldCloseOnOverlayClick={false}
         className="add-employee-modal"
         shouldCloseOnOverlayClick={false}
         style={{
@@ -669,6 +670,8 @@ const Employees = () => {
                 />
               </label> */}
             </div>
+
+            
           </div>
 
           <div>

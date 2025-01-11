@@ -38,7 +38,9 @@
     text-decoration: none;
     color: #ecf0f1;
     padding: 10px 20px;
-    display: block;
+    display: flex;
+    justify-content: left;
+    gap: 9px;
     border-radius: 5px;
     transition: background-color 0.3s ease;
   }
