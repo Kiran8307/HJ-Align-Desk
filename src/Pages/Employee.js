@@ -1,9 +1,29 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
-import { FaUserTie } from "react-icons/fa";
+import { FaUserTie,FaUser, FaAddressCard} from "react-icons/fa";
+import { MdEmail } from "react-icons/md";
+import { TbMapPinCode } from "react-icons/tb";
+import { RiLockPasswordFill } from "react-icons/ri";
+import { SlOrganization } from "react-icons/sl";
+import { FaMobileRetro } from "react-icons/fa6";
+import {InputAdornment} from "@mui/material";
+
 import Modal from "react-modal";
 import "./../style/common.css";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormControl from "@mui/material/FormControl";
+import FormLabel from "@mui/material/FormLabel";
+import { HomeIcon } from '@mui/icons-material';
+
+import {
+  TextField,
+  Select,
+  MenuItem,
+  Button,
+  Radio,
+  RadioGroup,
+} from "@mui/material";
 // import { ToastContainer, toast } from "react-toastify";
 // import "react-toastify/dist/ReactToastify.css";
 
@@ -330,228 +350,325 @@ const fetchCity = async (stateId) => {
         <TableOne columns={columns} data={employees.slice().reverse()} />
       )}
 
-      <Modal
+<Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
         contentLabel="Employee Form"
         className="add-employee-modal"
+        shouldCloseOnOverlayClick={false}
         style={{
           content: {
-            width: "820px",
+            width: "900px",
           },
         }}
       >
         <h2>{editMode ? "Edit Employee" : "Add Employee"}</h2>
+        {/* <h2>{editMode ? "Edit Employee" : "Add Manager"}</h2> */}
 
         <form onSubmit={handleSubmit}>
           <div className="form-main">
-            <div className="form-left">
-              <label>
-                First Name:
-                <input
-                  type="text"
-                  name="employee_first_name"
-                  value={formData.employee_first_name}
-                  onChange={handleInputChange}
-                />
-              </label>
+            <div className="form-row">
+           
+              <TextField
+                label="First Name"
+                name="employee_first_name"
+                value={formData.employee_first_name}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" >
+                      <FaUser />
+                    </InputAdornment>
+                  ),
+                }}
+              />
 
-              <label>
-                Middle Name:
-                <input
-                  type="text"
-                  name="employee_middle_name"
-                  value={formData.employee_middle_name}
-                  onChange={handleInputChange}
-                />
-              </label>
+              <TextField
+                label="Middle Name"
+                name="employee_middle_name"
+                value={formData.employee_middle_name}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" >
+                      <FaUser />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <TextField
+                label="Last Name"
+                name="employee_last_name"
+                value={formData.employee_last_name}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" >
+                      <FaUser />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </div>
 
-              <label>
-                Last Name:
-                <input
-                  type="text"
-                  name="employee_last_name"
-                  value={formData.employee_last_name}
-                  onChange={handleInputChange}
-                />
-              </label>
+            <div className="form-row">
+              <TextField
+                label="Email"
+                name="employee_email"
+                value={formData.employee_email}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" >
+                        <MdEmail />
+                    </InputAdornment>
+                  ),
+                }}
+              />
 
-              <label>
-                Email:
-                <input
-                  type="email"
-                  name="employee_email"
-                  value={formData.employee_email}
-                  onChange={handleInputChange}
-                />
-              </label>
+              <TextField
+                label="Password"
+                name="employee_password"
+                value={formData.employee_password}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                        <RiLockPasswordFill />
+                    </InputAdornment>
+                  ),
+                }}
+              />
 
-              <label>
-                Password:
-                <input
-                  type="password"
-                  name="employee_password"
-                  value={formData.employee_password}
-                  onChange={handleInputChange}
-                />
-              </label>
+              <TextField
+                label="Confirm Password"
+                name="employee_password"
+                // value={formData.employee_password}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                        <RiLockPasswordFill />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </div>
 
-              <label>
-                Contact:
-                <input
-                  type="number"
+            <div className="form-row" style={{gap:"50px"}}>
+              <div className="gender-contact">
+                <FormControl style={{ display: "flex", flexDirection: "row" }} >
+                  <FormLabel id="demo-row-radio-buttons-group-label" >
+                    Gender
+                  </FormLabel>
+                  <RadioGroup
+                    row
+                    aria-labelledby="demo-row-radio-buttons-group-label"
+                    name="row-radio-buttons-group"
+                     InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                     <FaMobileRetro />
+                    </InputAdornment>
+                  ),
+                }}
+                  >
+                
+                    <FormControlLabel
+                      value="male"
+                      control={<Radio />}
+                      label="Male"
+                    
+                    />
+                        <FormControlLabel
+                      value="female"
+                      control={<Radio />}
+                      label="Female"
+                    />
+                    <FormControlLabel
+                      value="other"
+                      control={<Radio />}
+                      label="Other"
+                    />
+                  </RadioGroup>
+                </FormControl>
+              </div>
+              <div className="emp-contact">
+                <TextField
+                  label="Contact"
                   name="employee_contact"
                   value={formData.employee_contact}
                   onChange={handleInputChange}
+                  fullWidth
+                  style={{marginLeft:"8px", width:"190px"}}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                       <FaMobileRetro />
+                      </InputAdornment>
+                    ),
+                  }}
                 />
-              </label>
+              </div>
+            </div>
+            <div className="form-row">
+            <TextField
+                select
+                label="Department"
+                name="employee_dept_id"
+                value={formData.employee_dept_id}
+                onChange={handleInputChange}
+                fullWidth
+                style={{width:"190px"}}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                     <SlOrganization />
+                    </InputAdornment>
+                  ),
+                }}
+              >
+                {/* <MenuItem value="">Select State</MenuItem> */}
+                {department.map((dept) => (
+                  <MenuItem key={dept.DepartmentId} value={dept.DepartmentId}>
+                    {dept.DepartmentName}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                label="Designation"
+                name="employee_type"
+                value={formData.employee_type}
+                onChange={handleInputChange}
+                fullWidth
+                style={{width:"195px"}}
+              />
 
-              <label>
-                Residential Address:
-                <textarea style={{height:"80px"}} name="employee_address"
-                  value={formData.employee_address}
-                  onChange={handleInputChange}>
-                </textarea>
-              </label>
+              <TextField
+                type="date"
+                label="Date Of Join"
+                name="employee_dateofjoin"
+                value={formData.employee_dateofjoin}
+                onChange={handleInputChange}
+                InputLabelProps={{ shrink: true }}
+                fullWidth
+                style={{width:"190px"}}
+              />
+            </div>
+            <div className="form-row">
+              <TextField
+                select
+                label="Country"
+                name="employee_country"
+                value={formData.employee_country}
+                onChange={handleInputChange}
+                fullWidth
+                style={{width:"190px"}}
+              >
+                {/* <MenuItem value="">Select Company</MenuItem> */}
+                {country.map((countryData) => (
+                  <MenuItem
+                    key={countryData.CountryId}
+                    value={countryData.CountryId}
+                  >
+                    {countryData.CountryName}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              <TextField
+                select
+                label="State"
+                name="employee_state"
+                value={formData.employee_state}
+                onChange={handleInputChange}
+                fullWidth
+                style={{width:"190px"}}
+              >
+                {/* <MenuItem value="">Select State</MenuItem> */}
+                {state.map((stateData) => (
+                  <MenuItem key={stateData.StateId} value={stateData.StateId}>
+                    {stateData.StateName}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              <TextField
+                select
+                label="City"
+                name="employee_city"
+                value={formData.employee_city}
+                onChange={handleInputChange}
+                fullWidth
+                style={{width:"190px"}}
+              >
+                {/* <MenuItem value="">Select State</MenuItem> */}
+                {city.map((cityData) => (
+                  <MenuItem key={cityData.CityId} value={cityData.CityId}>
+                    {cityData.CityName}
+                  </MenuItem>
+                ))}
+              </TextField>
             </div>
 
-            <div className="middle-class">
-              <label>
-                Pincode:
-                <input
-                  type="number"
-                  name="employee_pincode"
-                  value={formData.employee_pincode}
-                  onChange={handleInputChange}
-                />
-              </label>
+            <div className="form-row">
+              <TextField
+                label="Residential Address"
+                name="employee_address"
+                id="outlined-textarea"
+                value={formData.employee_address}
+                onChange={handleInputChange}
+                fullWidth
+                style={{width:"385px"}}
+                multiline
+                rows={1} // You can adjust the number of rows as needed
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                     <FaAddressCard />
+                    </InputAdornment>
+                  ),
+                }}
+                
+              />
+              <TextField
+                label="Pincode"
+                name="employee_pincode"
+                value={formData.employee_pincode}
+                onChange={handleInputChange}
+                // fullWidth
+                style={{ width: "190px", marginLeft:"5px"}}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                     <TbMapPinCode />
+                    </InputAdornment>
+                  ),
+                }}
 
-              <label>
-                Gender:
-                <select
-                  type="text"
-                  name="employee_gender"
-                  value={formData.employee_gender}
-                  onChange={handleInputChange}
-                >
-                  <option value="">Select Gender</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                </select>
-              </label>         
-
-              <label>
-                Department:
-                <select
-                  type="number"
-                  name="employee_dept_id"
-                  value={formData.employee_dept_id}
-                  onChange={handleInputChange}
-                >
-                  <option value="">Select Department</option>
-                  {department.map((dept) => (
-                    <option key={dept.DepartmentId} value={dept.DepartmentId}>
-                      {dept.DepartmentName}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Country:
-                <select
-                  type="text"
-                  name="employee_country"
-                  value={formData.employee_country}
-                  onChange={handleInputChange}
-                >
-                  <option value="">Select Country</option>
-                  {country.map((countryData) => (
-                    <option key={countryData.CountryId} value={countryData.CountryId}>
-                      {countryData.CountryName}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            
-
-              <label>
-                State:
-                <select
-                  type="text"
-                  name="employee_state"
-                  value={formData.employee_state}
-                  onChange={handleInputChange}
-                >
-                  <option value="">Select State</option>
-                  {state.map((stateData) => (
-                    <option key={stateData.StateId} value={stateData.StateId}>
-                      {stateData.StateName}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                City:
-                <select
-                  type="text"
-                  name="employee_city"
-                  value={formData.employee_city}
-                  onChange={handleInputChange}
-                >
-                  <option value="">Select City</option>
-                  {city.map((cityData) => (
-                    <option key={cityData.CityId} value={cityData.CityId}>
-                      {cityData.CityName}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                
+              />
+              
             </div>
 
-            <div className="form-right">
-              <label>
-                Date of Join:
-                <input
-                  type="date"
-                  name="employee_dateofjoin"
-                  value={formData.employee_dateofjoin}
-                  onChange={handleInputChange}
-                />
-              </label>
 
-              <label>
-                Date of leave:
-                <input
-                  type="date"
-                  name="employee_dateofleave"
-                  value={formData.employee_dateofleave}
-                  onChange={handleInputChange}
-                />
-              </label>
+            <div className="form-row">
+            <TextField
+                label="Profile"
+                name="employee_profile"
+                value={formData.employee_profile}
+                onChange={handleInputChange}
+                // fullWidth
+                style={{ width: "595px" }}
+              />
 
-              <label>
-                Profile:
-                <input
-                  type="url"
-                  name="employee_profile"
-                  value={formData.employee_profile}
-                  onChange={handleInputChange}
-                />
-              </label>            
-
-              <label>
-                Designation:
-                <input
-                  type="type"
-                  name="employee_type"
-                  value={formData.employee_type}
-                  onChange={handleInputChange}
-                />
-              </label>
-
-              <label>
+              {/* <label>
                 Attach File:
                 <input
                   type="file"
@@ -559,16 +676,21 @@ const fetchCity = async (stateId) => {
                   value={formData.employee_attachfile}
                   onChange={handleInputChange}
                 />
-              </label>
+              </label> */}
             </div>
+
+            
           </div>
-          <div className="all-button-form">
-            <button type="submit" className="add-button">
-              {editMode ? "Save Changes" : "Add"}
-            </button>
-            <button type="button" onClick={closeModal}>
-              Cancel
-            </button>
+
+          <div>
+            <div className="all-button-form">
+              <button type="submit" className="add-button">
+                {editMode ? "Save Changes" : "Add"}
+              </button>
+              <button type="button" onClick={closeModal}>
+                Cancel
+              </button>
+            </div>
           </div>
         </form>
       </Modal>

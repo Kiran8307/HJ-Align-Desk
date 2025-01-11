@@ -49,15 +49,16 @@
     font-size: 14px;
     color: #555;
     display: flex;
-    flex-direction: column;
+    /* flex-direction: column; */
   }
   
   /* Input Fields */
   .ReactModal__Content input
   {
     height: 20px;
-    padding: 8px 10px;
-    border: 1px solid #ccc;
+    padding: 12px 10px;
+    width: 135px;
+    /* border: 1px solid #ccc; */
     border-radius: 5px;
     font-size: 14px;
     color: #333;
@@ -137,4 +138,14 @@
   }
   input[type="file"] {
     height: 20px;
+}
+
+label#demo-row-radio-buttons-group-label {
+  text-align: center;
+  display: flex
+;
+  justify-content: center;
+  align-items: center;
+  margin-right: 15px;
+  font-size: 17px;
 }

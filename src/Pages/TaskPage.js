@@ -176,7 +176,7 @@ useEffect(() => {
         project_task_Description: "",
         project_task_duration: "",
         project_task_isstart: "",
-        project_task_iscompleted: "",
+        project_task_iscompleted: null,
         project_task_isactive: true,
         project_task_status: "Pending",
         project_task_attach_file: "",
@@ -391,7 +391,7 @@ useEffect(() => {
                 />
               </label>
 
-              <label>
+              {/* <label>
                 Completed:
                 <input
                   type="date"
@@ -399,7 +399,7 @@ useEffect(() => {
                   value={formData.project_task_iscompleted}
                   onChange={handleInputChange}
                 />
-              </label>
+              </label> */}
 
               {/* <label>
                 IsActive:

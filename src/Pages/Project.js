@@ -100,11 +100,11 @@ const Project = () => {
         project_name: "",
         project_description: "",
         project_priority: "",
-        project_duration: "",
+        project_duration: "",   
         project_isstart: "",
-        project_iscompleted: "",
+        project_iscompleted: null,
         project_isactive: true,
-        project_status: "",
+        project_status: "Pending",
         project_attach_file: "",
       });
       setEditMode(false);
@@ -143,7 +143,7 @@ const Project = () => {
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
     // { Header: "Project Id", accessor: "id" },
     { Header: "Company Name", accessor: "CompanyName" },
-    { Header: "Project Name", accessor: "ProjectName" },
+    { Header: "Project Name", accessor: "ProjectName"    },
     { Header: "Project Description", accessor: "ProjectDescription" },
     { Header: "Project Priority", accessor: "ProjectPriority" },
     { Header: "Project Duration", accessor: "ProjectDuration" },
@@ -232,12 +232,10 @@ const Project = () => {
 
               <label>
                 Project Description:
-                <input
-                  type="text"
-                  name="project_description"
+                <textarea style={{height:"80px"}}  name="project_description"
                   value={formData.project_description}
-                  onChange={handleInputChange}
-                />
+                  onChange={handleInputChange}>
+                  </textarea> 
               </label>
 
               <label>
@@ -275,7 +273,7 @@ const Project = () => {
                 />
               </label>
 
-              <label>
+              {/* <label>
                 Project Completed Date:
                 <input
                   type="date"
@@ -283,7 +281,7 @@ const Project = () => {
                   value={formData.project_iscompleted}
                   onChange={handleInputChange}
                 />
-              </label>
+              </label> */}
 
               {/* <label>
                 Project IsActive:
@@ -295,7 +293,7 @@ const Project = () => {
                 />
               </label> */}
 
-              <label>
+              {/* <label>
                 Project Status:
                 <select
                   name="project_status"
@@ -308,7 +306,7 @@ const Project = () => {
                   <option value="Hold">Hold</option>
                   <option value="Progressing">Progressing</option>
                 </select>
-              </label>
+              </label> */}
               <label>
                 Attach File:
                 <input
