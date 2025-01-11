@@ -190,7 +190,7 @@ const Team = () => {
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    // { Header: "Team Id", accessor: "TeamId" },
+    { Header: "Team Name", accessor: "TeamName" },
     {
       Header: "Project Name",
       accessor: "ProjectName",
@@ -201,13 +201,12 @@ const Team = () => {
       accessor: "EmployeeName",
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A"),
     },
-
-    { Header: "Team Name", accessor: "TeamName" },
     {
-      Header: "IsActive",
+      Header: "Active",
       accessor: "TeamIsActive",
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
-    },
+    }
+    
   ];
   return (
     <div>
@@ -255,8 +254,8 @@ const Team = () => {
         <form className="team-form" onSubmit={handleSubmit}>
           <div className="form-container">
             {/* Row 1 */}
-            <div className="form-row">
-              <div className="form-field">
+            <div className="form-row-team">
+          
                 <TextField
                   label="Team Name"
                   name="team_name"
@@ -264,8 +263,7 @@ const Team = () => {
                   onChange={handleInputChange}
                   fullWidth
                 />
-              </div>
-              <div className="form-field">
+            
                 <TextField
                   select
                   label="Project Name"
@@ -281,8 +279,8 @@ const Team = () => {
                     </MenuItem>
                   ))}
                 </TextField>
-              </div>
-              <div className="form-field">
+             
+             
                 <TextField
                   select
                   label="Employee Name"
@@ -303,7 +301,7 @@ const Team = () => {
                 </TextField>
               </div>
             </div>
-          </div>
+       
 
           <div className="all-button-form">
             <button type="submit">{editMode ? "Save Changes" : "Add"}</button>

@@ -56,7 +56,7 @@
   .ReactModal__Content input
   {
     height: 20px;
-    padding: 8px 10px;
+    padding: 12px 10px;
     border: 1px solid #ccc;
     border-radius: 5px;
     font-size: 14px;
@@ -67,7 +67,7 @@
 
   .ReactModal__Content select {
     height: 40px;
-    padding: 8px 10px;
+    padding: 12px 10px;
     border: 1px solid #ccc;
     border-radius: 5px;
     font-size: 14px;
@@ -103,6 +103,7 @@
   
   .ReactModal__Content button[type="button"] {
     /* background-color: #c92424; */
+    background-color: #c92424;
     color: #ffffff;
   }
   .close-button{

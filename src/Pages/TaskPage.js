@@ -6,16 +6,20 @@ import { FaUserTie } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
+//for modal textfield
 import { TextField, Select, MenuItem, Button } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 
+
 const TaskPage = () => {
+
   const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);//loader
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [project, setProject] = useState([]);
   const [employee, setEmployees] = useState([]);
+
   //This is for File uploading
   const [fileList, setFileList] = useState([]);
   const [previewVisible, setPreviewVisible] = useState(false);
@@ -26,18 +30,19 @@ const TaskPage = () => {
   const userId = userData.id;
   console.log("userId-->", userId);
 
+  //set data
   const [formData, setFormData] = useState({
     project_task_project_id: "",
     project_task_assignto: null,
-    project_task_assignby: null,
+    project_task_assignby: userId,
     project_task_priority: "",
     project_task_title: "",
     project_task_Description: "",
     project_task_duration: "",
     project_task_isstart: "",
     project_task_iscompleted: "",
-    project_task_isactive: true,
-    project_task_status: "Pending",
+    project_task_isactive: true, //by default set
+    project_task_status: "Pending", //by default set
     project_task_attach_file: "",
   });
 
@@ -194,6 +199,7 @@ const TaskPage = () => {
     setFormData({ ...formData, [name]: value });
   };
 
+  //open modal
   const openModal = (taskData = null) => {
     if (taskData) {
       setFormData(taskData);
@@ -202,15 +208,15 @@ const TaskPage = () => {
       setFormData({
         project_task_project_id: "",
         project_task_assignto: null,
-        project_task_assignby: null,
+        project_task_assignby: userId,
         project_task_priority: "",
         project_task_title: "",
         project_task_Description: "",
         project_task_duration: "",
         project_task_isstart: "",
         project_task_iscompleted: "",
-        project_task_isactive: true,
-        project_task_status: "Pending",
+        project_task_isactive: true, //by default set
+        project_task_status: "Pending", //by default set
         project_task_attach_file: "",
       });
       setEditMode(false);
@@ -246,23 +252,20 @@ const TaskPage = () => {
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    // { Header: "TaskId", accessor: "TaskId" },
+    { Header: "Title", accessor: "TaskTitle" },
     { Header: "Project Name", accessor: "ProjectName" },
-    { Header: "Task Assign To", accessor: "EmployeeName" },
-    // { Header: "TaskAssignBy", accessor: "TaskAssignBy" },
+    { Header: "Employee Name", accessor: "EmployeeName" },
     { Header: "Priority", accessor: "Priority" },
-    { Header: "TaskTitle", accessor: "TaskTitle" },
-    { Header: "TaskDescription", accessor: "TaskDescription" },
-    { Header: "TaskDuration", accessor: "TaskDuration" },
-    { Header: "TaskIsStart", accessor: "TaskIsStart" },
-    { Header: "TaskIsCompleted", accessor: "TaskIsCompleted" },
+    { Header: "Duration", accessor: "TaskDuration" },
+    { Header: "Start Date", accessor: "TaskIsStart" },
+    { Header: "Description", accessor: "TaskDescription" },
     {
-      Header: "TaskIsActive",
+      Header: "Active",
       accessor: "TaskIsActive",
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
-    { Header: "TaskStatus", accessor: "TaskStatus" },
-    { Header: "TaskFile", accessor: "TaskFile" },
+    { Header: "Status", accessor: "TaskStatus" },
+    { Header: "File", accessor: "TaskFile" },
   ];
   return (
     <div>
@@ -396,7 +399,7 @@ const TaskPage = () => {
                   type="date"
                   label="Start"
                   name="project_task_isstart"
-                  value={formData.project_task_duration}
+                  value={formData.project_task_isstart}
                   onChange={handleInputChange}
                   InputLabelProps={{ shrink: true }}
                   fullWidth
@@ -449,15 +452,6 @@ const TaskPage = () => {
                 </p>
                 <p className="ant-upload-text">Click or drag file to upload</p>
               </Upload.Dragger>
-              {/* {previewImage && (
-        <div className="image-preview" style={{ marginTop: "10px" }}>
-          <img
-            src={previewImage}
-            alt="Preview"
-            style={{ maxWidth: "100%", maxHeight: "150px" }}
-          />
-        </div>
-      )} */}
             </div>
           </div>
 

@@ -97,7 +97,7 @@ const Department = () => {
     // { Header: "Department Id", accessor: "DepartmentId" },
     { Header: "Department Name", accessor: "DepartmentName" },
     {
-      Header: "Department IsActive",
+      Header: "Active",
       accessor: "DepartmentIsActive",
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },

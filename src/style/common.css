@@ -128,3 +128,10 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   justify-content: center;
   align-items: center;
   height: 78%;}
+
+  .form-row-team{
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  gap: 15px;
+  }
