@@ -214,9 +214,6 @@ const TaskPage = () => {
         project_task_Description: "",
         project_task_duration: "",
         project_task_isstart: "",
-        project_task_iscompleted: null,
-        project_task_isactive: true,
-        project_task_status: "Pending",
         project_task_iscompleted: "",
         project_task_isactive: true, //by default set
         project_task_status: "Pending", //by default set
@@ -407,20 +404,23 @@ const TaskPage = () => {
                   InputLabelProps={{ shrink: true }}
                   fullWidth
                 />
-          
-
-              {/* <label>
-                Completed:
-                <input
-                  type="date"
-                  name="project_task_iscompleted"
-                  value={formData.project_task_iscompleted}
+              </div>
+            </div>
+            {/* Row 4 */}
+            <div className="form-row">
+              <div className="form-field">
+                <TextField
+                  label="Description"
+                  name="project_task_Description"
+                  id="outlined-textarea"
+                  value={formData.project_task_Description}
                   onChange={handleInputChange}
                   fullWidth
                   multiline
                   rows={1} // You can adjust the number of rows as needed
                 />
-              </label> */}
+              </div>
+            </div>
 
             {/* Row 5 */}
             <div className="form-field">
@@ -460,8 +460,6 @@ const TaskPage = () => {
             <button type="button" onClick={closeModal}>
               Cancel
             </button>
-          </div>
-          </div>
           </div>
         </form>
       </Modal>

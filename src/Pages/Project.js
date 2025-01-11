@@ -168,11 +168,8 @@ const Project = () => {
         project_name: "",
         project_description: "",
         project_priority: "",
-        project_duration: "",   
+        project_duration: "",
         project_isstart: "",
-        project_iscompleted: null,
-        project_isactive: true,
-        project_status: "Pending",
         project_iscompleted: "",
         project_isactive: true, //by default set
         project_status: "pending", //by default set
@@ -219,14 +216,12 @@ const Project = () => {
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    // { Header: "Project Id", accessor: "id" },
-    { Header: "Company Name", accessor: "CompanyName" },
-    { Header: "Project Name", accessor: "ProjectName"    },
-    { Header: "Project Description", accessor: "ProjectDescription" },
-    { Header: "Project Priority", accessor: "ProjectPriority" },
-    { Header: "Project Duration", accessor: "ProjectDuration" },
-    { Header: "Project IsStart", accessor: "ProjectIsStart" },
-    { Header: "Project IsCompleted", accessor: "ProjectIsCompleted" },
+    { Header: "Company Name", accessor: "CompanyName" }, // Display company name
+    { Header: "Project Name", accessor: "ProjectName" },
+    { Header: "Description", accessor: "ProjectDescription" },
+    { Header: "Priority", accessor: "ProjectPriority" },
+    { Header: "Duration", accessor: "ProjectDuration" },
+    { Header: "Start Date", accessor: "ProjectIsStart" },
     {
       Header: "Active",
       accessor: "ProjectIsActive",
@@ -310,31 +305,10 @@ const Project = () => {
               </div>
             </div>
 
-              <label>
-                Project Description:
-                <textarea style={{height:"80px"}}  name="project_description"
-                  value={formData.project_description}
-                  onChange={handleInputChange}>
-                  </textarea> 
-              </label>
-
-              <label>
-                Project Priority:
-                <select
-                  name="project_priority"
-                  value={formData.project_priority}
-                  onChange={handleInputChange}
-                >
-                  <option value="">Select Priority</option>
-                  <option value="Heigh">Heigh</option>
-                  <option value="Low">Low</option>
-                  <option value="Medium">Medium</option>
-                </select>
-              </label>
-
-       
-                Project Duration:
-                <input
+            {/* Row 2 */}
+            <div className="form-row">
+              <div className="form-field">
+                <TextField
                   type="date"
                   label="Project Duration"
                   name="project_duration"
@@ -354,51 +328,7 @@ const Project = () => {
                   InputLabelProps={{ shrink: true }}
                   fullWidth
                 />
-              
-
-              {/* <label>
-                Project Completed Date:
-                <input
-                  type="date"
-                  name="project_iscompleted"
-                  value={formData.project_iscompleted}
-                  onChange={handleInputChange}
-                />
-              </label> */}
-
-              {/* <label>
-                Project IsActive:
-                <input
-                  type="type"
-                  name="project_isactive"
-                  value={formData.project_isactive}
-                  onChange={handleInputChange}
-                />
-              </label> */}
-
-              {/* <label>
-                Project Status:
-                <select
-                  name="project_status"
-                  value={formData.project_status}
-                  onChange={handleInputChange}
-                >
-                  <option value="">Select Status</option>
-                  <option value="Completed">Completed</option>
-                  <option value="Pending">Pending</option>
-                  <option value="Hold">Hold</option>
-                  <option value="Progressing">Progressing</option>
-                </select>
-              </label> */}
-              <label>
-                Attach File:
-                <input
-                  type="file"
-                  name="project_attach_file"
-                  value={formData.project_attach_file}
-                  onChange={handleInputChange}
-                />
-              </label>
+              </div>
             </div>
 
             {/* Row 3 */}
@@ -486,8 +416,7 @@ const Project = () => {
             >
               <img alt="Preview" style={{ width: "100%" }} src={previewImage} />
             </AntdModal>
-
-          
+          </div>
         </form>
       </Modal>
     </div>
