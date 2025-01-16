@@ -3,7 +3,7 @@ import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaUserTie } from "react-icons/fa";
-import { TextField, Select, MenuItem, Button } from "@mui/material";
+// import { Select, MenuItem, Button } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import {InputAdornment} from "@mui/material";
@@ -16,15 +16,14 @@ import "./../style/modal.css";
 import "./../style/common.css";
 //for modal textfield
 import { TextField, Select, MenuItem, Button } from "@mui/material";
-import { Upload, message, Modal as AntdModal } from "antd";
-import { InboxOutlined } from "@ant-design/icons";
+
 import { Multiselect } from "multiselect-react-dropdown";
 //daterange start-end
-import { DateRangePicker } from '@mui/x-date-pickers-pro/DateRangePicker';
-import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
-import { LocalizationProvider } from '@mui/x-date-pickers-pro/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers-pro/AdapterDayjs';
-// bhgjjhj?
+// import { DateRangePicker } from '@mui/x-date-pickers-pro/DateRangePicker';
+// import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
+// import { LocalizationProvider } from '@mui/x-date-pickers-pro/LocalizationProvider';
+// import { AdapterDayjs } from '@mui/x-date-pickers-pro/AdapterDayjs';
+// // bhgjjhj?
 const TaskPage = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true); //loader
@@ -415,7 +414,7 @@ const TaskPage = () => {
             <div className="form-row">
               <div className="form-field">
                 {/* <label>Company Name</label> */}
-                <Multiselect
+                {/* <Multiselect
                   options={employee || []} // Options for the dropdown
                   selectedValues={employee.filter((item) =>
                     formData.project_task_assignto.includes(item.Employee_id)
@@ -426,7 +425,7 @@ const TaskPage = () => {
                   showCheckbox={true} // Show checkboxes
                   placeholder="Select Employee"
                   avoidHighlightFirstOption={true}
-                />
+                /> */}
               </div>
 
               {/* <div className="form-field">
@@ -489,11 +488,11 @@ const TaskPage = () => {
             {/* Row 3 */}
             <div className="form-row">
               <div className="form-field">
-                 <LocalizationProvider dateAdapter={AdapterDayjs}>
+                 {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
                                 <DemoContainer components={['DateRangePicker']}>
                                   <DateRangePicker localeText={{ start: 'projectstart', end: 'projectend' }} />
                                 </DemoContainer>
-                              </LocalizationProvider>
+                              </LocalizationProvider> */}
                 {/* <TextField
                   type="date"
                   label="Task Duration"
