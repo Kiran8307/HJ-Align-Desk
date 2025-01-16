@@ -9,6 +9,7 @@ import "./../style/common.css";
 import { TextField, Select, MenuItem, Button } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
+import { Multiselect } from "multiselect-react-dropdown";
 
 const Team = () => {
   const [team, setTeam] = useState([]);
@@ -16,7 +17,7 @@ const Team = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [project, setProjects] = useState([]);
   const [employee, setEmployees] = useState([]);
-
+  console.log("employee->", employee);
   const [formData, setFormData] = useState({
     // team_id: "",
     team_project_id: "",
@@ -50,6 +51,14 @@ const Team = () => {
     fetchProjects();
   }, []);
 
+  //multiselectField
+  const handleMultiselectChange = (selectedList) => {
+    setFormData({
+      ...formData,
+      team_employee_id: selectedList.map((item) => item.Employee_id),
+    });
+  };
+
   // // Fetch employees data from the API
   const fetchEmployees = async () => {
     setLoading(true);
@@ -62,9 +71,7 @@ const Team = () => {
         .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
         .map((emp) => ({
           Employee_id: emp.employee_id,
-          FirstName: emp.employee_first_name,
-          MiddleName: emp.employee_middle_name,
-          LastName: emp.employee_last_name,
+          EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
         }));
       console.log("Filtered employees:", employeeData);
       setEmployees(employeeData);
@@ -125,7 +132,7 @@ const Team = () => {
             : "Unknown Employee",
         };
       });
-
+      console.log("employee-->", employee);
       console.log(
         "Team with Project Names and Employee Names -->",
         teamDataWithDetails
@@ -205,8 +212,7 @@ const Team = () => {
       Header: "Active",
       accessor: "TeamIsActive",
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
-    }
-    
+    },
   ];
   return (
     <div>
@@ -255,33 +261,43 @@ const Team = () => {
           <div className="form-container">
             {/* Row 1 */}
             <div className="form-row-team">
-          
-                <TextField
-                  label="Team Name"
-                  name="team_name"
-                  value={formData.team_name}
-                  onChange={handleInputChange}
-                  fullWidth
-                />
-            
-                <TextField
-                  select
-                  label="Project Name"
-                  name="team_project_id"
-                  value={formData.team_project_id}
-                  onChange={handleInputChange}
-                  fullWidth
-                >
-                  <MenuItem value="">Select Project</MenuItem>
-                  {project.map((project) => (
-                    <MenuItem key={project.ProjectId} value={project.ProjectId}>
-                      {project.ProjectName}
-                    </MenuItem>
-                  ))}
-                </TextField>
-             
-             
-                <TextField
+              <TextField
+                label="Team Name"
+                name="team_name"
+                value={formData.team_name}
+                onChange={handleInputChange}
+                fullWidth
+              />
+
+              <TextField
+                select
+                label="Project Name"
+                name="team_project_id"
+                value={formData.team_project_id}
+                onChange={handleInputChange}
+                fullWidth
+              >
+                <MenuItem value="">Select Project</MenuItem>
+                {project.map((project) => (
+                  <MenuItem key={project.ProjectId} value={project.ProjectId}>
+                    {project.ProjectName}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <Multiselect
+                options={employee || []} // Options for the dropdown
+                selectedValues={employee.filter((item) =>
+                  formData.team_employee_id.includes(item.Employee_id)
+                )} // The selected values based on the `team_employee_id` array
+                displayValue="EmployeeName" // Value to display in the dropdown
+                onSelect={handleMultiselectChange} // When the user selects an item
+                onRemove={handleMultiselectChange} // When the user removes an item
+                showCheckbox={true} // Show checkboxes
+                placeholder="Select Employee"
+                avoidHighlightFirstOption={true}
+              />
+
+              {/* <TextField
                   select
                   label="Employee Name"
                   name="team_employee_id"
@@ -298,10 +314,9 @@ const Team = () => {
                       {employeeData.FirstName} {employeeData.LastName}
                     </MenuItem>
                   ))}
-                </TextField>
-              </div>
+                </TextField> */}
             </div>
-       
+          </div>
 
           <div className="all-button-form">
             <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
