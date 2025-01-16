@@ -8,11 +8,14 @@ import "./../style/common.css";
 import { TextField, Select, MenuItem, Button } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
+import { InputAdornment } from "@mui/material";
+import { IoBusinessOutline } from 'react-icons/io5';
 
 const Department = () => {
   const [department, setDepartment] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [errors, setErrors] = useState({}); //error show state
   
 
   const [formData, setFormData] = useState({
@@ -71,6 +74,21 @@ const Department = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Validate the form
+    const validateForm = () => {
+      const newErrors = {};
+      if (!formData.department_name) {
+        newErrors.department_name = "Department name is required.";
+      }
+      return newErrors;
+    };
+  
+    const errors = validateForm();
+
+    if (Object.keys(errors).length > 0) {
+      setErrors(errors); // Set errors in state for display
+      return; // Stop the submission
+    }
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/dept/edit/${formData.department_id}`
@@ -86,6 +104,7 @@ const Department = () => {
 
       fetchDepartment(); // Refresh data
       closeModal();
+      setErrors({}); // Clear errors after successful submission
     } catch (error) {
       console.error("Error submitting data:", error);
     }
@@ -156,8 +175,17 @@ const Department = () => {
                   label="Department Name"
                   name="department_name"
                   value={formData.department_name}
+                  error={!!errors.department_name}
+                  helperText={errors.department_name}
                   onChange={handleInputChange}
                   fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start" style={{ color: "black" }}>
+                        <IoBusinessOutline />
+                      </InputAdornment>
+                    ),
+                  }}
                 />
               </div>
             </div>

@@ -9,6 +9,10 @@ import "./../style/common.css";
 import { TextField, Select, MenuItem, Button } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
+import {InputAdornment} from "@mui/material";
+import {MdGroups } from 'react-icons/md';
+import { AiOutlineProject } from 'react-icons/ai';
+import { HiUserGroup } from 'react-icons/hi';
 
 const Team = () => {
   const [team, setTeam] = useState([]);
@@ -16,7 +20,7 @@ const Team = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [project, setProjects] = useState([]);
   const [employee, setEmployees] = useState([]);
-
+  const [errors, setErrors] = useState({}); //error show state
   const [formData, setFormData] = useState({
     // team_id: "",
     team_project_id: "",
@@ -167,6 +171,28 @@ const Team = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const validateForm = () => {
+      const newErrors = {};
+      if (!formData.team_name) {
+        newErrors.team_name = "Team name is required.";
+      }
+    
+      if (!formData.team_project_id) {
+        newErrors.team_project_id = "Project name is required.";
+      }
+
+      if (!formData.team_employee_id) {
+        newErrors.team_employee_id = "Employee name is required.";
+      }
+      return newErrors;
+    };
+  
+    const errors = validateForm();
+
+    if (Object.keys(errors).length > 0) {
+      setErrors(errors); // Set errors in state for display
+      return; // Stop the submission
+    }
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/team/edit/${formData.team_id}`
@@ -182,6 +208,7 @@ const Team = () => {
 
       fetchTeams(); // Refresh data
       closeModal();
+      setErrors({}); // Clear errors after successful submission
     } catch (error) {
       console.error("Error submitting data:", error);
     }
@@ -260,8 +287,17 @@ const Team = () => {
                   label="Team Name"
                   name="team_name"
                   value={formData.team_name}
+                  error={!!errors.team_name}
+                  helperText={errors.team_name}
                   onChange={handleInputChange}
                   fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start" style={{color:"black"}}>
+                      <MdGroups />
+                      </InputAdornment>
+                    ),
+                  }}
                 />
             
                 <TextField
@@ -269,8 +305,18 @@ const Team = () => {
                   label="Project Name"
                   name="team_project_id"
                   value={formData.team_project_id}
+                  error={!!errors.team_project_id}
+                  helperText={errors.team_project_id}
                   onChange={handleInputChange}
                   fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start" style={{color:"black"}}>
+                      <AiOutlineProject />
+                      </InputAdornment>
+                    ),
+                  }}
+                  
                 >
                   <MenuItem value="">Select Project</MenuItem>
                   {project.map((project) => (
@@ -286,8 +332,18 @@ const Team = () => {
                   label="Employee Name"
                   name="team_employee_id"
                   value={formData.team_employee_id}
+                  error={!!errors.team_employee_id}
+                  helperText={errors.team_employee_id}
                   onChange={handleInputChange}
                   fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start" style={{color:"black"}}>
+                      <HiUserGroup />
+                      </InputAdornment>
+                    ),
+                  }}
+                  
                 >
                   <MenuItem value="">Select Employee</MenuItem>
                   {employee.map((employeeData) => (

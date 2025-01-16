@@ -6,7 +6,7 @@
     align-items: center;
   }
 
-  .ReactModal__Overlay.ReactModal__Overlay--after-open {
+  .ReactModal__Overlay.ReactModal__Overlay--after-open   {
     display: flex;
     background-color: rgb(97 97 97 / 73%) !important;
     justify-content: center;
@@ -41,7 +41,7 @@
     display: flex;
     flex-direction: column;
     gap: 15px;
-    padding: 20px;
+    padding: 0px;
   }
   
   /* Form Labels */
@@ -147,8 +147,7 @@
 
 label#demo-row-radio-buttons-group-label {
   text-align: center;
-  display: flex
-;
+  display: flex;
   justify-content: center;
   align-items: center;
   margin-right: 15px;

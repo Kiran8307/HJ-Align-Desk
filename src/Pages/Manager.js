@@ -12,18 +12,19 @@ import {
   RadioGroup,
 } from "@mui/material";
 import { FaUserTie,FaUser, FaAddressCard} from "react-icons/fa";
-import { MdEmail } from "react-icons/md";
+import { MdEmail,MdBadge } from "react-icons/md";
 import { TbMapPinCode } from "react-icons/tb";
 import { RiLockPasswordFill } from "react-icons/ri";
 import { SlOrganization } from "react-icons/sl";
 import { FaMobileRetro } from "react-icons/fa6";
 import {InputAdornment} from "@mui/material";
+import { GiWorld } from "react-icons/gi";
+import { FaTreeCity } from "react-icons/fa6";
 // import Radio from '@mui/material/Radio';
 // import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
-
 // import { ToastContainer, toast } from "react-toastify";
 // import "react-toastify/dist/ReactToastify.css";
 
@@ -35,7 +36,7 @@ const Employees = () => {
   const [country, setCountry] = useState([]);
   const [state, setState] = useState([]);
   const [city, setCity] = useState([]);
-
+  const [errors, setErrors] = useState({}); //error show state
   const [formData, setFormData] = useState({
     employee_dept_id: "",
     employee_country: "",
@@ -57,7 +58,7 @@ const Employees = () => {
     employee_profile: "",
     employee_attachfile: "",
     employee_role: "M",
-    employee_type: "Developer role",
+    employee_type: "",
   });
 
   const [editMode, setEditMode] = useState(false);
@@ -237,7 +238,7 @@ const Employees = () => {
         employee_profile: "",
         employee_attachfile: "",
         employee_role: "M",
-        employee_type: "Developer role",
+        employee_type: "",
         Employee_id: "",
       });
       setEditMode(false);
@@ -251,6 +252,84 @@ const Employees = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Validate the form
+    const validateForm = () => {
+      const newErrors = {};
+      if (!formData.employee_first_name) {
+        newErrors.employee_first_name = "First name is required.";
+      }
+    
+      if (!formData.employee_last_name) {
+        newErrors.employee_last_name = "Last name is required.";
+      }
+
+      if (!formData.employee_middle_name) {
+        newErrors.employee_middle_name = "Middle name is required.";
+      }
+    
+      if (!formData.employee_email) {
+        newErrors.employee_email = "Email is required.";
+      } else if (!/\S+@\S+\.\S+/.test(formData.employee_email)) {
+        newErrors.employee_email = "Please enter a valid email address.";
+      }
+    
+      if (!formData.employee_password) {
+        newErrors.employee_password = "Password is required.";
+      } else if (formData.employee_password.length < 6) {
+        newErrors.employee_password = "Password must be at least 6 characters.";
+      }
+    
+      if (!formData.employee_contact) {
+        newErrors.employee_contact = "Contact number is required.";
+      } else if (!/^\d{10}$/.test(formData.employee_contact)) {
+        newErrors.employee_contact = "Contact number must be 10 digits.";
+      }
+
+      if (!formData.employee_gender) {
+        newErrors.employee_gender = "Please select a Gender.";
+      }
+    
+      if (!formData.employee_dept_id) {
+        newErrors.employee_dept_id = "Please select a department.";
+      }
+    
+      if (!formData.employee_dateofjoin) {
+        newErrors.employee_dateofjoin = "Date of joining is required.";
+      }
+    
+      if (!formData.employee_country) {
+        newErrors.employee_country = "Please select a country.";
+      }
+    
+      if (!formData.employee_state) {
+        newErrors.employee_state = "Please select a state.";
+      }
+    
+      if (!formData.employee_city) {
+        newErrors.employee_city = "Please select a city.";
+      }
+    
+      if (!formData.employee_address) {
+        newErrors.employee_address = "Address is required.";
+      }
+      if (!formData.employee_type) {
+        newErrors.employee_type = "employee type is required.";
+      }
+    
+      if (!formData.employee_pincode) {
+        newErrors.employee_pincode = "Pincode is required.";
+      } else if (!/^\d{6}$/.test(formData.employee_pincode)) {
+        newErrors.employee_pincode = "Pincode must be 6 digits.";
+      }
+      return newErrors;
+    };
+  
+    const errors = validateForm();
+
+    if (Object.keys(errors).length > 0) {
+      setErrors(errors); // Set errors in state for display
+      return; // Stop the submission
+    }
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/emp/edit/${formData.Employee_id}`
@@ -266,6 +345,7 @@ const Employees = () => {
 
       fetchEmployees(); // Refresh data
       closeModal();
+      setErrors({}); // Clear errors after successful submission
     } catch (error) {
       console.error("Error submitting data:", error);
     }
@@ -359,11 +439,13 @@ const Employees = () => {
                 label="First Name"
                 name="employee_first_name"
                 value={formData.employee_first_name}
+                error={!!errors.employee_first_name}
+                helperText={errors.employee_first_name}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" >
+                    <InputAdornment position="start" style={{color:"black"}}>
                       <FaUser />
                     </InputAdornment>
                   ),
@@ -374,11 +456,13 @@ const Employees = () => {
                 label="Middle Name"
                 name="employee_middle_name"
                 value={formData.employee_middle_name}
+                error={!!errors.employee_middle_name}
+                helperText={errors.employee_middle_name}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" >
+                    <InputAdornment position="start" style={{color:"black"}}>
                       <FaUser />
                     </InputAdornment>
                   ),
@@ -388,11 +472,13 @@ const Employees = () => {
                 label="Last Name"
                 name="employee_last_name"
                 value={formData.employee_last_name}
+                error={!!errors.employee_last_name}
+                helperText={errors.employee_last_name}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" >
+                    <InputAdornment position="start" style={{color:"black"}}>
                       <FaUser />
                     </InputAdornment>
                   ),
@@ -405,11 +491,13 @@ const Employees = () => {
                 label="Email"
                 name="employee_email"
                 value={formData.employee_email}
+                error={!!errors.employee_email}
+                helperText={errors.employee_email}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" >
+                    <InputAdornment position="start" style={{color:"black"}}>
                         <MdEmail />
                     </InputAdornment>
                   ),
@@ -420,11 +508,13 @@ const Employees = () => {
                 label="Password"
                 name="employee_password"
                 value={formData.employee_password}
+                error={!!errors.employee_password}
+                helperText={errors.employee_password}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
+                    <InputAdornment position="start" style={{color:"black"}}>
                         <RiLockPasswordFill />
                     </InputAdornment>
                   ),
@@ -435,11 +525,13 @@ const Employees = () => {
                 label="Confirm Password"
                 name="employee_password"
                 // value={formData.employee_password}
+                error={!!errors.employee_password}
+                helperText={errors.employee_password}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
+                    <InputAdornment position="start" style={{color:"black"}}>
                         <RiLockPasswordFill />
                     </InputAdornment>
                   ),
@@ -459,7 +551,7 @@ const Employees = () => {
                     name="row-radio-buttons-group"
                      InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
+                    <InputAdornment position="start" style={{color:"black"}}>
                      <FaMobileRetro />
                     </InputAdornment>
                   ),
@@ -490,12 +582,14 @@ const Employees = () => {
                   label="Contact"
                   name="employee_contact"
                   value={formData.employee_contact}
+                  error={!!errors.employee_contact}
+                  helperText={errors.employee_contact}
                   onChange={handleInputChange}
                   fullWidth
                   style={{marginLeft:"8px", width:"190px"}}
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start">
+                      <InputAdornment position="start" style={{color:"black"}}>
                        <FaMobileRetro />
                       </InputAdornment>
                     ),
@@ -509,12 +603,14 @@ const Employees = () => {
                 label="Department"
                 name="employee_dept_id"
                 value={formData.employee_dept_id}
+                error={!!errors.employee_dept_id}
+                helperText={errors.employee_dept_id}
                 onChange={handleInputChange}
                 fullWidth
                 style={{width:"190px"}}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
+                    <InputAdornment position="start" style={{color:"black"}}>
                      <SlOrganization />
                     </InputAdornment>
                   ),
@@ -531,9 +627,19 @@ const Employees = () => {
                 label="Designation"
                 name="employee_type"
                 value={formData.employee_type}
+                error={!!errors.employee_type}
+                helperText={errors.employee_type}
                 onChange={handleInputChange}
                 fullWidth
                 style={{width:"195px"}}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{color:"black"}}>
+                     <MdBadge />
+                    </InputAdornment>
+                  ),
+                }}
+                
               />
 
               <TextField
@@ -541,6 +647,8 @@ const Employees = () => {
                 label="Date Of Join"
                 name="employee_dateofjoin"
                 value={formData.employee_dateofjoin}
+                error={!!errors.employee_dateofjoin}
+                helperText={errors.employee_dateofjoin}
                 onChange={handleInputChange}
                 InputLabelProps={{ shrink: true }}
                 fullWidth
@@ -553,9 +661,19 @@ const Employees = () => {
                 label="Country"
                 name="employee_country"
                 value={formData.employee_country}
+                error={!!errors.employee_country}
+                helperText={errors.employee_country}
                 onChange={handleInputChange}
                 fullWidth
                 style={{width:"190px"}}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{color:"black"}}>
+                     <GiWorld />
+                    </InputAdornment>
+                  ),
+                }}
+                
               >
                 {/* <MenuItem value="">Select Company</MenuItem> */}
                 {country.map((countryData) => (
@@ -573,6 +691,8 @@ const Employees = () => {
                 label="State"
                 name="employee_state"
                 value={formData.employee_state}
+                error={!!errors.employee_state}
+                helperText={errors.employee_state}
                 onChange={handleInputChange}
                 fullWidth
                 style={{width:"190px"}}
@@ -590,9 +710,19 @@ const Employees = () => {
                 label="City"
                 name="employee_city"
                 value={formData.employee_city}
+                error={!!errors.employee_city}
+                helperText={errors.employee_city}
                 onChange={handleInputChange}
                 fullWidth
                 style={{width:"190px"}}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{color:"black"}}>
+                     <FaTreeCity />
+                    </InputAdornment>
+                  ),
+                }}
+                FaTreeCity
               >
                 {/* <MenuItem value="">Select State</MenuItem> */}
                 {city.map((cityData) => (
@@ -609,6 +739,8 @@ const Employees = () => {
                 name="employee_address"
                 id="outlined-textarea"
                 value={formData.employee_address}
+                error={!!errors.employee_address}
+                helperText={errors.employee_address}
                 onChange={handleInputChange}
                 fullWidth
                 style={{width:"385px"}}
@@ -616,7 +748,7 @@ const Employees = () => {
                 rows={1} // You can adjust the number of rows as needed
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
+                    <InputAdornment position="start" style={{color:"black"}}>
                      <FaAddressCard />
                     </InputAdornment>
                   ),
@@ -627,23 +759,20 @@ const Employees = () => {
                 label="Pincode"
                 name="employee_pincode"
                 value={formData.employee_pincode}
+                error={!!errors.employee_pincode}
+                helperText={errors.employee_pincode}
                 onChange={handleInputChange}
                 // fullWidth
                 style={{ width: "190px", marginLeft:"5px"}}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
+                    <InputAdornment position="start" style={{color:"black"}}>
                      <TbMapPinCode />
                     </InputAdornment>
                   ),
                 }}
-
-                
               />
-              
             </div>
-
-
             <div className="form-row">
             <TextField
                 label="Profile"

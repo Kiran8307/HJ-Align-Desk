@@ -3,15 +3,18 @@ import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaUserTie } from "react-icons/fa";
+import { TextField, Select, MenuItem, Button } from "@mui/material";
+import { Upload, message, Modal as AntdModal } from "antd";
+import { InboxOutlined } from "@ant-design/icons";
+import {InputAdornment} from "@mui/material";
+import { AiOutlineProject } from 'react-icons/ai';
+import { MdAssignmentInd,MdOutlineLowPriority } from "react-icons/md";
+import { BiTask } from "react-icons/bi";
+import { BsTextParagraph } from "react-icons/bs";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
 //for modal textfield
-import { TextField, Select, MenuItem, Button } from "@mui/material";
-import { Upload, message, Modal as AntdModal } from "antd";
-import { InboxOutlined } from "@ant-design/icons";
-
-
 const TaskPage = () => {
 
   const [tasks, setTasks] = useState([]);
@@ -19,6 +22,7 @@ const TaskPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [project, setProject] = useState([]);
   const [employee, setEmployees] = useState([]);
+  const [errors, setErrors] = useState({}); //error show state
 
   //This is for File uploading
   const [fileList, setFileList] = useState([]);
@@ -113,7 +117,7 @@ const TaskPage = () => {
       const taskData = response.data.task.map((t) => ({
         TaskId: t.project_task_id,
         ProjectId: t.project_task_project_id,
-        TaskAssignTo: t.project_task_assignto,
+        TaskAssignTo: t.project_task_project_id,
         TaskAssignBy: t.project_task_assignby,
         Priority: t.project_task_priority,
         TaskTitle: t.project_task_title,
@@ -229,6 +233,34 @@ const TaskPage = () => {
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Validate the form
+    const validateForm = () => {
+      const newErrors = {};
+      if (!formData.project_task_title) {
+        newErrors.project_task_title = "Task Title is required.";
+      }
+    
+      if (!formData.project_task_assignto) {
+        newErrors.project_task_assignto = "Employee Name is required.";
+      }
+
+      if (!formData.project_task_priority) {
+        newErrors.project_task_priority = "Periority is required.";
+      }
+    
+      if (!formData.project_task_duration) {
+        newErrors.project_task_duration = "Duration is required.";
+      }
+
+      return newErrors;
+    };
+  
+    const errors = validateForm();
+
+    if (Object.keys(errors).length > 0) {
+      setErrors(errors); // Set errors in state for display
+      return; // Stop the submission
+    }
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/task/edit/${formData.project_task_id}`
@@ -244,6 +276,7 @@ const TaskPage = () => {
 
       fetchTasks(); // Refresh data
       closeModal();
+      setErrors({}); // Clear errors after successful submission
     } catch (error) {
       console.error("Error submitting data:", error);
     }
@@ -318,8 +351,17 @@ const TaskPage = () => {
                   label="Task Title"
                   name="project_task_title"
                   value={formData.project_task_title}
+                  error={!!errors.project_task_title}
+                helperText={errors.project_task_title}
                   onChange={handleInputChange}
                   fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start" style={{color:"black"}}>
+                       <BiTask />
+                      </InputAdornment>
+                    ),
+                  }}
                 />
               </div>
               <div className="form-field">
@@ -328,8 +370,18 @@ const TaskPage = () => {
                   label="Project Name"
                   name="project_task_project_id"
                   value={formData.project_task_project_id}
+                  error={!!errors.project_task_project_id}
+                helperText={errors.project_task_project_id}
                   onChange={handleInputChange}
                   fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start" style={{color:"black"}}>
+                      <AiOutlineProject />
+                      </InputAdornment>
+                    ),
+                  }}
+                  
                 >
                   <MenuItem value="">Select Project</MenuItem>
                   {project.map((project) => (
@@ -349,8 +401,18 @@ const TaskPage = () => {
                   label="Assign To"
                   name="project_task_assignto"
                   value={formData.project_task_assignto}
+                  error={!!errors.project_task_assignto}
+                helperText={errors.project_task_assignto}
                   onChange={handleInputChange}
                   fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start" style={{color:"black"}}>
+                      <MdAssignmentInd />
+                      </InputAdornment>
+                    ),
+                  }}
+                  
                 >
                   <MenuItem value="">Select Employee</MenuItem>
                   {employee.map((employees) => (
@@ -370,8 +432,17 @@ const TaskPage = () => {
                   label="Priority"
                   name="project_task_priority"
                   value={formData.project_task_priority}
+                  error={!!errors.project_task_priority}
+                helperText={errors.project_task_priority}
                   onChange={handleInputChange}
                   fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start" style={{color:"black"}}>
+                      <MdOutlineLowPriority />
+                      </InputAdornment>
+                    ),
+                  }}
                 >
                   <MenuItem value="">Select Priority</MenuItem>
                   <MenuItem value="Heigh">Heigh</MenuItem>
@@ -389,6 +460,8 @@ const TaskPage = () => {
                   label="Task Duration"
                   name="project_task_duration"
                   value={formData.project_task_duration}
+                  error={!!errors.employee_last_name}
+                helperText={errors.employee_last_name}
                   onChange={handleInputChange}
                   InputLabelProps={{ shrink: true }}
                   fullWidth
@@ -418,6 +491,14 @@ const TaskPage = () => {
                   fullWidth
                   multiline
                   rows={1} // You can adjust the number of rows as needed
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start" style={{color:"black"}}>
+                      <BsTextParagraph />
+                      </InputAdornment>
+                    ),
+                  }}
+                  
                 />
               </div>
             </div>

@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
-import { FaUserTie } from "react-icons/fa";
+import { FaUserTie, FaBuilding } from "react-icons/fa";
+import { Multiselect } from "multiselect-react-dropdown";
+import { InputAdornment } from "@mui/material";
+import { AiOutlineProject } from "react-icons/ai";
+import { MdOutlineLowPriority } from "react-icons/md";
+import { BsTextParagraph } from "react-icons/bs";
+
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
-import { Multiselect } from "multiselect-react-dropdown";
 // import 'multiselect-react-dropdown/style.css';
 //for modal textfield
 import {
@@ -164,7 +169,7 @@ const Project = () => {
       // setEditMode(true);
     } else {
       setFormData({
-        project_company_id: [],
+        project_company_id: "",
         project_name: "",
         project_description: "",
         project_priority: "",
@@ -281,7 +286,31 @@ const Project = () => {
             <div className="form-row">
               <div className="form-field">
                 {/* <label>Company Name</label> */}
-                <Multiselect
+
+                <TextField
+                  select
+                  label="Company"
+                  name="project_company_id"
+                  value={formData.project_company_id}
+                  // error={!!errors.project_company_id}
+                  // helperText={errors.project_company_id}
+                  onChange={handleInputChange}
+                  fullWidth
+                  style={{ width: "190px" }}
+                >
+                  {/* <MenuItem value="">Select Company</MenuItem> */}
+                  {company.map((companyData) => (
+                    <MenuItem
+                      key={companyData.CompanyId}
+                      value={companyData.CompanyId}
+                    >
+                      {companyData.CompanyName}
+                    </MenuItem>
+                  ))}
+                </TextField>
+
+                {/* <Multiselect
+               
                   options={company} // Options for the dropdown
                   selectedValues={company.filter((item) =>
                     formData.project_company_id.includes(item.CompanyId)
@@ -291,8 +320,8 @@ const Project = () => {
                   onRemove={handleMultiselectChange} // When the user removes an item
                   showCheckbox={true} // Show checkboxes
                   placeholder="Select Company"
-                  avoidHighlightFirstOption={true}
-                />
+                  avoidHighlightFirstOption={true}              
+                /> */}
               </div>
               <div className="form-field">
                 <TextField
@@ -301,6 +330,16 @@ const Project = () => {
                   value={formData.project_name}
                   onChange={handleInputChange}
                   fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <AiOutlineProject />
+                      </InputAdornment>
+                    ),
+                  }}
                 />
               </div>
             </div>
@@ -341,6 +380,16 @@ const Project = () => {
                   value={formData.project_priority}
                   onChange={handleInputChange}
                   fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <MdOutlineLowPriority />
+                      </InputAdornment>
+                    ),
+                  }}
                 >
                   <MenuItem value="">Select Priority</MenuItem>
                   <MenuItem value="High">High</MenuItem>
@@ -359,6 +408,13 @@ const Project = () => {
                 fullWidth
                 multiline
                 rows={1} // You can adjust the number of rows as needed
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <BsTextParagraph />
+                    </InputAdornment>
+                  ),
+                }}
               />
             </div>
 
