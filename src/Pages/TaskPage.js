@@ -16,9 +16,8 @@ import "./../style/modal.css";
 import "./../style/common.css";
 //for modal textfield
 const TaskPage = () => {
-
   const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);//loader
+  const [loading, setLoading] = useState(true); //loader
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [project, setProject] = useState([]);
   const [employee, setEmployees] = useState([]);
@@ -37,7 +36,8 @@ const TaskPage = () => {
   //set data
   const [formData, setFormData] = useState({
     project_task_project_id: "",
-    project_task_assignto: null,
+    project_task_assignto: [],
+    // project_task_assignto: null,
     project_task_assignby: userId,
     project_task_priority: "",
     project_task_title: "",
@@ -66,9 +66,7 @@ const TaskPage = () => {
         .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
         .map((emp) => ({
           Employee_id: emp.employee_id,
-          FirstName: emp.employee_first_name,
-          MiddleName: emp.employee_middle_name,
-          LastName: emp.employee_last_name,
+          EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
         }));
       console.log("Filtered employees:", employeeData);
       setEmployees(employeeData);
@@ -76,7 +74,7 @@ const TaskPage = () => {
       console.error("Error fetching employee data:", error);
     }
     setLoading(false);
-  };
+  }
 
   useEffect(() => {
     fetchEmployees();
@@ -171,13 +169,22 @@ const TaskPage = () => {
     setLoading(false);
   };
 
-  useEffect(() => {
-    fetchTasks();
-  }, []);
+  // useEffect(() => {
+  //   fetchTasks();
+  // }, []);
 
   useEffect(() => {
     fetchTasks();
   }, []);
+
+  //multiselectField
+
+  const handleMultiselectChange = (selectedList) => {
+    setFormData({
+      ...formData,
+      project_task_assignto: selectedList.map((item) => item.Employee_id),
+    });
+  };
 
   //for file uploading
   const handleFileChange = (info) => {
@@ -211,7 +218,8 @@ const TaskPage = () => {
     } else {
       setFormData({
         project_task_project_id: "",
-        project_task_assignto: null,
+        project_task_assignto: [],
+        // project_task_assignto: null,
         project_task_assignby: userId,
         project_task_priority: "",
         project_task_title: "",
@@ -396,6 +404,22 @@ const TaskPage = () => {
             {/* Row 2 */}
             <div className="form-row">
               <div className="form-field">
+                {/* <label>Company Name</label> */}
+                <Multiselect
+                  options={employee || []} // Options for the dropdown
+                  selectedValues={employee.filter((item) =>
+                    formData.project_task_assignto.includes(item.Employee_id)
+                  )} // The selected values based on the `team_employee_id` array
+                  displayValue="EmployeeName" // Value to display in the dropdown
+                  onSelect={handleMultiselectChange} // When the user selects an item
+                  onRemove={handleMultiselectChange} // When the user removes an item
+                  showCheckbox={true} // Show checkboxes
+                  placeholder="Select Employee"
+                  avoidHighlightFirstOption={true}
+                />
+              </div>
+
+              {/* <div className="form-field">
                 <TextField
                   select
                   label="Assign To"
@@ -425,7 +449,7 @@ const TaskPage = () => {
                     </MenuItem>
                   ))}
                 </TextField>
-              </div>
+              </div> */}
               <div className="form-field">
                 <TextField
                   select
@@ -455,7 +479,12 @@ const TaskPage = () => {
             {/* Row 3 */}
             <div className="form-row">
               <div className="form-field">
-                <TextField
+                 <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                <DemoContainer components={['DateRangePicker']}>
+                                  <DateRangePicker localeText={{ start: 'projectstart', end: 'projectend' }} />
+                                </DemoContainer>
+                              </LocalizationProvider>
+                {/* <TextField
                   type="date"
                   label="Task Duration"
                   name="project_task_duration"
@@ -465,7 +494,7 @@ const TaskPage = () => {
                   onChange={handleInputChange}
                   InputLabelProps={{ shrink: true }}
                   fullWidth
-                />
+                /> */}
               </div>
               <div className="form-field">
                 <TextField

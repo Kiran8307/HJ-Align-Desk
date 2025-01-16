@@ -54,6 +54,14 @@ const Team = () => {
     fetchProjects();
   }, []);
 
+  //multiselectField
+  const handleMultiselectChange = (selectedList) => {
+    setFormData({
+      ...formData,
+      team_employee_id: selectedList.map((item) => item.Employee_id),
+    });
+  };
+
   // // Fetch employees data from the API
   const fetchEmployees = async () => {
     setLoading(true);
@@ -66,9 +74,7 @@ const Team = () => {
         .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
         .map((emp) => ({
           Employee_id: emp.employee_id,
-          FirstName: emp.employee_first_name,
-          MiddleName: emp.employee_middle_name,
-          LastName: emp.employee_last_name,
+          EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
         }));
       console.log("Filtered employees:", employeeData);
       setEmployees(employeeData);
@@ -129,7 +135,7 @@ const Team = () => {
             : "Unknown Employee",
         };
       });
-
+      console.log("employee-->", employee);
       console.log(
         "Team with Project Names and Employee Names -->",
         teamDataWithDetails
@@ -232,8 +238,7 @@ const Team = () => {
       Header: "Active",
       accessor: "TeamIsActive",
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
-    }
-    
+    },
   ];
   return (
     <div>
@@ -354,10 +359,9 @@ const Team = () => {
                       {employeeData.FirstName} {employeeData.LastName}
                     </MenuItem>
                   ))}
-                </TextField>
-              </div>
+                </TextField> 
             </div>
-       
+          </div>
 
           <div className="all-button-form">
             <button type="submit">{editMode ? "Save Changes" : "Add"}</button>

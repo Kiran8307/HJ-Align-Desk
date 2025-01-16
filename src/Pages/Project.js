@@ -13,16 +13,9 @@ import "./../style/modal.css";
 import "./../style/common.css";
 // import 'multiselect-react-dropdown/style.css';
 //for modal textfield
-import {
-  TextField,
-  MenuItem,
-  Button,
-  ListItemText,
-  InputLabel,
-  FormControl,
-} from "@mui/material";
+import {TextField,MenuItem} from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
-import { InboxOutlined } from "@ant-design/icons";
+import { InboxOutlined } from "@ant-design/icons"
 
 const Project = () => {
   const [projects, setProjects] = useState([]);
@@ -35,10 +28,10 @@ const Project = () => {
   const [previewVisible, setPreviewVisible] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
   const [previewTitle, setPreviewTitle] = useState("");
-
+  const [errors, setErrors] = useState({}); //error show state
   //set Data
   const [formData, setFormData] = useState({
-    project_company_id: [],
+    project_company_id: "",
     project_name: "",
     project_description: "",
     project_priority: "",
@@ -95,7 +88,7 @@ const Project = () => {
       const projectData = projectResponse.data.project.map((pro) => ({
         id: pro.project_id,
         company_id: pro.project_company_id,
-        CompanyName: companyMap[pro.project_company_id] || "Unknown", // Map company ID to name
+        CompanyName:"Unknown", // Map company ID to name
         ProjectName: pro.project_name,
         ProjectDescription: pro.project_description,
         ProjectPriority: pro.project_priority,
@@ -106,24 +99,23 @@ const Project = () => {
         ProjectStatus: pro.project_status,
         ProjectAttachFile: pro.project_attach_file || "Unknown",
       }));
-
       setProjects(projectData);
     } catch (error) {
       console.error("Error fetching project or company data:", error);
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchProjects();
   }, []);
 
-  const handleMultiselectChange = (selectedList) => {
-    setFormData({
-      ...formData,
-      project_company_id: selectedList.map((item) => item.CompanyId),
-    });
-  };
+  //multiselectField
+  // const handleMultiselectChange = (selectedList) => {
+  //   setFormData({
+  //     ...formData,
+  //     project_company_id: selectedList.map((item) => item.CompanyId),
+  //   });
+  // };
 
   //for file uploading
   const handleFileChange = (info) => {
@@ -146,20 +138,7 @@ const Project = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    if (name === "project_company_id") {
-      // If value is already in the array, remove it (uncheck)
-      setFormData({
-        ...formData,
-        [name]: formData.project_company_id.includes(value)
-          ? formData.project_company_id.filter((id) => id !== value)
-          : [...formData.project_company_id, value], // Otherwise, add it to the array (check)
-      });
-    } else {
-      setFormData({
-        ...formData,
-        [name]: value,
-      });
-    }
+    setFormData({ ...formData, [name]: value });
   };
 
   //open modal
@@ -181,8 +160,10 @@ const Project = () => {
         project_attach_file: "",
       });
       setEditMode(false);
-    }
+    }   
+    setErrors({});  // Reset validation errors
     setIsModalOpen(true);
+
   };
 
   //close the modal
@@ -192,6 +173,44 @@ const Project = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    //Validate the form
+    const validateForm = () => {
+      const newErrors = {};
+      if (!formData.CompanyId) {
+        newErrors.CompanyId = "Company name is required.";
+      }
+
+      if (!formData.project_name) {
+        newErrors.project_name = "Project name is required.";
+      }
+
+      if (!formData.project_duration) {
+        newErrors.project_duration = "Duratation is required.";
+      }
+
+      if (!formData.project_isstart) {
+        newErrors.project_isstart = "Start date is required.";
+      }
+
+      if (!formData.project_priority) {
+        newErrors.project_priority = "Priority is required.";
+      }
+
+      if (!formData.project_description) {
+        newErrors.project_description = "Description is required.";
+      }
+
+      return newErrors;
+    };
+
+    const errors = validateForm();
+
+    if (Object.keys(errors).length > 0) {
+      setErrors(errors); // Set errors in state for display
+      return; // Stop the submission
+    }
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/project/update/${formData.project_id}`
@@ -200,7 +219,7 @@ const Project = () => {
       const method = editMode ? "put" : "post";
       const formDataToSend = new FormData();
       Object.keys(formData).forEach((key) => {
-        formDataToSend.append(key, formData[key]);
+        formDataToSend.append(key, formData);
       });
       if (fileList.length > 0) {
         formDataToSend.append("project_attach_file", fileList[0]);
@@ -213,6 +232,7 @@ const Project = () => {
 
       fetchProjects(); // Refresh data
       closeModal();
+      setErrors({}); // Clear errors after successful submission
     } catch (error) {
       console.error("Error submitting data:", error);
     }
@@ -284,7 +304,7 @@ const Project = () => {
           <div className="form-container">
             {/* Row 1 */}
             <div className="form-row">
-              <div className="form-field">
+              <div className="form-field">                  
                 {/* <label>Company Name</label> */}
 
                 <TextField
@@ -328,6 +348,8 @@ const Project = () => {
                   label="Project Name"
                   name="project_name"
                   value={formData.project_name}
+                  error={!!errors.project_name}
+                  helperText={errors.project_name}
                   onChange={handleInputChange}
                   fullWidth
                   InputProps={{
@@ -352,6 +374,8 @@ const Project = () => {
                   label="Project Duration"
                   name="project_duration"
                   value={formData.project_duration}
+                  error={!!errors.project_duration}
+                  helperText={errors.project_duration}
                   onChange={handleInputChange}
                   InputLabelProps={{ shrink: true }}
                   fullWidth
@@ -364,6 +388,8 @@ const Project = () => {
                   name="project_isstart"
                   value={formData.project_isstart}
                   onChange={handleInputChange}
+                  error={!!errors.project_isstart}
+                  helperText={errors.project_isstart}
                   InputLabelProps={{ shrink: true }}
                   fullWidth
                 />
@@ -378,6 +404,8 @@ const Project = () => {
                   label="Project Priority"
                   name="project_priority"
                   value={formData.project_priority}
+                  error={!!errors.project_priority}
+                  helperText={errors.project_priority}
                   onChange={handleInputChange}
                   fullWidth
                   InputProps={{
@@ -404,6 +432,8 @@ const Project = () => {
                 name="project_description"
                 id="outlined-textarea"
                 value={formData.project_description}
+                error={!!errors.project_description}
+                helperText={errors.project_description}
                 onChange={handleInputChange}
                 fullWidth
                 multiline
@@ -450,20 +480,6 @@ const Project = () => {
                 <p className="ant-upload-text">Click or drag file to upload</p>
               </Upload.Dragger>
             </div>
-
-            {/* Actions */}
-            <div className="form-actions">
-              <Button variant="contained" color="primary" type="submit">
-                {editMode ? "Save Changes" : "Add"}
-              </Button>
-              <Button
-                variant="outlined"
-                onClick={closeModal}
-                className="close-button"
-              >
-                Cancel
-              </Button>
-            </div>
             <AntdModal
               visible={previewVisible}
               title={previewTitle}
@@ -472,6 +488,20 @@ const Project = () => {
             >
               <img alt="Preview" style={{ width: "100%" }} src={previewImage} />
             </AntdModal>
+            {/* Actions */}
+            <div className="form-actions">
+              <button variant="contained" color="primary" type="submit">
+                {editMode ? "Save Changes" : "Add"}
+              </button>
+              <button
+                variant="outlined"
+                onClick={closeModal}
+                className="close-button"
+              >
+                Cancel
+              </button>
+        
+            </div>
           </div>
         </form>
       </Modal>

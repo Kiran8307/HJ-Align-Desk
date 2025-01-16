@@ -19,7 +19,6 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
 import { HomeIcon } from "@mui/icons-material";
-
 import {
   TextField,
   Select,
@@ -39,7 +38,8 @@ const Employees = () => {
   const [city, setCity] = useState([]);
   const [department, setDepartment] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
+  const [errors, setErrors] = useState({}); //error show state
+  //set Data
   const [formData, setFormData] = useState({
     employee_dept_id: "",
     employee_country: "",
@@ -61,7 +61,7 @@ const Employees = () => {
     employee_profile: "",
     employee_attachfile: "",
     employee_role: "E",
-    employee_type: "emp",
+    employee_type: "",
   });
 
   // Fetch Department data from the API
@@ -107,6 +107,10 @@ const Employees = () => {
     }
     setLoading(false);
   };
+  useEffect(() => {
+    fetchCountry();
+  }, []);
+
 
   // Fetch State data from the API
   const fetchState = async (countryId) => {
@@ -127,6 +131,11 @@ const Employees = () => {
     }
     setLoading(false);
   };
+  useEffect(() => {
+    if (formData.employee_state) {
+      fetchCity(formData.employee_state); // Fetch cities when a state is selected
+    }
+  }, [formData.employee_state]);
 
   // Fetch City data from the API
   const fetchCity = async (stateId) => {
@@ -147,23 +156,11 @@ const Employees = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     if (formData.employee_country) {
       fetchState(formData.employee_country); // Fetch states when a country is selected
     }
   }, [formData.employee_country]);
-
-  useEffect(() => {
-    if (formData.employee_state) {
-      fetchCity(formData.employee_state); // Fetch cities when a state is selected
-    }
-  }, [formData.employee_state]);
-
-  useEffect(() => {
-    fetchDepartment();
-    fetchCountry();
-  }, []);
 
   const [editMode, setEditMode] = useState(false); //Edit mode flag
 
@@ -214,6 +211,7 @@ const Employees = () => {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
+    // validateField(name, value);
   };
 
   const openModal = (employee = null) => {
@@ -242,20 +240,149 @@ const Employees = () => {
         employee_profile: "",
         employee_attachfile: "",
         employee_role: "E",
-        employee_type: "Developer role",
+        employee_type: "",
         Employee_id: "",
       });
       setEditMode(false);
     }
+    // Reset validation errors
+    setErrors({});
     setIsModalOpen(true);
   };
-
+//close the modal
   const closeModal = () => {
     setIsModalOpen(false);
   };
 
+  // const validateField = (name, value) => {
+  //   let error = "";
+  //   switch (name) {
+  //     case "employee_first_name":
+  //       if (!value) error = "First name is required.";
+  //       break;
+  //     case "employee_last_name":
+  //       if (!value) error = "Last name is required.";
+  //       break;
+  //     case "employee_email":
+  //       if (!value) error = "Email is required.";
+  //       else if (!/\S+@\S+\.\S+/.test(value))
+  //         error = "Please enter a valid email address.";
+  //       break;
+  //     case "employee_password":
+  //       if (!value) error = "Password is required.";
+  //       else if (value.length < 6)
+  //         error = "Password must be at least 6 characters.";
+  //       break;
+  //     case "employee_contact":
+  //       if (!value) error = "Contact number is required.";
+  //       else if (!/^\d{10}$/.test(value))
+  //         error = "Contact number must be 10 digits.";
+  //       break;
+  //     case "employee_pincode":
+  //       if (!value) error = "Pincode is required.";
+  //       else if (!/^\d{6}$/.test(value))
+  //         error = "Pincode must be 6 digits.";
+  //       break;
+  //     default:
+  //       break;
+  //   }
+  //   setErrors((prevErrors) => ({ ...prevErrors, [name]: error }));
+  // };
+
+  // const validateForm = () => {
+  //   const newErrors = {};
+  //   Object.keys(formData).forEach((key) => {
+  //     validateField(key, formData[key]);
+  //     if (!formData[key]) {
+  //       newErrors[key] = `${key.replace("employee_", "")} is required.`;
+  //     }
+  //   });
+  //   setErrors(newErrors);
+  //   return Object.keys(newErrors).length === 0;
+  // };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Validate the form
+    const validateForm = () => {
+      const newErrors = {};
+      if (!formData.employee_first_name) {
+        newErrors.employee_first_name = "First name is required.";
+      }
+
+      if (!formData.employee_last_name) {
+        newErrors.employee_last_name = "Last name is required.";
+      }
+
+      if (!formData.employee_middle_name) {
+        newErrors.employee_middle_name = "Middle name is required.";
+      }
+
+      if (!formData.employee_email) {
+        newErrors.employee_email = "Email is required.";
+      } else if (!/\S+@\S+\.\S+/.test(formData.employee_email)) {
+        newErrors.employee_email = "Please enter a valid email address.";
+      }
+
+      if (!formData.employee_password) {
+        newErrors.employee_password = "Password is required.";
+      } else if (formData.employee_password.length < 6) {
+        newErrors.employee_password = "Password must be at least 6 characters.";
+      }
+
+      if (!formData.employee_contact) {
+        newErrors.employee_contact = "Contact number is required.";
+      } else if (!/^\d{10}$/.test(formData.employee_contact)) {
+        newErrors.employee_contact = "Contact number must be 10 digits.";
+      }
+
+      if (!formData.employee_gender) {
+        newErrors.employee_gender = "Please select a Gender.";
+      }
+
+      if (!formData.employee_dept_id) {
+        newErrors.employee_dept_id = "Please select a department.";
+      }
+
+      if (!formData.employee_dateofjoin) {
+        newErrors.employee_dateofjoin = "Date of joining is required.";
+      }
+
+      if (!formData.employee_country) {
+        newErrors.employee_country = "Please select a country.";
+      }
+
+      if (!formData.employee_state) {
+        newErrors.employee_state = "Please select a state.";
+      }
+
+      if (!formData.employee_city) {
+        newErrors.employee_city = "Please select a city.";
+      }
+
+      if (!formData.employee_address) {
+        newErrors.employee_address = "Address is required.";
+      }
+      if (!formData.employee_type) {
+        newErrors.employee_type = "employee type is required.";
+      }
+
+      if (!formData.employee_pincode) {
+        newErrors.employee_pincode = "Pincode is required.";
+      } else if (!/^\d{6}$/.test(formData.employee_pincode)) {
+        newErrors.employee_pincode = "Pincode must be 6 digits.";
+      }
+      return newErrors;
+    };
+
+    const errors = validateForm();
+
+    if (Object.keys(errors).length > 0) {
+      setErrors(errors); // Set errors in state for display
+      return; // Stop the submission
+    }
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/emp/edit/${formData.Employee_id}`
@@ -269,12 +396,14 @@ const Employees = () => {
         data: formData,
       });
 
-      fetchEmployees(); // Refresh data
-      closeModal();
+      fetchEmployees(); // Refresh the employee list
+      closeModal(); // Close the modal
+      setErrors({}); // Clear errors after successful submission
     } catch (error) {
       console.error("Error submitting data:", error);
     }
   };
+
   const capitalize = (name) => {
     if (!name) return "";
     return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
@@ -376,6 +505,8 @@ const Employees = () => {
                 label="First Name"
                 name="employee_first_name"
                 value={formData.employee_first_name}
+                error={!!errors.employee_first_name}
+                helperText={errors.employee_first_name}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -391,6 +522,8 @@ const Employees = () => {
                 label="Middle Name"
                 name="employee_middle_name"
                 value={formData.employee_middle_name}
+                error={!!errors.employee_middle_name}
+                helperText={errors.employee_middle_name}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -405,6 +538,8 @@ const Employees = () => {
                 label="Last Name"
                 name="employee_last_name"
                 value={formData.employee_last_name}
+                error={!!errors.employee_last_name}
+                helperText={errors.employee_last_name}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -422,6 +557,8 @@ const Employees = () => {
                 label="Email"
                 name="employee_email"
                 value={formData.employee_email}
+                error={!!errors.employee_email}
+                helperText={errors.employee_email}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -437,6 +574,8 @@ const Employees = () => {
                 label="Password"
                 name="employee_password"
                 value={formData.employee_password}
+                error={!!errors.employee_password}
+                helperText={errors.employee_password}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -453,6 +592,8 @@ const Employees = () => {
                 name="employee_password"
                 // value={formData.employee_password}
                 onChange={handleInputChange}
+                error={!!errors.employee_password}
+                helperText={errors.employee_password}
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -508,6 +649,8 @@ const Employees = () => {
                   label="Contact"
                   name="employee_contact"
                   value={formData.employee_contact}
+                  error={!!errors.employee_contact}
+                  helperText={errors.employee_contact}
                   onChange={handleInputChange}
                   fullWidth
                   style={{ marginLeft: "8px", width: "190px" }}
@@ -530,6 +673,8 @@ const Employees = () => {
                 label="Department"
                 name="employee_dept_id"
                 value={formData.employee_dept_id}
+                error={!!errors.employee_dept_id}
+                helperText={errors.employee_dept_id}
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "190px" }}
@@ -552,6 +697,8 @@ const Employees = () => {
                 label="Designation"
                 name="employee_type"
                 value={formData.employee_type}
+                error={!!errors.employee_type}
+                helperText={errors.employee_type}
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "195px" }}
@@ -569,6 +716,8 @@ const Employees = () => {
                 label="Date Of Join"
                 name="employee_dateofjoin"
                 value={formData.employee_dateofjoin}
+                error={!!errors.employee_dateofjoin}
+                helperText={errors.employee_dateofjoin}
                 onChange={handleInputChange}
                 InputLabelProps={{ shrink: true }}
                 fullWidth
@@ -581,6 +730,8 @@ const Employees = () => {
                 label="Country"
                 name="employee_country"
                 value={formData.employee_country}
+                error={!!errors.employee_country}
+                helperText={errors.employee_country}
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "190px" }}
@@ -608,6 +759,8 @@ const Employees = () => {
                 label="State"
                 name="employee_state"
                 value={formData.employee_state}
+                error={!!errors.employee_state}
+                helperText={errors.employee_state}
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "190px" }}
@@ -625,6 +778,8 @@ const Employees = () => {
                 label="City"
                 name="employee_city"
                 value={formData.employee_city}
+                error={!!errors.employee_city}
+                helperText={errors.employee_city}
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "190px" }}
@@ -652,6 +807,8 @@ const Employees = () => {
                 name="employee_address"
                 id="outlined-textarea"
                 value={formData.employee_address}
+                error={!!errors.employee_address}
+                helperText={errors.employee_address}
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "385px" }}
@@ -669,6 +826,8 @@ const Employees = () => {
                 label="Pincode"
                 name="employee_pincode"
                 value={formData.employee_pincode}
+                error={!!errors.employee_pincode}
+                helperText={errors.employee_pincode}
                 onChange={handleInputChange}
                 // fullWidth
                 style={{ width: "190px", marginLeft: "5px" }}
@@ -687,6 +846,8 @@ const Employees = () => {
                 label="Profile"
                 name="employee_profile"
                 value={formData.employee_profile}
+                error={!!errors.employee_profile}
+                helperText={errors.employee_profile}
                 onChange={handleInputChange}
                 // fullWidth
                 style={{ width: "595px" }}
