@@ -38,6 +38,9 @@ const Sidebar = () => {
           <Link to="/task"><BsListCheck />Task</Link>
         </li>
         <li>
+          <Link to="/taskupdate"><BsListCheck />Task Update</Link>
+        </li>
+        <li>
           <Link to="/team"><MdGroups />Team</Link>
         </li>
         <li>

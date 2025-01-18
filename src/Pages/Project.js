@@ -205,7 +205,6 @@ const Project = () => {
     };
 
     const errors = validateForm();
-
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission

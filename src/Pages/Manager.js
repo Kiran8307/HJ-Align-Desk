@@ -10,16 +10,16 @@ import {
   Button,
   Radio,
   RadioGroup,
+  FormHelperText,
 } from "@mui/material";
-import { FaUserTie,FaUser, FaAddressCard} from "react-icons/fa";
-import { MdEmail,MdBadge } from "react-icons/md";
+import { FaUserTie, FaUser, FaAddressCard,FaCity } from "react-icons/fa";
+import { MdEmail, MdBadge } from "react-icons/md";
 import { TbMapPinCode } from "react-icons/tb";
 import { RiLockPasswordFill } from "react-icons/ri";
 import { SlOrganization } from "react-icons/sl";
-import { FaMobileRetro } from "react-icons/fa6";
-import {InputAdornment} from "@mui/material";
+import { FaMobileRetro,FaTreeCity } from "react-icons/fa6";
+import { InputAdornment } from "@mui/material";
 import { GiWorld } from "react-icons/gi";
-import { FaTreeCity } from "react-icons/fa6";
 // import Radio from '@mui/material/Radio';
 // import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -28,7 +28,7 @@ import FormLabel from "@mui/material/FormLabel";
 // import { ToastContainer, toast } from "react-toastify";
 // import "react-toastify/dist/ReactToastify.css";
 
-const Employees = () => {
+const Manager = () => {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -37,28 +37,31 @@ const Employees = () => {
   const [state, setState] = useState([]);
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
+  // const [file,setFile]=useState(null);// for profile upload
+  // const [preview,setPreview]=useState(null);// for profile upload
+ 
   const [formData, setFormData] = useState({
-    employee_dept_id: "",
-    employee_country: "",
-    employee_state: "",
-    employee_city: "",
     employee_first_name: "",
     employee_middle_name: "",
     employee_last_name: "",
     employee_email: "",
     employee_password: "",
-    employee_islastlogin: "",
-    employee_address: "",
-    employee_pincode: "",
     employee_gender: "male",
     employee_contact: "",
+    employee_dept_id: "",
+    employee_type: "",
     employee_dateofjoin: "",
+    employee_country: "",
+    employee_state: "",
+    employee_city: "",
+    employee_address: "",
+    employee_pincode: "",
+    employee_profile: "",
+    employee_role: "M",
+    employee_islastlogin: "",
     employee_dateofleave: "",
     employee_isactive: false,
-    employee_profile: "",
     employee_attachfile: "",
-    employee_role: "M",
-    employee_type: "",
   });
 
   const [editMode, setEditMode] = useState(false);
@@ -250,15 +253,19 @@ const Employees = () => {
     setIsModalOpen(false);
   };
 
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log("add--->");
     // Validate the form
     const validateForm = () => {
       const newErrors = {};
+      // const employee_confirm_password="";
       if (!formData.employee_first_name) {
         newErrors.employee_first_name = "First name is required.";
+        
       }
-    
+
       if (!formData.employee_last_name) {
         newErrors.employee_last_name = "Last name is required.";
       }
@@ -266,19 +273,25 @@ const Employees = () => {
       if (!formData.employee_middle_name) {
         newErrors.employee_middle_name = "Middle name is required.";
       }
-    
+
       if (!formData.employee_email) {
         newErrors.employee_email = "Email is required.";
       } else if (!/\S+@\S+\.\S+/.test(formData.employee_email)) {
         newErrors.employee_email = "Please enter a valid email address.";
       }
-    
+
       if (!formData.employee_password) {
         newErrors.employee_password = "Password is required.";
       } else if (formData.employee_password.length < 6) {
         newErrors.employee_password = "Password must be at least 6 characters.";
       }
-    
+
+      if(!formData.employee_confirm_password) {
+        newErrors.employee_confirm_password = "Confirm Password is required.";
+      }else if(formData.employee_confirm_password !== formData.employee_password){
+        newErrors.employee_confirm_password="Confirm Password must be same as Password";
+      }
+
       if (!formData.employee_contact) {
         newErrors.employee_contact = "Contact number is required.";
       } else if (!/^\d{10}$/.test(formData.employee_contact)) {
@@ -288,34 +301,34 @@ const Employees = () => {
       if (!formData.employee_gender) {
         newErrors.employee_gender = "Please select a Gender.";
       }
-    
+
       if (!formData.employee_dept_id) {
         newErrors.employee_dept_id = "Please select a department.";
       }
-    
+
       if (!formData.employee_dateofjoin) {
         newErrors.employee_dateofjoin = "Date of joining is required.";
       }
-    
+
       if (!formData.employee_country) {
         newErrors.employee_country = "Please select a country.";
       }
-    
+
       if (!formData.employee_state) {
         newErrors.employee_state = "Please select a state.";
       }
-    
+
       if (!formData.employee_city) {
         newErrors.employee_city = "Please select a city.";
       }
-    
+
       if (!formData.employee_address) {
         newErrors.employee_address = "Address is required.";
       }
       if (!formData.employee_type) {
         newErrors.employee_type = "employee type is required.";
       }
-    
+
       if (!formData.employee_pincode) {
         newErrors.employee_pincode = "Pincode is required.";
       } else if (!/^\d{6}$/.test(formData.employee_pincode)) {
@@ -323,8 +336,10 @@ const Employees = () => {
       }
       return newErrors;
     };
-  
+
     const errors = validateForm();
+
+    console.log("validation---");
 
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
@@ -415,7 +430,7 @@ const Employees = () => {
         <TableOne columns={columns} data={employees.slice().reverse()} />
       )}
 
-<Modal
+      <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
         contentLabel="Manager Form"
@@ -434,7 +449,6 @@ const Employees = () => {
         <form onSubmit={handleSubmit}>
           <div className="form-main">
             <div className="form-row">
-           
               <TextField
                 label="First Name"
                 name="employee_first_name"
@@ -445,7 +459,7 @@ const Employees = () => {
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
+                    <InputAdornment position="start" style={{ color: "black" }}>
                       <FaUser />
                     </InputAdornment>
                   ),
@@ -462,7 +476,7 @@ const Employees = () => {
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
+                    <InputAdornment position="start" style={{ color: "black" }}>
                       <FaUser />
                     </InputAdornment>
                   ),
@@ -478,7 +492,7 @@ const Employees = () => {
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
+                    <InputAdornment position="start" style={{ color: "black" }}>
                       <FaUser />
                     </InputAdornment>
                   ),
@@ -497,8 +511,8 @@ const Employees = () => {
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
-                        <MdEmail />
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <MdEmail />
                     </InputAdornment>
                   ),
                 }}
@@ -514,8 +528,8 @@ const Employees = () => {
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
-                        <RiLockPasswordFill />
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <RiLockPasswordFill />
                     </InputAdornment>
                   ),
                 }}
@@ -523,48 +537,48 @@ const Employees = () => {
 
               <TextField
                 label="Confirm Password"
-                name="employee_password"
+                name="employee_confirm_password"
                 // value={formData.employee_password}
-                error={!!errors.employee_password}
-                helperText={errors.employee_password}
+                error={!!errors.employee_confirm_password}
+                helperText={errors.employee_confirm_password}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
-                        <RiLockPasswordFill />
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <RiLockPasswordFill />
                     </InputAdornment>
                   ),
                 }}
               />
             </div>
 
-            <div className="form-row" style={{gap:"50px"}}>
-              <div className="gender-contact">
-                <FormControl style={{ display: "flex", flexDirection: "row" }} >
-                  <FormLabel id="demo-row-radio-buttons-group-label" >
-                    Gender
+            <div className="form-row" style={{ gap: "50px" }}>
+              <div className="gender">
+              <FormControl style={{ display: "flex" }}   error={!!errors.employee_gender}>
+                  <FormLabel id="demo-row-radio-buttons-group-label">
+                    Gender{errors.employee_gender && (
+                      <FormHelperText>{errors.employee_gender}</FormHelperText>
+                   )}
                   </FormLabel>
                   <RadioGroup
                     row
                     aria-labelledby="demo-row-radio-buttons-group-label"
                     name="row-radio-buttons-group"
-                     InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
-                     <FaMobileRetro />
-                    </InputAdornment>
-                  ),
-                }}
+                    value={formData.employee_gender} // Bind value to formData
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        employee_gender: e.target.value,
+                      })
+                    } // Update formData on change
                   >
-                
                     <FormControlLabel
                       value="male"
                       control={<Radio />}
                       label="Male"
-                    
                     />
-                        <FormControlLabel
+                    <FormControlLabel
                       value="female"
                       control={<Radio />}
                       label="Female"
@@ -575,6 +589,7 @@ const Employees = () => {
                       label="Other"
                     />
                   </RadioGroup>
+                  
                 </FormControl>
               </div>
               <div className="emp-contact">
@@ -586,11 +601,14 @@ const Employees = () => {
                   helperText={errors.employee_contact}
                   onChange={handleInputChange}
                   fullWidth
-                  style={{marginLeft:"8px", width:"190px"}}
+                  style={{ marginLeft: "8px", width: "190px" }}
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black"}}>
-                       <FaMobileRetro />
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <FaMobileRetro />
                       </InputAdornment>
                     ),
                   }}
@@ -598,7 +616,7 @@ const Employees = () => {
               </div>
             </div>
             <div className="form-row">
-            <TextField
+              <TextField
                 select
                 label="Department"
                 name="employee_dept_id"
@@ -607,11 +625,11 @@ const Employees = () => {
                 helperText={errors.employee_dept_id}
                 onChange={handleInputChange}
                 fullWidth
-                style={{width:"190px"}}
+                style={{ width: "190px" }}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
-                     <SlOrganization />
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <SlOrganization />
                     </InputAdornment>
                   ),
                 }}
@@ -631,15 +649,14 @@ const Employees = () => {
                 helperText={errors.employee_type}
                 onChange={handleInputChange}
                 fullWidth
-                style={{width:"195px"}}
+                style={{ width: "195px" }}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
-                     <MdBadge />
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <MdBadge />
                     </InputAdornment>
                   ),
                 }}
-                
               />
 
               <TextField
@@ -652,7 +669,7 @@ const Employees = () => {
                 onChange={handleInputChange}
                 InputLabelProps={{ shrink: true }}
                 fullWidth
-                style={{width:"190px"}}
+                style={{ width: "190px" }}
               />
             </div>
             <div className="form-row">
@@ -665,15 +682,14 @@ const Employees = () => {
                 helperText={errors.employee_country}
                 onChange={handleInputChange}
                 fullWidth
-                style={{width:"190px"}}
+                style={{ width: "190px" }}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
-                     <GiWorld />
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <GiWorld />
                     </InputAdornment>
                   ),
                 }}
-                
               >
                 {/* <MenuItem value="">Select Company</MenuItem> */}
                 {country.map((countryData) => (
@@ -695,7 +711,14 @@ const Employees = () => {
                 helperText={errors.employee_state}
                 onChange={handleInputChange}
                 fullWidth
-                style={{width:"190px"}}
+                style={{ width: "190px" }}
+                InputProps={{
+                                  startAdornment: (
+                                    <InputAdornment position="start" style={{ color: "black" }}>
+                                      <FaCity />
+                                    </InputAdornment>
+                                  ),
+                                }}
               >
                 {/* <MenuItem value="">Select State</MenuItem> */}
                 {state.map((stateData) => (
@@ -714,11 +737,11 @@ const Employees = () => {
                 helperText={errors.employee_city}
                 onChange={handleInputChange}
                 fullWidth
-                style={{width:"190px"}}
+                style={{ width: "190px" }}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
-                     <FaTreeCity />
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaTreeCity />
                     </InputAdornment>
                   ),
                 }}
@@ -743,17 +766,16 @@ const Employees = () => {
                 helperText={errors.employee_address}
                 onChange={handleInputChange}
                 fullWidth
-                style={{width:"385px"}}
+                style={{ width: "385px" }}
                 multiline
                 rows={1} // You can adjust the number of rows as needed
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
-                     <FaAddressCard />
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaAddressCard />
                     </InputAdornment>
                   ),
                 }}
-                
               />
               <TextField
                 label="Pincode"
@@ -763,18 +785,19 @@ const Employees = () => {
                 helperText={errors.employee_pincode}
                 onChange={handleInputChange}
                 // fullWidth
-                style={{ width: "190px", marginLeft:"5px"}}
+                style={{ width: "190px", marginLeft: "5px" }}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{color:"black"}}>
-                     <TbMapPinCode />
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <TbMapPinCode />
                     </InputAdornment>
                   ),
                 }}
               />
             </div>
             <div className="form-row">
-            <TextField
+              {/* <input type="file" name="profile" onChange={handleFileChange}/> */}
+              <TextField
                 label="Profile"
                 name="employee_profile"
                 value={formData.employee_profile}
@@ -793,8 +816,6 @@ const Employees = () => {
                 />
               </label> */}
             </div>
-
-            
           </div>
 
           <div>
@@ -809,8 +830,9 @@ const Employees = () => {
           </div>
         </form>
       </Modal>
+    
     </div>
   );
 };
 
-export default Employees;
+export default Manager;

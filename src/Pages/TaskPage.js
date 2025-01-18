@@ -393,7 +393,7 @@ const TaskPage = () => {
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black"}}>
+                      <InputAdornment position="start" style={{color:"black", width:"150px"}}>
                       <AiOutlineProject />
                       </InputAdornment>
                     ),
@@ -428,7 +428,7 @@ const TaskPage = () => {
                 /> */}
               </div>
 
-              {/* <div className="form-field">
+              <div className="form-field">
                 <TextField
                   select
                   label="Assign To"
@@ -440,7 +440,7 @@ const TaskPage = () => {
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black"}}>
+                      <InputAdornment position="start" style={{color:"black", width:"150px"}}>
                       <MdAssignmentInd />
                       </InputAdornment>
                     ),
@@ -458,7 +458,7 @@ const TaskPage = () => {
                     </MenuItem>
                   ))}
                 </TextField>
-              </div> */}
+              </div>
               <div className="form-field">
                 <TextField
                   select
@@ -471,7 +471,7 @@ const TaskPage = () => {
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black"}}>
+                      <InputAdornment position="start" style={{color:"black", width:"150px"}}>
                       <MdOutlineLowPriority />
                       </InputAdornment>
                     ),
@@ -493,17 +493,15 @@ const TaskPage = () => {
                                   <DateRangePicker localeText={{ start: 'projectstart', end: 'projectend' }} />
                                 </DemoContainer>
                               </LocalizationProvider> */}
-                {/* <TextField
+                <TextField
                   type="date"
                   label="Task Duration"
                   name="project_task_duration"
                   value={formData.project_task_duration}
-                  error={!!errors.employee_last_name}
-                helperText={errors.employee_last_name}
                   onChange={handleInputChange}
                   InputLabelProps={{ shrink: true }}
                   fullWidth
-                /> */}
+                />
               </div>
               <div className="form-field">
                 <TextField
