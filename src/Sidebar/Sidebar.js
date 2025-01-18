@@ -41,11 +41,14 @@ const Sidebar = () => {
           <Link to="/team"><MdGroups />Team</Link>
         </li>
         <li>
+          <Link to="/subteam"><MdGroups />Sub Team</Link>
+        </li>
+        <li>
           <Link to="/department"><IoBusinessOutline/>Department</Link>
         </li>
-        {/* <li>
+        <li>
           <Link to="/report">Report</Link>
-        </li> */}
+        </li>
 
      
       </ul>

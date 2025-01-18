@@ -9,10 +9,11 @@ import "./../style/common.css";
 import { TextField, Select, MenuItem, Button } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
-import {InputAdornment} from "@mui/material";
-import {MdGroups } from 'react-icons/md';
-import { AiOutlineProject } from 'react-icons/ai';
-import { HiUserGroup } from 'react-icons/hi';
+import { InputAdornment } from "@mui/material";
+import { MdGroups } from "react-icons/md";
+import { AiOutlineProject } from "react-icons/ai";
+import { HiUserGroup } from "react-icons/hi";
+import { Multiselect } from "multiselect-react-dropdown";
 
 const Team = () => {
   const [team, setTeam] = useState([]);
@@ -88,7 +89,7 @@ const Team = () => {
     fetchEmployees();
   }, []);
 
-  //featch Team data frome the API
+  //featch Team data from the API
   const fetchTeams = async () => {
     setLoading(true);
     try {
@@ -170,6 +171,8 @@ const Team = () => {
       setEditMode(false);
     }
     setIsModalOpen(true);
+    // Reset validation errors
+    setErrors({});
   };
   const closeModal = () => {
     setIsModalOpen(false);
@@ -182,7 +185,7 @@ const Team = () => {
       if (!formData.team_name) {
         newErrors.team_name = "Team name is required.";
       }
-    
+
       if (!formData.team_project_id) {
         newErrors.team_project_id = "Project name is required.";
       }
@@ -192,7 +195,7 @@ const Team = () => {
       }
       return newErrors;
     };
-  
+
     const errors = validateForm();
 
     if (Object.keys(errors).length > 0) {
@@ -287,79 +290,62 @@ const Team = () => {
           <div className="form-container">
             {/* Row 1 */}
             <div className="form-row-team">
-          
-                <TextField
-                  label="Team Name"
-                  name="team_name"
-                  value={formData.team_name}
-                  error={!!errors.team_name}
-                  helperText={errors.team_name}
-                  onChange={handleInputChange}
-                  fullWidth
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start" style={{color:"black"}}>
+              <TextField
+                label="Team Name"
+                name="team_name"
+                value={formData.team_name}
+                error={!!errors.team_name}
+                helperText={errors.team_name}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
                       <MdGroups />
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-            
-                <TextField
-                  select
-                  label="Project Name"
-                  name="team_project_id"
-                  value={formData.team_project_id}
-                  error={!!errors.team_project_id}
-                  helperText={errors.team_project_id}
-                  onChange={handleInputChange}
-                  fullWidth
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start" style={{color:"black"}}>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+
+              <TextField
+                select
+                label="Project Name"
+                name="team_project_id"
+                value={formData.team_project_id}
+                error={!!errors.team_project_id}
+                helperText={errors.team_project_id}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
                       <AiOutlineProject />
-                      </InputAdornment>
-                    ),
-                  }}
-                  
-                >
-                  <MenuItem value="">Select Project</MenuItem>
-                  {project.map((project) => (
-                    <MenuItem key={project.ProjectId} value={project.ProjectId}>
-                      {project.ProjectName}
-                    </MenuItem>
-                  ))}
-                </TextField>
-             
-             
-                <TextField
-                  select
-                  label="Employee Name"
-                  name="team_employee_id"
-                  value={formData.team_employee_id}
-                  error={!!errors.team_employee_id}
-                  helperText={errors.team_employee_id}
-                  onChange={handleInputChange}
-                  fullWidth
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start" style={{color:"black"}}>
-                      <HiUserGroup />
-                      </InputAdornment>
-                    ),
-                  }}
-                  
-                >
-                  <MenuItem value="">Select Employee</MenuItem>
-                  {employee.map((employeeData) => (
-                    <MenuItem
-                      key={employeeData.Employee_id}
-                      value={employeeData.Employee_id}
-                    >
-                      {employeeData.FirstName} {employeeData.LastName}
-                    </MenuItem>
-                  ))}
-                </TextField> 
+                    </InputAdornment>
+                  ),
+                }}
+              >
+                <MenuItem value="">Select Project</MenuItem>
+                {project.map((project) => (
+                  <MenuItem key={project.ProjectId} value={project.ProjectId}>
+                    {project.ProjectName}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              <Multiselect
+                options={employee || []} // Options for the dropdown
+                selectedValues={employee.filter((item) =>
+                  formData.team_employee_id.includes(item.Employee_id)
+                )} // The selected values based on the `team_employee_id` array
+                displayValue="EmployeeName" // Value to display in the dropdown
+                onSelect={handleMultiselectChange} // When the user selects an item
+                onRemove={handleMultiselectChange} // When the user removes an item
+                showCheckbox={true} // Show checkboxes
+                value={formData.team_employee_id}
+                error={!!errors.team_employee_id}
+                placeholder="Select Employee"
+                avoidHighlightFirstOption={true}
+              />
             </div>
           </div>
 

@@ -2,20 +2,24 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaUserTie, FaBuilding } from "react-icons/fa";
-import { Multiselect } from "multiselect-react-dropdown";
 import { InputAdornment } from "@mui/material";
 import { AiOutlineProject } from "react-icons/ai";
 import { MdOutlineLowPriority } from "react-icons/md";
 import { BsTextParagraph } from "react-icons/bs";
-
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
-// import 'multiselect-react-dropdown/style.css';
 //for modal textfield
-import {TextField,MenuItem} from "@mui/material";
+import { TextField, MenuItem } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
-import { InboxOutlined } from "@ant-design/icons"
+import { InboxOutlined } from "@ant-design/icons";
+//for daterangepicker
+import { DateRangePicker } from "react-date-range";
+import "react-date-range/dist/styles.css"; // Main CSS file
+import "react-date-range/dist/theme/default.css"; // Theme CSS file
+// Import locale data
+import { enUS } from "date-fns/locale";
+import { FaCalendarAlt } from "react-icons/fa";
 
 const Project = () => {
   const [projects, setProjects] = useState([]);
@@ -29,6 +33,16 @@ const Project = () => {
   const [previewImage, setPreviewImage] = useState("");
   const [previewTitle, setPreviewTitle] = useState("");
   const [errors, setErrors] = useState({}); //error show state
+  const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
+  const [dateRange, setDateRange] = useState([
+    //daterange
+    {
+      startDate: new Date(),
+      endDate: new Date(),
+      key: "selection",
+    },
+  ]);
+
   //set Data
   const [formData, setFormData] = useState({
     project_company_id: "",
@@ -68,6 +82,19 @@ const Project = () => {
     fetchCompany();
   }, []);
 
+  const handleSelect = (ranges) => {
+    const selectedRange = ranges.selection;
+    setDateRange([selectedRange]);
+
+    // Create the taskDuration payload
+    const taskDuration = {
+      startDate: selectedRange.startDate.toISOString(), // Convert to ISO string
+      endDate: selectedRange.endDate.toISOString(), // Convert to ISO string
+    };
+
+    console.log("Task Duration Payload:", taskDuration);
+  };
+
   // Fetch Project data from the API
   const fetchProjects = async () => {
     setLoading(true);
@@ -88,7 +115,8 @@ const Project = () => {
       const projectData = projectResponse.data.project.map((pro) => ({
         id: pro.project_id,
         company_id: pro.project_company_id,
-        CompanyName:"Unknown", // Map company ID to name
+        // CompanyName:"Unknown", // Map company ID to name
+        CompanyName: pro.project_company_id,
         ProjectName: pro.project_name,
         ProjectDescription: pro.project_description,
         ProjectPriority: pro.project_priority,
@@ -108,14 +136,6 @@ const Project = () => {
   useEffect(() => {
     fetchProjects();
   }, []);
-
-  //multiselectField
-  // const handleMultiselectChange = (selectedList) => {
-  //   setFormData({
-  //     ...formData,
-  //     project_company_id: selectedList.map((item) => item.CompanyId),
-  //   });
-  // };
 
   //for file uploading
   const handleFileChange = (info) => {
@@ -160,10 +180,10 @@ const Project = () => {
         project_attach_file: "",
       });
       setEditMode(false);
-    }   
-    setErrors({});  // Reset validation errors
+    }
+    // Reset validation errors
+    setErrors({});
     setIsModalOpen(true);
-
   };
 
   //close the modal
@@ -171,14 +191,34 @@ const Project = () => {
     setIsModalOpen(false);
   };
 
+  //date-range
+  const handleDateRangeChange = (ranges) => {
+    const { selection } = ranges;
+    setDateRange([selection]);
+    setFormData({
+      ...formData,
+      project_duration: `${
+        selection.startDate.toISOString().split("T")[0]
+      } - ${selection.endDate.toISOString().split("T")[0]}`, // Save as formatted date range
+    });
+    console.log("handleDateRangeChnage->>",handleDateRangeChange)
+    setShowDatePicker(false); // Hide the date picker after selecting a range
+  };
+
+  const toggleDatePicker = () => {
+    setShowDatePicker(!showDatePicker); // Toggle date picker visibility
+  };
+
+  // Handle Form Submission
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log("submit--->");
 
     //Validate the form
     const validateForm = () => {
       const newErrors = {};
-      if (!formData.CompanyId) {
-        newErrors.CompanyId = "Company name is required.";
+      if (!formData.project_company_id) {
+        newErrors.project_company_id = "Please Select Company.";
       }
 
       if (!formData.project_name) {
@@ -189,18 +229,9 @@ const Project = () => {
         newErrors.project_duration = "Duratation is required.";
       }
 
-      if (!formData.project_isstart) {
-        newErrors.project_isstart = "Start date is required.";
-      }
-
       if (!formData.project_priority) {
-        newErrors.project_priority = "Priority is required.";
+        newErrors.project_priority = "Please Select Priority.";
       }
-
-      if (!formData.project_description) {
-        newErrors.project_description = "Description is required.";
-      }
-
       return newErrors;
     };
 
@@ -229,7 +260,6 @@ const Project = () => {
         url,
         data: formData,
       });
-
       fetchProjects(); // Refresh data
       closeModal();
       setErrors({}); // Clear errors after successful submission
@@ -246,7 +276,6 @@ const Project = () => {
     { Header: "Description", accessor: "ProjectDescription" },
     { Header: "Priority", accessor: "ProjectPriority" },
     { Header: "Duration", accessor: "ProjectDuration" },
-    { Header: "Start Date", accessor: "ProjectIsStart" },
     {
       Header: "Active",
       accessor: "ProjectIsActive",
@@ -304,7 +333,7 @@ const Project = () => {
           <div className="form-container">
             {/* Row 1 */}
             <div className="form-row">
-              <div className="form-field">                  
+              <div className="form-field">
                 {/* <label>Company Name</label> */}
 
                 <TextField
@@ -312,8 +341,8 @@ const Project = () => {
                   label="Company"
                   name="project_company_id"
                   value={formData.project_company_id}
-                  // error={!!errors.project_company_id}
-                  // helperText={errors.project_company_id}
+                  error={!!errors.project_company_id}
+                  helperText={errors.project_company_id}
                   onChange={handleInputChange}
                   fullWidth
                   style={{ width: "190px" }}
@@ -328,20 +357,6 @@ const Project = () => {
                     </MenuItem>
                   ))}
                 </TextField>
-
-                {/* <Multiselect
-               
-                  options={company} // Options for the dropdown
-                  selectedValues={company.filter((item) =>
-                    formData.project_company_id.includes(item.CompanyId)
-                  )} // The selected values based on the `project_company_id` array
-                  displayValue="CompanyName" // Value to display in the dropdown
-                  onSelect={handleMultiselectChange} // When the user selects an item
-                  onRemove={handleMultiselectChange} // When the user removes an item
-                  showCheckbox={true} // Show checkboxes
-                  placeholder="Select Company"
-                  avoidHighlightFirstOption={true}              
-                /> */}
               </div>
               <div className="form-field">
                 <TextField
@@ -369,7 +384,41 @@ const Project = () => {
             {/* Row 2 */}
             <div className="form-row">
               <div className="form-field">
+                {/* Input Field with Calendar Icon */}
                 <TextField
+                  label="Project Duration"
+                  name="project_duration"
+                  value={formData.project_duration}
+                  error={!!errors.project_duration}
+                  helperText={errors.project_duration}
+                  onClick={toggleDatePicker} // Open date picker on click
+                  fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <FaCalendarAlt
+                          onClick={toggleDatePicker}
+                          style={{ cursor: "pointer" }}
+                        />
+                      </InputAdornment>
+                    ),
+                  }}
+                  readOnly // Make the input field readonly
+                />
+              </div>
+
+              {/* Conditional Rendering of DateRangePicker */}
+              {showDatePicker && (
+                <div style={{ position: "absolute", zIndex: 1000 }}>
+                  <DateRangePicker
+                    ranges={dateRange}
+                    onChange={handleDateRangeChange}
+                    locale={enUS}
+                    moveRangeOnFirstSelection={false}
+                  />
+                </div>
+              )}
+              {/* <TextField
                   type="date"
                   label="Project Duration"
                   name="project_duration"
@@ -379,21 +428,7 @@ const Project = () => {
                   onChange={handleInputChange}
                   InputLabelProps={{ shrink: true }}
                   fullWidth
-                />
-              </div>
-              <div className="form-field">
-                <TextField
-                  type="date"
-                  label="Start Date"
-                  name="project_isstart"
-                  value={formData.project_isstart}
-                  onChange={handleInputChange}
-                  error={!!errors.project_isstart}
-                  helperText={errors.project_isstart}
-                  InputLabelProps={{ shrink: true }}
-                  fullWidth
-                />
-              </div>
+                /> */}
             </div>
 
             {/* Row 3 */}
@@ -432,8 +467,6 @@ const Project = () => {
                 name="project_description"
                 id="outlined-textarea"
                 value={formData.project_description}
-                error={!!errors.project_description}
-                helperText={errors.project_description}
                 onChange={handleInputChange}
                 fullWidth
                 multiline
@@ -500,7 +533,6 @@ const Project = () => {
               >
                 Cancel
               </button>
-        
             </div>
           </div>
         </form>

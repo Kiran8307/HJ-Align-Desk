@@ -2,9 +2,6 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaUserTie, FaUser, FaAddressCard } from "react-icons/fa";
-// import { MdEmail } from "react-icons/md";
-// import { TbMapPinCode } from "react-icons/tb";
-// import {   FaAddressCard } from "react-icons/fa";
 import { MdEmail, MdBadge } from "react-icons/md";
 import { TbMapPinCode } from "react-icons/tb";
 import { RiLockPasswordFill } from "react-icons/ri";
@@ -76,7 +73,6 @@ const Employees = () => {
         DepartmentName: dept.department_name,
         DepartmentIsActive: dept.department_isactive,
       }));
-
       console.log("department-->", deptData.DepartmentName);
       setDepartment(deptData);
     } catch (error) {
@@ -110,7 +106,6 @@ const Employees = () => {
   useEffect(() => {
     fetchCountry();
   }, []);
-
 
   // Fetch State data from the API
   const fetchState = async (countryId) => {
@@ -162,7 +157,22 @@ const Employees = () => {
     }
   }, [formData.employee_country]);
 
+  const [imageUrl, setImageUrl] = useState(null); // State to store the selected image URL
   const [editMode, setEditMode] = useState(false); //Edit mode flag
+
+  // Handle file input change
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Create a URL for the uploaded image file
+      const newImageUrl = URL.createObjectURL(file);
+      console.log("newImageUrl-->", newImageUrl);
+      // const showImage = URL.revokeObjectURL(file);
+      // console.log("showImage-->",showImage)
+
+      setImageUrl(newImageUrl);
+    }
+  };
 
   // Fetch employees data from the API
   const fetchEmployees = async () => {
@@ -249,7 +259,7 @@ const Employees = () => {
     setErrors({});
     setIsModalOpen(true);
   };
-//close the modal
+  //close the modal
   const closeModal = () => {
     setIsModalOpen(false);
   };
@@ -430,12 +440,12 @@ const Employees = () => {
     },
     ,
     { Header: "Email", accessor: "Email" },
-    { Header: "Department Name", accessor: "DeptName" }, // Display department name
+    { Header: "Department", accessor: "DeptName" }, // Display department name
     { Header: "Contact", accessor: "Contact" },
     { Header: "Address", accessor: "Address" },
     { Header: "Pincode", accessor: "Pincode" },
-    { Header: "Date of Join", accessor: "DateofJoin" },
-    { Header: "Date of Leave", accessor: "DateofLeave" },
+    { Header: "DOJ", accessor: "DateofJoin" },
+    { Header: "DOL", accessor: "DateofLeave" },
     {
       Header: "Is Active",
       accessor: "IsActive",
@@ -446,9 +456,9 @@ const Employees = () => {
     { Header: "State", accessor: "State" },
     { Header: "City", accessor: "City" },
     { Header: "Profile", accessor: "Profile" },
-    { Header: "File", accessor: "File" },
-    { Header: "Role", accessor: "Role" },
-    { Header: "Emp Type", accessor: "EmpType" },
+    // { Header: "File", accessor: "File" },
+    // { Header: "Role", accessor: "Role" },
+    { Header: "Designation", accessor: "EmpType" },
   ];
 
   return (
@@ -842,7 +852,15 @@ const Employees = () => {
             </div>
 
             <div className="form-row">
-              <TextField
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                value={formData.employee_profile}
+                label="Profile"
+                name="employee_profile"
+              />
+              {/* <TextField
                 label="Profile"
                 name="employee_profile"
                 value={formData.employee_profile}
@@ -851,7 +869,7 @@ const Employees = () => {
                 onChange={handleInputChange}
                 // fullWidth
                 style={{ width: "595px" }}
-              />
+              /> */}
 
               {/* <label>
                 Attach File:

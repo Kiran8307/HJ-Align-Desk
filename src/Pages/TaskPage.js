@@ -3,12 +3,10 @@ import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaUserTie } from "react-icons/fa";
-// import { Select, MenuItem, Button } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
-import {InputAdornment} from "@mui/material";
-import { AiOutlineProject } from 'react-icons/ai';
-import { MdAssignmentInd,MdOutlineLowPriority } from "react-icons/md";
+import { AiOutlineProject } from "react-icons/ai";
+import { MdAssignmentInd, MdOutlineLowPriority } from "react-icons/md";
 import { BiTask } from "react-icons/bi";
 import { BsTextParagraph } from "react-icons/bs";
 import Modal from "react-modal";
@@ -16,14 +14,15 @@ import "./../style/modal.css";
 import "./../style/common.css";
 //for modal textfield
 import { TextField, Select, MenuItem, Button } from "@mui/material";
+//for daterangepicker
+import { DateRangePicker } from "react-date-range";
+import "react-date-range/dist/styles.css"; // Main CSS file
+import "react-date-range/dist/theme/default.css"; // Theme CSS file
+// Import locale data
+import { enUS } from "date-fns/locale";
+import { FaCalendarAlt } from "react-icons/fa";
+import { InputAdornment } from "@mui/material";
 
-import { Multiselect } from "multiselect-react-dropdown";
-//daterange start-end
-// import { DateRangePicker } from '@mui/x-date-pickers-pro/DateRangePicker';
-// import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
-// import { LocalizationProvider } from '@mui/x-date-pickers-pro/LocalizationProvider';
-// import { AdapterDayjs } from '@mui/x-date-pickers-pro/AdapterDayjs';
-// // bhgjjhj?
 const TaskPage = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true); //loader
@@ -31,6 +30,15 @@ const TaskPage = () => {
   const [project, setProject] = useState([]);
   const [employee, setEmployees] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
+  const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
+  const [dateRange, setDateRange] = useState([
+    //daterange
+    {
+      startDate: new Date(),
+      endDate: new Date(),
+      key: "selection",
+    },
+  ]);
 
   //This is for File uploading
   const [fileList, setFileList] = useState([]);
@@ -83,12 +91,24 @@ const TaskPage = () => {
       console.error("Error fetching employee data:", error);
     }
     setLoading(false);
-  }
+  };
 
   useEffect(() => {
     fetchEmployees();
   }, []);
 
+  const handleSelect = (ranges) => {
+    const selectedRange = ranges.selection;
+    setDateRange([selectedRange]);
+
+    // Create the taskDuration payload
+    const taskDuration = {
+      startDate: selectedRange.startDate.toISOString(), // Convert to ISO string
+      endDate: selectedRange.endDate.toISOString(), // Convert to ISO string
+    };
+
+    console.log("Task Duration Payload:", taskDuration);
+  };
   // Fetch Project data from the API
   const fetchProject = async () => {
     setLoading(true);
@@ -186,15 +206,6 @@ const TaskPage = () => {
     fetchTasks();
   }, []);
 
-  //multiselectField
-
-  const handleMultiselectChange = (selectedList) => {
-    setFormData({
-      ...formData,
-      project_task_assignto: selectedList.map((item) => item.Employee_id),
-    });
-  };
-
   //for file uploading
   const handleFileChange = (info) => {
     const file = info.file.originFileObj || info.file; // Use raw file object if available
@@ -242,42 +253,64 @@ const TaskPage = () => {
       });
       setEditMode(false);
     }
+    // Reset validation errors
+    setErrors({});
     setIsModalOpen(true);
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
   };
+
+  //date-range
+  const handleDateRangeChange = (ranges) => {
+    const { selection } = ranges;
+    setDateRange([selection]);
+    setFormData({
+      ...formData,
+      project_task_duration: `${
+        selection.startDate.toISOString().split("T")[0]
+      } - ${selection.endDate.toISOString().split("T")[0]}`, // Save as formatted date range
+    });
+    setShowDatePicker(false); // Hide the date picker after selecting a range
+  };
+
+  const toggleDatePicker = () => {
+    setShowDatePicker(!showDatePicker); // Toggle date picker visibility
+  };
+
+  // Handle Form Submission
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log("submit--->");
+
     // Validate the form
     const validateForm = () => {
       const newErrors = {};
       if (!formData.project_task_title) {
         newErrors.project_task_title = "Task Title is required.";
       }
-    
       if (!formData.project_task_assignto) {
         newErrors.project_task_assignto = "Employee Name is required.";
       }
-
       if (!formData.project_task_priority) {
-        newErrors.project_task_priority = "Periority is required.";
+        newErrors.project_task_priority = "Priority is required.";
       }
-    
       if (!formData.project_task_duration) {
-        newErrors.project_task_duration = "Duration is required.";
+        newErrors.project_task_duration = "Task Duration is required.";
       }
-
+      if (!formData.project_task_project_id) {
+        newErrors.project_task_project_id = "Project Name is required.";
+      }
       return newErrors;
     };
-  
-    const errors = validateForm();
 
+    const errors = validateForm();
     if (Object.keys(errors).length > 0) {
-      setErrors(errors); // Set errors in state for display
-      return; // Stop the submission
+      setErrors(errors);
+      return;
     }
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/task/edit/${formData.project_task_id}`
@@ -285,21 +318,81 @@ const TaskPage = () => {
 
       const method = editMode ? "put" : "post";
 
+      // Send API request
       await axios({
         method,
         url,
         data: formData,
       });
 
-      fetchTasks(); // Refresh data
+      fetchTasks(); // Refresh task list
       closeModal();
-      setErrors({}); // Clear errors after successful submission
+      setErrors({});
     } catch (error) {
-      console.error("Error submitting data:", error);
+      console.error("Error submitting task data:", error);
     }
   };
 
+  // const handleSubmit = async (e) => {
+  //   console.log("handlesubmit->>");
+  //   e.preventDefault();
+  //   // Validate the form
+  //   const validateForm = () => {
+  //     const newErrors = {};
+  //     if (!formData.project_task_title) {
+  //       newErrors.project_task_title = "Task Title is required.";
+  //     }
+
+  //     if (!formData.project_task_assignto) {
+  //       newErrors.project_task_assignto = "Employee Name is required.";
+  //     }
+
+  //     if (!formData.project_task_priority) {
+  //       newErrors.project_task_priority = "Please Select Periority.";
+  //     }
+
+  //     if (!formData.project_task_duration) {
+  //       newErrors.project_task_duration = "Duration is required.";
+  //     }
+
+  //     if (!formData.project_task_project_id) {
+  //       newErrors.project_task_project_id = "Please Select Project.";
+  //     }
+  //     // console.log("errors->",errors);
+
+  //     return newErrors;
+  //   };
+
+  //   const errors = validateForm();
+
+  //   if (Object.keys(errors).length > 0) {
+  //     setErrors(errors); // Set errors in state for display
+  //     return; // Stop the submission
+  //   }
+
+  //   try {
+  //     const url = editMode
+  //       ? `https://aligndesk.dropyourbusiness.com/api/task/edit/${formData.project_task_id}`
+  //       : "https://aligndesk.dropyourbusiness.com/api/task/add";
+
+  //     const method = editMode ? "put" : "post";
+
+  //     await axios({
+  //       method,
+  //       url,
+  //       data: formData,
+  //     });
+
+  //     fetchTasks(); // Refresh data
+  //     closeModal();
+  //     setErrors({}); // Clear errors after successful submission
+  //   } catch (error) {
+  //     console.error("Error submitting data:", error);
+  //   }
+  // };
+
   //Table columns
+
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
     { Header: "Title", accessor: "TaskTitle" },
@@ -307,7 +400,7 @@ const TaskPage = () => {
     { Header: "Employee Name", accessor: "EmployeeName" },
     { Header: "Priority", accessor: "Priority" },
     { Header: "Duration", accessor: "TaskDuration" },
-    { Header: "Start Date", accessor: "TaskIsStart" },
+    // { Header: "Start Date", accessor: "TaskIsStart" },
     { Header: "Description", accessor: "TaskDescription" },
     {
       Header: "Active",
@@ -369,13 +462,16 @@ const TaskPage = () => {
                   name="project_task_title"
                   value={formData.project_task_title}
                   error={!!errors.project_task_title}
-                helperText={errors.project_task_title}
+                  helperText={errors.project_task_title}
                   onChange={handleInputChange}
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black"}}>
-                       <BiTask />
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <BiTask />
                       </InputAdornment>
                     ),
                   }}
@@ -388,17 +484,19 @@ const TaskPage = () => {
                   name="project_task_project_id"
                   value={formData.project_task_project_id}
                   error={!!errors.project_task_project_id}
-                helperText={errors.project_task_project_id}
+                  helperText={errors.project_task_project_id}
                   onChange={handleInputChange}
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black"}}>
-                      <AiOutlineProject />
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <AiOutlineProject />
                       </InputAdornment>
                     ),
                   }}
-                  
                 >
                   <MenuItem value="">Select Project</MenuItem>
                   {project.map((project) => (
@@ -412,9 +510,9 @@ const TaskPage = () => {
 
             {/* Row 2 */}
             <div className="form-row">
-              <div className="form-field">
-                {/* <label>Company Name</label> */}
-                {/* <Multiselect
+              {/* <div className="form-field">/ */}
+              {/* <label>Company Name</label> */}
+              {/* <Multiselect
                   options={employee || []} // Options for the dropdown
                   selectedValues={employee.filter((item) =>
                     formData.project_task_assignto.includes(item.Employee_id)
@@ -426,26 +524,28 @@ const TaskPage = () => {
                   placeholder="Select Employee"
                   avoidHighlightFirstOption={true}
                 /> */}
-              </div>
+              {/* </div> */}
 
-              {/* <div className="form-field">
+              <div className="form-field">
                 <TextField
                   select
                   label="Assign To"
                   name="project_task_assignto"
                   value={formData.project_task_assignto}
                   error={!!errors.project_task_assignto}
-                helperText={errors.project_task_assignto}
+                  helperText={errors.project_task_assignto}
                   onChange={handleInputChange}
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black"}}>
-                      <MdAssignmentInd />
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <MdAssignmentInd />
                       </InputAdornment>
                     ),
                   }}
-                  
                 >
                   <MenuItem value="">Select Employee</MenuItem>
                   {employee.map((employees) => (
@@ -453,12 +553,12 @@ const TaskPage = () => {
                       key={employees.Employee_id}
                       value={employees.Employee_id}
                     >
-                      {employees.FirstName}
-                      {employees.LastName}
+                      {employees.EmployeeName}
+                      {/* {employees.LastName} */}
                     </MenuItem>
                   ))}
                 </TextField>
-              </div> */}
+              </div>
               <div className="form-field">
                 <TextField
                   select
@@ -466,13 +566,16 @@ const TaskPage = () => {
                   name="project_task_priority"
                   value={formData.project_task_priority}
                   error={!!errors.project_task_priority}
-                helperText={errors.project_task_priority}
+                  helperText={errors.project_task_priority}
                   onChange={handleInputChange}
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black"}}>
-                      <MdOutlineLowPriority />
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <MdOutlineLowPriority />
                       </InputAdornment>
                     ),
                   }}
@@ -488,34 +591,40 @@ const TaskPage = () => {
             {/* Row 3 */}
             <div className="form-row">
               <div className="form-field">
-                 {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <DemoContainer components={['DateRangePicker']}>
-                                  <DateRangePicker localeText={{ start: 'projectstart', end: 'projectend' }} />
-                                </DemoContainer>
-                              </LocalizationProvider> */}
-                {/* <TextField
-                  type="date"
+                 {/* Input Field with Calendar Icon */}
+                <TextField
                   label="Task Duration"
                   name="project_task_duration"
                   value={formData.project_task_duration}
-                  error={!!errors.employee_last_name}
-                helperText={errors.employee_last_name}
-                  onChange={handleInputChange}
-                  InputLabelProps={{ shrink: true }}
+                  error={!!errors.project_task_duration}
+                  helperText={errors.project_task_duration}
+                  onClick={toggleDatePicker} // Open date picker on click
                   fullWidth
-                /> */}
-              </div>
-              <div className="form-field">
-                <TextField
-                  type="date"
-                  label="Start"
-                  name="project_task_isstart"
-                  value={formData.project_task_isstart}
-                  onChange={handleInputChange}
-                  InputLabelProps={{ shrink: true }}
-                  fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <FaCalendarAlt
+                          onClick={toggleDatePicker}
+                          style={{ cursor: "pointer" }}
+                        />
+                      </InputAdornment>
+                    ),
+                  }}
+                  readOnly // Make the input field readonly
                 />
               </div>
+
+              {/* Conditional Rendering of DateRangePicker */}
+              {showDatePicker && (
+                <div style={{ position: "absolute", zIndex: 1000 }}>
+                  <DateRangePicker
+                    ranges={dateRange}
+                    onChange={handleDateRangeChange}
+                    locale={enUS}
+                    moveRangeOnFirstSelection={false}
+                  />
+                </div>
+              )}
             </div>
             {/* Row 4 */}
             <div className="form-row">
@@ -531,12 +640,14 @@ const TaskPage = () => {
                   rows={1} // You can adjust the number of rows as needed
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black"}}>
-                      <BsTextParagraph />
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <BsTextParagraph />
                       </InputAdornment>
                     ),
                   }}
-                  
                 />
               </div>
             </div>

@@ -135,3 +135,9 @@ justify-content: center;
 flex-direction: column;
 gap: 15px;
 }
+.rdrStaticRanges {
+  display: none;
+}
+.rdrDefinedRangesWrapper{
+  display: none;
+}

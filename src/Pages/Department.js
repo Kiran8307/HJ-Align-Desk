@@ -9,14 +9,13 @@ import { TextField, Select, MenuItem, Button } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import { InputAdornment } from "@mui/material";
-import { IoBusinessOutline } from 'react-icons/io5';
+import { IoBusinessOutline } from "react-icons/io5";
 
 const Department = () => {
   const [department, setDepartment] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errors, setErrors] = useState({}); //error show state
-  
 
   const [formData, setFormData] = useState({
     department_id: "",
@@ -66,6 +65,8 @@ const Department = () => {
       });
       setEditMode(false);
     }
+    // Reset validation errors
+    setErrors({});
     setIsModalOpen(true);
   };
   const closeModal = () => {
@@ -82,13 +83,14 @@ const Department = () => {
       }
       return newErrors;
     };
-  
+
     const errors = validateForm();
 
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/dept/edit/${formData.department_id}`
@@ -181,7 +183,10 @@ const Department = () => {
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{ color: "black" }}>
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
                         <IoBusinessOutline />
                       </InputAdornment>
                     ),
