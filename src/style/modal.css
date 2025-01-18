@@ -148,8 +148,8 @@
 label#demo-row-radio-buttons-group-label {
   text-align: center;
   display: flex;
-  justify-content: center;
-  align-items: center;
+  /* justify-content: center;
+  align-items: center; */
   margin-right: 15px;
   font-size: 17px;
 }

@@ -10,23 +10,25 @@ import {
   Button,
   Radio,
   RadioGroup,
+  FormHelperText,
 } from "@mui/material";
-import { FaUserTie, FaUser, FaAddressCard } from "react-icons/fa";
+import { FaUserTie, FaUser, FaAddressCard,FaCity } from "react-icons/fa";
 import { MdEmail, MdBadge } from "react-icons/md";
 import { TbMapPinCode } from "react-icons/tb";
 import { RiLockPasswordFill } from "react-icons/ri";
 import { SlOrganization } from "react-icons/sl";
-import { FaMobileRetro } from "react-icons/fa6";
+import { FaMobileRetro,FaTreeCity } from "react-icons/fa6";
 import { InputAdornment } from "@mui/material";
 import { GiWorld } from "react-icons/gi";
-import { FaTreeCity } from "react-icons/fa6";
+// import Radio from '@mui/material/Radio';
+// import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-const Employees = () => {
+const Manager = () => {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -35,28 +37,31 @@ const Employees = () => {
   const [state, setState] = useState([]);
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
+  // const [file,setFile]=useState(null);// for profile upload
+  // const [preview,setPreview]=useState(null);// for profile upload
+ 
   const [formData, setFormData] = useState({
-    employee_dept_id: "",
-    employee_country: "",
-    employee_state: "",
-    employee_city: "",
     employee_first_name: "",
     employee_middle_name: "",
     employee_last_name: "",
     employee_email: "",
     employee_password: "",
-    employee_islastlogin: "",
-    employee_address: "",
-    employee_pincode: "",
     employee_gender: "male",
     employee_contact: "",
+    employee_dept_id: "",
+    employee_type: "",
     employee_dateofjoin: "",
+    employee_country: "",
+    employee_state: "",
+    employee_city: "",
+    employee_address: "",
+    employee_pincode: "",
+    employee_profile: "",
+    employee_role: "M",
+    employee_islastlogin: "",
     employee_dateofleave: "",
     employee_isactive: false,
-    employee_profile: "",
     employee_attachfile: "",
-    employee_role: "M",
-    employee_type: "",
   });
   const [imageUrl, setImageUrl] = useState(null); // State to store the selected image URL
   const [editMode, setEditMode] = useState(false);
@@ -265,14 +270,18 @@ const Employees = () => {
     setIsModalOpen(false);
   };
 
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log("add--->");
     // Validate the form
     console.log("vgsvsdshdy");
     const validateForm = () => {
       const newErrors = {};
+      // const employee_confirm_password="";
       if (!formData.employee_first_name) {
         newErrors.employee_first_name = "First name is required.";
+        
       }
 
       if (!formData.employee_last_name) {
@@ -293,6 +302,12 @@ const Employees = () => {
         newErrors.employee_password = "Password is required.";
       } else if (formData.employee_password.length < 6) {
         newErrors.employee_password = "Password must be at least 6 characters.";
+      }
+
+      if(!formData.employee_confirm_password) {
+        newErrors.employee_confirm_password = "Confirm Password is required.";
+      }else if(formData.employee_confirm_password !== formData.employee_password){
+        newErrors.employee_confirm_password="Confirm Password must be same as Password";
       }
 
       if (!formData.employee_contact) {
@@ -342,6 +357,8 @@ const Employees = () => {
 
     const errors = validateForm();
     console.log("errors--->", errors);
+
+    console.log("validation---");
 
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
@@ -543,10 +560,10 @@ const Employees = () => {
 
               <TextField
                 label="Confirm Password"
-                name="employee_password"
+                name="employee_confirm_password"
                 // value={formData.employee_password}
-                error={!!errors.employee_password}
-                helperText={errors.employee_password}
+                error={!!errors.employee_confirm_password}
+                helperText={errors.employee_confirm_password}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -560,10 +577,12 @@ const Employees = () => {
             </div>
 
             <div className="form-row" style={{ gap: "50px" }}>
-              <div className="gender-contact">
-                <FormControl style={{ display: "flex", flexDirection: "row" }}>
+              <div className="gender">
+              <FormControl style={{ display: "flex" }}   error={!!errors.employee_gender}>
                   <FormLabel id="demo-row-radio-buttons-group-label">
-                    Gender
+                    Gender{errors.employee_gender && (
+                      <FormHelperText>{errors.employee_gender}</FormHelperText>
+                   )}
                   </FormLabel>
                   <RadioGroup
                     row
@@ -593,6 +612,7 @@ const Employees = () => {
                       label="Other"
                     />
                   </RadioGroup>
+                  
                 </FormControl>
               </div>
               <div className="emp-contact">
@@ -715,6 +735,13 @@ const Employees = () => {
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "190px" }}
+                InputProps={{
+                                  startAdornment: (
+                                    <InputAdornment position="start" style={{ color: "black" }}>
+                                      <FaCity />
+                                    </InputAdornment>
+                                  ),
+                                }}
               >
                 {/* <MenuItem value="">Select State</MenuItem> */}
                 {state.map((stateData) => (
@@ -792,14 +819,15 @@ const Employees = () => {
               />
             </div>
             <div className="form-row">
-              {/* <TextField
+              {/* <input type="file" name="profile" onChange={handleFileChange}/> */}
+              <TextField
                 label="Profile"
                 name="employee_profile"
                 value={formData.employee_profile}
                 onChange={handleInputChange}
                 // fullWidth
                 style={{ width: "595px" }}
-              /> */}
+              /> 
               <input
                 type="file"
                 accept="image/*"
@@ -833,8 +861,9 @@ const Employees = () => {
           </div>
         </form>
       </Modal>
+    
     </div>
   );
 };
 
-export default Employees;
+export default Manager;
