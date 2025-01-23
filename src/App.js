@@ -18,7 +18,6 @@ import Report from './Pages/Report';
 import TaskPage from './Pages/TaskPage';
 import TaskUpdate from './Pages/TaskUpdate';
 import SubTeam from './Pages/SubTeam'
-import Fake from './Pages/fake';
 
 function App() {
  
