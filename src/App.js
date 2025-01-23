@@ -51,8 +51,7 @@ function App() {
             </Route>
             <Route exact path='/taskupdate' element={<Layout><TaskUpdate/></Layout>}>                    
             </Route>
-            <Route exact path='/fake' element={<Layout><Fake/></Layout>}>                    
-            </Route>
+     
             
         </Routes>
     </BrowserRouter>   

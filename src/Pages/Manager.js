@@ -66,18 +66,19 @@ const Manager = () => {
   const [imageUrl, setImageUrl] = useState(null); // State to store the selected image URL
   const [editMode, setEditMode] = useState(false);
 
-  // Handle file input change
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      // Create a URL for the uploaded image file
-      const newImageUrl = URL.createObjectURL(file);
-      console.log("newImageUrl-->", newImageUrl)
-      const showImage = URL.revokeObjectURL(imageUrl);
-      console.log("showImage-->", showImage)
-      setImageUrl(newImageUrl);
-    }
-  };
+    // Handle file input change
+    const handleImageChange = (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        // Create a URL for the uploaded image file
+        const newImageUrl = URL.createObjectURL(file);
+        console.log("newImageUrl-->",newImageUrl)
+        const showImage = URL.revokeObjectURL(imageUrl);
+        console.log("showImage-->",showImage)
+
+        setImageUrl(newImageUrl);
+      }
+    };
 
   // Fetch Department data from the API
   const fetchDepartment = async () => {
@@ -363,8 +364,8 @@ const Manager = () => {
 
       if (!formData.employee_confirm_password) {
         newErrors.employee_confirm_password = "Confirm Password is required.";
-      } else if (formData.employee_confirm_password !== formData.employee_password) {
-        newErrors.employee_confirm_password = "Confirm Password must be same as Password";
+      }else if(formData.employee_confirm_password !== formData.employee_password){
+        newErrors.employee_confirm_password="Confirm Password must be same as Password";
       }
 
       if (!formData.employee_contact) {
@@ -897,7 +898,7 @@ const Manager = () => {
               <button type="submit" className="add-button">
                 {editMode ? "Save Changes" : "Add"}
               </button>
-              <button type="button" onClick={closeModal} className="btn-cancel">
+              <button type="button" onClick={closeModal}>
                 Cancel
               </button>
             </div>

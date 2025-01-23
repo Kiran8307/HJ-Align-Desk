@@ -388,6 +388,24 @@ const Employee = () => {
         newErrors.employee_confirm_password="Confirm Password must be same as Password";
       }
 
+      if (!formData.employee_confirm_password) {
+        newErrors.employee_confirm_password = "Confirm Password is required.";
+      } else if (
+        formData.employee_confirm_password !== formData.employee_password
+      ) {
+        newErrors.employee_confirm_password =
+          "Confirm Password must be same as Password";
+      }
+
+      if (!formData.employee_confirm_password) {
+        newErrors.employee_confirm_password = "Confirm Password is required.";
+      } else if (
+        formData.employee_confirm_password !== formData.employee_password
+      ) {
+        newErrors.employee_confirm_password =
+          "Confirm Password must be same as Password";
+      }
+
       if (!formData.employee_contact) {
         newErrors.employee_contact = "Contact number is required.";
       } else if (!/^\d{10}$/.test(formData.employee_contact)) {
@@ -630,7 +648,6 @@ const Employee = () => {
                   ),
                 }}
               />
-
               <TextField
                 label="Confirm Password"
                 name="employee_confirm_password"
