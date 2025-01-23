@@ -3,6 +3,7 @@ import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaUserTie } from "react-icons/fa";
+import { BsListCheck } from 'react-icons/bs';
 import { Upload, message, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import { AiOutlineProject } from "react-icons/ai";
@@ -474,7 +475,7 @@ const handleDelete = async (t) => {
         }}
       >
         <h1>
-          <FaUserTie /> Task
+        <BsListCheck/> Task
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add

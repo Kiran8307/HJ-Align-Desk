@@ -822,14 +822,14 @@ const Manager = () => {
             </div>
             <div className="form-row">
               {/* <input type="file" name="profile" onChange={handleFileChange}/> */}
-              <TextField
+              {/* <TextField
                 label="Profile"
                 name="employee_profile"
                 value={formData.employee_profile}
                 onChange={handleInputChange}
                 // fullWidth
                 style={{ width: "595px" }}
-              /> 
+              />  */}
               <input
                 type="file"
                 accept="image/*"

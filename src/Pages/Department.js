@@ -190,7 +190,7 @@ const handleDelete = async (dept) => {
         }}
       >
         <h1>
-          <FaUserTie /> Department
+        <IoBusinessOutline /> Department
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
