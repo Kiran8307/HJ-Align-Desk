@@ -52,8 +52,8 @@ const Project = () => {
     project_duration: "",
     project_isstart: "",
     project_iscompleted: "",
-    project_isactive: true, //by default set
-    project_status: "pending", //by default set
+    project_isactive: true, //by default set true
+    project_status: "pending", //by default set pending
     project_attach_file: "",
   });
 
@@ -91,7 +91,6 @@ const Project = () => {
       startDate: selectedRange.startDate.toISOString(), // Convert to ISO string
       endDate: selectedRange.endDate.toISOString(), // Convert to ISO string
     };
-
     console.log("Task Duration Payload:", taskDuration);
   };
 
@@ -116,7 +115,7 @@ const Project = () => {
         id: pro.project_id,
         company_id: pro.project_company_id,
         // CompanyName:"Unknown", // Map company ID to name
-        CompanyName: pro.project_company_id,
+        CompanyName: pro.project_company_id ,
         ProjectName: pro.project_name,
         ProjectDescription: pro.project_description,
         ProjectPriority: pro.project_priority,

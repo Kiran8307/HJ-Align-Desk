@@ -22,6 +22,7 @@ import "react-date-range/dist/theme/default.css"; // Theme CSS file
 import { enUS } from "date-fns/locale";
 import { FaCalendarAlt } from "react-icons/fa";
 import { InputAdornment } from "@mui/material";
+import { ToastContainer, toast } from "react-toastify";
 
 const TaskPage = () => {
   const [tasks, setTasks] = useState([]);
@@ -109,6 +110,7 @@ const TaskPage = () => {
 
     console.log("Task Duration Payload:", taskDuration);
   };
+
   // Fetch Project data from the API
   const fetchProject = async () => {
     setLoading(true);
@@ -132,7 +134,7 @@ const TaskPage = () => {
     fetchProject();
   }, []);
 
-  //featch Task data frome the API
+  //featch Task data from the API
   // Fetch Task data and map with project and employee data
   const fetchTasks = async () => {
     setLoading(true);
@@ -144,7 +146,7 @@ const TaskPage = () => {
       const taskData = response.data.task.map((t) => ({
         TaskId: t.project_task_id,
         ProjectId: t.project_task_project_id,
-        TaskAssignTo: t.project_task_project_id,
+        TaskAssignTo: t.project_task_assignto,
         TaskAssignBy: t.project_task_assignby,
         Priority: t.project_task_priority,
         TaskTitle: t.project_task_title,
@@ -179,6 +181,10 @@ const TaskPage = () => {
         const employee = employeeData.find(
           (emp) => emp.employee_id === task.TaskAssignTo
         );
+
+        if (!employee) {
+          console.error(`No employee found for TaskAssignTo: ${task.TaskAssignTo}`);
+        }
 
         // Return enriched task data
         return {
@@ -239,7 +245,7 @@ const TaskPage = () => {
       setFormData({
         project_task_project_id: "",
         project_task_assignto: [],
-        // project_task_assignto: null,
+        project_task_assignto: "",
         project_task_assignby: userId,
         project_task_priority: "",
         project_task_title: "",
@@ -279,6 +285,60 @@ const TaskPage = () => {
     setShowDatePicker(!showDatePicker); // Toggle date picker visibility
   };
 
+  //edit
+  const handleEdit = (t) => {
+    setFormData({
+      project_task_id: t.TaskId ,
+      project_task_project_id: t.ProjectId ,
+      project_task_assignto: t.TaskAssignTo || "" ,
+      project_task_assignby: t.TaskAssignBy ,
+      project_task_priority: t.Priority || "",
+      project_task_title: t.TaskTitle || "",
+      project_task_Description: t.TaskDescription || "",
+      project_task_duration: t.TaskDuration || "",
+      project_task_isstart: t.TaskIsStart || "",
+      project_task_iscompleted: t.TaskIsCompleted || "",
+      project_task_isactive: t.TaskIsActive || "",
+      project_task_status: t.TaskStatus || "",
+      project_task_attach_file: t.TaskFile || "",
+    });
+  
+    setEditMode(true); // Enable edit mode
+    setIsModalOpen(true); // Open modal with pre-filled data
+  };
+
+   //delete
+const handleDelete = async (t) => {
+  const task_id = t.TaskId;
+  if (!task_id) {
+    toast.error("Invalid task ID. Please try again.");
+    return;
+  }
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this task?"
+  );
+  if (!confirmed) return;
+  try {
+    const response = await axios.delete(
+      `https://aligndesk.dropyourbusiness.com/api/task/delete/${task_id}`
+    );
+    console.log("response", response)
+    if (response.status === 200) {
+      // Remove the deleted tasks from the state
+      toast.success("Task deleted successfully!");
+      console.log("success delete")
+      const updatedTasks = tasks.filter(
+        (item) => item.TaskId !== task_id
+      );
+      setTasks(updatedTasks); //update the tasks state after delete the tasks
+    }
+  } catch (error) {
+    console.error("Error deleting Task:", error);
+    toast.error("An error occurred while deleting the Task.");
+  }
+};
+
+
   // Handle Form Submission
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -313,23 +373,24 @@ const TaskPage = () => {
 
     try {
       const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/task/edit/${formData.project_task_id}`
+        ? `https://aligndesk.dropyourbusiness.com/api/task/update/${formData.project_task_id}`
         : "https://aligndesk.dropyourbusiness.com/api/task/add";
-
       const method = editMode ? "put" : "post";
-
       // Send API request
       await axios({
         method,
         url,
         data: formData,
       });
+      toast.success(editMode ? "Task updated successfully!" : "Task added successfully!");
 
       fetchTasks(); // Refresh task list
       closeModal();
       setErrors({});
     } catch (error) {
       console.error("Error submitting task data:", error);
+      toast.error("Failed to submit data. Please try again.");
+
     }
   };
 
@@ -342,47 +403,36 @@ const TaskPage = () => {
   //     if (!formData.project_task_title) {
   //       newErrors.project_task_title = "Task Title is required.";
   //     }
-
   //     if (!formData.project_task_assignto) {
   //       newErrors.project_task_assignto = "Employee Name is required.";
   //     }
-
   //     if (!formData.project_task_priority) {
   //       newErrors.project_task_priority = "Please Select Periority.";
   //     }
-
   //     if (!formData.project_task_duration) {
   //       newErrors.project_task_duration = "Duration is required.";
   //     }
-
   //     if (!formData.project_task_project_id) {
   //       newErrors.project_task_project_id = "Please Select Project.";
   //     }
   //     // console.log("errors->",errors);
-
   //     return newErrors;
   //   };
-
   //   const errors = validateForm();
-
   //   if (Object.keys(errors).length > 0) {
   //     setErrors(errors); // Set errors in state for display
   //     return; // Stop the submission
   //   }
-
   //   try {
   //     const url = editMode
   //       ? `https://aligndesk.dropyourbusiness.com/api/task/edit/${formData.project_task_id}`
   //       : "https://aligndesk.dropyourbusiness.com/api/task/add";
-
   //     const method = editMode ? "put" : "post";
-
   //     await axios({
   //       method,
   //       url,
   //       data: formData,
   //     });
-
   //     fetchTasks(); // Refresh data
   //     closeModal();
   //     setErrors({}); // Clear errors after successful submission
@@ -392,7 +442,6 @@ const TaskPage = () => {
   // };
 
   //Table columns
-
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
     { Header: "Title", accessor: "TaskTitle" },
@@ -412,6 +461,7 @@ const TaskPage = () => {
   ];
   return (
     <div>
+      <ToastContainer/>
       <div
         className="page-head"
         style={{
@@ -436,7 +486,7 @@ const TaskPage = () => {
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={tasks.slice().reverse()} />
+        <TableOne columns={columns} data={tasks.slice().reverse()} handleEdit={handleEdit} handleDelete={handleDelete}/>
       )}
       <Modal
         isOpen={isModalOpen}
@@ -452,7 +502,7 @@ const TaskPage = () => {
       >
         <h2>{editMode ? "Edit Task" : "Add Task"}</h2>
 
-        <form className="task-form" onSubmit={handleSubmit}>
+        <form className="task-form" onSubmit={handleSubmit} >
           <div className="form-container">
             {/* Row 1 */}
             <div className="form-row">
@@ -489,8 +539,11 @@ const TaskPage = () => {
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black", width:"150px"}}>
-                      <AiOutlineProject />
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <AiOutlineProject />
                       </InputAdornment>
                     ),
                   }}
@@ -535,8 +588,11 @@ const TaskPage = () => {
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black", width:"150px"}}>
-                      <MdAssignmentInd />
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <MdAssignmentInd />
                       </InputAdornment>
                     ),
                   }}
@@ -565,8 +621,11 @@ const TaskPage = () => {
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black", width:"150px"}}>
-                      <MdOutlineLowPriority />
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <MdOutlineLowPriority />
                       </InputAdornment>
                     ),
                   }}
@@ -582,29 +641,14 @@ const TaskPage = () => {
             {/* Row 3 */}
             <div className="form-row">
               <div className="form-field">
-                 {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <DemoContainer components={['DateRangePicker']}>
-                                  <DateRangePicker localeText={{ start: 'projectstart', end: 'projectend' }} />
-                                </DemoContainer>
-                              </LocalizationProvider> */}
+                {/* Input Field with Calendar Icon */}
                 <TextField
-                  type="date"
                   label="Task Duration"
                   name="project_task_duration"
                   value={formData.project_task_duration}
-                  onChange={handleInputChange}
-                  InputLabelProps={{ shrink: true }}
-                  fullWidth
-                />
-              </div>
-              <div className="form-field">
-                <TextField
-                  type="date"
-                  label="Start"
-                  name="project_task_isstart"
-                  value={formData.project_task_isstart}
-                  onChange={handleInputChange}
-                  InputLabelProps={{ shrink: true }}
+                  error={!!errors.project_task_duration}
+                  helperText={errors.project_task_duration}
+                  onClick={toggleDatePicker} // Open date picker on click
                   fullWidth
                   InputProps={{
                     startAdornment: (
@@ -629,6 +673,7 @@ const TaskPage = () => {
                     locale={enUS}
                     moveRangeOnFirstSelection={false}
                   />
+                  {/* //hhhjjjjhu */}
                 </div>
               )}
             </div>
@@ -690,10 +735,9 @@ const TaskPage = () => {
               </Upload.Dragger>
             </div>
           </div>
-
           <div className="all-button-form">
-            <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
-            <button type="button" onClick={closeModal}>
+            <button type="submit">{editMode ? "Save" : "Add"}</button>
+            <button type="button" onClick={closeModal}  className="close-button">
               Cancel
             </button>
           </div>
