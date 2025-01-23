@@ -69,7 +69,7 @@ const Employee = () => {
   const [uploadStatus, setUploadStatus] = useState("");
     
   const userData = JSON.parse(localStorage.getItem("user"));
-  console.log("user",userData)
+  // console.log("user",userData)
   const userId = userData.id;
     const handleFileChange = (event) => {
       setSelectedFile(event.target.files[0]);
@@ -337,22 +337,22 @@ const Employee = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedFile) {
-      setUploadStatus("Please select a file to upload.");
-      return;
-    }
-    const formData = new FormData();
-    formData.append("employee_image", selectedFile);
-    try {
-      const response = await axios.post(`https://aligndesk.dropyourbusiness.com/api/emp/add-image/${userId}`,formData , {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-      setUploadStatus(`File uploaded successfully: ${response.status}`);
-    } catch (error) {
-      setUploadStatus(`Failed to upload file: ${error.response || error.message}`);
-    }
+    // if (!selectedFile) {
+    //   setUploadStatus("Please select a file to upload.");
+    //   return;
+    // }
+    // const formData = new FormData();
+    // formData.append("employee_image", selectedFile);
+    // try {
+    //   const response = await axios.post(`https://aligndesk.dropyourbusiness.com/api/emp/add-image/${userId}`,formData , {
+    //     headers: {
+    //       "Content-Type": "multipart/form-data",
+    //     },
+    //   });
+    //   setUploadStatus(`File uploaded successfully: ${response.status}`);
+    // } catch (error) {
+    //   setUploadStatus(`Failed to upload file: ${error.response || error.message}`);
+    // }
 
     // Validation Logic
     const validateForm = () => {
