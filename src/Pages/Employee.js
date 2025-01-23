@@ -23,6 +23,7 @@ import {
   Button,
   Radio,
   RadioGroup,
+  FormHelperText,
 } from "@mui/material";
 // import { ToastContainer, toast } from "react-toastify";
 // import "react-toastify/dist/ReactToastify.css";
@@ -341,6 +342,15 @@ const Employees = () => {
         newErrors.employee_password = "Password must be at least 6 characters.";
       }
 
+      if (!formData.employee_confirm_password) {
+        newErrors.employee_confirm_password = "Confirm Password is required.";
+      } else if (
+        formData.employee_confirm_password !== formData.employee_password
+      ) {
+        newErrors.employee_confirm_password =
+          "Confirm Password must be same as Password";
+      }
+
       if (!formData.employee_contact) {
         newErrors.employee_contact = "Contact number is required.";
       } else if (!/^\d{10}$/.test(formData.employee_contact)) {
@@ -596,14 +606,13 @@ const Employees = () => {
                   ),
                 }}
               />
-
               <TextField
                 label="Confirm Password"
-                name="employee_password"
+                name="employee_confirm_password"
                 // value={formData.employee_password}
+                error={!!errors.employee_confirm_password}
+                helperText={errors.employee_confirm_password}
                 onChange={handleInputChange}
-                error={!!errors.employee_password}
-                helperText={errors.employee_password}
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -616,25 +625,28 @@ const Employees = () => {
             </div>
 
             <div className="form-row" style={{ gap: "50px" }}>
-              <div className="gender-contact">
-                <FormControl style={{ display: "flex", flexDirection: "row" }}>
+              <div className="gender">
+                <FormControl
+                  style={{ display: "flex" }}
+                  error={!!errors.employee_gender}
+                >
                   <FormLabel id="demo-row-radio-buttons-group-label">
                     Gender
+                    {errors.employee_gender && (
+                      <FormHelperText>{errors.employee_gender}</FormHelperText>
+                    )}
                   </FormLabel>
                   <RadioGroup
                     row
                     aria-labelledby="demo-row-radio-buttons-group-label"
                     name="row-radio-buttons-group"
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment
-                          position="start"
-                          style={{ color: "black" }}
-                        >
-                          <FaMobileRetro />
-                        </InputAdornment>
-                      ),
-                    }}
+                    value={formData.employee_gender} // Bind value to formData
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        employee_gender: e.target.value,
+                      })
+                    } // Update formData on change
                   >
                     <FormControlLabel
                       value="male"
@@ -888,7 +900,11 @@ const Employees = () => {
               <button type="submit" className="add-button">
                 {editMode ? "Save Changes" : "Add"}
               </button>
-              <button type="button" onClick={closeModal}>
+              <button
+                type="button"
+                onClick={closeModal}
+                className="close-button"
+              >
                 Cancel
               </button>
             </div>

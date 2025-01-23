@@ -20,6 +20,9 @@ import "react-date-range/dist/theme/default.css"; // Theme CSS file
 // Import locale data
 import { enUS } from "date-fns/locale";
 import { FaCalendarAlt } from "react-icons/fa";
+//daterange
+import dayjs from "dayjs";
+import { ToastContainer, toast } from "react-toastify";
 
 const Project = () => {
   const [projects, setProjects] = useState([]);
@@ -116,7 +119,7 @@ const Project = () => {
         id: pro.project_id,
         company_id: pro.project_company_id,
         // CompanyName:"Unknown", // Map company ID to name
-        CompanyName: pro.project_company_id,
+        CompanyName: companyMap[pro.project_company_id] || "Unknown",
         ProjectName: pro.project_name,
         ProjectDescription: pro.project_description,
         ProjectPriority: pro.project_priority,
@@ -197,11 +200,11 @@ const Project = () => {
     setDateRange([selection]);
     setFormData({
       ...formData,
-      project_duration: `${
-        selection.startDate.toISOString().split("T")[0]
-      } - ${selection.endDate.toISOString().split("T")[0]}`, // Save as formatted date range
+      project_duration: `${dayjs(selection.startDate).format(
+        "YYYY-MM-DD"
+      )} - ${dayjs(selection.endDate).format("YYYY-MM-DD")}`, // Save as formatted date range
     });
-    console.log("handleDateRangeChnage->>",handleDateRangeChange)
+    console.log("handleDateRangeChange->>", ranges); // Corrected to log ranges
     setShowDatePicker(false); // Hide the date picker after selecting a range
   };
 
@@ -260,13 +263,70 @@ const Project = () => {
         url,
         data: formData,
       });
+      toast.success(editMode ? "Project updated successfully!" : "Project added successfully!");
+
       fetchProjects(); // Refresh data
       closeModal();
       setErrors({}); // Clear errors after successful submission
     } catch (error) {
       console.error("Error submitting data:", error);
+      toast.error("Failed to submit data. Please try again.");
+
     }
   };
+
+  //edit
+  const handleEdit = (pro) => {
+    setFormData({
+      project_id: pro.id,
+      // project_company_id: pro.CompanyName || "",
+      // CompanyName:"Unknown", // Map company ID to name
+      project_company_id: pro.company_id || "",
+      project_name: pro.ProjectName || "",
+      project_description: pro.ProjectDescription || "",
+      project_priority: pro.ProjectPriority || "",
+      project_duration: pro.ProjectDuration || "",
+      project_isstart: pro.ProjectIsStart || "",
+      project_iscompleted: pro.ProjectIsCompleted || "",
+      project_isactive: pro.ProjectIsActive || "",
+      project_status: pro.ProjectStatus || "",
+      project_attach_file: pro.ProjectAttachFile || "",
+    });
+  
+    setEditMode(true); // Enable edit mode
+    setIsModalOpen(true); // Open modal with pre-filled data
+    }
+
+    //delete
+const handleDelete = async (pro) => {
+  const project_id = pro.id;
+  if (!project_id) {
+    toast.error("Invalid project ID. Please try again.");
+    return;
+  }
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this project?"
+  );
+  if (!confirmed) return;
+  try {
+    const response = await axios.delete(
+      `https://aligndesk.dropyourbusiness.com/api/project/delete/${project_id}`
+    );
+    console.log("response", response)
+    if (response.status === 200) {
+      // Remove the deleted projects from the state
+      toast.success("Project deleted successfully!");
+      console.log("success delete")
+      const updatedProjects = projects.filter(
+        (item) => item.id !== project_id
+      );
+      setProjects(updatedProjects); //update the projects state after delete the projects
+    }
+  } catch (error) {
+    console.error("Error deleting Project:", error);
+    toast.error("An error occurred while deleting the Project.");
+  }
+};
 
   // Table columns
   const columns = [
@@ -283,10 +343,13 @@ const Project = () => {
     },
     { Header: "Status", accessor: "ProjectStatus" },
     { Header: "File", accessor: "ProjectAttachFile" },
+    
+  
   ];
 
   return (
     <div className="project-page">
+       <ToastContainer />
       <div
         className="page-head"
         style={{
@@ -299,7 +362,7 @@ const Project = () => {
         }}
       >
         <h1>
-          <FaUserTie /> Project
+        <AiOutlineProject /> Project
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
@@ -312,7 +375,7 @@ const Project = () => {
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={projects.slice().reverse()} />
+        <TableOne columns={columns} data={projects.slice().reverse()} handleEdit={handleEdit} handleDelete={handleDelete}/>
       )}
 
       <Modal

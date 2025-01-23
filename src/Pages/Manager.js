@@ -10,6 +10,7 @@ import {
   Button,
   Radio,
   RadioGroup,
+  FormHelperText,
 } from "@mui/material";
 import { FaUserTie, FaUser, FaAddressCard } from "react-icons/fa";
 import { MdEmail, MdBadge } from "react-icons/md";
@@ -61,20 +62,19 @@ const Employees = () => {
   const [imageUrl, setImageUrl] = useState(null); // State to store the selected image URL
   const [editMode, setEditMode] = useState(false);
 
+  // Handle file input change
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Create a URL for the uploaded image file
+      const newImageUrl = URL.createObjectURL(file);
+      console.log("newImageUrl-->", newImageUrl);
+      const showImage = URL.revokeObjectURL(imageUrl);
+      console.log("showImage-->", showImage);
 
-    // Handle file input change
-    const handleImageChange = (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        // Create a URL for the uploaded image file
-        const newImageUrl = URL.createObjectURL(file);
-        console.log("newImageUrl-->",newImageUrl)
-        const showImage = URL.revokeObjectURL(imageUrl);
-        console.log("showImage-->",showImage)
-
-        setImageUrl(newImageUrl);
-      }
-    };
+      setImageUrl(newImageUrl);
+    }
+  };
 
   // Fetch Department data from the API
   const fetchDepartment = async () => {
@@ -293,6 +293,15 @@ const Employees = () => {
         newErrors.employee_password = "Password is required.";
       } else if (formData.employee_password.length < 6) {
         newErrors.employee_password = "Password must be at least 6 characters.";
+      }
+
+      if (!formData.employee_confirm_password) {
+        newErrors.employee_confirm_password = "Confirm Password is required.";
+      } else if (
+        formData.employee_confirm_password !== formData.employee_password
+      ) {
+        newErrors.employee_confirm_password =
+          "Confirm Password must be same as Password";
       }
 
       if (!formData.employee_contact) {
@@ -543,10 +552,10 @@ const Employees = () => {
 
               <TextField
                 label="Confirm Password"
-                name="employee_password"
+                name="employee_confirm_password"
                 // value={formData.employee_password}
-                error={!!errors.employee_password}
-                helperText={errors.employee_password}
+                error={!!errors.employee_confirm_password}
+                helperText={errors.employee_confirm_password}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -560,10 +569,16 @@ const Employees = () => {
             </div>
 
             <div className="form-row" style={{ gap: "50px" }}>
-              <div className="gender-contact">
-                <FormControl style={{ display: "flex", flexDirection: "row" }}>
+              <div className="gender">
+                <FormControl
+                  style={{ display: "flex" }}
+                  error={!!errors.employee_gender}
+                >
                   <FormLabel id="demo-row-radio-buttons-group-label">
                     Gender
+                    {errors.employee_gender && (
+                      <FormHelperText>{errors.employee_gender}</FormHelperText>
+                    )}
                   </FormLabel>
                   <RadioGroup
                     row
@@ -826,7 +841,11 @@ const Employees = () => {
               <button type="submit" className="add-button">
                 {editMode ? "Save Changes" : "Add"}
               </button>
-              <button type="button" onClick={closeModal}>
+              <button
+                type="button"
+                onClick={closeModal}
+                className="close-button"
+              >
                 Cancel
               </button>
             </div>
