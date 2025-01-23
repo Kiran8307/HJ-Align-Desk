@@ -129,6 +129,7 @@ const Project = () => {
         ProjectIsActive: pro.project_isactive,
         ProjectStatus: pro.project_status,
         ProjectAttachFile: pro.project_attach_file || "Unknown",
+        project_isactive: true,
       }));
       setProjects(projectData);
     } catch (error) {
@@ -287,7 +288,7 @@ const Project = () => {
       project_duration: pro.ProjectDuration || "",
       project_isstart: pro.ProjectIsStart || "",
       project_iscompleted: pro.ProjectIsCompleted || "",
-      project_isactive: pro.ProjectIsActive || "",
+      project_isactive: true,
       project_status: pro.ProjectStatus || "",
       project_attach_file: pro.ProjectAttachFile || "",
     });

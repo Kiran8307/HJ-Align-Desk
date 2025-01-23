@@ -539,8 +539,11 @@ const handleDelete = async (t) => {
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black", width:"150px"}}>
-                      <AiOutlineProject />
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <AiOutlineProject />
                       </InputAdornment>
                     ),
                   }}
@@ -585,8 +588,11 @@ const handleDelete = async (t) => {
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black", width:"150px"}}>
-                      <MdAssignmentInd />
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <MdAssignmentInd />
                       </InputAdornment>
                     ),
                   }}
@@ -615,8 +621,11 @@ const handleDelete = async (t) => {
                   fullWidth
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start" style={{color:"black", width:"150px"}}>
-                      <MdOutlineLowPriority />
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <MdOutlineLowPriority />
                       </InputAdornment>
                     ),
                   }}
@@ -634,23 +643,12 @@ const handleDelete = async (t) => {
               <div className="form-field">
                 {/* Input Field with Calendar Icon */}
                 <TextField
-                  type="date"
                   label="Task Duration"
                   name="project_task_duration"
                   value={formData.project_task_duration}
-                  onChange={handleInputChange}
-                  InputLabelProps={{ shrink: true }}
-                  fullWidth
-                />
-              </div>
-              <div className="form-field">
-                <TextField
-                  type="date"
-                  label="Start"
-                  name="project_task_isstart"
-                  value={formData.project_task_isstart}
-                  onChange={handleInputChange}
-                  InputLabelProps={{ shrink: true }}
+                  error={!!errors.project_task_duration}
+                  helperText={errors.project_task_duration}
+                  onClick={toggleDatePicker} // Open date picker on click
                   fullWidth
                   InputProps={{
                     startAdornment: (
