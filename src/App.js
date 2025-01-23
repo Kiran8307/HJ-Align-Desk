@@ -45,12 +45,13 @@ function App() {
             </Route>
             <Route exact path='/department' element={<Layout><Department/></Layout>}>                    
             </Route>
-            <Route exact path='/report' element={<Layout><Report/></Layout>}>                    
-            </Route>
+            {/* <Route exact path='/report' element={<Layout><Report/></Layout>}>                    
+            </Route> */}
             <Route exact path='/task' element={<Layout><TaskPage/></Layout>}>                    
             </Route>
             <Route exact path='/taskupdate' element={<Layout><TaskUpdate/></Layout>}>                    
             </Route>
+     
             
         </Routes>
     </BrowserRouter>   

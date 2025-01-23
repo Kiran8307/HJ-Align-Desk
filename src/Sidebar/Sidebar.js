@@ -50,8 +50,11 @@ const Sidebar = () => {
           <Link to="/department"><IoBusinessOutline/>Department</Link>
         </li>
         <li>
-          <Link to="/report">Report</Link>
+        <Link to="/fake"><IoBusinessOutline/>Fake</Link>
         </li>
+        {/* <li>
+          <Link to="/report">Report</Link>
+        </li> */}
 
      
       </ul>

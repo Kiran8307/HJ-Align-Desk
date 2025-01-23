@@ -12,20 +12,48 @@ import { InputAdornment } from "@mui/material";
 import { IoBusinessOutline } from "react-icons/io5";
 import { ToastContainer, toast } from "react-toastify";
 
-
 const Department = () => {
   const [department, setDepartment] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [errors, setErrors] = useState({}); //error show state
-
   const [formData, setFormData] = useState({
     department_id: "",
     department_name: "",
     department_isactive: true,
   });
-
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
+  //code for delete department
+  const handleDelete = async (dept) => {
+    const department_id = dept.DepartmentId;
+    if (!department_id) {
+      toast.error("Invalid department ID. Please try again.");
+      return;
+    }
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this department?"
+    );
+    if (!confirmed) return;
+    try {
+      const response = await axios.delete(
+        `https://aligndesk.dropyourbusiness.com/api/dept/delete/${department_id}`
+      );
+      console.log("response", response)
+      if (response.status === 200) {
+        // Remove the deleted department from the state
+        toast.success("Department deleted successfully!");
+        console.log("success delete")
+        const updatedDepartments = department.filter(
+          (item) => item.DepartmentId !== department_id
+        );
+        setDepartment(updatedDepartments); //update the department state after delete the department
+      }
+    } catch (error) {
+      console.error("Error deleting department:", error);
+      toast.error("An error occurred while deleting the department.");
+    }
+  };
 
   // Fetch Department data from the API
   const fetchDepartment = async () => {
@@ -50,56 +78,20 @@ const Department = () => {
   useEffect(() => {
     fetchDepartment();
   }, []);
-
-//edit
-const handleEdit = (dept) => {
-  setFormData({
-    department_id: dept.DepartmentId,
-    department_name: dept.DepartmentName,
-    department_isactive: dept.DepartmentIsActive,
-  });
-
-  setEditMode(true); // Enable edit mode
-  setIsModalOpen(true); // Open modal with pre-filled data
-};
-
-//delete
-const handleDelete = async (dept) => {
-  const department_id = dept.DepartmentId;
-  if (!department_id) {
-    toast.error("Invalid department ID. Please try again.");
-    return;
-  }
-  const confirmed = window.confirm(
-    "Are you sure you want to delete this department?"
-  );
-  if (!confirmed) return;
-  try {
-    const response = await axios.delete(
-      `https://aligndesk.dropyourbusiness.com/api/dept/delete/${department_id}`
-    );
-    console.log("response", response)
-    if (response.status === 200) {
-      // Remove the deleted department from the state
-      toast.success("Department deleted successfully!");
-      console.log("success delete")
-      const updatedDepartments = department.filter(
-        (item) => item.DepartmentId !== department_id
-      );
-      setDepartment(updatedDepartments); //update the department state after delete the department
-    }
-  } catch (error) {
-    console.error("Error deleting department:", error);
-    toast.error("An error occurred while deleting the department.");
-  }
-};
-
-
+  //edit
+  const handleEdit = (dept) => {
+    setFormData({
+      department_id: dept.DepartmentId,
+      department_name: dept.DepartmentName,
+      department_isactive: dept.DepartmentIsActive,
+    });
+    setEditMode(true); // Enable edit mode
+    setIsModalOpen(true); // Open modal with pre-filled data
+  };
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
-
   const openModal = (deptData = null) => {
     if (deptData) {
       setFormData(deptData);
@@ -119,7 +111,6 @@ const handleDelete = async (dept) => {
   const closeModal = () => {
     setIsModalOpen(false);
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     // Validate the form
@@ -130,22 +121,17 @@ const handleDelete = async (dept) => {
       }
       return newErrors;
     };
-
     const errors = validateForm();
-
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
-
     try {
       const url = editMode
-  ? `https://aligndesk.dropyourbusiness.com/api/dept/update/${formData.department_id}`
-  : "https://aligndesk.dropyourbusiness.com/api/dept/add";
+        ? `https://aligndesk.dropyourbusiness.com/api/dept/update/${formData.department_id}`
+        : "https://aligndesk.dropyourbusiness.com/api/dept/add";
 
-
-        console.log("Submitting to URL:", url);
-
+      console.log("Submitting to URL:", url);
       const method = editMode ? "put" : "post";
 
       await axios({
@@ -163,6 +149,7 @@ const handleDelete = async (dept) => {
     }
   };
 
+
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
@@ -174,6 +161,7 @@ const handleDelete = async (dept) => {
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
   ];
+
 
   return (
     <div className="department-page">
@@ -196,14 +184,13 @@ const handleDelete = async (dept) => {
           + Add
         </button>
       </div>
-
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={department.slice().reverse()} handleEdit={handleEdit} handleDelete={handleDelete}/>
+        <TableOne columns={columns} data={department.slice().reverse()} handleEdit={handleEdit} handleDelete={handleDelete} />
       )}
       <Modal
         isOpen={isModalOpen}
@@ -246,9 +233,8 @@ const handleDelete = async (dept) => {
               </div>
             </div>
           </div>
-
           <div className="all-button-form">
-            <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
+            <button type="submit">{editMode ? "Save" : "Add"}</button>
             <button type="button" onClick={closeModal} className="close-button">
               Cancel
             </button>
@@ -258,5 +244,6 @@ const handleDelete = async (dept) => {
     </div>
   );
 };
+
 
 export default Department;
