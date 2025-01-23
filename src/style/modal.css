@@ -109,7 +109,8 @@
   }
   .close-button{
     /* background-color: #c92424 !important; */
-    
+  
+  background-color: #c92424 !important;
   }
   
   .ReactModal__Content button[type="button"]:hover {

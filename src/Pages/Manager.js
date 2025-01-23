@@ -66,20 +66,19 @@ const Manager = () => {
   const [imageUrl, setImageUrl] = useState(null); // State to store the selected image URL
   const [editMode, setEditMode] = useState(false);
 
+  // Handle file input change
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Create a URL for the uploaded image file
+      const newImageUrl = URL.createObjectURL(file);
+      console.log("newImageUrl-->", newImageUrl);
+      const showImage = URL.revokeObjectURL(imageUrl);
+      console.log("showImage-->", showImage);
 
-    // Handle file input change
-    const handleImageChange = (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        // Create a URL for the uploaded image file
-        const newImageUrl = URL.createObjectURL(file);
-        console.log("newImageUrl-->",newImageUrl)
-        const showImage = URL.revokeObjectURL(imageUrl);
-        console.log("showImage-->",showImage)
-
-        setImageUrl(newImageUrl);
-      }
-    };
+      setImageUrl(newImageUrl);
+    }
+  };
 
   // Fetch Department data from the API
   const fetchDepartment = async () => {
@@ -304,10 +303,13 @@ const Manager = () => {
         newErrors.employee_password = "Password must be at least 6 characters.";
       }
 
-      if(!formData.employee_confirm_password) {
+      if (!formData.employee_confirm_password) {
         newErrors.employee_confirm_password = "Confirm Password is required.";
-      }else if(formData.employee_confirm_password !== formData.employee_password){
-        newErrors.employee_confirm_password="Confirm Password must be same as Password";
+      } else if (
+        formData.employee_confirm_password !== formData.employee_password
+      ) {
+        newErrors.employee_confirm_password =
+          "Confirm Password must be same as Password";
       }
 
       if (!formData.employee_contact) {
@@ -854,7 +856,11 @@ const Manager = () => {
               <button type="submit" className="add-button">
                 {editMode ? "Save Changes" : "Add"}
               </button>
-              <button type="button" onClick={closeModal}>
+              <button
+                type="button"
+                onClick={closeModal}
+                className="close-button"
+              >
                 Cancel
               </button>
             </div>

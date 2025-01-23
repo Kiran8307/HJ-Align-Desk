@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
-import { FaUserTie } from "react-icons/fa";
+import { FaUserTie, FaUser } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
@@ -14,6 +14,7 @@ import { MdGroups } from "react-icons/md";
 import { AiOutlineProject } from "react-icons/ai";
 import { HiUserGroup } from "react-icons/hi";
 import { Multiselect } from "multiselect-react-dropdown";
+import { ToastContainer, toast } from "react-toastify";
 
 const Team = () => {
   const [team, setTeam] = useState([]);
@@ -25,7 +26,8 @@ const Team = () => {
   const [formData, setFormData] = useState({
     // team_id: "",
     team_project_id: "",
-    team_employee_id: "",
+    team_employee_id: [],
+    // team_employee_id: "",
     team_name: "",
     team_isactive: true,
   });
@@ -119,15 +121,23 @@ const Team = () => {
 
       // Map team data with the corresponding project name and employee name
       const teamDataWithDetails = teamData.map((team) => {
+        // const employeeIds = Array.isArray(team.TemEmpId)
+        //   ? team.TemEmpId
+        //   : [team.TemEmpId]; // Ensure it's an array
+        // return {
+        //   ...team,
+        //   TeamEmployeeIds: employeeIds, // Store it as an array
+        // };
+
         // Find the corresponding project
         const project = projectData.find(
           (proj) => proj.project_id === team.TeamProjectID
         );
+
         // Find the corresponding employee
         const employee = employeeData.find(
           (emp) => emp.employee_id === team.TemEmpId
         );
-
         return {
           ...team,
           ProjectName: project ? project.project_name : "Unknown Project",
@@ -150,6 +160,51 @@ const Team = () => {
   useEffect(() => {
     fetchTeams();
   }, []);
+
+  //edit
+  const handleEdit = (t) => {
+    setFormData({
+      team_id: t.TeamId,
+      team_project_id: t.TeamProjectID,
+      team_employee_id: t.TemEmpId,
+      team_name: t.TeamName,
+      team_isactive: t.TeamIsActive,
+    });
+
+    setEditMode(true); // Enable edit mode
+    setIsModalOpen(true); // Open modal with pre-filled data
+  };
+
+//delete
+const handleDelete = async (t) => {
+  const team_id = t.id;
+  if (!team_id) {
+    toast.error("Invalid team ID. Please try again.");
+    return;
+  }
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this team?"
+  );
+  if (!confirmed) return;
+  try {
+    const response = await axios.delete(
+      `https://aligndesk.dropyourbusiness.com/api/team/delete/${team_id}`
+    );
+    console.log("response", response)
+    if (response.status === 200) {
+      // Remove the deleted teams from the state
+      toast.success("Team deleted successfully!");
+      console.log("success delete")
+      const updatedTeams = team.filter(
+        (item) => item.TeamId !== team_id
+      );
+      setTeam(updatedTeams); //update the teams state after delete the teams
+    }
+  } catch (error) {
+    console.error("Error deleting Team:", error);
+    toast.error("An error occurred while deleting the Team.");
+  }
+};
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -197,6 +252,7 @@ const Team = () => {
     };
 
     const errors = validateForm();
+    console.log("formData.team_employee_id:", formData.team_employee_id); // Log the value
 
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
@@ -204,7 +260,7 @@ const Team = () => {
     }
     try {
       const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/team/edit/${formData.team_id}`
+        ? `https://aligndesk.dropyourbusiness.com/api/team/update/${formData.team_id}`
         : "https://aligndesk.dropyourbusiness.com/api/team/add";
 
       const method = editMode ? "put" : "post";
@@ -214,12 +270,15 @@ const Team = () => {
         url,
         data: formData,
       });
-
+      toast.success(
+        editMode ? "Team updated successfully!" : "Team added successfully!"
+      );
       fetchTeams(); // Refresh data
       closeModal();
       setErrors({}); // Clear errors after successful submission
     } catch (error) {
       console.error("Error submitting data:", error);
+      toast.error("Failed to submit data. Please try again.");
     }
   };
 
@@ -245,6 +304,7 @@ const Team = () => {
   ];
   return (
     <div>
+      <ToastContainer/>
       <div
         className="page-head"
         style={{
@@ -257,7 +317,7 @@ const Team = () => {
         }}
       >
         <h1>
-          <FaUserTie /> Team
+          <MdGroups /> Team
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
@@ -269,7 +329,12 @@ const Team = () => {
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={team.slice().reverse()} />
+        <TableOne
+          columns={columns}
+          data={team.slice().reverse()}
+          handleEdit={handleEdit}
+          handleDelete={handleDelete}
+        />
       )}
 
       <Modal
@@ -345,13 +410,22 @@ const Team = () => {
                 error={!!errors.team_employee_id}
                 placeholder="Select Employee"
                 avoidHighlightFirstOption={true}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaUser />
+                    </InputAdornment>
+                  ),
+                }}
               />
+              
             </div>
           </div>
 
           <div className="all-button-form">
             <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
-            <button type="button" onClick={closeModal}>
+            <button type="button" onClick={closeModal} className="close-button">
               Cancel
             </button>
           </div>

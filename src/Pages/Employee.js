@@ -352,6 +352,15 @@ const Employees = () => {
         newErrors.employee_confirm_password="Confirm Password must be same as Password";
       }
 
+      if (!formData.employee_confirm_password) {
+        newErrors.employee_confirm_password = "Confirm Password is required.";
+      } else if (
+        formData.employee_confirm_password !== formData.employee_password
+      ) {
+        newErrors.employee_confirm_password =
+          "Confirm Password must be same as Password";
+      }
+
       if (!formData.employee_contact) {
         newErrors.employee_contact = "Contact number is required.";
       } else if (!/^\d{10}$/.test(formData.employee_contact)) {
@@ -609,14 +618,14 @@ const Employees = () => {
                   ),
                 }}
               />
-
               <TextField
                 label="Confirm Password"
                 name="employee_confirm_password"
                 // value={formData.employee_password}
-                onChange={handleInputChange}
                 error={!!errors.employee_confirm_password}
                 helperText={errors.employee_confirm_password}
+                onChange={handleInputChange}
+         
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -909,7 +918,11 @@ const Employees = () => {
               <button type="submit" className="add-button">
                 {editMode ? "Save Changes" : "Add"}
               </button>
-              <button type="button" onClick={closeModal}>
+              <button
+                type="button"
+                onClick={closeModal}
+                className="close-button"
+              >
                 Cancel
               </button>
             </div>
