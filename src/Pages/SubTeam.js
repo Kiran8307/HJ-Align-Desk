@@ -338,7 +338,7 @@ const handleDelete = async (st) => {
                         position="start"
                         style={{ color: "black" }}
                       >
-                        <FaUser />
+                       <MdGroups />
                       </InputAdornment>
                     ),
                   }}

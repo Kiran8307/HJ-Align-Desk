@@ -23,6 +23,8 @@ import { enUS } from "date-fns/locale";
 import { FaCalendarAlt } from "react-icons/fa";
 import { InputAdornment } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
+import { BsListCheck } from 'react-icons/bs';
+import dayjs from "dayjs";
 
 const TaskPage = () => {
   const [tasks, setTasks] = useState([]);
@@ -274,10 +276,10 @@ const TaskPage = () => {
     setDateRange([selection]);
     setFormData({
       ...formData,
-      project_task_duration: `${
-        selection.startDate.toISOString().split("T")[0]
-      } - ${selection.endDate.toISOString().split("T")[0]}`, // Save as formatted date range
-    });
+      project_task_duration: `${dayjs(selection.startDate).format(
+              "YYYY-MM-DD"
+            )} - ${dayjs(selection.endDate).format("YYYY-MM-DD")}`, // Save as formatted date range
+          });
     setShowDatePicker(false); // Hide the date picker after selecting a range
   };
 
@@ -474,7 +476,7 @@ const handleDelete = async (t) => {
         }}
       >
         <h1>
-          <FaUserTie /> Task
+          <BsListCheck /> Task
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
@@ -736,7 +738,7 @@ const handleDelete = async (t) => {
             </div>
           </div>
           <div className="all-button-form">
-            <button type="submit">{editMode ? "Save" : "Add"}</button>
+            <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
             <button type="button" onClick={closeModal}  className="close-button">
               Cancel
             </button>
