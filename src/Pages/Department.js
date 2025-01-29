@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
-import { FaUserTie } from "react-icons/fa";
+import { FaSearch, FaUserTie } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
@@ -12,10 +12,13 @@ import { InputAdornment } from "@mui/material";
 import { IoBusinessOutline } from "react-icons/io5";
 import { ToastContainer, toast } from "react-toastify";
 
+
 const Department = () => {
   const [department, setDepartment] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [filteredDepartments, setFilteredDepartments] = useState([]); // For search functionality
+  const [searchTerm, setSearchTerm] = useState(""); // State for search input
   const [errors, setErrors] = useState({}); //error show state
   const [formData, setFormData] = useState({
     department_id: "",
@@ -23,7 +26,15 @@ const Department = () => {
     department_isactive: true,
   });
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-
+  // Search filter function
+  const handleSearchChange = (e) => {
+    const value = e.target.value.toLowerCase();
+    setSearchTerm(value);
+    const filtered = department.filter((dept) =>
+      dept.DepartmentName.toLowerCase().includes(value)
+    );
+    setFilteredDepartments(filtered);
+  };
   //code for delete department
   const handleDelete = async (dept) => {
     const department_id = dept.DepartmentId;
@@ -54,7 +65,6 @@ const Department = () => {
       toast.error("An error occurred while deleting the department.");
     }
   };
-
   // Fetch Department data from the API
   const fetchDepartment = async () => {
     setLoading(true);
@@ -69,6 +79,7 @@ const Department = () => {
       }));
       console.log("department-->", deptData);
       setDepartment(deptData);
+      setFilteredDepartments(deptData); // Initialize filtered data
     } catch (error) {
       console.error("Error fetching department data:", error);
       //   toast.error("Error fetching employee data.");
@@ -119,6 +130,11 @@ const Department = () => {
       if (!formData.department_name) {
         newErrors.department_name = "Department name is required.";
       }
+      // Check for duplicate department name
+    const isDuplicate = department.some(dept => dept.DepartmentName.toLowerCase() === formData.department_name.toLowerCase());
+    if (isDuplicate && !editMode) { // Only check for duplicates when not in edit mode
+      newErrors.department_name = "Department name already exists.";
+    }
       return newErrors;
     };
     const errors = validateForm();
@@ -130,10 +146,8 @@ const Department = () => {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/dept/update/${formData.department_id}`
         : "https://aligndesk.dropyourbusiness.com/api/dept/add";
-
       console.log("Submitting to URL:", url);
       const method = editMode ? "put" : "post";
-
       await axios({
         method,
         url,
@@ -148,8 +162,6 @@ const Department = () => {
       toast.error("Failed to submit data. Please try again.");
     }
   };
-
-
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
@@ -161,8 +173,6 @@ const Department = () => {
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
   ];
-
-
   return (
     <div className="department-page">
       <ToastContainer />
@@ -178,11 +188,29 @@ const Department = () => {
         }}
       >
         <h1>
-        <IoBusinessOutline /> Department
+          <IoBusinessOutline /> Department
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
         </button>
+      </div>
+      {/* Search Bar */}
+      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+        <TextField
+          label="Search"
+          variant="outlined"
+          value={searchTerm}
+          onChange={handleSearchChange}
+          // fullWidth
+          style={{ height: "8vh" }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start" style={{ color: "black" }}>
+                <FaSearch />
+              </InputAdornment>
+            ),
+          }}
+        />
       </div>
       {loading ? (
         <div className="loader-container">
@@ -190,7 +218,7 @@ const Department = () => {
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={department.slice().reverse()} handleEdit={handleEdit} handleDelete={handleDelete} />
+        <TableOne columns={columns} data={filteredDepartments.slice().reverse()} handleEdit={handleEdit} handleDelete={handleDelete} />
       )}
       <Modal
         isOpen={isModalOpen}
@@ -207,6 +235,7 @@ const Department = () => {
         <h2>{editMode ? "Edit Department" : "Add  Department"}</h2>
 
         <form className="department-form" onSubmit={handleSubmit}>
+
           <div className="form-container">
             {/* Row 1 */}
             <div className="form-row">
@@ -244,6 +273,5 @@ const Department = () => {
     </div>
   );
 };
-
 
 export default Department;

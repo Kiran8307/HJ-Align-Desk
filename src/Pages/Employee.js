@@ -12,12 +12,12 @@ import {
   RadioGroup,
   FormHelperText,
 } from "@mui/material";
-import { FaUserTie, FaUser, FaAddressCard,FaCity } from "react-icons/fa";
+import { FaUserTie, FaUser, FaAddressCard, FaCity, FaSearch } from "react-icons/fa";
 import { MdEmail, MdBadge } from "react-icons/md";
 import { TbMapPinCode } from "react-icons/tb";
 import { RiLockPasswordFill } from "react-icons/ri";
 import { SlOrganization } from "react-icons/sl";
-import { FaMobileRetro,FaTreeCity } from "react-icons/fa6";
+import { FaMobileRetro, FaTreeCity } from "react-icons/fa6";
 import { InputAdornment } from "@mui/material";
 import { GiWorld } from "react-icons/gi";
 // import Radio from '@mui/material/Radio';
@@ -37,9 +37,11 @@ const Employee = () => {
   const [state, setState] = useState([]);
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
+  const [filteredEmployee, setFilteredEmployee] = useState([]); // For search functionality
+  const [searchTerm, setSearchTerm] = useState(""); // State for search input
   // const [file,s etFile]=useState(null);  // for profile upload
   // const [preview,setPreview]=useState(null);// for profile upload
- 
+
   const [formData, setFormData] = useState({
     employee_first_name: "",
     employee_middle_name: "",
@@ -63,30 +65,43 @@ const Employee = () => {
     employee_isactive: false,
     employee_attachfile: "",
   });
- 
+
   const [editMode, setEditMode] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploadStatus, setUploadStatus] = useState("");
-    
+
   const userData = JSON.parse(localStorage.getItem("user"));
   // console.log("user",userData)
   const userId = userData.id;
-    const handleFileChange = (event) => {
-      setSelectedFile(event.target.files[0]);
-    };
+  const handleFileChange = (event) => {
+    setSelectedFile(event.target.files[0]);
+  };
 
-    // Handle file input change
-    // const handleImageChange = (e) => {
-    //   const file = e.target.files[0];
-    //   if (file) {
-    //     // Create a URL for the uploaded image file
-    //     const newImageUrl = URL.createObjectURL(file);
-    //     console.log("newImageUrl-->",newImageUrl)
-    //     const showImage = URL.revokeObjectURL(imageUrl);
-    //     console.log("showImage-->",showImage)
-    //     setImageUrl(newImageUrl);
-    //   }
-    // };
+  // Search filter function
+  const handleSearchChange = (e) => {
+    const value = e.target.value.toLowerCase();
+    setSearchTerm(value);
+    const filtered = employees.filter((emp) =>{
+      return(
+      emp.FirstName.toLowerCase().includes(value) ||
+      emp.DeptName.toLowerCase().includes(value)
+      );
+  });
+    setFilteredEmployee(filtered);
+  };
+
+  // Handle file input change
+  // const handleImageChange = (e) => {
+  //   const file = e.target.files[0];
+  //   if (file) {
+  //     // Create a URL for the uploaded image file
+  //     const newImageUrl = URL.createObjectURL(file);
+  //     console.log("newImageUrl-->",newImageUrl)
+  //     const showImage = URL.revokeObjectURL(imageUrl);
+  //     console.log("showImage-->",showImage)
+  //     setImageUrl(newImageUrl);
+  //   }
+  // };
 
   // Fetch Department data from the API
   const fetchDepartment = async () => {
@@ -223,6 +238,7 @@ const Employee = () => {
         }));
       console.log("Filtered employees:", employeeData);
       setEmployees(employeeData);
+      setFilteredEmployee(employeeData);
     } catch (error) {
       console.error("Error fetching employee data:", error);
     }
@@ -301,6 +317,7 @@ const Employee = () => {
           (item) => item.Employee_id !== employee_id
         );
         setEmployees(updatedEmployees); //update the Employee state after delete the Employee
+        setFilteredEmployee(updatedEmployees);//Ensure filtered list is also updated
       }
     } catch (error) {
       console.error("Error deleting Employee:", error);
@@ -333,7 +350,7 @@ const Employee = () => {
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
-  
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -375,6 +392,11 @@ const Employee = () => {
       } else if (!/\S+@\S+\.\S+/.test(formData.employee_email)) {
         newErrors.employee_email = "Please enter a valid email address.";
       }
+      // Check for duplicate email
+      const emailExists = employees.some(emp => emp.Email === formData.employee_email);
+      if (emailExists && !editMode) { // Only check for duplicates if not in edit mode
+          newErrors.employee_email = "Email already exists. Please use a different email.";
+      }
 
       if (!formData.employee_password) {
         newErrors.employee_password = "Password is required.";
@@ -382,10 +404,10 @@ const Employee = () => {
         newErrors.employee_password = "Password must be at least 6 characters.";
       }
 
-      if(!formData.employee_confirm_password) {
+      if (!formData.employee_confirm_password) {
         newErrors.employee_confirm_password = "Confirm Password is required.";
-      }else if(formData.employee_confirm_password !== formData.employee_password){
-        newErrors.employee_confirm_password="Confirm Password must be same as Password";
+      } else if (formData.employee_confirm_password !== formData.employee_password) {
+        newErrors.employee_confirm_password = "Confirm Password must be same as Password";
       }
 
       if (!formData.employee_confirm_password) {
@@ -450,26 +472,26 @@ const Employee = () => {
       }
       return newErrors;
     };
-  
+
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setErrors(errors);
       return;
     }
-  
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/emp/update/${formData.Employee_id}`
         : "https://aligndesk.dropyourbusiness.com/api/emp/add";
-  
+
       const method = editMode ? "put" : "post";
-  
+
       await axios({
         method,
         url,
         data: formData,
       });
-  
+
       toast.success(editMode ? "Employee updated successfully!" : "Employee added successfully!");
       fetchEmployees(); // Refresh the table
       closeModal();
@@ -478,7 +500,7 @@ const Employee = () => {
       toast.error("Failed to submit data. Please try again.");
     }
   };
-  
+
 
   // Table columns
   const columns = [
@@ -486,9 +508,8 @@ const Employee = () => {
     {
       Header: "Name",
       accessor: (row) =>
-        `${row.FirstName || ""} ${row.MiddleName || ""} ${
-          row.LastName || ""
-        }`.trim(),
+        `${row.FirstName || ""} ${row.MiddleName || ""} ${row.LastName || ""
+          }`.trim(),
       id: "FullName", // Provide a unique ID for the column
     },
     { Header: "Email", accessor: "Email" },
@@ -534,6 +555,24 @@ const Employee = () => {
           + Add
         </button>
       </div>
+      {/* Search Bar */}
+      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+        <TextField
+          label="Search"
+          variant="outlined"
+          value={searchTerm}
+          onChange={handleSearchChange}
+          // fullWidth
+          style={{ height: "8vh" }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start" style={{ color: "black" }}>
+                <FaSearch />
+              </InputAdornment>
+            ),
+          }}
+        />
+      </div>
 
       {loading ? (
         <div className="loader-container">
@@ -541,7 +580,7 @@ const Employee = () => {
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={employees.slice().reverse()} handleEdit={ handleEdit } handleDelete={handleDelete}/>
+        <TableOne columns={columns} data={filteredEmployee.slice().reverse()} handleEdit={handleEdit} handleDelete={handleDelete} />
       )}
 
       <Modal
@@ -668,11 +707,11 @@ const Employee = () => {
 
             <div className="form-row" style={{ gap: "50px" }}>
               <div className="gender">
-              <FormControl style={{ display: "flex" }}   error={!!errors.employee_gender}>
+                <FormControl style={{ display: "flex" }} error={!!errors.employee_gender}>
                   <FormLabel id="demo-row-radio-buttons-group-label">
                     Gender{errors.employee_gender && (
                       <FormHelperText>{errors.employee_gender}</FormHelperText>
-                   )}
+                    )}
                   </FormLabel>
                   <RadioGroup
                     row
@@ -702,7 +741,7 @@ const Employee = () => {
                       label="Other"
                     />
                   </RadioGroup>
-                  
+
                 </FormControl>
               </div>
               <div className="emp-contact">
@@ -826,12 +865,12 @@ const Employee = () => {
                 fullWidth
                 style={{ width: "190px" }}
                 InputProps={{
-                                  startAdornment: (
-                                    <InputAdornment position="start" style={{ color: "black" }}>
-                                      <FaCity />
-                                    </InputAdornment>
-                                  ),
-                                }}
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaCity />
+                    </InputAdornment>
+                  ),
+                }}
               >
                 {/* <MenuItem value="">Select State</MenuItem> */}
                 {state.map((stateData) => (
