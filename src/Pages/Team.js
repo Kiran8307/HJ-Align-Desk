@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
+import { FaSearch } from "react-icons/fa";
 import { FaUser } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
@@ -23,6 +24,8 @@ const Team = () => {
   const [project, setProjects] = useState([]);
   const [employee, setEmployees] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
+  const [filteredTeam, setFilteredTeam] = useState([]); // For search functionality
+  const [searchTerm, setSearchTerm] = useState(""); // State for search input
   const [formData, setFormData] = useState({
     // team_id: "",
     team_project_id: "",
@@ -65,7 +68,7 @@ const Team = () => {
     });
   };
 
-  // // Fetch employees data from the API
+  // Fetch employees data from the API
   const fetchEmployees = async () => {
     setLoading(true);
     try {
@@ -175,36 +178,48 @@ const Team = () => {
     setIsModalOpen(true); // Open modal with pre-filled data
   };
 
-//delete
-const handleDelete = async (t) => {
-  const team_id = t.id;
-  if (!team_id) {
-    toast.error("Invalid team ID. Please try again.");
-    return;
-  }
-  const confirmed = window.confirm(
-    "Are you sure you want to delete this team?"
-  );
-  if (!confirmed) return;
-  try {
-    const response = await axios.delete(
-      `https://aligndesk.dropyourbusiness.com/api/team/delete/${team_id}`
-    );
-    console.log("response", response)
-    if (response.status === 200) {
-      // Remove the deleted teams from the state
-      toast.success("Team deleted successfully!");
-      console.log("success delete")
-      const updatedTeams = team.filter(
-        (item) => item.TeamId !== team_id
-      );
-      setTeam(updatedTeams); //update the teams state after delete the teams
+  //delete
+  const handleDelete = async (t) => {
+    const team_id = t.id;
+    if (!team_id) {
+      toast.error("Invalid team ID. Please try again.");
+      return;
     }
-  } catch (error) {
-    console.error("Error deleting Team:", error);
-    toast.error("An error occurred while deleting the Team.");
-  }
-};
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this team?"
+    );
+    if (!confirmed) return;
+    try {
+      const response = await axios.delete(
+        `https://aligndesk.dropyourbusiness.com/api/team/delete/${team_id}`
+      );
+      console.log("response", response);
+      if (response.status === 200) {
+        // Remove the deleted teams from the state
+        toast.success("Team deleted successfully!");
+        console.log("success delete");
+        const updatedTeams = team.filter((item) => item.TeamId !== team_id);
+        setTeam(updatedTeams); //update the teams state after delete the teams
+      }
+    } catch (error) {
+      console.error("Error deleting Team:", error);
+      toast.error("An error occurred while deleting the Team.");
+    }
+  };
+
+  // Search filter function
+  const handleSearchChange = (e) => {
+    const value = e.target.value.toLowerCase();
+    setSearchTerm(value);
+    const filtered = team.filter((t) => {
+      return (
+        t.TeamName.toLowerCase().includes(value) ||
+        t.TemEmpId.toLowerCase().includes(value) ||
+        t.TeamProjectID.toLowerCase().includes(value)
+      );
+    });
+    setFilteredTeam(filtered); // Initialize filtered data
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -304,7 +319,7 @@ const handleDelete = async (t) => {
   ];
   return (
     <div>
-      <ToastContainer/>
+      <ToastContainer />
       <div
         className="page-head"
         style={{
@@ -323,6 +338,26 @@ const handleDelete = async (t) => {
           + Add
         </button>
       </div>
+
+      {/* Search Bar */}
+      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+        <TextField
+          label="Search"
+          variant="outlined"
+          value={searchTerm}
+          onChange={handleSearchChange}
+          // fullWidth
+          style={{ height: "8vh" }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start" style={{ color: "black" }}>
+                <FaSearch />
+              </InputAdornment>
+            ),
+          }}
+        />
+      </div>
+
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
@@ -331,7 +366,7 @@ const handleDelete = async (t) => {
       ) : (
         <TableOne
           columns={columns}
-          data={team.slice().reverse()}
+          data={filteredTeam.slice().reverse()}
           handleEdit={handleEdit}
           handleDelete={handleDelete}
         />
@@ -419,7 +454,6 @@ const handleDelete = async (t) => {
                   ),
                 }}
               />
-              
             </div>
           </div>
 
@@ -434,5 +468,4 @@ const handleDelete = async (t) => {
     </div>
   );
 };
-
 export default Team;

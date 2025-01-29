@@ -1,49 +1,734 @@
-import React, { useState,useEffect } from "react";
-import axios from "axios";
+import { useEffect, useState } from "react"; // React Hooks
+import React from "react";
+import axios from "axios"; //Axios for API calls
+import TableOne from "../Table/TableOne"; // Import your table component
+import Modal from "react-modal"; // Modal for adding/editing companies
+import "./../style/modal.css";
+import "./../style/common.css";
+import { ToastContainer, toast } from "react-toastify"; // Notifications
 
-function Company() {
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [uploadStatus, setUploadStatus] = useState("");
-  
-const userData = JSON.parse(localStorage.getItem("user"));
-console.log("user",userData)
-const userId = userData.id;
+// UI Components from Material UI & Ant Design
+import { TextField, MenuItem, InputAdornment } from "@mui/material";
+import { Upload, message, Modal as AntdModal } from "antd";
+import { InboxOutlined } from "@ant-design/icons";
 
-  const handleFileChange = (event) => {
-    setSelectedFile(event.target.files[0]);
+// Icons for UI elements
+import { AiOutlineProject } from "react-icons/ai";
+import { GiWorld } from "react-icons/gi";
+import { MdEmail, MdBadge } from "react-icons/md";
+import { FaBuilding, FaSearch, FaAddressCard } from "react-icons/fa";
+import { TbMapPinCode } from "react-icons/tb";
+import { FaMobileRetro, FaTreeCity, FaCity } from "react-icons/fa6";
+
+const Company = () => {
+  // Store company, country, state, and city data
+  const [company, setCompany] = useState([]);
+  const [country, setCountry] = useState([]);
+  const [state, setState] = useState([]);
+  const [city, setCity] = useState([]);
+
+  const [loading, setLoading] = useState(true); // Loading state for API calls
+
+  const [isModalOpen, setIsModalOpen] = useState(false); // Modal state (for adding/editing a company)
+
+  // State for filtered companies (search functionality)
+  const [filteredCompany, setFilteredCompanys] = useState([]); // For search functionality store
+  const [searchTerm, setSearchTerm] = useState(""); // State for search input store
+
+  //This is for File uploading
+  const [fileList, setFileList] = useState([]);
+  const [previewVisible, setPreviewVisible] = useState(false);
+  const [previewImage, setPreviewImage] = useState("");
+  const [previewTitle, setPreviewTitle] = useState("");
+
+  const [errors, setErrors] = useState({}); // Error handling state(Validation Errors)
+
+  // Form data for creating/updating a company
+  const [formData, setFormData] = useState({
+    company_country: "", //FK Country Master
+    company_state: "", //FK State Master
+    company_city: "", //FK City Master
+    company_name: "",
+    company_email: "",
+    company_contact: "",
+    company_address: "",
+    company_pincode: "",
+    company_type: "",
+    company_logo: "",
+    company_attachfile: "",
+  });
+
+  const [editMode, setEditMode] = useState(false); // Edit mode flag
+
+  // Handle file selection
+  const handleFileChange = (info) => {
+    const file = info.file.originFileObj || info.file; // // Gets file object
+    if (file && file instanceof Blob) {
+      setFileList([file]); // Update file list,// Stores file in state
+      setPreviewImage(URL.createObjectURL(file)); // Generate preview URL
+    } else {
+      message.error("Invalid file type. Please upload a valid image file.");
+    }
+  };
+  // Handle file preview
+  const handlePreview = async (file) => {
+    setPreviewImage(file.thumbUrl || file.url);
+    setPreviewVisible(true);
+    setPreviewTitle(
+      file.name || file.url.substring(file.url.lastIndexOf("/") + 1)
+    );
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (!selectedFile) {
-      setUploadStatus("Please select a file to upload.");
+  // Search filter function
+  const handleSearchChange = (e) => {
+    const value = e.target.value.toLowerCase();
+    setSearchTerm(value);
+
+    const filtered = company.filter((c) => {
+      return c.CompanyName.toLowerCase().includes(value);
+    });
+    setFilteredCompanys(filtered);
+  };
+
+  //edit
+  const handleEdit = (c) => {
+    setFormData({
+      company_id: c.CompanyId,
+      company_country: c.Country || "",
+      company_state: c.State || "",
+      company_city: c.City || "",
+      company_name: c.CompanyName || "",
+      company_email: c.CompanyEmail || "",
+      company_contact: c.CompanyContact || "",
+      company_address: c.CompanyAddress || "",
+      company_pincode: c.CompanyPincode || "",
+      company_type: c.CompanyType || "",
+      company_logo: c.CompanyLogo || "",
+      company_attachfile: c.CompanyAttach || "",
+    });
+    setEditMode(true); // Enable edit mode
+    setIsModalOpen(true); // Open modal with pre-filled data
+  };
+
+  //delete
+  const handleDelete = async (c) => {
+    const company_id = c.CompanyId;
+    if (!company_id) {
+      toast.error("Invalid company ID. Please try again.");
       return;
     }
-
-    const formData = new FormData();
-    formData.append("employee_image", selectedFile);
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this company?"
+    );
+    if (!confirmed) return;
     try {
-      const response = await axios.post(`https://aligndesk.dropyourbusiness.com/api/emp/add-image/${userId}`,formData , {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-      setUploadStatus(`File uploaded successfully: ${response.data.message}`);
+      const response = await axios.delete(
+        `https://aligndesk.dropyourbusiness.com/api/company/delete/${company_id}`
+      );
+      console.log("response", response);
+      if (response.status === 200) {
+        // Remove the deleted comoanys from the state
+        toast.success("Company deleted successfully!");
+        console.log("success delete");
+        const updatedCompanys = company.filter(
+          (item) => item.CompanyId !== company_id
+        );
+        setCompany(updatedCompanys); //update the subteams state after delete the subteams
+        setFilteredCompanys(updatedCompanys); //Ensure filtered list is also updated // Page Referace when delete data
+      }
     } catch (error) {
-      setUploadStatus(`Failed to upload file: ${error.response?.data?.message || error.message}`);
+      console.error("Error deleting Company:", error);
+      toast.error("An error occurred while deleting the Company.");
     }
   };
 
+  //featch Company data from the API
+  const fetchCompanys = async () => {
+    setLoading(true);
+    try {
+      // Fetch the company
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/company"
+      );
+      const companyData = response.data.company.map((c) => ({
+        CompanyId: c.company_id,
+        Country: c.company_country,
+        State: c.company_state,
+        City: c.company_city,
+        CompanyName: c.company_name,
+        CompanyEmail: c.company_email,
+        CompanyContact: c.company_contact,
+        CompanyAddress: c.company_address,
+        CompanyPincode: c.company_pincode,
+        CompanyType: c.company_type,
+        CompanyLogo: c.company_logo,
+        CompanyAttach: c.company_attachfile,
+      }));
+      console.log("Company Data main->>", companyData);
+      // Update tasks state with the enriched data
+      setCompany(companyData);
+      setFilteredCompanys(companyData); //Initialize search data
+    } catch (error) {
+      console.error("Error Fetching CompanyData", error);
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchCompanys(); // Fetch data only when the component first appears
+    console.log("Component Mounted!");
+  }, []); // Runs only once, when the component first appears
+
+  // Fetch Country data from the API
+  const fetchCountry = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/countries"
+      );
+      const countryData = response.data.data.map((country) => ({
+        CountryId: country.id,
+        CountryName: country.name,
+      }));
+      console.log("countryData-->", country);
+      setCountry(countryData);
+    } catch (error) {
+      console.error("Error fetching country data:", error);
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchCountry();
+  }, []);
+
+  // Fetch State data based on selected Country
+  const fetchState = async (countryId) => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        `https://aligndesk.dropyourbusiness.com/api/states/${countryId}`
+      );
+      console.log("stateData-->", response.data);
+      const stateData = response.data.data.map((state) => ({
+        StateId: state.id,
+        StateName: state.name,
+      }));
+      console.log("stateData-->", stateData);
+
+      setState(stateData);
+      setCity([]); // Clear cities when country or state changes
+    } catch (error) {
+      console.error("Error fetching state data:", error);
+    }
+    setLoading(false);
+  };
+
+  // Fetch City data based on selected State
+  const fetchCity = async (stateId) => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        `https://aligndesk.dropyourbusiness.com/api/cities/${stateId}`
+      );
+      const cityData = response.data.data.map((city) => ({
+        CityId: city.id,
+        CityName: city.name,
+      }));
+      setCity(cityData);
+    } catch (error) {
+      console.error("Error fetching city data:", error);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if (formData.company_country) {
+      fetchState(formData.company_country); // Fetch states when a country is selected
+    }
+  }, [formData.company_country]);
+
+  useEffect(() => {
+    if (formData.company_state) {
+      fetchCity(formData.company_state); // Fetch cities when a state is selected
+    }
+  }, [formData.company_state]);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const openModal = (companyData = null) => {
+    if (companyData) {
+      setFormData(companyData);
+      // setEditMode(true);
+    } else {
+      setFormData({
+        company_id: "",
+        company_country: "",
+        company_state: "",
+        company_city: "",
+        company_name: "",
+        company_email: "",
+        company_contact: "",
+        company_address: "",
+        company_pincode: "",
+        company_type: "",
+        company_logo: "",
+        company_attachfile: "",
+      });
+      setEditMode(false);
+    }
+    setIsModalOpen(true);
+    // Reset validation errors
+    setErrors({});
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+  };
+
+  // Handle Form Submission both adding and updating a company.
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    console.log("submit--->");
+
+    //Validate the form
+    const validateForm = () => {
+      const newErrors = {};
+      if (!formData.company_country) {
+        newErrors.company_country = "Country is required.";
+      }
+
+      if (!formData.company_state) {
+        newErrors.company_state = "State is required.";
+      }
+
+      if (!formData.company_city) {
+        newErrors.company_city = "City is required.";
+      }
+
+      if (!formData.company_name) {
+        newErrors.company_name = "Company name is required.";
+      }
+
+      if (!formData.company_email) {
+        newErrors.company_email = "Email is required.";
+      } else if (!/\S+@\S+\.\S+/.test(formData.company_email)) {
+        newErrors.company_email = "Please enter a valid email address.";
+      }
+
+      if (!formData.company_contact) {
+        newErrors.company_contact = "Contact number is required.";
+      } else if (!/^\d{10}$/.test(formData.company_contact)) {
+        newErrors.company_contact = "Contact number must be 10 digits.";
+      }
+
+      if (!formData.company_address) {
+        newErrors.company_address = "Address is required.";
+      }
+
+      if (!formData.company_pincode) {
+        newErrors.company_pincode = "Pincode is required.";
+      } else if (!/^\d{6}$/.test(formData.company_pincode)) {
+        newErrors.company_pincode = "Pincode must be 6 digits.";
+      }
+      if (!formData.company_type) {
+        newErrors.company_type = "Type is required.";
+      }
+
+      // if (!formData.company_logo) {
+      //   newErrors.company_logo = "logo is required.";
+      // }
+
+      // if (!formData.company_attachfile) {
+      //   newErrors.company_attachfile = "Attach File is required.";
+      // }
+
+      return newErrors;
+    };
+
+    const errors = validateForm();
+
+    if (Object.keys(errors).length > 0) {
+      setErrors(errors); // Set errors in state for display
+      return; // Stop the submission
+    }
+
+    //check if the email already exists
+    const emailExists = company.some(
+      (c) => c.CompanyEmail === formData.company_email
+    );
+    if (emailExists) {
+      toast.error("Email ID already exists!");
+      return; // Stop form submission
+    }
+
+    try {
+      const url = editMode
+        ? `https://aligndesk.dropyourbusiness.com/api/company/update/${formData.company_id}`
+        : "https://aligndesk.dropyourbusiness.com/api/company/add";
+
+      const method = editMode ? "put" : "post";
+
+      await axios({
+        method,
+        url,
+        data: formData, // <--- This is the payload being sent to the API
+      });
+      toast.success(
+        editMode
+          ? "Company updated successfully!"
+          : "Company added successfully!"
+      );
+      fetchCompanys(); // Refresh data
+      closeModal();
+      setErrors({}); // Clear errors after successful submission
+    } catch (error) {
+      console.error("Error submitting data:", error);
+    }
+  };
+
+  //Table columns
+  const columns = [
+    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Comapny Name", accessor: "CompanyName" },
+    { Header: "E-mail", accessor: "CompanyEmail" },
+    { Header: "Contact", accessor: "CompanyContact" },
+    { Header: "Address", accessor: "CompanyAddress" },
+    { Header: "Pincode", accessor: "CompanyPincode" },
+    { Header: "Type", accessor: "CompanyType" },
+    { Header: "Logo", accessor: "CompanyLogo" },
+    { Header: "File", accessor: "CompanyAttach" },
+    { Header: "Country", accessor: "Country" },
+    { Header: "State", accessor: "State" },
+    { Header: "City", accessor: "City" },
+  ];
+
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Image Upload</h2>
-      <form onSubmit={handleSubmit}>
-        <input type="file" accept="image/*" onChange={handleFileChange} />
-        <button type="submit" style={{ marginLeft: "10px" }}>Upload</button>
-      </form>
-      {uploadStatus && <p>{uploadStatus}</p>}
+    <div>
+      <ToastContainer />
+      <div
+        className="page-head"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          fontSize: "10px",
+          marginLeft: "15%",
+          marginRight: "2%",
+        }}
+      >
+        <h1>
+          <FaBuilding /> Company
+        </h1>
+        <button className="add-button" onClick={() => openModal()}>
+          + Add
+        </button>
+      </div>
+      {/* Search Bar */}
+      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+        <TextField
+          label="Search"
+          variant="outlined"
+          value={searchTerm}
+          onChange={handleSearchChange}
+          // fullWidth
+          style={{ height: "8vh" }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start" style={{ color: "black" }}>
+                <FaSearch />
+              </InputAdornment>
+            ),
+          }}
+        />
+      </div>
+
+      {loading ? (
+        <div className="loader-container">
+          <div className="loader"></div>
+          <p>Loading...</p>
+        </div>
+      ) : (
+        <TableOne
+          columns={columns}
+          data={filteredCompany.slice().reverse()}
+          handleEdit={handleEdit}
+          handleDelete={handleDelete}
+        />
+      )}
+      <Modal
+        isOpen={isModalOpen}
+        onRequestClose={closeModal}
+        contentLabel="Company Form"
+        className="add-comapny-modal"
+        shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
+      >
+        <h2>{editMode ? "Edit Company" : "Add Company"}</h2>
+
+        <form className="company-form" onSubmit={handleSubmit}>
+          {/* Row 1 */}
+          <div className="form-main">
+            <div className="form-row">
+              <TextField
+                label="Comapny Name"
+                name="company_name"
+                value={formData.company_name}
+                error={!!errors.company_name}
+                helperText={errors.company_name}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <AiOutlineProject />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <TextField
+                label="E-mail"
+                name="company_email"
+                value={formData.company_email}
+                error={!!errors.company_email}
+                helperText={errors.company_email}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <MdEmail />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <TextField
+                label="Contact"
+                name="company_contact"
+                value={formData.company_contact}
+                error={!!errors.company_contact}
+                helperText={errors.company_contact}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaMobileRetro />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </div>
+            {/* Row-2 */}
+
+            <div className="form-row">
+              <TextField
+                label="Company Type"
+                name="company_type"
+                value={formData.company_type}
+                error={!!errors.company_type}
+                helperText={errors.company_type}
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width: "195px" }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <MdBadge />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+
+              <TextField
+                label="Residential Address"
+                name="company_address"
+                id="outlined-textarea"
+                value={formData.company_address}
+                error={!!errors.company_address}
+                helperText={errors.company_address}
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width: "385px" }}
+                multiline
+                rows={1} // You can adjust the number of rows as needed
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaAddressCard />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <TextField
+                label="Pincode"
+                name="company_pincode"
+                value={formData.company_pincode}
+                error={!!errors.company_pincode}
+                helperText={errors.company_pincode}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <TbMapPinCode />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </div>
+            {/* Row-3 */}
+            <div className="form-row">
+              <TextField
+                select
+                label="Country"
+                name="company_country"
+                value={formData.company_country}
+                error={!!errors.company_country}
+                helperText={errors.company_country}
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width: "190px" }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <GiWorld />
+                    </InputAdornment>
+                  ),
+                }}
+              >
+                {/* <MenuItem value="">Select Company</MenuItem> */}
+                {country.map((countryData) => (
+                  <MenuItem
+                    key={countryData.CountryId}
+                    value={countryData.CountryId}
+                  >
+                    {countryData.CountryName}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              <TextField
+                select
+                label="State"
+                name="company_state"
+                value={formData.company_state}
+                error={!!errors.company_state}
+                helperText={errors.company_state}
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width: "190px" }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaCity />
+                    </InputAdornment>
+                  ),
+                }}
+              >
+                {/* <MenuItem value="">Select State</MenuItem> */}
+                {state.map((stateData) => (
+                  <MenuItem key={stateData.StateId} value={stateData.StateId}>
+                    {stateData.StateName}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              <TextField
+                select
+                label="City"
+                name="company_city"
+                value={formData.company_city}
+                error={!!errors.company_city}
+                helperText={errors.company_city}
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width: "190px" }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaTreeCity />
+                    </InputAdornment>
+                  ),
+                }}
+                FaTreeCity
+              >
+                {/* <MenuItem value="">Select State</MenuItem> */}
+                {city.map((cityData) => (
+                  <MenuItem key={cityData.CityId} value={cityData.CityId}>
+                    {cityData.CityName}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </div>
+            {/* Row-4 */}
+            <div className="form-row">
+              <input
+                type="file"
+                // accept="image/*"
+                onChange={handleInputChange}
+                value={formData.company_logo}
+                label="Logo"
+                name="company_logo"
+              />
+            </div>
+            {/* Row-5 */}
+            <div className="form-row">
+              <Upload.Dragger
+                name="company_attachfile"
+                value="company_attachfile"
+                fileList={fileList.map((file) => ({
+                  uid: file.uid || file.name,
+                  name: file.name,
+                  status: "done",
+                  url: previewImage, // Set URL for preview
+                }))}
+                onPreview={handlePreview}
+                beforeUpload={(file) => {
+                  if (file instanceof Blob) {
+                    setFileList([file]); // Update state with the selected file
+                    setPreviewImage(URL.createObjectURL(file)); // Generate preview URL
+                  } else {
+                    message.error(
+                      "Invalid file type. Please upload a valid image file."
+                    );
+                  }
+                  return false; // Prevent auto-upload
+                }}
+                onChange={handleFileChange}
+                multiple={false}
+              >
+                <p className="ant-upload-drag-icon">
+                  <InboxOutlined />
+                </p>
+                <p className="ant-upload-text">Click or drag file to upload</p>
+              </Upload.Dragger>
+            </div>
+            <AntdModal
+              visible={previewVisible}
+              title={previewTitle}
+              footer={null}
+              onCancel={() => setPreviewVisible(false)}
+            >
+              <img alt="Preview" style={{ width: "100%" }} src={previewImage} />
+            </AntdModal>
+          </div>
+          {/* Actions */}
+          <div className="form-actions">
+            <button variant="contained" color="primary" type="submit">
+              {editMode ? "Save Changes" : "Add"}
+            </button>
+            <button
+              variant="outlined"
+              onClick={closeModal}
+              className="close-button"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
-}
-
+};
 export default Company;

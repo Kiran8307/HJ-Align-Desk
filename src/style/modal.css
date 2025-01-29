@@ -154,3 +154,14 @@ label#demo-row-radio-buttons-group-label {
   margin-right: 15px;
   font-size: 17px;
 }
+.ReactModal__Content input {
+  height: 20px;
+  padding: 12px 10px;
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+  color: #333;
+  outline: none;
+  transition: border-color 0.2s ease-in-out;
+}

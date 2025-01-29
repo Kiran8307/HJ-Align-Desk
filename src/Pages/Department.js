@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
-import { FaUserTie } from "react-icons/fa";
+import { FaSearch } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
-import { TextField, Select, MenuItem, Button } from "@mui/material";
-import { Upload, message, Modal as AntdModal } from "antd";
-import { InboxOutlined } from "@ant-design/icons";
+import { TextField } from "@mui/material";
 import { InputAdornment } from "@mui/material";
 import { IoBusinessOutline } from "react-icons/io5";
 import { ToastContainer, toast } from "react-toastify";
@@ -16,6 +14,8 @@ const Department = () => {
   const [department, setDepartment] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [filteredDepartments, setFilteredDepartments] = useState([]); // For search functionality
+  const [searchTerm, setSearchTerm] = useState(""); // State for search input
   const [errors, setErrors] = useState({}); //error show state
   const [formData, setFormData] = useState({
     department_id: "",
@@ -23,6 +23,16 @@ const Department = () => {
     department_isactive: true,
   });
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
+  // Search filter function
+  const handleSearchChange = (e) => {
+    const value = e.target.value.toLowerCase();
+    setSearchTerm(value);
+    const filtered = department.filter((dept) =>
+      dept.DepartmentName.toLowerCase().includes(value)
+    );
+    setFilteredDepartments(filtered);
+  };
 
   //code for delete department
   const handleDelete = async (dept) => {
@@ -39,15 +49,16 @@ const Department = () => {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/dept/delete/${department_id}`
       );
-      console.log("response", response)
+      console.log("response", response);
       if (response.status === 200) {
         // Remove the deleted department from the state
         toast.success("Department deleted successfully!");
-        console.log("success delete")
+        console.log("success delete");
         const updatedDepartments = department.filter(
           (item) => item.DepartmentId !== department_id
         );
         setDepartment(updatedDepartments); //update the department state after delete the department
+        setFilteredDepartments(updatedDepartments); //Ensure filtered list is also updated // Page Referace when delete data
       }
     } catch (error) {
       console.error("Error deleting department:", error);
@@ -69,6 +80,7 @@ const Department = () => {
       }));
       console.log("department-->", deptData);
       setDepartment(deptData);
+      setFilteredDepartments(deptData); // Initialize filtered data
     } catch (error) {
       console.error("Error fetching department data:", error);
       //   toast.error("Error fetching employee data.");
@@ -137,9 +149,13 @@ const Department = () => {
       await axios({
         method,
         url,
-        data: formData,
+        data: formData, // <--- This is the payload being sent to the API
       });
-      toast.success(editMode ? "Department updated successfully!" : "Department added successfully!");
+      toast.success(
+        editMode
+          ? "Department updated successfully!"
+          : "Department added successfully!"
+      );
       fetchDepartment(); // Refresh data
       closeModal();
       setErrors({}); // Clear errors after successful submission
@@ -148,7 +164,6 @@ const Department = () => {
       toast.error("Failed to submit data. Please try again.");
     }
   };
-
 
   // Table columns
   const columns = [
@@ -161,7 +176,6 @@ const Department = () => {
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
   ];
-
 
   return (
     <div className="department-page">
@@ -178,19 +192,44 @@ const Department = () => {
         }}
       >
         <h1>
-        <IoBusinessOutline /> Department
+          <IoBusinessOutline /> Department
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
         </button>
       </div>
+
+      {/* Search Bar */}
+      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+        <TextField
+          label="Search"
+          variant="outlined"
+          value={searchTerm}
+          onChange={handleSearchChange}
+          // fullWidth
+          style={{ height: "8vh" }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start" style={{ color: "black" }}>
+                <FaSearch />
+              </InputAdornment>
+            ),
+          }}
+        />
+      </div>
+
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={department.slice().reverse()} handleEdit={handleEdit} handleDelete={handleDelete} />
+        <TableOne
+          columns={columns}
+          data={filteredDepartments.slice().reverse()}
+          handleEdit={handleEdit}
+          handleDelete={handleDelete}
+        />
       )}
       <Modal
         isOpen={isModalOpen}
@@ -244,6 +283,4 @@ const Department = () => {
     </div>
   );
 };
-
-
 export default Department;

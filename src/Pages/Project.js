@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
-import { FaUserTie, FaBuilding } from "react-icons/fa";
+import { FaSearch } from "react-icons/fa";
 import { InputAdornment } from "@mui/material";
 import { AiOutlineProject } from "react-icons/ai";
 import { MdOutlineLowPriority } from "react-icons/md";
@@ -27,7 +27,7 @@ import { ToastContainer, toast } from "react-toastify";
 const Project = () => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [companyMap, setCompanyMap] = useState({});
+  // const [companyMap, setCompanyMap] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [company, setCompany] = useState([]);
   //This is for File uploading
@@ -36,6 +36,8 @@ const Project = () => {
   const [previewImage, setPreviewImage] = useState("");
   const [previewTitle, setPreviewTitle] = useState("");
   const [errors, setErrors] = useState({}); //error show state
+  const [filteredProject, setFilteredProjects] = useState([]); // For search functionality
+  const [searchTerm, setSearchTerm] = useState(""); // State for search input
   const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
   const [dateRange, setDateRange] = useState([
     //daterange
@@ -55,12 +57,25 @@ const Project = () => {
     project_duration: "",
     project_isstart: "",
     project_iscompleted: "",
-    project_isactive: true, //by default set true
-    project_status: "pending", //by default set pending
+    project_isactive: true, //by default set
+    project_status: "pending", //by default set
     project_attach_file: "",
   });
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
+  // Search filter function
+  const handleSearchChange = (e) => {
+    const value = e.target.value.toLowerCase();
+    setSearchTerm(value);
+    const filtered = projects.filter((pro) => {
+      return (
+        pro.ProjectName.toLowerCase().includes(value) ||
+        pro.CompanyName.toLowerCase().includes(value)
+      );
+    });
+    setFilteredProjects(filtered);
+  };
 
   // Fetch Company data from the API
   const fetchCompany = async () => {
@@ -94,6 +109,7 @@ const Project = () => {
       startDate: selectedRange.startDate.toISOString(), // Convert to ISO string
       endDate: selectedRange.endDate.toISOString(), // Convert to ISO string
     };
+
     console.log("Task Duration Payload:", taskDuration);
   };
 
@@ -118,7 +134,7 @@ const Project = () => {
         id: pro.project_id,
         company_id: pro.project_company_id,
         // CompanyName:"Unknown", // Map company ID to name
-        CompanyName: pro.project_company_id ,
+        CompanyName: companyMap[pro.project_company_id] || "Unknown",
         ProjectName: pro.project_name,
         ProjectDescription: pro.project_description,
         ProjectPriority: pro.project_priority,
@@ -131,6 +147,7 @@ const Project = () => {
         project_isactive: true,
       }));
       setProjects(projectData);
+      setFilteredProjects(projectData); // Initialize filtered data
     } catch (error) {
       console.error("Error fetching project or company data:", error);
     }
@@ -244,6 +261,19 @@ const Project = () => {
       return; // Stop the submission
     }
 
+    // Check if the project name already exists under the selected company
+    if (
+      projects.some(
+        (pro) =>
+          pro.ProjectName.toLowerCase() ===
+            formData.project_name.toLowerCase() &&
+          pro.company_id === formData.project_company_id
+      )
+    ) {
+      toast.error("Project name already exists for the selected company!");
+      return; // Stop form submission
+    }
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/project/update/${formData.project_id}`
@@ -262,7 +292,11 @@ const Project = () => {
         url,
         data: formData,
       });
-      toast.success(editMode ? "Project updated successfully!" : "Project added successfully!");
+      toast.success(
+        editMode
+          ? "Project updated successfully!"
+          : "Project added successfully!"
+      );
 
       fetchProjects(); // Refresh data
       closeModal();
@@ -270,7 +304,6 @@ const Project = () => {
     } catch (error) {
       console.error("Error submitting data:", error);
       toast.error("Failed to submit data. Please try again.");
-
     }
   };
 
@@ -291,41 +324,42 @@ const Project = () => {
       project_status: pro.ProjectStatus || "",
       project_attach_file: pro.ProjectAttachFile || "",
     });
-  
+
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
-    }
+  };
 
-    //delete
-const handleDelete = async (pro) => {
-  const project_id = pro.id;
-  if (!project_id) {
-    toast.error("Invalid project ID. Please try again.");
-    return;
-  }
-  const confirmed = window.confirm(
-    "Are you sure you want to delete this project?"
-  );
-  if (!confirmed) return;
-  try {
-    const response = await axios.delete(
-      `https://aligndesk.dropyourbusiness.com/api/project/delete/${project_id}`
-    );
-    console.log("response", response)
-    if (response.status === 200) {
-      // Remove the deleted projects from the state
-      toast.success("Project deleted successfully!");
-      console.log("success delete")
-      const updatedProjects = projects.filter(
-        (item) => item.id !== project_id
-      );
-      setProjects(updatedProjects); //update the projects state after delete the projects
+  //delete
+  const handleDelete = async (pro) => {
+    const project_id = pro.id;
+    if (!project_id) {
+      toast.error("Invalid project ID. Please try again.");
+      return;
     }
-  } catch (error) {
-    console.error("Error deleting Project:", error);
-    toast.error("An error occurred while deleting the Project.");
-  }
-};
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this project?"
+    );
+    if (!confirmed) return;
+    try {
+      const response = await axios.delete(
+        `https://aligndesk.dropyourbusiness.com/api/project/delete/${project_id}`
+      );
+      console.log("response", response);
+      if (response.status === 200) {
+        // Remove the deleted projects from the state
+        toast.success("Project deleted successfully!");
+        console.log("success delete");
+        const updatedProjects = projects.filter(
+          (item) => item.id !== project_id
+        );
+        setProjects(updatedProjects); //update the projects state after delete the projects
+        setFilteredProjects(updatedProjects); //Ensure filtered list is also updated // Page Referace when delete data
+      }
+    } catch (error) {
+      console.error("Error deleting Project:", error);
+      toast.error("An error occurred while deleting the Project.");
+    }
+  };
 
   // Table columns
   const columns = [
@@ -342,13 +376,11 @@ const handleDelete = async (pro) => {
     },
     { Header: "Status", accessor: "ProjectStatus" },
     { Header: "File", accessor: "ProjectAttachFile" },
-    
-  
   ];
 
   return (
     <div className="project-page">
-       <ToastContainer />
+      <ToastContainer />
       <div
         className="page-head"
         style={{
@@ -361,11 +393,30 @@ const handleDelete = async (pro) => {
         }}
       >
         <h1>
-        <AiOutlineProject /> Project
+          <AiOutlineProject /> Project
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
         </button>
+      </div>
+
+      {/* Search Bar */}
+      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+        <TextField
+          label="Search"
+          variant="outlined"
+          value={searchTerm}
+          onChange={handleSearchChange}
+          // fullWidth
+          style={{ height: "8vh" }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start" style={{ color: "black" }}>
+                <FaSearch />
+              </InputAdornment>
+            ),
+          }}
+        />
       </div>
 
       {loading ? (
@@ -374,7 +425,12 @@ const handleDelete = async (pro) => {
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={projects.slice().reverse()} handleEdit={handleEdit} handleDelete={handleDelete}/>
+        <TableOne
+          columns={columns}
+          data={filteredProject.slice().reverse()}
+          handleEdit={handleEdit}
+          handleDelete={handleDelete}
+        />
       )}
 
       <Modal
@@ -602,5 +658,4 @@ const handleDelete = async (pro) => {
     </div>
   );
 };
-
 export default Project;

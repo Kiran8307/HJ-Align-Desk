@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
-import { FaUserTie } from "react-icons/fa";
+import { FaSearch } from "react-icons/fa";
 import { Upload, message, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import { AiOutlineProject } from "react-icons/ai";
@@ -13,7 +13,7 @@ import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
 //for modal textfield
-import { TextField, Select, MenuItem, Button } from "@mui/material";
+import { TextField, MenuItem } from "@mui/material";
 //for daterangepicker
 import { DateRangePicker } from "react-date-range";
 import "react-date-range/dist/styles.css"; // Main CSS file
@@ -23,7 +23,7 @@ import { enUS } from "date-fns/locale";
 import { FaCalendarAlt } from "react-icons/fa";
 import { InputAdornment } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
-import { BsListCheck } from 'react-icons/bs';
+import { BsListCheck } from "react-icons/bs";
 import dayjs from "dayjs";
 
 const TaskPage = () => {
@@ -33,6 +33,8 @@ const TaskPage = () => {
   const [project, setProject] = useState([]);
   const [employee, setEmployees] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
+  const [filteredTask, setFilteredTasks] = useState([]); // For search functionality
+  const [searchTerm, setSearchTerm] = useState(""); // State for search input
   const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
   const [dateRange, setDateRange] = useState([
     //daterange
@@ -71,6 +73,20 @@ const TaskPage = () => {
   });
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
+  // Search filter function
+  const handleSearchChange = (e) => {
+    const value = e.target.value.toLowerCase();
+    setSearchTerm(value);
+    const filtered = tasks.filter((t) => {
+      return (
+        t.TaskTitle.toLowerCase().includes(value) ||
+        t.EmployeeName.toLowerCase().includes(value) ||
+        t.ProjectName.toLowerCase().includes(value)
+      );
+    });
+    setFilteredTasks(filtered); // Initialize filtered data
+  };
 
   // const userId = localStorage.getItem("id");
 
@@ -185,7 +201,9 @@ const TaskPage = () => {
         );
 
         if (!employee) {
-          console.error(`No employee found for TaskAssignTo: ${task.TaskAssignTo}`);
+          console.error(
+            `No employee found for TaskAssignTo: ${task.TaskAssignTo}`
+          );
         }
 
         // Return enriched task data
@@ -200,6 +218,7 @@ const TaskPage = () => {
 
       // Update tasks state with the enriched data
       setTasks(teamDataWithDetails);
+      setFilteredTasks(teamDataWithDetails);
     } catch (error) {
       console.error("Error fetching task, project or employee data:", error);
     }
@@ -277,9 +296,9 @@ const TaskPage = () => {
     setFormData({
       ...formData,
       project_task_duration: `${dayjs(selection.startDate).format(
-              "YYYY-MM-DD"
-            )} - ${dayjs(selection.endDate).format("YYYY-MM-DD")}`, // Save as formatted date range
-          });
+        "YYYY-MM-DD"
+      )} - ${dayjs(selection.endDate).format("YYYY-MM-DD")}`, // Save as formatted date range
+    });
     setShowDatePicker(false); // Hide the date picker after selecting a range
   };
 
@@ -290,10 +309,10 @@ const TaskPage = () => {
   //edit
   const handleEdit = (t) => {
     setFormData({
-      project_task_id: t.TaskId ,
-      project_task_project_id: t.ProjectId ,
-      project_task_assignto: t.TaskAssignTo || "" ,
-      project_task_assignby: t.TaskAssignBy ,
+      project_task_id: t.TaskId,
+      project_task_project_id: t.ProjectId,
+      project_task_assignto: t.TaskAssignTo || "",
+      project_task_assignby: t.TaskAssignBy,
       project_task_priority: t.Priority || "",
       project_task_title: t.TaskTitle || "",
       project_task_Description: t.TaskDescription || "",
@@ -304,49 +323,47 @@ const TaskPage = () => {
       project_task_status: t.TaskStatus || "",
       project_task_attach_file: t.TaskFile || "",
     });
-  
+
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
 
-   //delete
-const handleDelete = async (t) => {
-  const task_id = t.TaskId;
-  if (!task_id) {
-    toast.error("Invalid task ID. Please try again.");
-    return;
-  }
-  const confirmed = window.confirm(
-    "Are you sure you want to delete this task?"
-  );
-  if (!confirmed) return;
-  try {
-    const response = await axios.delete(
-      `https://aligndesk.dropyourbusiness.com/api/task/delete/${task_id}`
-    );
-    console.log("response", response)
-    if (response.status === 200) {
-      // Remove the deleted tasks from the state
-      toast.success("Task deleted successfully!");
-      console.log("success delete")
-      const updatedTasks = tasks.filter(
-        (item) => item.TaskId !== task_id
-      );
-      setTasks(updatedTasks); //update the tasks state after delete the tasks
+  //delete
+  const handleDelete = async (t) => {
+    const task_id = t.TaskId;
+    if (!task_id) {
+      toast.error("Invalid task ID. Please try again.");
+      return;
     }
-  } catch (error) {
-    console.error("Error deleting Task:", error);
-    toast.error("An error occurred while deleting the Task.");
-  }
-};
-
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this task?"
+    );
+    if (!confirmed) return;
+    try {
+      const response = await axios.delete(
+        `https://aligndesk.dropyourbusiness.com/api/task/delete/${task_id}`
+      );
+      console.log("response", response);
+      if (response.status === 200) {
+        // Remove the deleted tasks from the state
+        toast.success("Task deleted successfully!");
+        console.log("success delete");
+        const updatedTasks = tasks.filter((item) => item.TaskId !== task_id);
+        setTasks(updatedTasks); //update the tasks state after delete the tasks
+        setFilteredTasks(updatedTasks); //Ensure filtered list is also updated // Page Referace when delete data
+      }
+    } catch (error) {
+      console.error("Error deleting Task:", error);
+      toast.error("An error occurred while deleting the Task.");
+    }
+  };
 
   // Handle Form Submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     console.log("submit--->");
 
-    // Validate the form
+        // Validate the form
     const validateForm = () => {
       const newErrors = {};
       if (!formData.project_task_title) {
@@ -373,6 +390,28 @@ const handleDelete = async (t) => {
       return;
     }
 
+    // Check for duplicates
+    const isTitleExists = tasks.some(
+      (task) =>
+        task.TaskTitle.toLowerCase() ===
+        formData.project_task_title.toLowerCase()
+    );
+    const isProjectExists = tasks.some(
+      (task) => task.ProjectId === formData.project_task_project_id
+    );
+    const isEmployeeAssigned = tasks.some(
+      (task) => task.TaskAssignTo === formData.project_task_assignto
+    );
+    if (isTitleExists) {
+      toast.error("Task title already exists!");
+      return;
+    }
+    if (isProjectExists && isEmployeeAssigned) {
+      toast.error("This employee is already assigned to this project!");
+      return;
+    }
+
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/task/update/${formData.project_task_id}`
@@ -384,7 +423,9 @@ const handleDelete = async (t) => {
         url,
         data: formData,
       });
-      toast.success(editMode ? "Task updated successfully!" : "Task added successfully!");
+      toast.success(
+        editMode ? "Task updated successfully!" : "Task added successfully!"
+      );
 
       fetchTasks(); // Refresh task list
       closeModal();
@@ -392,7 +433,6 @@ const handleDelete = async (t) => {
     } catch (error) {
       console.error("Error submitting task data:", error);
       toast.error("Failed to submit data. Please try again.");
-
     }
   };
 
@@ -463,7 +503,7 @@ const handleDelete = async (t) => {
   ];
   return (
     <div>
-      <ToastContainer/>
+      <ToastContainer />
       <div
         className="page-head"
         style={{
@@ -476,19 +516,44 @@ const handleDelete = async (t) => {
         }}
       >
         <h1>
-        <BsListCheck/> Task
+          <BsListCheck /> Task
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
         </button>
       </div>
+
+      {/* Search Bar */}
+      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+        <TextField
+          label="Search"
+          variant="outlined"
+          value={searchTerm}
+          onChange={handleSearchChange}
+          // fullWidth
+          style={{ height: "8vh" }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start" style={{ color: "black" }}>
+                <FaSearch />
+              </InputAdornment>
+            ),
+          }}
+        />
+      </div>
+
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={tasks.slice().reverse()} handleEdit={handleEdit} handleDelete={handleDelete}/>
+        <TableOne
+          columns={columns}
+          data={filteredTask.slice().reverse()}
+          handleEdit={handleEdit}
+          handleDelete={handleDelete}
+        />
       )}
       <Modal
         isOpen={isModalOpen}
@@ -504,7 +569,7 @@ const handleDelete = async (t) => {
       >
         <h2>{editMode ? "Edit Task" : "Add Task"}</h2>
 
-        <form className="task-form" onSubmit={handleSubmit} >
+        <form className="task-form" onSubmit={handleSubmit}>
           <div className="form-container">
             {/* Row 1 */}
             <div className="form-row">
@@ -675,7 +740,6 @@ const handleDelete = async (t) => {
                     locale={enUS}
                     moveRangeOnFirstSelection={false}
                   />
-                  {/* //hhhjjjjhu */}
                 </div>
               )}
             </div>
@@ -739,7 +803,7 @@ const handleDelete = async (t) => {
           </div>
           <div className="all-button-form">
             <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
-            <button type="button" onClick={closeModal}  className="close-button">
+            <button type="button" onClick={closeModal} className="close-button">
               Cancel
             </button>
           </div>
@@ -748,5 +812,4 @@ const handleDelete = async (t) => {
     </div>
   );
 };
-
 export default TaskPage;
