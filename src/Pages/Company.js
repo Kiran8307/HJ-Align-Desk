@@ -7,10 +7,12 @@ import "./../style/modal.css";
 import "./../style/common.css";
 import { ToastContainer, toast } from "react-toastify"; // Notifications
 
+
 // UI Components from Material UI & Ant Design
 import { TextField, MenuItem, InputAdornment } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
+
 
 // Icons for UI elements
 import { AiOutlineProject } from "react-icons/ai";
@@ -20,6 +22,7 @@ import { FaBuilding, FaSearch, FaAddressCard } from "react-icons/fa";
 import { TbMapPinCode } from "react-icons/tb";
 import { FaMobileRetro, FaTreeCity, FaCity } from "react-icons/fa6";
 
+
 const Company = () => {
   // Store company, country, state, and city data
   const [company, setCompany] = useState([]);
@@ -27,13 +30,17 @@ const Company = () => {
   const [state, setState] = useState([]);
   const [city, setCity] = useState([]);
 
+
   const [loading, setLoading] = useState(true); // Loading state for API calls
 
+
   const [isModalOpen, setIsModalOpen] = useState(false); // Modal state (for adding/editing a company)
+
 
   // State for filtered companies (search functionality)
   const [filteredCompany, setFilteredCompanys] = useState([]); // For search functionality store
   const [searchTerm, setSearchTerm] = useState(""); // State for search input store
+
 
   //This is for File uploading
   const [fileList, setFileList] = useState([]);
@@ -41,7 +48,9 @@ const Company = () => {
   const [previewImage, setPreviewImage] = useState("");
   const [previewTitle, setPreviewTitle] = useState("");
 
+
   const [errors, setErrors] = useState({}); // Error handling state(Validation Errors)
+
 
   // Form data for creating/updating a company
   const [formData, setFormData] = useState({
@@ -58,7 +67,9 @@ const Company = () => {
     company_attachfile: "",
   });
 
+
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
 
   // Handle file selection
   const handleFileChange = (info) => {
@@ -79,16 +90,19 @@ const Company = () => {
     );
   };
 
+
   // Search filter function
   const handleSearchChange = (e) => {
     const value = e.target.value.toLowerCase();
     setSearchTerm(value);
+
 
     const filtered = company.filter((c) => {
       return c.CompanyName.toLowerCase().includes(value);
     });
     setFilteredCompanys(filtered);
   };
+
 
   //edit
   const handleEdit = (c) => {
@@ -109,6 +123,7 @@ const Company = () => {
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
+
 
   //delete
   const handleDelete = async (c) => {
@@ -141,6 +156,7 @@ const Company = () => {
       toast.error("An error occurred while deleting the Company.");
     }
   };
+
 
   //featch Company data from the API
   const fetchCompanys = async () => {
@@ -178,6 +194,7 @@ const Company = () => {
     console.log("Component Mounted!");
   }, []); // Runs only once, when the component first appears
 
+
   // Fetch Country data from the API
   const fetchCountry = async () => {
     setLoading(true);
@@ -200,6 +217,7 @@ const Company = () => {
     fetchCountry();
   }, []);
 
+
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
     setLoading(true);
@@ -214,6 +232,7 @@ const Company = () => {
       }));
       console.log("stateData-->", stateData);
 
+
       setState(stateData);
       setCity([]); // Clear cities when country or state changes
     } catch (error) {
@@ -221,6 +240,7 @@ const Company = () => {
     }
     setLoading(false);
   };
+
 
   // Fetch City data based on selected State
   const fetchCity = async (stateId) => {
@@ -240,11 +260,13 @@ const Company = () => {
     setLoading(false);
   };
 
+
   useEffect(() => {
     if (formData.company_country) {
       fetchState(formData.company_country); // Fetch states when a country is selected
     }
   }, [formData.company_country]);
+
 
   useEffect(() => {
     if (formData.company_state) {
@@ -252,10 +274,12 @@ const Company = () => {
     }
   }, [formData.company_state]);
 
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
+
 
   const openModal = (companyData = null) => {
     if (companyData) {
@@ -283,14 +307,17 @@ const Company = () => {
     setErrors({});
   };
 
+
   const closeModal = () => {
     setIsModalOpen(false);
   };
+
 
   // Handle Form Submission both adding and updating a company.
   const handleSubmit = async (e) => {
     e.preventDefault();
     console.log("submit--->");
+
 
     //Validate the form
     const validateForm = () => {
@@ -299,17 +326,21 @@ const Company = () => {
         newErrors.company_country = "Country is required.";
       }
 
+
       if (!formData.company_state) {
         newErrors.company_state = "State is required.";
       }
+
 
       if (!formData.company_city) {
         newErrors.company_city = "City is required.";
       }
 
+
       if (!formData.company_name) {
         newErrors.company_name = "Company name is required.";
       }
+
 
       if (!formData.company_email) {
         newErrors.company_email = "Email is required.";
@@ -317,15 +348,18 @@ const Company = () => {
         newErrors.company_email = "Please enter a valid email address.";
       }
 
+
       if (!formData.company_contact) {
         newErrors.company_contact = "Contact number is required.";
       } else if (!/^\d{10}$/.test(formData.company_contact)) {
         newErrors.company_contact = "Contact number must be 10 digits.";
       }
 
+
       if (!formData.company_address) {
         newErrors.company_address = "Address is required.";
       }
+
 
       if (!formData.company_pincode) {
         newErrors.company_pincode = "Pincode is required.";
@@ -336,23 +370,29 @@ const Company = () => {
         newErrors.company_type = "Type is required.";
       }
 
+
       // if (!formData.company_logo) {
       //   newErrors.company_logo = "logo is required.";
       // }
+
 
       // if (!formData.company_attachfile) {
       //   newErrors.company_attachfile = "Attach File is required.";
       // }
 
+
       return newErrors;
     };
 
+
     const errors = validateForm();
+
 
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
+
 
     //check if the email already exists
     const emailExists = company.some(
@@ -363,12 +403,15 @@ const Company = () => {
       return; // Stop form submission
     }
 
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/company/update/${formData.company_id}`
         : "https://aligndesk.dropyourbusiness.com/api/company/add";
 
+
       const method = editMode ? "put" : "post";
+
 
       await axios({
         method,
@@ -388,6 +431,7 @@ const Company = () => {
     }
   };
 
+
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
@@ -403,6 +447,7 @@ const Company = () => {
     { Header: "State", accessor: "State" },
     { Header: "City", accessor: "City" },
   ];
+
 
   return (
     <div>
@@ -444,6 +489,7 @@ const Company = () => {
         />
       </div>
 
+
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
@@ -465,6 +511,7 @@ const Company = () => {
         shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
       >
         <h2>{editMode ? "Edit Company" : "Add Company"}</h2>
+
 
         <form className="company-form" onSubmit={handleSubmit}>
           {/* Row 1 */}
@@ -521,6 +568,7 @@ const Company = () => {
             </div>
             {/* Row-2 */}
 
+
             <div className="form-row">
               <TextField
                 label="Company Type"
@@ -539,6 +587,7 @@ const Company = () => {
                   ),
                 }}
               />
+
 
               <TextField
                 label="Residential Address"
@@ -608,6 +657,7 @@ const Company = () => {
                 ))}
               </TextField>
 
+
               <TextField
                 select
                 label="State"
@@ -633,6 +683,7 @@ const Company = () => {
                   </MenuItem>
                 ))}
               </TextField>
+
 
               <TextField
                 select
@@ -732,3 +783,8 @@ const Company = () => {
   );
 };
 export default Company;
+
+
+
+
+

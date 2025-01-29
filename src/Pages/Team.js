@@ -17,11 +17,11 @@ import { AiOutlineProject } from "react-icons/ai";
 import { Multiselect } from "multiselect-react-dropdown";
 import { ToastContainer, toast } from "react-toastify";
 
-const Team = () => {
-  const [team, setTeam] = useState([]);
+const Project = () => {
+  const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [project, setProjects] = useState([]);
+
   const [employee, setEmployees] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredTeam, setFilteredTeam] = useState([]); // For search functionality
@@ -35,10 +35,24 @@ const Team = () => {
     team_isactive: true,
   });
 
+
   const [editMode, setEditMode] = useState(false); // Edit mode flag
 
-  // Fetch project data from the API
-  const fetchProjects = async () => {
+  // Search filter function
+  const handleSearchChange = (e) => {
+    const value = e.target.value.toLowerCase();
+    setSearchTerm(value);
+    const filtered = projects.filter((pro) => {
+      return (
+        pro.ProjectName.toLowerCase().includes(value) ||
+        pro.CompanyName.toLowerCase().includes(value)
+      );
+    });
+    setFilteredProjects(filtered);
+  };
+
+  // Fetch Company data from the API
+  const fetchCompany = async () => {
     setLoading(true);
     try {
       const response = await axios.get(
@@ -60,101 +74,54 @@ const Team = () => {
     fetchProjects();
   }, []);
 
-  //multiselectField
-  const handleMultiselectChange = (selectedList) => {
-    setFormData({
-      ...formData,
-      team_employee_id: selectedList.map((item) => item.Employee_id),
-    });
-  };
+  const handleSelect = (ranges) => {
+    const selectedRange = ranges.selection;
+    setDateRange([selectedRange]);
 
-  // Fetch employees data from the API
-  const fetchEmployees = async () => {
-    setLoading(true);
-    try {
-      const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
-      );
-      console.log(response);
-      const employeeData = response.data.employees
-        .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
-        .map((emp) => ({
-          Employee_id: emp.employee_id,
-          EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
-        }));
-      console.log("Filtered employees:", employeeData);
-      setEmployees(employeeData);
-    } catch (error) {
-      console.error("Error fetching employee data:", error);
-    }
-    setLoading(false);
-  };
+    // Create the taskDuration payload
+    const taskDuration = {
+      startDate: selectedRange.startDate.toISOString(), // Convert to ISO string
+      endDate: selectedRange.endDate.toISOString(), // Convert to ISO string
+    };
 
-  useEffect(() => {
-    fetchEmployees();
-  }, []);
+    console.log("Task Duration Payload:", taskDuration);
+  };
 
   //featch Team data from the API
   const fetchTeams = async () => {
     setLoading(true);
     try {
-      // Fetch the teams
-      const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/teams"
-      );
-      const teamData = response.data.team.map((t) => ({
-        TeamId: t.team_id,
-        TeamProjectID: t.team_project_id,
-        TemEmpId: t.team_employee_id,
-        TeamName: t.team_name,
-        TeamIsActive: t.team_isactive,
-      }));
-
-      // Fetch the projects
       const projectResponse = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/projects"
       );
-      const projectData = projectResponse.data.project;
-
-      // Fetch the employees
-      const employeeResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+      const companyResponse = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/company"
       );
-      const employeeData = employeeResponse.data.employees;
 
-      // Map team data with the corresponding project name and employee name
-      const teamDataWithDetails = teamData.map((team) => {
-        // const employeeIds = Array.isArray(team.TemEmpId)
-        //   ? team.TemEmpId
-        //   : [team.TemEmpId]; // Ensure it's an array
-        // return {
-        //   ...team,
-        //   TeamEmployeeIds: employeeIds, // Store it as an array
-        // };
+      //using reduce fun it's work on reverse num in array
+      const companyMap = companyResponse.data.company.reduce((map, company) => {
+        map[company.company_id] = company.company_name;
+        return map;
+      }, {});
 
-        // Find the corresponding project
-        const project = projectData.find(
-          (proj) => proj.project_id === team.TeamProjectID
-        );
-
-        // Find the corresponding employee
-        const employee = employeeData.find(
-          (emp) => emp.employee_id === team.TemEmpId
-        );
-        return {
-          ...team,
-          ProjectName: project ? project.project_name : "Unknown Project",
-          EmployeeName: employee
-            ? `${employee.employee_first_name} ${employee.employee_last_name}`
-            : "Unknown Employee",
-        };
-      });
-      console.log("employee-->", employee);
-      console.log(
-        "Team with Project Names and Employee Names -->",
-        teamDataWithDetails
-      );
-      setTeam(teamDataWithDetails);
+      const projectData = projectResponse.data.project.map((pro) => ({
+        id: pro.project_id,
+        company_id: pro.project_company_id,
+        // CompanyName:"Unknown", // Map company ID to name
+        CompanyName: companyMap[pro.project_company_id] || "Unknown",
+        ProjectName: pro.project_name,
+        ProjectDescription: pro.project_description,
+        ProjectPriority: pro.project_priority,
+        ProjectDuration: pro.project_duration,
+        ProjectIsStart: pro.project_isstart,
+        ProjectIsCompleted: pro.project_iscompleted,
+        ProjectIsActive: pro.project_isactive,
+        ProjectStatus: pro.project_status,
+        ProjectAttachFile: pro.project_attach_file || "Unknown",
+        project_isactive: true,
+      }));
+      setProjects(projectData);
+      setFilteredProjects(projectData); // Initialize filtered data
     } catch (error) {
       console.error("Error Fetching Team, Project, or Employee Data: ", error);
     }
@@ -164,61 +131,23 @@ const Team = () => {
     fetchTeams();
   }, []);
 
-  //edit
-  const handleEdit = (t) => {
-    setFormData({
-      team_id: t.TeamId,
-      team_project_id: t.TeamProjectID,
-      team_employee_id: t.TemEmpId,
-      team_name: t.TeamName,
-      team_isactive: t.TeamIsActive,
-    });
-
-    setEditMode(true); // Enable edit mode
-    setIsModalOpen(true); // Open modal with pre-filled data
-  };
-
-  //delete
-  const handleDelete = async (t) => {
-    const team_id = t.id;
-    if (!team_id) {
-      toast.error("Invalid team ID. Please try again.");
-      return;
+  //for file uploading
+  const handleFileChange = (info) => {
+    const file = info.file.originFileObj || info.file; // Use raw file object if available
+    if (file && file instanceof Blob) {
+      setFileList([file]); // Update file list
+      setPreviewImage(URL.createObjectURL(file)); // Generate preview URL
+    } else {
+      message.error("Invalid file type. Please upload a valid image file.");
     }
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this team?"
+  };
+  //for file uploading
+  const handlePreview = async (file) => {
+    setPreviewImage(file.thumbUrl || file.url);
+    setPreviewVisible(true);
+    setPreviewTitle(
+      file.name || file.url.substring(file.url.lastIndexOf("/") + 1)
     );
-    if (!confirmed) return;
-    try {
-      const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/team/delete/${team_id}`
-      );
-      console.log("response", response);
-      if (response.status === 200) {
-        // Remove the deleted teams from the state
-        toast.success("Team deleted successfully!");
-        console.log("success delete");
-        const updatedTeams = team.filter((item) => item.TeamId !== team_id);
-        setTeam(updatedTeams); //update the teams state after delete the teams
-      }
-    } catch (error) {
-      console.error("Error deleting Team:", error);
-      toast.error("An error occurred while deleting the Team.");
-    }
-  };
-
-  // Search filter function
-  const handleSearchChange = (e) => {
-    const value = e.target.value.toLowerCase();
-    setSearchTerm(value);
-    const filtered = team.filter((t) => {
-      return (
-        t.TeamName.toLowerCase().includes(value) ||
-        t.TemEmpId.toLowerCase().includes(value) ||
-        t.TeamProjectID.toLowerCase().includes(value)
-      );
-    });
-    setFilteredTeam(filtered); // Initialize filtered data
   };
 
   const handleInputChange = (e) => {
@@ -226,9 +155,10 @@ const Team = () => {
     setFormData({ ...formData, [name]: value });
   };
 
-  const openModal = (teamData = null) => {
-    if (teamData) {
-      setFormData(teamData);
+  //open modal
+  const openModal = (project = null) => {
+    if (project) {
+      setFormData(project);
       // setEditMode(true);
     } else {
       setFormData({
@@ -248,16 +178,39 @@ const Team = () => {
     setIsModalOpen(false);
   };
 
+  //date-range
+  const handleDateRangeChange = (ranges) => {
+    const { selection } = ranges;
+    setDateRange([selection]);
+    setFormData({
+      ...formData,
+      project_duration: `${dayjs(selection.startDate).format(
+        "YYYY-MM-DD"
+      )} - ${dayjs(selection.endDate).format("YYYY-MM-DD")}`, // Save as formatted date range
+    });
+    console.log("handleDateRangeChange->>", ranges); // Corrected to log ranges
+    setShowDatePicker(false); // Hide the date picker after selecting a range
+  };
+
+  const toggleDatePicker = () => {
+    setShowDatePicker(!showDatePicker); // Toggle date picker visibility
+  };
+
+  // Handle Form Submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     const validateForm = () => {
       const newErrors = {};
-      if (!formData.team_name) {
-        newErrors.team_name = "Team name is required.";
+      if (!formData.project_company_id) {
+        newErrors.project_company_id = "Please Select Company.";
       }
 
-      if (!formData.team_project_id) {
-        newErrors.team_project_id = "Project name is required.";
+      if (!formData.project_name) {
+        newErrors.project_name = "Project name is required.";
+      }
+
+      if (!formData.project_duration) {
+        newErrors.project_duration = "Duratation is required.";
       }
 
       if (!formData.team_employee_id) {
@@ -266,20 +219,25 @@ const Team = () => {
       return newErrors;
     };
 
-    const errors = validateForm();
-    console.log("formData.team_employee_id:", formData.team_employee_id); // Log the value
 
+    const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
     try {
       const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/team/update/${formData.team_id}`
-        : "https://aligndesk.dropyourbusiness.com/api/team/add";
+        ? `https://aligndesk.dropyourbusiness.com/api/project/update/${formData.project_id}`
+        : "https://aligndesk.dropyourbusiness.com/api/project/add";
 
       const method = editMode ? "put" : "post";
-
+      const formDataToSend = new FormData();
+      Object.keys(formData).forEach((key) => {
+        formDataToSend.append(key, formData);
+      });
+      if (fileList.length > 0) {
+        formDataToSend.append("project_attach_file", fileList[0]);
+      }
       await axios({
         method,
         url,
@@ -297,7 +255,61 @@ const Team = () => {
     }
   };
 
-  //Table columns
+  //edit
+  const handleEdit = (pro) => {
+    setFormData({
+      project_id: pro.id,
+      // project_company_id: pro.CompanyName || "",
+      // CompanyName:"Unknown", // Map company ID to name
+      project_company_id: pro.company_id || "",
+      project_name: pro.ProjectName || "",
+      project_description: pro.ProjectDescription || "",
+      project_priority: pro.ProjectPriority || "",
+      project_duration: pro.ProjectDuration || "",
+      project_isstart: pro.ProjectIsStart || "",
+      project_iscompleted: pro.ProjectIsCompleted || "",
+      project_isactive: true,
+      project_status: pro.ProjectStatus || "",
+      project_attach_file: pro.ProjectAttachFile || "",
+    });
+
+    setEditMode(true); // Enable edit mode
+    setIsModalOpen(true); // Open modal with pre-filled data
+  };
+
+  //delete
+  const handleDelete = async (pro) => {
+    const project_id = pro.id;
+    if (!project_id) {
+      toast.error("Invalid project ID. Please try again.");
+      return;
+    }
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this project?"
+    );
+    if (!confirmed) return;
+    try {
+      const response = await axios.delete(
+        `https://aligndesk.dropyourbusiness.com/api/project/delete/${project_id}`
+      );
+      console.log("response", response);
+      if (response.status === 200) {
+        // Remove the deleted projects from the state
+        toast.success("Project deleted successfully!");
+        console.log("success delete");
+        const updatedProjects = projects.filter(
+          (item) => item.id !== project_id
+        );
+        setProjects(updatedProjects); //update the projects state after delete the projects
+        setFilteredProjects(updatedProjects);//Ensure filtered list is also updated // Page Referace when delete data
+      }
+    } catch (error) {
+      console.error("Error deleting Project:", error);
+      toast.error("An error occurred while deleting the Project.");
+    }
+  };
+
+  // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
     { Header: "Team Name", accessor: "TeamName" },
@@ -339,6 +351,7 @@ const Team = () => {
         </button>
       </div>
 
+
       {/* Search Bar */}
       <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
         <TextField
@@ -358,6 +371,7 @@ const Team = () => {
         />
       </div>
 
+
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
@@ -372,6 +386,7 @@ const Team = () => {
         />
       )}
 
+
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
@@ -384,67 +399,147 @@ const Team = () => {
           },
         }}
       >
-        <h2>{editMode ? "Edit Team" : "Add Team"}</h2>
+        <h2>{editMode ? "Edit Project" : "Add Project"}</h2>
 
         <form className="team-form" onSubmit={handleSubmit}>
           <div className="form-container">
             {/* Row 1 */}
-            <div className="form-row-team">
-              <TextField
-                label="Team Name"
-                name="team_name"
-                value={formData.team_name}
-                error={!!errors.team_name}
-                helperText={errors.team_name}
-                onChange={handleInputChange}
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <MdGroups />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+            <div className="form-row">
+              <div className="form-field">
+                {/* <label>Company Name</label> */}
 
-              <TextField
-                select
-                label="Project Name"
-                name="team_project_id"
-                value={formData.team_project_id}
-                error={!!errors.team_project_id}
-                helperText={errors.team_project_id}
-                onChange={handleInputChange}
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <AiOutlineProject />
-                    </InputAdornment>
-                  ),
-                }}
-              >
-                <MenuItem value="">Select Project</MenuItem>
-                {project.map((project) => (
-                  <MenuItem key={project.ProjectId} value={project.ProjectId}>
-                    {project.ProjectName}
-                  </MenuItem>
-                ))}
-              </TextField>
+                <TextField
+                  select
+                  label="Company"
+                  name="project_company_id"
+                  value={formData.project_company_id}
+                  error={!!errors.project_company_id}
+                  helperText={errors.project_company_id}
+                  onChange={handleInputChange}
+                  fullWidth
+                  style={{ width: "190px" }}
+                >
+                  {/* <MenuItem value="">Select Company</MenuItem> */}
+                  {company.map((companyData) => (
+                    <MenuItem
+                      key={companyData.CompanyId}
+                      value={companyData.CompanyId}
+                    >
+                      {companyData.CompanyName}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </div>
+              <div className="form-field">
+                <TextField
+                  label="Project Name"
+                  name="project_name"
+                  value={formData.project_name}
+                  error={!!errors.project_name}
+                  helperText={errors.project_name}
+                  onChange={handleInputChange}
+                  fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <AiOutlineProject />
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+              </div>
+            </div>
 
-              <Multiselect
-                options={employee || []} // Options for the dropdown
-                selectedValues={employee.filter((item) =>
-                  formData.team_employee_id.includes(item.Employee_id)
-                )} // The selected values based on the `team_employee_id` array
-                displayValue="EmployeeName" // Value to display in the dropdown
-                onSelect={handleMultiselectChange} // When the user selects an item
-                onRemove={handleMultiselectChange} // When the user removes an item
-                showCheckbox={true} // Show checkboxes
-                value={formData.team_employee_id}
-                error={!!errors.team_employee_id}
-                placeholder="Select Employee"
-                avoidHighlightFirstOption={true}
+            {/* Row 2 */}
+            <div className="form-row">
+              <div className="form-field">
+                {/* Input Field with Calendar Icon */}
+                <TextField
+                  label="Project Duration"
+                  name="project_duration"
+                  value={formData.project_duration}
+                  error={!!errors.project_duration}
+                  helperText={errors.project_duration}
+                  onClick={toggleDatePicker} // Open date picker on click
+                  fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <FaCalendarAlt
+                          onClick={toggleDatePicker}
+                          style={{ cursor: "pointer" }}
+                        />
+                      </InputAdornment>
+                    ),
+                  }}
+                  readOnly // Make the input field readonly
+                />
+              </div>
+
+              {/* Conditional Rendering of DateRangePicker */}
+              {showDatePicker && (
+                <div style={{ position: "absolute", zIndex: 1000 }}>
+                  <DateRangePicker
+                    ranges={dateRange}
+                    onChange={handleDateRangeChange}
+                    locale={enUS}
+                    moveRangeOnFirstSelection={false}
+                  />
+                </div>
+              )}
+              {/* <TextField
+                  type="date"
+                  label="Project Duration"
+                  name="project_duration"
+                  value={formData.project_duration}
+                  error={!!errors.project_duration}
+                  helperText={errors.project_duration}
+                  onChange={handleInputChange}
+                  InputLabelProps={{ shrink: true }}
+                  fullWidth
+                /> */}
+            </div>
+
+            {/* Row 3 */}
+            <div className="form-row">
+              <div className="form-field">
+                <TextField
+                  select
+                  label="Project Priority"
+                  name="project_priority"
+                  value={formData.project_priority}
+                  error={!!errors.project_priority}
+                  helperText={errors.project_priority}
+                  onChange={handleInputChange}
+                  fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <MdOutlineLowPriority />
+                      </InputAdornment>
+                    ),
+                  }}
+                >
+                  <MenuItem value="">Select Priority</MenuItem>
+                  <MenuItem value="High">High</MenuItem>
+                  <MenuItem value="Medium">Medium</MenuItem>
+                  <MenuItem value="Low">Low</MenuItem>
+                </TextField>
+              </div>
+            </div>
+            <div className="form-field">
+              <TextField
+                label="Project Description"
+                name="project_description"
+                id="outlined-textarea"
+                value={formData.project_description}
+                onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -455,17 +550,64 @@ const Team = () => {
                 }}
               />
             </div>
-          </div>
 
-          <div className="all-button-form">
-            <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
-            <button type="button" onClick={closeModal} className="close-button">
-              Cancel
-            </button>
+            {/* Row 4 */}
+            <div className="form-field">
+              <Upload.Dragger
+                name="project_attach_file"
+                value="project_attach_file"
+                fileList={fileList.map((file) => ({
+                  uid: file.uid || file.name,
+                  name: file.name,
+                  status: "done",
+                  url: previewImage, // Set URL for preview
+                }))}
+                onPreview={handlePreview}
+                beforeUpload={(file) => {
+                  if (file instanceof Blob) {
+                    setFileList([file]); // Update state with the selected file
+                    setPreviewImage(URL.createObjectURL(file)); // Generate preview URL
+                  } else {
+                    message.error(
+                      "Invalid file type. Please upload a valid image file."
+                    );
+                  }
+                  return false; // Prevent auto-upload
+                }}
+                onChange={handleFileChange}
+                multiple={false}
+              >
+                <p className="ant-upload-drag-icon">
+                  <InboxOutlined />
+                </p>
+                <p className="ant-upload-text">Click or drag file to upload</p>
+              </Upload.Dragger>
+            </div>
+            <AntdModal
+              visible={previewVisible}
+              title={previewTitle}
+              footer={null}
+              onCancel={() => setPreviewVisible(false)}
+            >
+              <img alt="Preview" style={{ width: "100%" }} src={previewImage} />
+            </AntdModal>
+            {/* Actions */}
+            <div className="form-actions">
+              <button variant="contained" color="primary" type="submit">
+                {editMode ? "Save Changes" : "Add"}
+              </button>
+              <button
+                variant="outlined"
+                onClick={closeModal}
+                className="close-button"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </form>
       </Modal>
     </div>
   );
 };
-export default Team;
+export default Project;
