@@ -103,18 +103,16 @@
   }
   
   .ReactModal__Content button[type="button"] {
-    /* background-color: #c92424; */
-    /* background-color: #c92424; */
+    background-color: #c92424; 
     color: #ffffff;
   }
   .close-button{
     /* background-color: #c92424 !important; */
-  
   background-color: #c92424 !important;
   }
   
   .ReactModal__Content button[type="button"]:hover {
-    /* background-color: #dd5353; */
+    background-color: #dd5353;
   }
   
   /* Responsive Design */

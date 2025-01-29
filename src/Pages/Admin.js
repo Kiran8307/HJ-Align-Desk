@@ -1,9 +1,781 @@
-import React from 'react'
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import TableOne from "../Table/TableOne"; // Import your table component
+import Modal from "react-modal";
+import "./../style/common.css";
+import {
+  TextField,
+  MenuItem,
+  Radio,
+  RadioGroup,
+  FormHelperText,
+} from "@mui/material";
+import {
+  FaUserTie,
+  FaUser,
+  FaAddressCard,
+  FaCity,
+  FaSearch,
+} from "react-icons/fa";
+import { MdEmail } from "react-icons/md";
+import { TbMapPinCode } from "react-icons/tb";
+import { RiLockPasswordFill } from "react-icons/ri";
+import { FaMobileRetro, FaTreeCity } from "react-icons/fa6";
+import { InputAdornment } from "@mui/material";
+import { GiWorld } from "react-icons/gi";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormControl from "@mui/material/FormControl";
+import FormLabel from "@mui/material/FormLabel";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const Admin = () => {
+  const [admin, setAdmin] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [country, setCountry] = useState([]);
+  const [state, setState] = useState([]);
+  const [city, setCity] = useState([]);
+  const [errors, setErrors] = useState({});
+  const [filteredAdmin, setFilteredAdmin] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [company, setCompany] = useState([]);
+
+  const [formData, setFormData] = useState({
+    admin_company_id: "",
+    admin_fullname: "",
+    admin_email: "",
+    admin_password: "",
+    admin_gender: "male",
+    admin_contact: "",
+    admin_country: "",
+    admin_state: "",
+    admin_city: "",
+    admin_address: "",
+    admin_pincode: "",
+    admin_profile: "",
+    admin_islastlogin: "",
+    admin_dateofjoin: "",
+    admin_dateofleave: "",
+    admin_isactive: true,
+  });
+
+  const [editMode, setEditMode] = useState(false);
+
+  // Search filter function
+  const handleSearchChange = (e) => {
+    const value = e.target.value.toLowerCase();
+    setSearchTerm(value);
+    const filtered = admin.filter((a) => {
+      return (
+        a.FullName.toLowerCase().includes(value) ||
+        a.CompanyName.toLowerCase().includes(value)
+      );
+    });
+    setFilteredAdmin(filtered);
+  };
+
+  // Fetch Company data from the API
+  const fetchCompany = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/company"
+      );
+      const companyData = response.data.company.map((company) => ({
+        CompanyId: company.company_id,
+        CompanyName: company.company_name,
+      }));
+      setCompany(companyData);
+    } catch (error) {
+      console.error("Error fetching company data:", error);
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchCompany();
+  }, []);
+
+  // Fetch Country data from the API
+  const fetchCountry = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/countries"
+      );
+      const countryData = response.data.data.map((country) => ({
+        CountryId: country.id,
+        CountryName: country.name,
+      }));
+      setCountry(countryData);
+    } catch (error) {
+      console.error("Error fetching country data:", error);
+    }
+    setLoading(false);
+  };
+
+  // Fetch State data based on selected Country
+  const fetchState = async (countryId) => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        `https://aligndesk.dropyourbusiness.com/api/states/${countryId}`
+      );
+      const stateData = response.data.data.map((state) => ({
+        StateId: state.id,
+        StateName: state.name,
+      }));
+      setState(stateData);
+      setCity([]);
+    } catch (error) {
+      console.error("Error fetching state data:", error);
+    }
+    setLoading(false);
+  };
+
+  // Fetch City data based on selected State
+  const fetchCity = async (stateId) => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        `https://aligndesk.dropyourbusiness.com/api/cities/${stateId}`
+      );
+      const cityData = response.data.data.map((city) => ({
+        CityId: city.id,
+        CityName: city.name,
+      }));
+      setCity(cityData);
+    } catch (error) {
+      console.error("Error fetching city data:", error);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchCountry();
+  }, []);
+
+  useEffect(() => {
+    if (formData.admin_country) {
+      fetchState(formData.admin_country);
+    }
+  }, [formData.admin_country]);
+
+  useEffect(() => {
+    if (formData.admin_state) {
+      fetchCity(formData.admin_state);
+    }
+  }, [formData.admin_state]);
+
+  // Fetch employee data from the API
+  const fetchAdmin = async () => {
+    setLoading(true);
+    try {
+      const adminResponse = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/admin"
+      );
+      const companyResponse = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/company"
+      );
+      const companyMap = companyResponse.data.company.reduce((map, company) => {
+        map[company.company_id] = company.company_name;
+        return map;
+      }, {});
+
+      const adminData = adminResponse.data.admin.map((a) => ({
+        company_id: a.admin_company_id,
+        CompanyName: companyMap[a.admin_company_id] || "Unknown",
+        Admin_id: a.admin_id,
+        FullName: a.admin_fullname,
+        Email: a.admin_email,
+        Gender: a.admin_gender,
+        Contact: a.admin_contact,
+        Country: a.admin_country,
+        State: a.admin_state,
+        City: a.admin_city,
+        Address: a.admin_address,
+        Pincode: a.admin_pincode,
+        DateofJoin: a.admin_dateofjoin,
+        DateofLeave: a.admin_dateofleave,
+        IsLastLogin: a.admin_islastlogin,
+        IsActive: a.admin_isactive,
+        Profile: a.admin_profile,
+      }));
+      setAdmin(adminData);
+      setFilteredAdmin(adminData);
+    } catch (error) {
+      console.error("Error fetching admin data:", error);
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchAdmin();
+  }, []);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const openModal = (admin = null) => {
+    if (admin) {
+      setFormData(admin);
+    } else {
+      setFormData({
+        admin_company_id: "",
+        admin_fullname: "",
+        admin_email: "",
+        admin_password: "",
+        admin_gender: "male",
+        admin_contact: "",
+        admin_country: "",
+        admin_state: "",
+        admin_city: "",
+        admin_address: "",
+        admin_pincode: "",
+        admin_profile: "",
+        admin_islastlogin: "",
+        admin_dateofjoin: "",
+        admin_dateofleave: "",
+        admin_isactive: true,
+      });
+      setEditMode(false);
+    }
+    setErrors({});
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleDelete = async (a) => {
+    const admin_id = a.Admin_id;
+    if (!admin_id) {
+      toast.error("Invalid Admin ID. Please try again.");
+      return;
+    }
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this Admin?"
+    );
+    if (!confirmed) return;
+    try {
+      const response = await axios.delete(
+        `https://aligndesk.dropyourbusiness.com/api/admin/delete/${admin_id}`
+      );
+      if (response.status === 200) {
+        toast.success("Admin deleted successfully!");
+        const updatedAdmin = admin.filter(
+          (item) => item.admin_id !== admin_id
+        );
+        setAdmin(updatedAdmin);
+        setFilteredAdmin(updatedAdmin);
+      }
+    } catch (error) {
+      console.error("Error deleting Admin:", error);
+      toast.error("An error occurred while deleting the Admin.");
+    }
+  };
+  const handleEdit = (admin) => {
+    setFormData({
+      admin_id: admin.Admin_id,
+      admin_company_id: admin.company_id || "",
+      admin_fullname: admin.FullName || "",
+      admin_email: admin.Email || "",
+      admin_gender: admin.Gender || "male",
+      admin_contact: admin.Contact || "",
+      admin_country: admin.Country || "",
+      admin_state: admin.State || "",
+      admin_city: admin.City || "",
+      admin_address: admin.Address || "",
+      admin_pincode: admin.Pincode || "",
+      admin_dateofjoin: admin.DateofJoin || "",
+      admin_dateofleave: admin.DateofLeave || "",
+      admin_isactive: admin.IsActive || true,
+      admin_profile: admin.Profile || "",
+    });
+    setEditMode(true);
+    setIsModalOpen(true);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const validateForm = () => {
+      const newErrors = {};
+      if (!formData.admin_fullname) {
+        newErrors.admin_fullname = "Full Name is required.";
+      }
+      if (!formData.admin_email) {
+        newErrors.admin_email = "Email is required.";
+      } else if (!/\S+@\S+\.\S+/.test(formData.admin_email)) {
+        newErrors.admin_email = "Please enter a valid email address.";
+      }
+      if (!formData.admin_password) {
+        newErrors.admin_password = "Password is required.";
+      } else if (formData.admin_password.length < 6) {
+        newErrors.admin_password = "Password must be at least 6 characters.";
+      }
+      if (!formData.admin_confirm_password) {
+        newErrors.admin_confirm_password = "Confirm Password is required.";
+      } else if (
+        formData.admin_confirm_password !== formData.admin_password
+      ) {
+        newErrors.admin_confirm_password =
+          "Confirm Password must be same as Password";
+      }
+      if (!formData.admin_contact) {
+        newErrors.admin_contact = "Contact number is required.";
+      } else if (!/^\d{10}$/.test(formData.admin_contact)) {
+        newErrors.admin_contact = "Contact number must be 10 digits.";
+      }
+      if (!formData.admin_gender) {
+        newErrors.admin_gender = "Please select a Gender.";
+      }
+      if (!formData.admin_dateofjoin) {
+        newErrors.admin_dateofjoin = "Date of joining is required.";
+      }
+      if (!formData.admin_country) {
+        newErrors.admin_country = "Please select a country.";
+      }
+      if (!formData.admin_state) {
+        newErrors.admin_state = "Please select a state.";
+      }
+      if (!formData.admin_city) {
+        newErrors.admin_city = "Please select a city.";
+      }
+      if (!formData.admin_address) {
+        newErrors.admin_address = "Address is required.";
+      }
+      if (!formData.admin_pincode) {
+        newErrors.admin_pincode = "Pincode is required.";
+      } else if (!/^\d{6}$/.test(formData.admin_pincode)) {
+        newErrors.admin_pincode = "Pincode must be 6 digits.";
+      }
+      return newErrors;
+    };
+
+    const errors = validateForm();
+    if (Object.keys(errors).length > 0) {
+      setErrors(errors);
+      return;
+    }
+
+    try {
+      const url = editMode
+        ? `https://aligndesk.dropyourbusiness.com/api/admin/update/${formData.admin_id}`
+        : "https://aligndesk.dropyourbusiness.com/api/admin/add";
+
+      const method = editMode ? "put" : "post";
+
+      await axios({
+        method,
+        url,
+        data: formData,
+      });
+
+      toast.success(
+        editMode
+          ? "Admin Updated Successfully!"
+          : "Admin Added Successfully!"
+      );
+      fetchAdmin(); // Refresh the table
+      closeModal();
+    } catch (error) {
+      console.error("Error submitting data:", error);
+      toast.error("Failed to submit data. Please try again.");
+    }
+  };
+
+  // Table columns
+  const columns = [
+    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Company Name", accessor: "CompanyName" },
+    { Header: "Name", accessor: "FullName" },
+    { Header: "Email", accessor: "Email" },
+    { Header: "Gender", accessor: "Gender" },
+    { Header: "Contact", accessor: "Contact" },
+    { Header: "Country", accessor: "Country" },
+    { Header: "State", accessor: "State" },
+    { Header: "City", accessor: "City" },
+    { Header: "Address", accessor: "Address" },
+    { Header: "Pincode", accessor: "Pincode" },
+    { Header: "DOJ", accessor: "DateofJoin" },
+    { Header: "DOL", accessor: "DateofLeave" },
+    {
+      Header: "Is Active",
+      accessor: "IsActive",
+      Cell: ({ value }) => (value ? "Active" : "Inactive"),
+    },
+    { Header: "Profile", accessor: "Profile" },
+  ];
+
   return (
-    <div>Admin</div>
+    <div>
+      <ToastContainer />
+      <div
+        className="page-head"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          fontSize: "10px",
+          marginLeft: "15%",
+          marginRight: "2%",
+        }}
+      >
+        <h1>
+          <FaUserTie /> Admin
+        </h1>
+        <button className="add-button" onClick={() => openModal()}>
+          + Add
+        </button>
+      </div>
+      {/* Search Bar */}
+      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+        <TextField
+          label="Search"
+          variant="outlined"
+          value={searchTerm}
+          onChange={handleSearchChange}
+          style={{ height: "8vh" }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start" style={{ color: "black" }}>
+                <FaSearch />
+              </InputAdornment>
+            ),
+          }}
+        />
+      </div>
+      {loading ? (
+        <div className="loader-container">
+          <div className="loader"></div>
+          <p>Loading...</p>
+        </div>
+      ) : (
+        <TableOne
+          columns={columns}
+          data={filteredAdmin.slice().reverse()}
+          handleEdit={handleEdit}
+          handleDelete={handleDelete}
+        />
+      )}
+
+      <Modal
+        isOpen={isModalOpen}
+        onRequestClose={closeModal}
+        contentLabel="Admin Form"
+        shouldCloseOnOverlayClick={false}
+        className="add-Admin-modal"
+        style={{
+          content: {
+            width: "900px",
+          },
+        }}
+      >
+        <h2>{editMode ? "Edit Admin" : "Add Admin"}</h2>
+        <form>
+          <div className="form-main">
+            <div className="form-row">
+              <TextField
+                select
+                label="Company"
+                name="admin_company_id"
+                value={formData.admin_company_id}
+                error={!!errors.admin_company_id}
+                helperText={errors.admin_company_id}
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width: "190px" }}
+              >
+                {company.map((companyData) => (
+                  <MenuItem
+                    key={companyData.CompanyId}
+                    value={companyData.CompanyId}
+                  >
+                    {companyData.CompanyName}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                label="Full Name"
+                name="admin_fullname"
+                value={formData.admin_fullname}
+                error={!!errors.admin_fullname}
+                helperText={errors.admin_fullname}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaUser />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </div>
+            <div className="form-row">
+              <TextField
+                label="Email"
+                name="admin_email"
+                value={formData.admin_email}
+                error={!!errors.admin_email}
+                helperText={errors.admin_email}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <MdEmail />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <TextField
+                label="Password"
+                name="admin_password"
+                value={formData.admin_password}
+                error={!!errors.admin_password}
+                helperText={errors.admin_password}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <RiLockPasswordFill />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <TextField
+                label="Confirm Password"
+                name="admin_confirm_password"
+                error={!!errors.admin_confirm_password}
+                helperText={errors.admin_confirm_password}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <RiLockPasswordFill />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </div>
+            <div className="form-row" style={{ gap: "50px" }}>
+              <div className="gender">
+                <FormControl
+                  style={{ display: "flex" }}
+                  error={!!errors.admin_gender}
+                >
+                  <FormLabel id="demo-row-radio-buttons-group-label">
+                    Gender
+                    {errors.admin_gender && (
+                      <FormHelperText>{errors.admin_gender}</FormHelperText>
+                    )}
+                  </FormLabel>
+                  <RadioGroup
+                    row
+                    aria-labelledby="demo-row-radio-buttons-group-label"
+                    name="row-radio-buttons-group"
+                    value={formData.admin_gender}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        admin_gender: e.target.value,
+                      })
+                    }
+                  >
+                    <FormControlLabel
+                      value="male"
+                      control={<Radio />}
+                      label="Male"
+                    />
+                    <FormControlLabel
+                      value="female"
+                      control={<Radio />}
+                      label="Female"
+                    />
+                    <FormControlLabel
+                      value="other"
+                      control={<Radio />}
+                      label="Other"
+                    />
+                  </RadioGroup>
+                </FormControl>
+              </div>
+              <div className="emp-contact">
+                <TextField
+                  label="Contact"
+                  name="admin_contact"
+                  value={formData.admin_contact}
+                  error={!!errors.admin_contact}
+                  helperText={errors.admin_contact}
+                  onChange={handleInputChange}
+                  fullWidth
+                  style={{ marginLeft: "8px", width: "190px" }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <FaMobileRetro />
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+              </div>
+            </div>
+            <div className="form-row">
+              <TextField
+                type="date"
+                label="Date Of Join"
+                name="employee_dateofjoin"
+                value={formData.employee_dateofjoin}
+                error={!!errors.employee_dateofjoin}
+                helperText={errors.employee_dateofjoin}
+                onChange={handleInputChange}
+                InputLabelProps={{ shrink: true }}
+                fullWidth
+                style={{ width: "190px" }}
+              />
+            </div>
+            <div className="form-row">
+              <TextField
+                select
+                label="Country"
+                name="admin_country"
+                value={formData.admin_country}
+                error={!!errors.admin_country}
+                helperText={errors.admin_country}
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width: "190px" }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <GiWorld />
+                    </InputAdornment>
+                  ),
+                }}
+              >
+                {country.map((countryData) => (
+                  <MenuItem
+                    key={countryData.CountryId}
+                    value={countryData.CountryId}
+                  >
+                    {countryData.CountryName}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="State"
+                name="admin_state"
+                value={formData.admin_state}
+                error={!!errors.admin_state}
+                helperText={errors.admin_state}
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width: "190px" }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaCity />
+                    </InputAdornment>
+                  ),
+                }}
+              >
+                {state.map((stateData) => (
+                  <MenuItem key={stateData.StateId} value={stateData.StateId}>
+                    {stateData.StateName}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label="City"
+                name="admin_city"
+                value={formData.admin_city}
+                error={!!errors.admin_city}
+                helperText={errors.admin_city}
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width: "190px" }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaTreeCity />
+                    </InputAdornment>
+                  ),
+                }}
+              >
+                {city.map((cityData) => (
+                  <MenuItem key={cityData.CityId} value={cityData.CityId}>
+                    {cityData.CityName}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </div>
+            <div className="form-row">
+              <TextField
+                label="Residential Address"
+                name="admin_address"
+                id="outlined-textarea"
+                value={formData.admin_address}
+                error={!!errors.admin_address}
+                helperText={errors.admin_address}
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width: "385px" }}
+                multiline
+                rows={1}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaAddressCard />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <TextField
+                label="Pincode"
+                name="admin_pincode"
+                value={formData.admin_pincode}
+                error={!!errors.admin_pincode}
+                helperText={errors.admin_pincode}
+                onChange={handleInputChange}
+                style={{ width: "190px", marginLeft: "5px" }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <TbMapPinCode />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </div>
+          </div>
+          <div>
+            <div className="all-button-form">
+              <button type="submit" onClick={handleSubmit} className="add-button">
+                {editMode ? "Save" : "Add"}
+              </button>
+              <button
+                type="button"
+                className="cancel-button"
+                onClick={closeModal}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </form>
+      </Modal>
+    </div>
   )
 }
 
-export default Admin
+export default Admin;

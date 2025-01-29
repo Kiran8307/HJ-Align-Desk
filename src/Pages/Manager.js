@@ -90,9 +90,12 @@ const Manager = () => {
   const handleSearchChange = (e) => {
     const value = e.target.value.toLowerCase();
     setSearchTerm(value);
-    const filtered = employees.filter((emp) =>
-      emp.FirstName.toLowerCase().includes(value)
-    );
+    const filtered = employees.filter((emp) =>{
+      return(
+      emp.FirstName.toLowerCase().includes(value) ||
+      emp.DeptName.toLowerCase().includes(value)
+      );
+  });
     setFilteredManager(filtered);
   };
   // Fetch Department data from the API
@@ -131,7 +134,7 @@ const Manager = () => {
         CountryName: country.name,
       }));
       console.log("countryData-->", country);
-      setCountry(countryData);
+      setCountry(countryData); 
     } catch (error) {
       console.error("Error fetching country data:", error);
     }
@@ -309,6 +312,7 @@ const Manager = () => {
           (item) => item.Employee_id !== employee_id
         );
         setEmployees(updatedManager); //update the Employee state after delete the Employee
+        setFilteredManager(updatedManager);//Ensure filtered list is also updated
       }
     } catch (error) {
       console.error("Error deleting Manager:", error);
@@ -366,6 +370,11 @@ const Manager = () => {
         newErrors.employee_email = "Email is required.";
       } else if (!/\S+@\S+\.\S+/.test(formData.employee_email)) {
         newErrors.employee_email = "Please enter a valid email address.";
+      }
+      // Check for duplicate email
+      const emailExists = employees.some(emp => emp.Email === formData.employee_email);
+      if (emailExists && !editMode) { // Only check for duplicates if not in edit mode
+          newErrors.employee_email = "Email already exists. Please use a different email.";
       }
 
       if (!formData.employee_password) {

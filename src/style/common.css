@@ -10,7 +10,11 @@
   cursor: pointer;
   transition: background-color 0.3s ease-in-out;
 }
-
+.search-bar{
+  margin: "20px 20% ";
+  width: 5px;
+  height:"5vh";
+}
 .form-main-project{
   display: flex;
   justify-content: center;
