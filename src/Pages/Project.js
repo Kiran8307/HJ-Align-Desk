@@ -157,23 +157,35 @@ const Project = () => {
     fetchProjects();
   }, []);
 
-  //for file uploading
+  // Handle file selection
   const handleFileChange = (info) => {
-    const file = info.file.originFileObj || info.file; // Use raw file object if available
-    if (file && file instanceof Blob) {
-      setFileList([file]); // Update file list
-      setPreviewImage(URL.createObjectURL(file)); // Generate preview URL
-    } else {
-      message.error("Invalid file type. Please upload a valid image file.");
+    let files = info.fileList.map((file) => file.originFileObj || file);
+    setFileList(files);
+  };
+
+  //Handle remove file
+  const handleRemoveFile = (fileToRemove) => {
+    setFileList((prevFiles) =>
+      prevFiles.filter((file) => file !== fileToRemove)
+    );
+    if (previewImage === URL.createObjectURL(fileToRemove.originFileObj)) {
+      setPreviewImage(""); // Clear preview if removed
     }
   };
-  //for file uploading
+
+  // Handle file preview
   const handlePreview = async (file) => {
-    setPreviewImage(file.thumbUrl || file.url);
-    setPreviewVisible(true);
-    setPreviewTitle(
-      file.name || file.url.substring(file.url.lastIndexOf("/") + 1)
-    );
+    let previewUrl =
+      file.url ||
+      (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
+
+    if (previewUrl) {
+      setPreviewImage(previewUrl);
+      setPreviewVisible(true);
+      setPreviewTitle(file.name || "File Preview");
+    } else {
+      console.error("Invalid file for preview:", file);
+    }
   };
 
   const handleInputChange = (e) => {
@@ -267,11 +279,12 @@ const Project = () => {
         (pro) =>
           pro.ProjectName.toLowerCase() ===
             formData.project_name.toLowerCase() &&
-          pro.company_id === formData.project_company_id
+          pro.company_id === formData.project_company_id &&
+          pro.id !== formData.project_id // Exclude the current project being edited
       )
     ) {
       toast.error("Project name already exists for the selected company!");
-      return; // Stop form submission
+      return;
     }
 
     try {
@@ -364,8 +377,8 @@ const Project = () => {
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "Company Name", accessor: "CompanyName" }, // Display company name
-    { Header: "Project Name", accessor: "ProjectName" },
+    { Header: "Company", accessor: "CompanyName" }, // Display company name
+    { Header: "Project", accessor: "ProjectName" },
     { Header: "Description", accessor: "ProjectDescription" },
     { Header: "Priority", accessor: "ProjectPriority" },
     { Header: "Duration", accessor: "ProjectDuration" },
@@ -462,6 +475,7 @@ const Project = () => {
                   error={!!errors.project_company_id}
                   helperText={errors.project_company_id}
                   onChange={handleInputChange}
+                  disabled={editMode} // Disable when editing
                   fullWidth
                   style={{ width: "190px" }}
                 >
@@ -480,6 +494,7 @@ const Project = () => {
                 <TextField
                   label="Project Name"
                   name="project_name"
+                  disabled={editMode} // Disable when editing
                   value={formData.project_name}
                   error={!!errors.project_name}
                   helperText={errors.project_name}
@@ -600,30 +615,24 @@ const Project = () => {
             </div>
 
             {/* Row 4 */}
-            <div className="form-field">
+            <div className="form-row">
               <Upload.Dragger
                 name="project_attach_file"
-                value="project_attach_file"
-                fileList={fileList.map((file) => ({
-                  uid: file.uid || file.name,
+                fileList={fileList.map((file, index) => ({
+                  uid: file.uid || index.toString(),
                   name: file.name,
                   status: "done",
-                  url: previewImage, // Set URL for preview
+                  url: file.originFileObj
+                    ? URL.createObjectURL(file.originFileObj)
+                    : null,
                 }))}
                 onPreview={handlePreview}
                 beforeUpload={(file) => {
-                  if (file instanceof Blob) {
-                    setFileList([file]); // Update state with the selected file
-                    setPreviewImage(URL.createObjectURL(file)); // Generate preview URL
-                  } else {
-                    message.error(
-                      "Invalid file type. Please upload a valid image file."
-                    );
-                  }
-                  return false; // Prevent auto-upload
+                  setFileList((prevFiles) => [...prevFiles, file]);
+                  return false; // Prevent automatic upload
                 }}
                 onChange={handleFileChange}
-                multiple={false}
+                multiple={true} //Allows multiple file selection
               >
                 <p className="ant-upload-drag-icon">
                   <InboxOutlined />

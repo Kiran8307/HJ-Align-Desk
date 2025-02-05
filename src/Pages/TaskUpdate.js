@@ -1,96 +1,72 @@
-import React, { useState } from 'react'
-import { Box, Button, Grid, Typography, Card, CardContent, CardActions, IconButton, Divider } from '@mui/material';
-import { Add, ViewList } from '@mui/icons-material';
-const TaskUpdate = () => {
-    const tasks = [
-        {
-          title: 'UI Elements Design',
-          assignedTo: 'John D.',
-          status: 'Ongoing',
-        },
-        {
-          title: 'Project Submission',
-          assignedTo: 'Shane Wals & Rudy B.',
-          status: 'Ongoing',
-        },
-        {
-          title: 'Front End: Vue JS Part:1',
-          assignedTo: 'Max R.',
-          status: 'Pending',
-        },
-        {
-          title: 'Front End: Form Validation',
-          assignedTo: 'Max R.',
-          status: 'Pending',
-        },
-      ];
-    
-      const renderTaskCard = (task) => (
-        <Card elevation={3} sx={{ margin: 1, borderRadius: 2 }}>
-          <CardContent>
-            <Typography variant="h6">{task.title}</Typography>
-            <Typography variant="subtitle2" color="textSecondary">
-              - {task.assignedTo}
-            </Typography>
-          </CardContent>
-          <CardActions>
-            <Button variant="contained" color="primary" size="small">View</Button>
-            <Button
-              variant="contained"
-              color={task.status === 'Ongoing' ? 'warning' : 'success'}
-              size="small"
-            >
-              {task.status}
-            </Button>
-          </CardActions>
-        </Card>
-      );
-    
-      return (
-        <Box sx={{ display: 'flex', flexDirection: 'row', minHeight: '100vh' }}>
-          
-    
-          {/* Main Content */}
-          <Box sx={{ flexGrow: 1, bgcolor: '#f5f5f5', padding: 3 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-              <Typography variant="h4">Tasks</Typography>
-              <Button startIcon={<Add />} variant="contained" color="primary">
-                Add New Group
-              </Button>
-            </Box>
-    
-            <Divider sx={{ marginBottom: 2 }} />
-    
-            {/* Task Groups */}
-            <Box>
-              <Typography variant="h6" gutterBottom>
-                My Tasks
-              </Typography>
-              <Grid container>
-                {tasks.slice(0, 2).map((task, index) => (
-                    <Grid item xs={6} sm={6} key={index}>
-                    {renderTaskCard(task)}
-                  </Grid>
-                ))}
-              </Grid>
-    
-              <Typography variant="h6" gutterBottom sx={{ marginTop: 3 }}>
-                Pending Tasks
-              </Typography>
-              <Grid container>
-                {tasks.slice(2).map((task, index) => (
-                    <Grid item xs={12} sm={6} key={index}>
-                    {renderTaskCard(task)}
-                  </Grid>
-                ))}
-              </Grid>
-          
-            </Box>
-          </Box>
-        </Box>
-      );
-    };
-      
+import React, { useEffect, useState } from "react";
+import { FileText, CheckCircle } from "lucide-react";
+import "./../style/common.css";
 
-    export default TaskUpdate;
-    
+const TaskUpdate = () => {
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Get the 'user' JSON string from localStorage
+    let userJson = localStorage.getItem("user");
+
+    // Parse the JSON string to a JavaScript object
+    let user = JSON.parse(userJson);
+
+    // Access the 'id' from the user object
+    let userId = user.id;
+
+    // Log the id to the console
+    console.log(userId);
+    // Assuming the user ID is stored in localStorage
+    fetch(`https://aligndesk.dropyourbusiness.com/api/task/employee/${userId}`)
+      .then((response) => response.json())
+      .then((data) => {
+        setTasks(data.task);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error("Error fetching tasks:", error);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) return <p>Loading tasks...</p>;
+
+  return (
+    <div className="task-container">
+      {tasks.map((task) => (
+        <div key={task.project_task_id} className="task-card">
+          <div className="task-card-header">
+            <h3>{task.project_task_title}</h3>
+            <span className="status">{task.project_task_status}</span>
+          </div>
+          <p className="task-description">{task.project_task_Description}</p>
+          <div className="task-details">
+            <div>
+              <strong>Assigned By:</strong> {task.project_task_assignby}
+            </div>
+            <div>
+              <strong>Priority:</strong> {task.project_task_priority}
+            </div>
+            <div>
+              <strong>Duration:</strong> {task.project_task_duration}
+            </div>
+          </div>
+          <div className="task-footer">
+            <button className="mark-complete-btn">
+              <CheckCircle size={20} /> Mark Complete
+            </button>
+            {task.project_task_attach_file && (
+              <a href="#" className="attachment-link">
+                <FileText size={20} /> View Attachment
+              </a>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export default TaskUpdate;

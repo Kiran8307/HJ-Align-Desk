@@ -233,23 +233,35 @@ const TaskPage = () => {
     fetchTasks();
   }, []);
 
-  //for file uploading
+  // Handle file selection
   const handleFileChange = (info) => {
-    const file = info.file.originFileObj || info.file; // Use raw file object if available
-    if (file && file instanceof Blob) {
-      setFileList([file]); // Update file list
-      setPreviewImage(URL.createObjectURL(file)); // Generate preview URL
-    } else {
-      message.error("Invalid file type. Please upload a valid image file.");
+    let files = info.fileList.map((file) => file.originFileObj || file);
+    setFileList(files);
+  };
+
+  //Handle remove file
+  const handleRemoveFile = (fileToRemove) => {
+    setFileList((prevFiles) =>
+      prevFiles.filter((file) => file !== fileToRemove)
+    );
+    if (previewImage === URL.createObjectURL(fileToRemove.originFileObj)) {
+      setPreviewImage(""); // Clear preview if removed
     }
   };
-  //for file uploading
+
+  // Handle file preview
   const handlePreview = async (file) => {
-    setPreviewImage(file.thumbUrl || file.url);
-    setPreviewVisible(true);
-    setPreviewTitle(
-      file.name || file.url.substring(file.url.lastIndexOf("/") + 1)
-    );
+    let previewUrl =
+      file.url ||
+      (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
+
+    if (previewUrl) {
+      setPreviewImage(previewUrl);
+      setPreviewVisible(true);
+      setPreviewTitle(file.name || "File Preview");
+    } else {
+      console.error("Invalid file for preview:", file);
+    }
   };
 
   const handleInputChange = (e) => {
@@ -363,7 +375,7 @@ const TaskPage = () => {
     e.preventDefault();
     console.log("submit--->");
 
-        // Validate the form
+    // Validate the form
     const validateForm = () => {
       const newErrors = {};
       if (!formData.project_task_title) {
@@ -390,27 +402,32 @@ const TaskPage = () => {
       return;
     }
 
-    // Check for duplicates
-    const isTitleExists = tasks.some(
-      (task) =>
-        task.TaskTitle.toLowerCase() ===
-        formData.project_task_title.toLowerCase()
-    );
-    const isProjectExists = tasks.some(
-      (task) => task.ProjectId === formData.project_task_project_id
-    );
-    const isEmployeeAssigned = tasks.some(
-      (task) => task.TaskAssignTo === formData.project_task_assignto
-    );
-    if (isTitleExists) {
-      toast.error("Task title already exists!");
-      return;
-    }
-    if (isProjectExists && isEmployeeAssigned) {
-      toast.error("This employee is already assigned to this project!");
-      return;
-    }
+    // Check for duplicates only when adding a new task
+    if (!editMode) {
+      const isTitleExists = tasks.some(
+        (task) =>
+          task.TaskTitle.toLowerCase() ===
+          formData.project_task_title.toLowerCase()
+      );
 
+      const isProjectExists = tasks.some(
+        (task) => task.ProjectId === formData.project_task_project_id
+      );
+
+      const isEmployeeAssigned = tasks.some(
+        (task) => task.TaskAssignTo === formData.project_task_assignto
+      );
+
+      if (isTitleExists) {
+        toast.error("Task title already exists!");
+        return;
+      }
+
+      if (isProjectExists && isEmployeeAssigned) {
+        toast.error("This employee is already assigned to this project!");
+        return;
+      }
+    }
 
     try {
       const url = editMode
@@ -487,8 +504,8 @@ const TaskPage = () => {
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
     { Header: "Title", accessor: "TaskTitle" },
-    { Header: "Project Name", accessor: "ProjectName" },
-    { Header: "Employee Name", accessor: "EmployeeName" },
+    { Header: "Project", accessor: "ProjectName" },
+    { Header: "Employee", accessor: "EmployeeName" },
     { Header: "Priority", accessor: "Priority" },
     { Header: "Duration", accessor: "TaskDuration" },
     // { Header: "Start Date", accessor: "TaskIsStart" },
@@ -581,6 +598,7 @@ const TaskPage = () => {
                   error={!!errors.project_task_title}
                   helperText={errors.project_task_title}
                   onChange={handleInputChange}
+                  disabled={editMode} //Disable when editing
                   fullWidth
                   InputProps={{
                     startAdornment: (
@@ -603,6 +621,7 @@ const TaskPage = () => {
                   error={!!errors.project_task_project_id}
                   helperText={errors.project_task_project_id}
                   onChange={handleInputChange}
+                  disabled={editMode} //Disable when editing
                   fullWidth
                   InputProps={{
                     startAdornment: (
@@ -652,6 +671,7 @@ const TaskPage = () => {
                   error={!!errors.project_task_assignto}
                   helperText={errors.project_task_assignto}
                   onChange={handleInputChange}
+                  disabled={editMode} //Disable when editing
                   fullWidth
                   InputProps={{
                     startAdornment: (
@@ -770,29 +790,24 @@ const TaskPage = () => {
             </div>
 
             {/* Row 5 */}
-            <div className="form-field">
+            <div className="form-row">
               <Upload.Dragger
                 name="project_task_attach_file"
-                fileList={fileList.map((file) => ({
-                  uid: file.uid || file.name,
+                fileList={fileList.map((file, index) => ({
+                  uid: file.uid || index.toString(),
                   name: file.name,
                   status: "done",
-                  url: previewImage, // Set URL for preview
+                  url: file.originFileObj
+                    ? URL.createObjectURL(file.originFileObj)
+                    : null,
                 }))}
                 onPreview={handlePreview}
                 beforeUpload={(file) => {
-                  if (file instanceof Blob) {
-                    setFileList([file]); // Update state with the selected file
-                    setPreviewImage(URL.createObjectURL(file)); // Generate preview URL
-                  } else {
-                    message.error(
-                      "Invalid file type. Please upload a valid image file."
-                    );
-                  }
-                  return false; // Prevent auto-upload
+                  setFileList((prevFiles) => [...prevFiles, file]);
+                  return false; // Prevent automatic upload
                 }}
                 onChange={handleFileChange}
-                multiple={false}
+                multiple={true} //Allows multiple file selection
               >
                 <p className="ant-upload-drag-icon">
                   <InboxOutlined />

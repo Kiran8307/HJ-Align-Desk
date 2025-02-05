@@ -8,7 +8,7 @@ import "./../style/common.css";
 import { ToastContainer, toast } from "react-toastify"; // Notifications
 
 // UI Components from Material UI & Ant Design
-import { TextField, MenuItem, InputAdornment } from "@mui/material";
+import { TextField, MenuItem, InputAdornment, styled } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 
@@ -19,6 +19,7 @@ import { MdEmail, MdBadge } from "react-icons/md";
 import { FaBuilding, FaSearch, FaAddressCard } from "react-icons/fa";
 import { TbMapPinCode } from "react-icons/tb";
 import { FaMobileRetro, FaTreeCity, FaCity } from "react-icons/fa6";
+import { Style } from "@mui/icons-material";
 
 const Company = () => {
   // Store company, country, state, and city data
@@ -62,21 +63,33 @@ const Company = () => {
 
   // Handle file selection
   const handleFileChange = (info) => {
-    const file = info.file.originFileObj || info.file; // // Gets file object
-    if (file && file instanceof Blob) {
-      setFileList([file]); // Update file list,// Stores file in state
-      setPreviewImage(URL.createObjectURL(file)); // Generate preview URL
-    } else {
-      message.error("Invalid file type. Please upload a valid image file.");
+    let files = info.fileList.map((file) => file.originFileObj || file);
+    setFileList(files);
+  };
+
+  //Handle remove file
+  const handleRemoveFile = (fileToRemove) => {
+    setFileList((prevFiles) =>
+      prevFiles.filter((file) => file !== fileToRemove)
+    );
+    if (previewImage === URL.createObjectURL(fileToRemove.originFileObj)) {
+      setPreviewImage(""); // Clear preview if removed
     }
   };
+
   // Handle file preview
   const handlePreview = async (file) => {
-    setPreviewImage(file.thumbUrl || file.url);
-    setPreviewVisible(true);
-    setPreviewTitle(
-      file.name || file.url.substring(file.url.lastIndexOf("/") + 1)
-    );
+    let previewUrl =
+      file.url ||
+      (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
+
+    if (previewUrl) {
+      setPreviewImage(previewUrl);
+      setPreviewVisible(true);
+      setPreviewTitle(file.name || "File Preview");
+    } else {
+      console.error("Invalid file for preview:", file);
+    }
   };
 
   // Search filter function
@@ -141,43 +154,6 @@ const Company = () => {
       toast.error("An error occurred while deleting the Company.");
     }
   };
-
-  //featch Company data from the API
-  const fetchCompanys = async () => {
-    setLoading(true);
-    try {
-      // Fetch the company
-      const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/company"
-      );
-      const companyData = response.data.company.map((c) => ({
-        CompanyId: c.company_id,
-        Country: c.company_country,
-        State: c.company_state,
-        City: c.company_city,
-        CompanyName: c.company_name,
-        CompanyEmail: c.company_email,
-        CompanyContact: c.company_contact,
-        CompanyAddress: c.company_address,
-        CompanyPincode: c.company_pincode,
-        CompanyType: c.company_type,
-        CompanyLogo: c.company_logo,
-        CompanyAttach: c.company_attachfile,
-      }));
-      console.log("Company Data main->>", companyData);
-      // Update tasks state with the enriched data
-      setCompany(companyData);
-      setFilteredCompanys(companyData); //Initialize search data
-    } catch (error) {
-      console.error("Error Fetching CompanyData", error);
-    }
-    setLoading(false);
-  };
-  useEffect(() => {
-    fetchCompanys(); // Fetch data only when the component first appears
-    console.log("Component Mounted!");
-  }, []); // Runs only once, when the component first appears
-
   // Fetch Country data from the API
   const fetchCountry = async () => {
     setLoading(true);
@@ -252,6 +228,43 @@ const Company = () => {
     }
   }, [formData.company_state]);
 
+  //featch Company data from the API
+  const fetchCompanys = async () => {
+    setLoading(true);
+
+    try {
+      // Fetch the company
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/company"
+      );
+      const companyData = response.data.company.map((c) => ({
+        CompanyId: c.company_id,
+        Country: c.company_country,
+        State: c.company_state,
+        City: c.company_city,
+        CompanyName: c.company_name,
+        CompanyEmail: c.company_email,
+        CompanyContact: c.company_contact,
+        CompanyAddress: c.company_address,
+        CompanyPincode: c.company_pincode,
+        CompanyType: c.company_type,
+        CompanyLogo: c.company_logo,
+        CompanyAttach: c.company_attachfile,
+      }));
+      console.log("Company Data main->>", companyData);
+      // Update tasks state with the enriched data
+      setCompany(companyData);
+      setFilteredCompanys(companyData); //Initialize search data
+    } catch (error) {
+      console.error("Error Fetching CompanyData", error);
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchCompanys(); // Fetch data only when the component first appears
+    console.log("Component Mounted!");
+  }, []); // Runs only once, when the component first appears
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -295,17 +308,17 @@ const Company = () => {
     //Validate the form
     const validateForm = () => {
       const newErrors = {};
-      if (!formData.company_country) {
-        newErrors.company_country = "Country is required.";
-      }
+      // if (!formData.company_country) {
+      //   newErrors.company_country = "Country is required.";
+      // }
 
-      if (!formData.company_state) {
-        newErrors.company_state = "State is required.";
-      }
+      // if (!formData.company_state) {
+      //   newErrors.company_state = "State is required.";
+      // }
 
-      if (!formData.company_city) {
-        newErrors.company_city = "City is required.";
-      }
+      // if (!formData.company_city) {
+      //   newErrors.company_city = "City is required.";
+      // }
 
       if (!formData.company_name) {
         newErrors.company_name = "Company name is required.";
@@ -323,18 +336,22 @@ const Company = () => {
         newErrors.company_contact = "Contact number must be 10 digits.";
       }
 
-      if (!formData.company_address) {
-        newErrors.company_address = "Address is required.";
-      }
-
-      if (!formData.company_pincode) {
-        newErrors.company_pincode = "Pincode is required.";
-      } else if (!/^\d{6}$/.test(formData.company_pincode)) {
+      if (!/^\d{6}$/.test(formData.company_pincode)) {
         newErrors.company_pincode = "Pincode must be 6 digits.";
       }
-      if (!formData.company_type) {
-        newErrors.company_type = "Type is required.";
-      }
+
+      // if (!formData.company_address) {
+      //   newErrors.company_address = "Address is required.";
+      // }
+
+      // if (!formData.company_pincode) {
+      //   newErrors.company_pincode = "Pincode is required.";
+      // } else if (!/^\d{6}$/.test(formData.company_pincode)) {
+      //   newErrors.company_pincode = "Pincode must be 6 digits.";
+      // }
+      // if (!formData.company_type) {
+      //   newErrors.company_type = "Type is required.";
+      // }
 
       // if (!formData.company_logo) {
       //   newErrors.company_logo = "logo is required.";
@@ -354,13 +371,30 @@ const Company = () => {
       return; // Stop the submission
     }
 
-    //check if the email already exists
-    const emailExists = company.some(
-      (c) => c.CompanyEmail === formData.company_email
-    );
-    if (emailExists) {
-      toast.error("Email ID already exists!");
-      return; // Stop form submission
+    if (editMode) {
+      // Find the existing company by ID
+      const existingCompany = company.find(
+        (c) => c.CompanyId === formData.company_id
+      );
+      console.log("existingCompany-->", existingCompany);
+
+      if (existingCompany) {
+        // Prevent updating company_name and company_email
+        formData.company_name = existingCompany.CompanyName;
+        formData.company_email = existingCompany.CompanyEmail;
+      }
+    } else {
+      // Check for duplicate company name and email when adding a new company
+      const duplicateCompany = company.find(
+        (c) =>
+          c.CompanyName.toLowerCase() === formData.company_name.toLowerCase() &&
+          c.CompanyEmail.toLowerCase() === formData.company_email.toLowerCase()
+      );
+
+      if (duplicateCompany) {
+        toast.error("Company with this name and email already exists!");
+        return; // Stop form submission
+      }
     }
 
     try {
@@ -385,13 +419,22 @@ const Company = () => {
       setErrors({}); // Clear errors after successful submission
     } catch (error) {
       console.error("Error submitting data:", error);
+      if (
+        error.response &&
+        error.response.data &&
+        error.response.data.message
+      ) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error("An unexpected error occurred. Please try again.");
+      }
     }
   };
 
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "Comapny Name", accessor: "CompanyName" },
+    { Header: "Company Name", accessor: "CompanyName" },
     { Header: "E-mail", accessor: "CompanyEmail" },
     { Header: "Contact", accessor: "CompanyContact" },
     { Header: "Address", accessor: "CompanyAddress" },
@@ -477,6 +520,7 @@ const Company = () => {
                 error={!!errors.company_name}
                 helperText={errors.company_name}
                 onChange={handleInputChange}
+                disabled={editMode} //Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -493,6 +537,7 @@ const Company = () => {
                 error={!!errors.company_email}
                 helperText={errors.company_email}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -676,27 +721,21 @@ const Company = () => {
             <div className="form-row">
               <Upload.Dragger
                 name="company_attachfile"
-                value="company_attachfile"
-                fileList={fileList.map((file) => ({
-                  uid: file.uid || file.name,
+                fileList={fileList.map((file, index) => ({
+                  uid: file.uid || index.toString(),
                   name: file.name,
                   status: "done",
-                  url: previewImage, // Set URL for preview
+                  url: file.originFileObj
+                    ? URL.createObjectURL(file.originFileObj)
+                    : null,
                 }))}
                 onPreview={handlePreview}
                 beforeUpload={(file) => {
-                  if (file instanceof Blob) {
-                    setFileList([file]); // Update state with the selected file
-                    setPreviewImage(URL.createObjectURL(file)); // Generate preview URL
-                  } else {
-                    message.error(
-                      "Invalid file type. Please upload a valid image file."
-                    );
-                  }
-                  return false; // Prevent auto-upload
+                  setFileList((prevFiles) => [...prevFiles, file]);
+                  return false; // Prevent automatic upload
                 }}
                 onChange={handleFileChange}
-                multiple={false}
+                multiple={true} //Allows multiple file selection
               >
                 <p className="ant-upload-drag-icon">
                   <InboxOutlined />

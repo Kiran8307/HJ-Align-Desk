@@ -52,7 +52,7 @@ const Employee = () => {
     employee_last_name: "",
     employee_email: "",
     employee_password: "",
-    employee_gender: "male",
+    employee_gender: "",
     employee_contact: "",
     employee_dept_id: "",
     employee_type: "",
@@ -63,7 +63,7 @@ const Employee = () => {
     employee_address: "",
     employee_pincode: "",
     employee_profile: "",
-    employee_role: "E",
+    employee_role: "",
     employee_islastlogin: "",
     employee_dateofleave: "",
     employee_isactive: false,
@@ -85,9 +85,12 @@ const Employee = () => {
   const handleSearchChange = (e) => {
     const value = e.target.value.toLowerCase();
     setSearchTerm(value);
-    const filtered = employees.filter((emp) =>
-      emp.FirstName.toLowerCase().includes(value)
-    );
+    const filtered = employees.filter((emp) => {
+      return (
+        emp.FirstName.toLowerCase().includes(value) ||
+        emp.DeptName.toLowerCase().includes(value)
+      );
+    });
     setFilteredEmployee(filtered);
   };
 
@@ -186,7 +189,6 @@ const Employee = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchCountry();
   }, []);
@@ -212,7 +214,7 @@ const Employee = () => {
       );
       console.log(response);
       const employeeData = response.data.employees
-        .filter((emp) => emp.employee_role === "E") // Filter only employees with role "Mz"
+        .filter((emp) => emp.employee_role === "E" || emp.employee_role === "T") // Filter only employees with role "E"
         .map((emp) => ({
           Employee_id: emp.employee_id,
           DeptName: emp.department?.department_name || "N/A", // Extract department name
@@ -278,14 +280,13 @@ const Employee = () => {
         employee_isactive: true,
         employee_profile: "",
         employee_attachfile: "",
-        employee_role: "E",
+        employee_role: "",
         employee_type: "",
         Employee_id: "",
       });
       setEditMode(false);
     }
-    // Reset validation errors
-    setErrors({});
+    setErrors({}); // Reset validation errors
     setIsModalOpen(true);
   };
 
@@ -317,6 +318,7 @@ const Employee = () => {
           (item) => item.Employee_id !== employee_id
         );
         setEmployees(updatedEmployees); //update the Employee state after delete the Employee
+        setFilteredEmployee(updatedEmployees); //Ensure filtered list is also updated
       }
     } catch (error) {
       console.error("Error deleting Employee:", error);
@@ -336,11 +338,17 @@ const Employee = () => {
       employee_contact: employee.Contact || "",
       employee_address: employee.Address || "",
       employee_pincode: employee.Pincode || "",
-      employee_gender: employee.Gender || "male",
-      employee_country: employee.Country || "", // Ensure it matches CountryId
-      employee_state: employee.State || "", // Ensure it matches StateId
-      employee_city: employee.City || "", // Ensure it matches CityId
-      employee_dept_id: employee.DeptName || "",
+      employee_gender: employee.Gender || "",
+      employee_country:
+        country.find((c) => c.CountryName === employee.Country)?.CountryId ||
+        "",
+      employee_state:
+        state.find((s) => s.StateName === employee.State)?.StateId || "",
+      employee_city:
+        city.find((ct) => ct.CityName === employee.City)?.CityId || "",
+      employee_dept_id:
+        department.find((d) => d.DepartmentName === employee.DeptName)
+          ?.DepartmentId || "",
       employee_dateofjoin: employee.DateofJoin || "",
       employee_dateofleave: employee.DateofLeave || "",
       employee_isactive: employee.IsActive || false,
@@ -390,6 +398,13 @@ const Employee = () => {
       } else if (!/\S+@\S+\.\S+/.test(formData.employee_email)) {
         newErrors.employee_email = "Please enter a valid email address.";
       }
+      // Check for duplicate email
+      const emailExists = employees.some(
+        (emp) => emp.Email === formData.employee_email
+      );
+      if (emailExists && !editMode) {
+        toast.error("Email already exists!");
+      }
 
       if (!formData.employee_password) {
         newErrors.employee_password = "Password is required.";
@@ -406,64 +421,52 @@ const Employee = () => {
           "Confirm Password must be same as Password";
       }
 
-      if (!formData.employee_confirm_password) {
-        newErrors.employee_confirm_password = "Confirm Password is required.";
-      } else if (
-        formData.employee_confirm_password !== formData.employee_password
-      ) {
-        newErrors.employee_confirm_password =
-          "Confirm Password must be same as Password";
-      }
-
-      if (!formData.employee_confirm_password) {
-        newErrors.employee_confirm_password = "Confirm Password is required.";
-      } else if (
-        formData.employee_confirm_password !== formData.employee_password
-      ) {
-        newErrors.employee_confirm_password =
-          "Confirm Password must be same as Password";
-      }
-
-      if (!formData.employee_contact) {
-        newErrors.employee_contact = "Contact number is required.";
-      } else if (!/^\d{10}$/.test(formData.employee_contact)) {
+      // if (!formData.employee_contact) {
+      //   newErrors.employee_contact = "Contact number is required.";
+      // } else
+      if (!/^\d{10}$/.test(formData.employee_contact)) {
         newErrors.employee_contact = "Contact number must be 10 digits.";
       }
 
-      if (!formData.employee_gender) {
-        newErrors.employee_gender = "Please select a Gender.";
-      }
+      // if (!formData.employee_gender) {
+      //   newErrors.employee_gender = "Please select a Gender.";
+      // }
 
       if (!formData.employee_dept_id) {
         newErrors.employee_dept_id = "Please select a department.";
       }
 
-      if (!formData.employee_dateofjoin) {
-        newErrors.employee_dateofjoin = "Date of joining is required.";
+      if (!formData.employee_role) {
+        newErrors.employee_role = "Please select a Role.";
       }
 
-      if (!formData.employee_country) {
-        newErrors.employee_country = "Please select a country.";
-      }
+      // if (!formData.employee_dateofjoin) {
+      //   newErrors.employee_dateofjoin = "Date of joining is required.";
+      // }
 
-      if (!formData.employee_state) {
-        newErrors.employee_state = "Please select a state.";
-      }
+      // if (!formData.employee_country) {
+      //   newErrors.employee_country = "Please select a country.";
+      // }
 
-      if (!formData.employee_city) {
-        newErrors.employee_city = "Please select a city.";
-      }
+      // if (!formData.employee_state) {
+      //   newErrors.employee_state = "Please select a state.";
+      // }
 
-      if (!formData.employee_address) {
-        newErrors.employee_address = "Address is required.";
-      }
+      // if (!formData.employee_city) {
+      //   newErrors.employee_city = "Please select a city.";
+      // }
+
+      // if (!formData.employee_address) {
+      //  newErrors.employee_address = "Address is required.";
+      // }
       if (!formData.employee_type) {
         newErrors.employee_type = "employee type is required.";
       }
 
-      if (!formData.employee_pincode) {
-        newErrors.employee_pincode = "Pincode is required.";
-      } else if (!/^\d{6}$/.test(formData.employee_pincode)) {
+      // if (!formData.employee_pincode) {
+      //   newErrors.employee_pincode = "Pincode is required.";
+      // } else
+      if (!/^\d{6}$/.test(formData.employee_pincode)) {
         newErrors.employee_pincode = "Pincode must be 6 digits.";
       }
       return newErrors;
@@ -497,7 +500,8 @@ const Employee = () => {
       closeModal();
     } catch (error) {
       console.error("Error submitting data:", error);
-      toast.error("Failed to submit data. Please try again.");
+      // toast.error("Failed to submit data. Please try again.");
+      // toast.error("Email already exists. Please use a different email.");
     }
   };
 
@@ -530,7 +534,18 @@ const Employee = () => {
     { Header: "City", accessor: "City" },
     { Header: "Profile", accessor: "Profile" },
     // { Header: "File", accessor: "File" },
-    // { Header: "Role", accessor: "Role" },
+    {
+      Header: "Role",
+      accessor: "Role",
+      Cell: ({ value }) => {
+        // Mapping values to readable role names
+        const roleMapping = {
+          T: "Team Leader",
+          E: "Employee",
+        };
+        return roleMapping[value] || value; // Default to the value if not found in mapping
+      },
+    },
     { Header: "Designation", accessor: "EmpType" },
   ];
 
@@ -614,6 +629,7 @@ const Employee = () => {
                 error={!!errors.employee_first_name}
                 helperText={errors.employee_first_name}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -631,6 +647,7 @@ const Employee = () => {
                 error={!!errors.employee_middle_name}
                 helperText={errors.employee_middle_name}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -647,6 +664,7 @@ const Employee = () => {
                 error={!!errors.employee_last_name}
                 helperText={errors.employee_last_name}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -666,6 +684,7 @@ const Employee = () => {
                 error={!!errors.employee_email}
                 helperText={errors.employee_email}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -752,6 +771,33 @@ const Employee = () => {
                   </RadioGroup>
                 </FormControl>
               </div>
+              <div className="form-row">
+                <TextField
+                  select
+                  label="Role"
+                  name="employee_role"
+                  value={formData.employee_role}
+                  error={!!errors.employee_role}
+                  helperText={errors.employee_role}
+                  disabled={editMode} // Disable when editing
+                  onChange={handleInputChange}
+                  fullWidth
+                  style={{ width: "190px" }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <SlOrganization />
+                      </InputAdornment>
+                    ),
+                  }}
+                >
+                  <MenuItem value="E">Employee</MenuItem>
+                  <MenuItem value="T">Team Leader</MenuItem>
+                </TextField>
+              </div>
               <div className="emp-contact">
                 <TextField
                   label="Contact"
@@ -794,7 +840,6 @@ const Employee = () => {
                   ),
                 }}
               >
-                {/* <MenuItem value="">Select State</MenuItem> */}
                 {department.map((dept) => (
                   <MenuItem key={dept.DepartmentId} value={dept.DepartmentId}>
                     {dept.DepartmentName}
@@ -851,7 +896,6 @@ const Employee = () => {
                   ),
                 }}
               >
-                {/* <MenuItem value="">Select Company</MenuItem> */}
                 {country.map((countryData) => (
                   <MenuItem
                     key={countryData.CountryId}
@@ -880,7 +924,6 @@ const Employee = () => {
                   ),
                 }}
               >
-                {/* <MenuItem value="">Select State</MenuItem> */}
                 {state.map((stateData) => (
                   <MenuItem key={stateData.StateId} value={stateData.StateId}>
                     {stateData.StateName}
@@ -907,7 +950,6 @@ const Employee = () => {
                 }}
                 FaTreeCity
               >
-                {/* <MenuItem value="">Select State</MenuItem> */}
                 {city.map((cityData) => (
                   <MenuItem key={cityData.CityId} value={cityData.CityId}>
                     {cityData.CityName}

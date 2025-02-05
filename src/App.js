@@ -1,65 +1,153 @@
-
-import './App.css';
-import Login from './login/Login';
-import { BrowserRouter } from 'react-router-dom';
-import { Route } from 'react-router-dom';
-import { Routes } from 'react-router-dom';
-import Admindashboard from './Pages/Admindashboard';
-import { useState, useEffect } from 'react';
-import Admin from './Pages/Admin';
-import Layout from './Layout/Layout';
-import Company from './Pages/Company';
-import Manager from './Pages/Manager';
-import Employee from './Pages/Employee';
-import Project from './Pages/Project';
-import Department from './Pages/Department';
-import Team from './Pages/Team';
-import Report from './Pages/Report';
-import TaskPage from './Pages/TaskPage';
-import TaskUpdate from './Pages/TaskUpdate';
-import SubTeam from './Pages/SubTeam'
+import "./App.css";
+import Login from "./login/Login";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Admindashboard from "./Pages/Admindashboard";
+import Admin from "./Pages/Admin";
+import Layout from "./Layout/Layout";
+import Company from "./Pages/Company";
+import Manager from "./Pages/Manager";
+import Employee from "./Pages/Employee";
+import Project from "./Pages/Project";
+import Department from "./Pages/Department";
+import Team from "./Pages/Team";
+import Report from "./Pages/Report";
+import TaskPage from "./Pages/TaskPage";
+import SubTeam from "./Pages/SubTeam";
+import ProtectedRoute from "./Auth/ProtectedRoute";
+import TaskUpdate from "./Pages/TaskUpdate";
 
 function App() {
- 
   return (
     <div className="App">
-    <BrowserRouter>
+      <BrowserRouter>
         <Routes>
-            <Route exact path='/' element={<Login/>}>                    
-            </Route>
-            <Route exact path='/dashboard' element={<Layout><Admindashboard/></Layout>}>                    
-            </Route>
-            <Route exact path='/admin' element={<Layout><Admin /></Layout>}>                    
-            </Route>
-            <Route exact path='/company' element={<Layout><Company/></Layout>}>                    
-            </Route>
-            <Route exact path='/manager' element={<Layout><Manager/></Layout>}>                    
-            </Route>
-            <Route exact path='/employee' element={<Layout><Employee/></Layout>}>                    
-            </Route>
-            <Route exact path='/project' element={<Layout><Project/></Layout>}>                    
-            </Route>
-            <Route exact path='/team' element={<Layout><Team/></Layout>}>                    
-            </Route>
-            <Route exact path='/subteam' element={<Layout><SubTeam/></Layout>}>                    
-            </Route>
-            <Route exact path='/department' element={<Layout><Department/></Layout>}>                    
-            </Route>
-            {/* <Route exact path='/report' element={<Layout><Report/></Layout>}>                    
-            </Route> */}
-            <Route exact path='/task' element={<Layout><TaskPage/></Layout>}>                    
-            </Route>
-            <Route exact path='/taskupdate' element={<Layout><TaskUpdate/></Layout>}>                    
-            </Route>
-     
-            
-        </Routes>
-    </BrowserRouter>   
-    
+          <Route exact path="/" element={<Login />} />
 
-     
+          {/* admin Routes */}
+          <Route
+            exact
+            path="/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "manager", "employee"]}>
+                <Layout>
+                  <Admindashboard />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            exact
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <Layout>
+                  <Admin />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            exact
+            path="/company"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "manager", "employee"]}>
+                <Layout>
+                  <Company />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            exact
+            path="/manager"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <Layout>
+                  <Manager />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            exact
+            path="/employee"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "manager"]}>
+                <Layout>
+                  <Employee />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            exact
+            path="/project"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "manager", "employee"]}>
+                <Layout>
+                  <Project />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            exact
+            path="/team"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "manager"]}>
+                <Layout>
+                  <Team />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            exact
+            path="/subteam"
+            element={
+              <ProtectedRoute allowedRoles={["manager","admin"]}>
+                <Layout>
+                  <SubTeam />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            exact
+            path="/department"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "manager"]}>
+                <Layout>
+                  <Department />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            exact
+            path="/task"
+            element={
+              <ProtectedRoute allowedRoles={["manager", "employee","admin"]}>
+                <Layout>
+                  <TaskPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            exact
+            path="/taskupdate"
+            element={
+              <ProtectedRoute allowedRoles={["manager", "employee"]}>
+                <Layout>
+                  <TaskUpdate />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
     </div>
-    
   );
 }
 

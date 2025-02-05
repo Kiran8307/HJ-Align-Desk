@@ -29,6 +29,8 @@ const Login = () => {
         toast.success("Login successful");
         const user = result.data.data;
         localStorage.setItem("user", JSON.stringify(user));
+        localStorage.setItem("role", user.role); // Store role in localStorage
+
         navigate("/dashboard");
       } else {
         toast.error("Invalid login credentials");

@@ -278,13 +278,13 @@ const SubTeam = () => {
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
     {
-      Header: "Team Name",
+      Header: "Team",
       // accessor: "SubTeamMasterId",
       accessor: "TeamName", // Use TeamName here
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A"),
     },
     {
-      Header: "Employee Name",
+      Header: "Employee",
       // accessor: "SubTeamEmployeeId",
       accessor: "EmployeeName", // Use EmployeeName here
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A"),
