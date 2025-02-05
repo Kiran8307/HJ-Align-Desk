@@ -196,20 +196,7 @@ const Team = () => {
     }
   };
 
-  // Search filter function
-  const handleSearchChange = (e) => {
-    const value = e.target.value.toLowerCase();
-    setSearchTerm(value);
-    const filtered = teams.filter((t) => {
-      return (
-        t.TeamName.toLowerCase().includes(value) ||
-        t.EmployeeName.toLowerCase().includes(value) ||
-        t.ProjectName.toLowerCase().includes(value)
-      );
-    });
-    setFilteredTeams(filtered);
-  };
-
+  
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
