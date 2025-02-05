@@ -105,7 +105,7 @@ function App() {
             exact
             path="/subteam"
             element={
-              <ProtectedRoute allowedRoles={["manager","admin"]}>
+              <ProtectedRoute allowedRoles={["manager", "admin"]}>
                 <Layout>
                   <SubTeam />
                 </Layout>
@@ -127,7 +127,7 @@ function App() {
             exact
             path="/task"
             element={
-              <ProtectedRoute allowedRoles={["manager", "employee","admin"]}>
+              <ProtectedRoute allowedRoles={["manager", "employee", "admin"]}>
                 <Layout>
                   <TaskPage />
                 </Layout>
