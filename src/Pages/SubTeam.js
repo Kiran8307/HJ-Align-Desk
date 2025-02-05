@@ -12,6 +12,7 @@ import { MdGroups } from "react-icons/md";
 import { FaUser } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify";
 
+
 const SubTeam = () => {
   const [subteam, setSubTeam] = useState([]);
   const [team, setTeam] = useState([]); //team
@@ -26,12 +27,15 @@ const SubTeam = () => {
     subteam_employee_id: "", //FK Employee_Master
   });
 
+
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
 
   // Search filter function
   const handleSearchChange = (e) => {
     const value = e.target.value.toLowerCase();
     setSearchTerm(value);
+
 
     const filtered = subteam.filter((st) => {
       return (
@@ -40,8 +44,10 @@ const SubTeam = () => {
       );
     });
 
+
     setFilteredSubteams(filtered);
   };
+
 
   //featch SubTeam data from the API
   const fetchSubTeams = async () => {
@@ -57,11 +63,13 @@ const SubTeam = () => {
         SubTeamEmployeeId: st.subteam_employee_id,
       }));
 
+
       // Fetch employee data
       const employeeResponse = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
       const employeeData = employeeResponse.data.employees;
+
 
       // Fetch team data
       const teamResponse = await axios.get(
@@ -72,6 +80,7 @@ const SubTeam = () => {
         TeamName: t.team_name,
       }));
 
+
       // Map subteam data with team and employee details
       const subteamDataWithDetails = subteamData.map((subteam) => {
         // Find the corresponding employee
@@ -79,10 +88,12 @@ const SubTeam = () => {
           (emp) => emp.employee_id === subteam.SubTeamEmployeeId
         );
 
+
         // Find the corresponding team
         const teamDetail = teamData.find(
           (team) => team.TeamId === subteam.SubTeamMasterId
         );
+
 
         // Return enriched subteam data
         return {
@@ -105,6 +116,7 @@ const SubTeam = () => {
   useEffect(() => {
     fetchSubTeams();
   }, []);
+
 
   // Fetch employees data from the API
   const fetchEmployees = async () => {
@@ -130,6 +142,7 @@ const SubTeam = () => {
   useEffect(() => {
     fetchEmployees();
   }, []);
+
 
   //featch Team data from the API
   const fetchTeams = async () => {
@@ -158,6 +171,7 @@ const SubTeam = () => {
     fetchTeams();
   }, []);
 
+
   //edit
   const handleEdit = (st) => {
     setFormData({
@@ -166,9 +180,11 @@ const SubTeam = () => {
       subteam_employee_id: st.SubTeamEmployeeId,
     });
 
+
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
+
 
   //delete
   const handleDelete = async (st) => {
@@ -202,10 +218,12 @@ const SubTeam = () => {
     }
   };
 
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
+
 
   const openModal = (subteamData = null) => {
     if (subteamData) {
@@ -224,9 +242,11 @@ const SubTeam = () => {
     setErrors({});
   };
 
+
   const closeModal = () => {
     setIsModalOpen(false);
   };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -236,25 +256,31 @@ const SubTeam = () => {
         newErrors.subteam_teammaster_id = "Team name is required.";
       }
 
+
       if (!formData.subteam_employee_id) {
         newErrors.subteam_employee_id = "Employee name is required.";
       }
       return newErrors;
     };
 
+
     const errors = validateForm();
+
 
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
 
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/subteam/update/${formData.subteam_id}`
         : "https://aligndesk.dropyourbusiness.com/api/subteam/add";
 
+
       const method = editMode ? "put" : "post";
+
 
       await axios({
         method,
@@ -274,6 +300,7 @@ const SubTeam = () => {
     }
   };
 
+
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
@@ -290,6 +317,7 @@ const SubTeam = () => {
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A"),
     },
   ];
+
 
   return (
     <div>
@@ -313,6 +341,7 @@ const SubTeam = () => {
         </button>
       </div>
 
+
       {/* Search Bar */}
       <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
         <TextField
@@ -331,6 +360,7 @@ const SubTeam = () => {
           }}
         />
       </div>
+
 
       {loading ? (
         <div className="loader-container">
@@ -358,6 +388,7 @@ const SubTeam = () => {
         }}
       >
         <h2>{editMode ? "Edit SubTeam" : "Add SubTeam"}</h2>
+
 
         <form className="team-form" onSubmit={handleSubmit}>
           <div className="form-container">
@@ -452,3 +483,8 @@ const SubTeam = () => {
   );
 };
 export default SubTeam;
+
+
+
+
+

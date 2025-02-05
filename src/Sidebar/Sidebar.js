@@ -22,7 +22,7 @@ const Sidebar = () => {
     { path: "/team", icon: <MdGroups />, label: "Team", roles: ["admin", "manager"] },
     { path: "/subteam", icon: <MdGroups />, label: "Sub Team", roles: ["manager","admin"] },
     { path: "/department", icon: <IoBusinessOutline />, label: "Department", roles: ["admin", "manager"] },
-    { path: "/taskupdate", icon: <IoBusinessOutline />, label: "Task Update", roles: ["employee", "manager"] },
+    { path: "/taskupdate", icon: <IoBusinessOutline />, label: "Task Update", roles: ["employee"] },
   ];
 
   return (

@@ -168,11 +168,13 @@ const Project = () => {
     fetchProjects();
   }, []);
 
+
   // Handle file selection
   const handleFileChange = (info) => {
     let files = info.fileList.map((file) => file.originFileObj || file);
     setFileList(files);
   };
+
 
   //Handle remove file
   const handleRemoveFile = (fileToRemove) => {
@@ -184,11 +186,13 @@ const Project = () => {
     }
   };
 
+
   // Handle file preview
   const handlePreview = async (file) => {
     let previewUrl =
       file.url ||
       (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
+
 
     if (previewUrl) {
       setPreviewImage(previewUrl);

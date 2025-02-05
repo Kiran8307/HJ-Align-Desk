@@ -78,6 +78,7 @@ const Company = () => {
     setFileList(files);
   };
 
+
   //Handle remove file
   const handleRemoveFile = (fileToRemove) => {
     setFileList((prevFiles) =>
@@ -88,11 +89,13 @@ const Company = () => {
     }
   };
 
+
   // Handle file preview
   const handlePreview = async (file) => {
     let previewUrl =
       file.url ||
       (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
+
 
     if (previewUrl) {
       setPreviewImage(previewUrl);
@@ -248,9 +251,11 @@ const Company = () => {
     }
   }, [formData.company_state]);
 
+
   //featch Company data from the API
   const fetchCompanys = async () => {
     setLoading(true);
+
 
     try {
       // Fetch the company
@@ -284,6 +289,7 @@ const Company = () => {
     fetchCompanys(); // Fetch data only when the component first appears
     console.log("Component Mounted!");
   }, []); // Runs only once, when the component first appears
+
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -336,9 +342,11 @@ const Company = () => {
       //   newErrors.company_country = "Country is required.";
       // }
 
+
       // if (!formData.company_state) {
       //   newErrors.company_state = "State is required.";
       // }
+
 
       // if (!formData.company_city) {
       //   newErrors.company_city = "City is required.";
@@ -363,13 +371,16 @@ const Company = () => {
         newErrors.company_contact = "Contact number must be 10 digits.";
       }
 
+
       if (!/^\d{6}$/.test(formData.company_pincode)) {
         newErrors.company_pincode = "Pincode must be 6 digits.";
       }
 
+
       // if (!formData.company_address) {
       //   newErrors.company_address = "Address is required.";
       // }
+
 
       // if (!formData.company_pincode) {
       //   newErrors.company_pincode = "Pincode is required.";
@@ -403,12 +414,14 @@ const Company = () => {
       return; // Stop the submission
     }
 
+
     if (editMode) {
       // Find the existing company by ID
       const existingCompany = company.find(
         (c) => c.CompanyId === formData.company_id
       );
       console.log("existingCompany-->", existingCompany);
+
 
       if (existingCompany) {
         // Prevent updating company_name and company_email
@@ -422,6 +435,7 @@ const Company = () => {
           c.CompanyName.toLowerCase() === formData.company_name.toLowerCase() &&
           c.CompanyEmail.toLowerCase() === formData.company_email.toLowerCase()
       );
+
 
       if (duplicateCompany) {
         toast.error("Company with this name and email already exists!");

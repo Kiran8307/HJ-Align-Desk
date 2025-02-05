@@ -430,10 +430,21 @@ const Employee = () => {
         toast.error("Email already exists!");
       }
 
+
       if (!formData.employee_password) {
         newErrors.employee_password = "Password is required.";
       } else if (formData.employee_password.length < 6) {
         newErrors.employee_password = "Password must be at least 6 characters.";
+      }
+
+
+      if (!formData.employee_confirm_password) {
+        newErrors.employee_confirm_password = "Confirm Password is required.";
+      } else if (
+        formData.employee_confirm_password !== formData.employee_password
+      ) {
+        newErrors.employee_confirm_password =
+          "Confirm Password must be same as Password";
       }
 
 
@@ -444,33 +455,41 @@ const Employee = () => {
         newErrors.employee_contact = "Contact number must be 10 digits.";
       }
 
+
       // if (!formData.employee_gender) {
       //   newErrors.employee_gender = "Please select a Gender.";
       // }
+
 
       if (!formData.employee_dept_id) {
         newErrors.employee_dept_id = "Please select a department.";
       }
 
+
       if (!formData.employee_role) {
         newErrors.employee_role = "Please select a Role.";
       }
+
 
       // if (!formData.employee_dateofjoin) {
       //   newErrors.employee_dateofjoin = "Date of joining is required.";
       // }
 
+
       // if (!formData.employee_country) {
       //   newErrors.employee_country = "Please select a country.";
       // }
+
 
       // if (!formData.employee_state) {
       //   newErrors.employee_state = "Please select a state.";
       // }
 
+
       // if (!formData.employee_city) {
       //   newErrors.employee_city = "Please select a city.";
       // }
+
 
       // if (!formData.employee_address) {
       //  newErrors.employee_address = "Address is required.";
@@ -478,6 +497,7 @@ const Employee = () => {
       if (!formData.employee_type) {
         newErrors.employee_type = "employee type is required.";
       }
+
 
       // if (!formData.employee_pincode) {
       //   newErrors.employee_pincode = "Pincode is required.";

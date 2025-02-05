@@ -26,6 +26,7 @@ import { ToastContainer, toast } from "react-toastify";
 import { BsListCheck } from "react-icons/bs";
 import dayjs from "dayjs";
 
+
 const TaskPage = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true); //loader
@@ -45,15 +46,18 @@ const TaskPage = () => {
     },
   ]);
 
+
   //This is for File uploading
   const [fileList, setFileList] = useState([]);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
   const [previewTitle, setPreviewTitle] = useState("");
 
+
   const userData = JSON.parse(localStorage.getItem("user")); //get id from local storage
   const userId = userData.id;
   console.log("userId-->", userId);
+
 
   //set data
   const [formData, setFormData] = useState({
@@ -72,7 +76,9 @@ const TaskPage = () => {
     project_task_attach_file: "",
   });
 
+
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
 
   // Search filter function
   const handleSearchChange = (e) => {
@@ -88,7 +94,9 @@ const TaskPage = () => {
     setFilteredTasks(filtered); // Initialize filtered data
   };
 
+
   // const userId = localStorage.getItem("id");
+
 
   // Fetch employees data from the API
   const fetchEmployees = async () => {
@@ -112,13 +120,16 @@ const TaskPage = () => {
     setLoading(false);
   };
 
+
   useEffect(() => {
     fetchEmployees();
   }, []);
 
+
   const handleSelect = (ranges) => {
     const selectedRange = ranges.selection;
     setDateRange([selectedRange]);
+
 
     // Create the taskDuration payload
     const taskDuration = {
@@ -126,8 +137,10 @@ const TaskPage = () => {
       endDate: selectedRange.endDate.toISOString(), // Convert to ISO string
     };
 
+
     console.log("Task Duration Payload:", taskDuration);
   };
+
 
   // Fetch Project data from the API
   const fetchProject = async () => {
@@ -151,6 +164,7 @@ const TaskPage = () => {
   useEffect(() => {
     fetchProject();
   }, []);
+
 
   //featch Task data from the API
   // Fetch Task data and map with project and employee data
@@ -177,17 +191,20 @@ const TaskPage = () => {
         TaskFile: t.project_task_attach_file,
       }));
 
+
       // Fetch project data
       const projectResponse = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/projects"
       );
       const projectData = projectResponse.data.project;
 
+
       // Fetch employee data
       const employeeResponse = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
       const employeeData = employeeResponse.data.employees;
+
 
       // Map task data with project and employee details
       const teamDataWithDetails = taskData.map((task) => {
@@ -200,11 +217,13 @@ const TaskPage = () => {
           (emp) => emp.employee_id === task.TaskAssignTo
         );
 
+
         if (!employee) {
           console.error(
             `No employee found for TaskAssignTo: ${task.TaskAssignTo}`
           );
         }
+
 
         // Return enriched task data
         return {
@@ -216,6 +235,7 @@ const TaskPage = () => {
         };
       });
 
+
       // Update tasks state with the enriched data
       setTasks(teamDataWithDetails);
       setFilteredTasks(teamDataWithDetails);
@@ -225,19 +245,23 @@ const TaskPage = () => {
     setLoading(false);
   };
 
+
   // useEffect(() => {
   //   fetchTasks();
   // }, []);
 
+
   useEffect(() => {
     fetchTasks();
   }, []);
+
 
   // Handle file selection
   const handleFileChange = (info) => {
     let files = info.fileList.map((file) => file.originFileObj || file);
     setFileList(files);
   };
+
 
   //Handle remove file
   const handleRemoveFile = (fileToRemove) => {
@@ -249,11 +273,13 @@ const TaskPage = () => {
     }
   };
 
+
   // Handle file preview
   const handlePreview = async (file) => {
     let previewUrl =
       file.url ||
       (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
+
 
     if (previewUrl) {
       setPreviewImage(previewUrl);
@@ -264,10 +290,12 @@ const TaskPage = () => {
     }
   };
 
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
+
 
   //open modal
   const openModal = (taskData = null) => {
@@ -297,9 +325,11 @@ const TaskPage = () => {
     setIsModalOpen(true);
   };
 
+
   const closeModal = () => {
     setIsModalOpen(false);
   };
+
 
   //date-range
   const handleDateRangeChange = (ranges) => {
@@ -314,9 +344,11 @@ const TaskPage = () => {
     setShowDatePicker(false); // Hide the date picker after selecting a range
   };
 
+
   const toggleDatePicker = () => {
     setShowDatePicker(!showDatePicker); // Toggle date picker visibility
   };
+
 
   //edit
   const handleEdit = (t) => {
@@ -336,9 +368,11 @@ const TaskPage = () => {
       project_task_attach_file: t.TaskFile || "",
     });
 
+
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
+
 
   //delete
   const handleDelete = async (t) => {
@@ -370,10 +404,12 @@ const TaskPage = () => {
     }
   };
 
+
   // Handle Form Submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     console.log("submit--->");
+
 
     // Validate the form
     const validateForm = () => {
@@ -396,11 +432,13 @@ const TaskPage = () => {
       return newErrors;
     };
 
+
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setErrors(errors);
       return;
     }
+
 
     // Check for duplicates only when adding a new task
     if (!editMode) {
@@ -410,24 +448,29 @@ const TaskPage = () => {
           formData.project_task_title.toLowerCase()
       );
 
+
       const isProjectExists = tasks.some(
         (task) => task.ProjectId === formData.project_task_project_id
       );
 
+
       const isEmployeeAssigned = tasks.some(
         (task) => task.TaskAssignTo === formData.project_task_assignto
       );
+
 
       if (isTitleExists) {
         toast.error("Task title already exists!");
         return;
       }
 
+
       if (isProjectExists && isEmployeeAssigned) {
         toast.error("This employee is already assigned to this project!");
         return;
       }
     }
+
 
     try {
       const url = editMode
@@ -444,6 +487,7 @@ const TaskPage = () => {
         editMode ? "Task updated successfully!" : "Task added successfully!"
       );
 
+
       fetchTasks(); // Refresh task list
       closeModal();
       setErrors({});
@@ -452,6 +496,7 @@ const TaskPage = () => {
       toast.error("Failed to submit data. Please try again.");
     }
   };
+
 
   // const handleSubmit = async (e) => {
   //   console.log("handlesubmit->>");
@@ -500,6 +545,7 @@ const TaskPage = () => {
   //   }
   // };
 
+
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
@@ -540,6 +586,7 @@ const TaskPage = () => {
         </button>
       </div>
 
+
       {/* Search Bar */}
       <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
         <TextField
@@ -558,6 +605,7 @@ const TaskPage = () => {
           }}
         />
       </div>
+
 
       {loading ? (
         <div className="loader-container">
@@ -585,6 +633,7 @@ const TaskPage = () => {
         }}
       >
         <h2>{editMode ? "Edit Task" : "Add Task"}</h2>
+
 
         <form className="task-form" onSubmit={handleSubmit}>
           <div className="form-container">
@@ -644,6 +693,7 @@ const TaskPage = () => {
               </div>
             </div>
 
+
             {/* Row 2 */}
             <div className="form-row">
               {/* <div className="form-field">/ */}
@@ -661,6 +711,7 @@ const TaskPage = () => {
                   avoidHighlightFirstOption={true}
                 /> */}
               {/* </div> */}
+
 
               <div className="form-field">
                 <TextField
@@ -725,6 +776,7 @@ const TaskPage = () => {
               </div>
             </div>
 
+
             {/* Row 3 */}
             <div className="form-row">
               <div className="form-field">
@@ -750,6 +802,7 @@ const TaskPage = () => {
                   readOnly // Make the input field readonly
                 />
               </div>
+
 
               {/* Conditional Rendering of DateRangePicker */}
               {showDatePicker && (
@@ -788,6 +841,7 @@ const TaskPage = () => {
                 />
               </div>
             </div>
+
 
             {/* Row 5 */}
             <div className="form-row">
@@ -828,3 +882,8 @@ const TaskPage = () => {
   );
 };
 export default TaskPage;
+
+
+
+
+

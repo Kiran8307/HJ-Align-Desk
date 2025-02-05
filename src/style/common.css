@@ -233,3 +233,12 @@ gap: 15px;
 .attachment-link:hover {
   text-decoration: underline;
 }
+.css-72ha5p {
+  -webkit-box-flex: 1;
+  -webkit-flex-grow: 1;
+  -ms-flex-positive: 1;
+  flex-grow: 1;
+  background-color: #f5f5f5;
+  padding: 24px;
+  margin-left: 173px;
+}

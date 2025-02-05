@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
-import { FaSearch, FaUser } from "react-icons/fa";
+import { FaSearch } from "react-icons/fa";
+import { FaUser } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
@@ -23,6 +24,7 @@ const Team = () => {
   const [filteredTeams, setFilteredTeams] = useState([]);
   const [searchTerm, setSearchTerm] = useState(""); // State for search input
 
+
   const [formData, setFormData] = useState({
     team_project_id: "",
     team_employee_id: "",
@@ -32,15 +34,8 @@ const Team = () => {
 
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-  // Search filter function
-  const handleSearchChange = (e) => {
-    const value = e.target.value.toLowerCase();
-    setSearchTerm(value);
-    const filtered = team.filter((team) =>
-      team.TeamName.toLowerCase().includes(value)
-    );
-    setFilteredTeam(filtered);
-  };
+
+
   // Fetch project data from the API
   const fetchProjects = async () => {
     setLoading(true);
@@ -63,6 +58,7 @@ const Team = () => {
   useEffect(() => {
     fetchProjects();
   }, []);
+
 
   // Fetch employees data from the API
   const fetchEmployees = async () => {
@@ -132,6 +128,7 @@ const Team = () => {
           (emp) => emp.employee_id === team.TeamEmployeeID
         );
 
+
         return {
           ...team,
           ProjectName: project ? project.project_name : "Unknown Project",
@@ -181,7 +178,7 @@ const Team = () => {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/team/delete/${team_id}`
       );
-      console.log("response", response)
+      console.log("response", response);
       if (response.status === 200) {
         // Remove the deleted teams from the state
         toast.success("Team deleted successfully!");
@@ -196,7 +193,22 @@ const Team = () => {
     }
   };
 
-  
+
+  // Search filter function
+  const handleSearchChange = (e) => {
+    const value = e.target.value.toLowerCase();
+    setSearchTerm(value);
+    const filtered = teams.filter((t) => {
+      return (
+        t.TeamName.toLowerCase().includes(value) ||
+        t.EmployeeName.toLowerCase().includes(value) ||
+        t.ProjectName.toLowerCase().includes(value)
+      );
+    });
+    setFilteredTeams(filtered);
+  };
+
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -260,6 +272,7 @@ const Team = () => {
       return; // Stop the submission
     }
 
+
     // Check for duplicate team name only when adding a new team
     if (!editMode) {
       const isDuplicate = teams.some(
@@ -267,11 +280,13 @@ const Team = () => {
           team.TeamName.toLowerCase() === formData.team_name.toLowerCase()
       );
 
+
       if (isDuplicate) {
         toast.error("Team name already exists!");
         return; // Stop the submission
       }
     }
+
 
     try {
       const url = editMode
@@ -341,6 +356,9 @@ const Team = () => {
           + Add
         </button>
       </div>
+
+
+      {/* Search Bar */}
       <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
         <TextField
           label="Search"
@@ -358,6 +376,8 @@ const Team = () => {
           }}
         />
       </div>
+
+
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
@@ -485,6 +505,9 @@ const Team = () => {
     </div>
   );
 };
-
-
 export default Team;
+
+
+
+
+
