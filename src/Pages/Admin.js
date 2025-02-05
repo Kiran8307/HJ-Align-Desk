@@ -29,6 +29,7 @@ import FormLabel from "@mui/material/FormLabel";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+
 const Admin = () => {
   const [admin, setAdmin] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,6 +41,7 @@ const Admin = () => {
   const [filteredAdmin, setFilteredAdmin] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [company, setCompany] = useState([]);
+
 
   const [formData, setFormData] = useState({
     admin_company_id: "",
@@ -60,7 +62,9 @@ const Admin = () => {
     admin_isactive: true,
   });
 
+
   const [editMode, setEditMode] = useState(false);
+
 
   // Search filter function
   const handleSearchChange = (e) => {
@@ -74,6 +78,7 @@ const Admin = () => {
     });
     setFilteredAdmin(filtered);
   };
+
 
   // Fetch Company data from the API
   const fetchCompany = async () => {
@@ -96,6 +101,7 @@ const Admin = () => {
     fetchCompany();
   }, []);
 
+
   // Fetch Country data from the API
   const fetchCountry = async () => {
     setLoading(true);
@@ -113,6 +119,7 @@ const Admin = () => {
     }
     setLoading(false);
   };
+
 
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
@@ -133,6 +140,7 @@ const Admin = () => {
     setLoading(false);
   };
 
+
   // Fetch City data based on selected State
   const fetchCity = async (stateId) => {
     setLoading(true);
@@ -151,9 +159,11 @@ const Admin = () => {
     setLoading(false);
   };
 
+
   useEffect(() => {
     fetchCountry();
   }, []);
+
 
   useEffect(() => {
     if (formData.admin_country) {
@@ -161,11 +171,13 @@ const Admin = () => {
     }
   }, [formData.admin_country]);
 
+
   useEffect(() => {
     if (formData.admin_state) {
       fetchCity(formData.admin_state);
     }
   }, [formData.admin_state]);
+
 
   // Fetch employee data from the API
   const fetchAdmin = async () => {
@@ -181,6 +193,7 @@ const Admin = () => {
         map[company.company_id] = company.company_name;
         return map;
       }, {});
+
 
       const adminData = adminResponse.data.admin.map((a) => ({
         company_id: a.admin_company_id,
@@ -212,10 +225,12 @@ const Admin = () => {
     fetchAdmin();
   }, []);
 
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
+
 
   const openModal = (admin = null) => {
     if (admin) {
@@ -245,9 +260,11 @@ const Admin = () => {
     setIsModalOpen(true);
   };
 
+
   const closeModal = () => {
     setIsModalOpen(false);
   };
+
 
   const handleDelete = async (a) => {
     const admin_id = a.Admin_id;
@@ -265,9 +282,7 @@ const Admin = () => {
       );
       if (response.status === 200) {
         toast.success("Admin deleted successfully!");
-        const updatedAdmin = admin.filter(
-          (item) => item.admin_id !== admin_id
-        );
+        const updatedAdmin = admin.filter((item) => item.admin_id !== admin_id);
         setAdmin(updatedAdmin);
         setFilteredAdmin(updatedAdmin);
       }
@@ -298,10 +313,14 @@ const Admin = () => {
     setIsModalOpen(true);
   };
 
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const validateForm = () => {
       const newErrors = {};
+      if (!formData.admin_company_id) {
+        newErrors.admin_company_id = "Please Select Company.";
+      }
       if (!formData.admin_fullname) {
         newErrors.admin_fullname = "Full Name is required.";
       }
@@ -310,6 +329,13 @@ const Admin = () => {
       } else if (!/\S+@\S+\.\S+/.test(formData.admin_email)) {
         newErrors.admin_email = "Please enter a valid email address.";
       }
+      // Check for duplicate email
+      const emailExists = admin.some((a) => a.Email === formData.admin_email);
+      if (emailExists && !editMode) {
+        toast.error("Email already exists!");
+      }
+
+
       if (!formData.admin_password) {
         newErrors.admin_password = "Password is required.";
       } else if (formData.admin_password.length < 6) {
@@ -317,42 +343,45 @@ const Admin = () => {
       }
       if (!formData.admin_confirm_password) {
         newErrors.admin_confirm_password = "Confirm Password is required.";
-      } else if (
-        formData.admin_confirm_password !== formData.admin_password
-      ) {
+      } else if (formData.admin_confirm_password !== formData.admin_password) {
         newErrors.admin_confirm_password =
           "Confirm Password must be same as Password";
       }
-      if (!formData.admin_contact) {
-        newErrors.admin_contact = "Contact number is required.";
-      } else if (!/^\d{10}$/.test(formData.admin_contact)) {
+      if (!/^\d{10}$/.test(formData.admin_contact)) {
         newErrors.admin_contact = "Contact number must be 10 digits.";
       }
-      if (!formData.admin_gender) {
-        newErrors.admin_gender = "Please select a Gender.";
-      }
-      if (!formData.admin_dateofjoin) {
-        newErrors.admin_dateofjoin = "Date of joining is required.";
-      }
-      if (!formData.admin_country) {
-        newErrors.admin_country = "Please select a country.";
-      }
-      if (!formData.admin_state) {
-        newErrors.admin_state = "Please select a state.";
-      }
-      if (!formData.admin_city) {
-        newErrors.admin_city = "Please select a city.";
-      }
-      if (!formData.admin_address) {
-        newErrors.admin_address = "Address is required.";
-      }
-      if (!formData.admin_pincode) {
-        newErrors.admin_pincode = "Pincode is required.";
-      } else if (!/^\d{6}$/.test(formData.admin_pincode)) {
+      // if (!formData.admin_contact) {
+      //   newErrors.admin_contact = "Contact number is required.";
+      // } else if (!/^\d{10}$/.test(formData.admin_contact)) {
+      //   newErrors.admin_contact = "Contact number must be 10 digits.";
+      // }
+      // if (!formData.admin_gender) {
+      //   newErrors.admin_gender = "Please select a Gender.";
+      // }
+      // if (!formData.admin_dateofjoin) {
+      //   newErrors.admin_dateofjoin = "Date of joining is required.";
+      // }
+      // if (!formData.admin_country) {
+      //   newErrors.admin_country = "Please select a country.";
+      // }
+      // if (!formData.admin_state) {
+      //   newErrors.admin_state = "Please select a state.";
+      // }
+      // if (!formData.admin_city) {
+      //   newErrors.admin_city = "Please select a city.";
+      // }
+      // if (!formData.admin_address) {
+      //   newErrors.admin_address = "Address is required.";
+      // }
+      // if (!formData.admin_pincode) {
+      //   newErrors.admin_pincode = "Pincode is required.";
+      // } else
+      if (!/^\d{6}$/.test(formData.admin_pincode)) {
         newErrors.admin_pincode = "Pincode must be 6 digits.";
       }
       return newErrors;
     };
+
 
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
@@ -360,12 +389,15 @@ const Admin = () => {
       return;
     }
 
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/admin/update/${formData.admin_id}`
         : "https://aligndesk.dropyourbusiness.com/api/admin/add";
 
+
       const method = editMode ? "put" : "post";
+
 
       await axios({
         method,
@@ -373,25 +405,25 @@ const Admin = () => {
         data: formData,
       });
 
+
       toast.success(
-        editMode
-          ? "Admin Updated Successfully!"
-          : "Admin Added Successfully!"
+        editMode ? "Admin Updated Successfully!" : "Admin Added Successfully!"
       );
       fetchAdmin(); // Refresh the table
       closeModal();
     } catch (error) {
       console.error("Error submitting data:", error);
-      toast.error("Failed to submit data. Please try again.");
+      // toast.error("Failed to submit data. Please try again.");
     }
   };
+
 
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "Company Name", accessor: "CompanyName" },
+    { Header: "Company", accessor: "CompanyName" },
     { Header: "Name", accessor: "FullName" },
-    { Header: "Email", accessor: "Email" },
+    { Header: "Email", accessor: "Email", className: "text-transform:none" },
     { Header: "Gender", accessor: "Gender" },
     { Header: "Contact", accessor: "Contact" },
     { Header: "Country", accessor: "Country" },
@@ -400,7 +432,7 @@ const Admin = () => {
     { Header: "Address", accessor: "Address" },
     { Header: "Pincode", accessor: "Pincode" },
     { Header: "DOJ", accessor: "DateofJoin" },
-    { Header: "DOL", accessor: "DateofLeave" },
+    // { Header: "DOL", accessor: "DateofLeave" },
     {
       Header: "Is Active",
       accessor: "IsActive",
@@ -408,6 +440,7 @@ const Admin = () => {
     },
     { Header: "Profile", accessor: "Profile" },
   ];
+
 
   return (
     <div>
@@ -461,6 +494,7 @@ const Admin = () => {
         />
       )}
 
+
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
@@ -484,6 +518,7 @@ const Admin = () => {
                 value={formData.admin_company_id}
                 error={!!errors.admin_company_id}
                 helperText={errors.admin_company_id}
+                disabled={editMode} // Disable when editing
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "190px" }}
@@ -504,6 +539,7 @@ const Admin = () => {
                 error={!!errors.admin_fullname}
                 helperText={errors.admin_fullname}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -521,6 +557,7 @@ const Admin = () => {
                 value={formData.admin_email}
                 error={!!errors.admin_email}
                 helperText={errors.admin_email}
+                disabled={editMode} // Disable when editing
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -760,14 +797,14 @@ const Admin = () => {
           </div>
           <div>
             <div className="all-button-form">
-              <button type="submit" onClick={handleSubmit} className="add-button">
+              <button
+                type="submit"
+                onClick={handleSubmit}
+                className="add-button"
+              >
                 {editMode ? "Save" : "Add"}
               </button>
-              <button
-                type="button"
-                className="cancel-button"
-                onClick={closeModal}
-              >
+              <button type="button" onClick={closeModal} className="btn-cancel">
                 Cancel
               </button>
             </div>
@@ -775,7 +812,8 @@ const Admin = () => {
         </form>
       </Modal>
     </div>
-  )
-}
+  );
+};
+
 
 export default Admin;

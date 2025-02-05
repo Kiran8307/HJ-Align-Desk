@@ -10,7 +10,13 @@ import {
   RadioGroup,
   FormHelperText,
 } from "@mui/material";
-import { FaUserTie, FaUser, FaAddressCard, FaCity, FaSearch } from "react-icons/fa";
+import {
+  FaUserTie,
+  FaUser,
+  FaAddressCard,
+  FaCity,
+  FaSearch,
+} from "react-icons/fa";
 import { MdEmail, MdBadge } from "react-icons/md";
 import { TbMapPinCode } from "react-icons/tb";
 import { RiLockPasswordFill } from "react-icons/ri";
@@ -26,6 +32,7 @@ import FormLabel from "@mui/material/FormLabel";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+
 const Employee = () => {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,6 +46,7 @@ const Employee = () => {
   const [searchTerm, setSearchTerm] = useState(""); // State for search input
   // const [file,s etFile]=useState(null);  // for profile upload
   // const [preview,setPreview]=useState(null);// for profile upload
+
 
   const [formData, setFormData] = useState({
     employee_first_name: "",
@@ -57,16 +65,18 @@ const Employee = () => {
     employee_address: "",
     employee_pincode: "",
     employee_profile: "",
-    employee_role: "E",
+    employee_role: "",
     employee_islastlogin: "",
     employee_dateofleave: "",
     employee_isactive: false,
     employee_attachfile: "",
   });
 
+
   const [editMode, setEditMode] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploadStatus, setUploadStatus] = useState("");
+
 
   const userData = JSON.parse(localStorage.getItem("user"));
   // console.log("user",userData)
@@ -75,18 +85,20 @@ const Employee = () => {
     setSelectedFile(event.target.files[0]);
   };
 
+
   // Search filter function
   const handleSearchChange = (e) => {
     const value = e.target.value.toLowerCase();
     setSearchTerm(value);
-    const filtered = employees.filter((emp) =>{
-      return(
-      emp.FirstName.toLowerCase().includes(value) ||
-      emp.DeptName.toLowerCase().includes(value)
+    const filtered = employees.filter((emp) => {
+      return (
+        emp.FirstName.toLowerCase().includes(value) ||
+        emp.DeptName.toLowerCase().includes(value)
       );
-  });
+    });
     setFilteredEmployee(filtered);
   };
+
 
   // Handle file input change
   // const handleImageChange = (e) => {
@@ -100,6 +112,7 @@ const Employee = () => {
   //     setImageUrl(newImageUrl);
   //   }
   // };
+
 
   // Fetch Department data from the API
   const fetchDepartment = async () => {
@@ -125,6 +138,7 @@ const Employee = () => {
     fetchDepartment();
   }, []);
 
+
   // Fetch Country data from the API
   const fetchCountry = async () => {
     setLoading(true);
@@ -144,6 +158,7 @@ const Employee = () => {
     setLoading(false);
   };
 
+
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
     setLoading(true);
@@ -158,6 +173,7 @@ const Employee = () => {
       }));
       console.log("stateData-->", stateData);
 
+
       setState(stateData);
       setCity([]); // Clear cities when country or state changes
     } catch (error) {
@@ -165,6 +181,7 @@ const Employee = () => {
     }
     setLoading(false);
   };
+
 
   // Fetch City data based on selected State
   const fetchCity = async (stateId) => {
@@ -183,10 +200,10 @@ const Employee = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchCountry();
   }, []);
+
 
   useEffect(() => {
     if (formData.employee_country) {
@@ -194,11 +211,13 @@ const Employee = () => {
     }
   }, [formData.employee_country]);
 
+
   useEffect(() => {
     if (formData.employee_state) {
       fetchCity(formData.employee_state); // Fetch cities when a state is selected
     }
   }, [formData.employee_state]);
+
 
   // Fetch employee data from the API
   const fetchEmployees = async () => {
@@ -245,10 +264,12 @@ const Employee = () => {
     fetchEmployees();
   }, []);
 
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
+
 
   const openModal = (employee = null) => {
     if (employee) {
@@ -275,20 +296,21 @@ const Employee = () => {
         employee_isactive: true,
         employee_profile: "",
         employee_attachfile: "",
-        employee_role: "E",
+        employee_role: "",
         employee_type: "",
         Employee_id: "",
       });
       setEditMode(false);
     }
-    // Reset validation errors
-    setErrors({});
+    setErrors({}); // Reset validation errors
     setIsModalOpen(true);
   };
+
 
   const closeModal = () => {
     setIsModalOpen(false);
   };
+
 
   //code for delete Employee
   const handleDelete = async (emp) => {
@@ -314,13 +336,14 @@ const Employee = () => {
           (item) => item.Employee_id !== employee_id
         );
         setEmployees(updatedEmployees); //update the Employee state after delete the Employee
-        setFilteredEmployee(updatedEmployees);//Ensure filtered list is also updated
+        setFilteredEmployee(updatedEmployees); //Ensure filtered list is also updated
       }
     } catch (error) {
       console.error("Error deleting Employee:", error);
       toast.error("An error occurred while deleting the Employee.");
     }
   };
+
 
   const handleEdit = (employee) => {
     console.log("employee-->", employee);
@@ -348,6 +371,7 @@ const Employee = () => {
     setIsModalOpen(true); // Open modal with pre-filled data
   };
 
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     // if (!selectedFile) {
@@ -367,6 +391,7 @@ const Employee = () => {
     //   setUploadStatus(`Failed to upload file: ${error.response || error.message}`);
     // }
 
+
     // Validation Logic
     const validateForm = () => {
       const newErrors = {};
@@ -375,13 +400,16 @@ const Employee = () => {
         newErrors.employee_first_name = "First name is required.";
       }
 
+
       if (!formData.employee_last_name) {
         newErrors.employee_last_name = "Last name is required.";
       }
 
+
       if (!formData.employee_middle_name) {
         newErrors.employee_middle_name = "Middle name is required.";
       }
+
 
       if (!formData.employee_email) {
         newErrors.employee_email = "Email is required.";
@@ -389,10 +417,13 @@ const Employee = () => {
         newErrors.employee_email = "Please enter a valid email address.";
       }
       // Check for duplicate email
-      const emailExists = employees.some(emp => emp.Email === formData.employee_email);
-      if (emailExists && !editMode) { // Only check for duplicates if not in edit mode
-          newErrors.employee_email = "Email already exists. Please use a different email.";
+      const emailExists = employees.some(
+        (emp) => emp.Email === formData.employee_email
+      );
+      if (emailExists && !editMode) {
+        toast.error("Email already exists!");
       }
+
 
       if (!formData.employee_password) {
         newErrors.employee_password = "Password is required.";
@@ -400,11 +431,6 @@ const Employee = () => {
         newErrors.employee_password = "Password must be at least 6 characters.";
       }
 
-      if (!formData.employee_confirm_password) {
-        newErrors.employee_confirm_password = "Confirm Password is required.";
-      } else if (formData.employee_confirm_password !== formData.employee_password) {
-        newErrors.employee_confirm_password = "Confirm Password must be same as Password";
-      }
 
       if (!formData.employee_confirm_password) {
         newErrors.employee_confirm_password = "Confirm Password is required.";
@@ -415,59 +441,67 @@ const Employee = () => {
           "Confirm Password must be same as Password";
       }
 
-      if (!formData.employee_confirm_password) {
-        newErrors.employee_confirm_password = "Confirm Password is required.";
-      } else if (
-        formData.employee_confirm_password !== formData.employee_password
-      ) {
-        newErrors.employee_confirm_password =
-          "Confirm Password must be same as Password";
-      }
 
-      if (!formData.employee_contact) {
-        newErrors.employee_contact = "Contact number is required.";
-      } else if (!/^\d{10}$/.test(formData.employee_contact)) {
+      // if (!formData.employee_contact) {
+      //   newErrors.employee_contact = "Contact number is required.";
+      // } else
+      if (!/^\d{10}$/.test(formData.employee_contact)) {
         newErrors.employee_contact = "Contact number must be 10 digits.";
       }
 
-      if (!formData.employee_gender) {
-        newErrors.employee_gender = "Please select a Gender.";
-      }
+
+      // if (!formData.employee_gender) {
+      //   newErrors.employee_gender = "Please select a Gender.";
+      // }
+
 
       if (!formData.employee_dept_id) {
         newErrors.employee_dept_id = "Please select a department.";
       }
 
-      if (!formData.employee_dateofjoin) {
-        newErrors.employee_dateofjoin = "Date of joining is required.";
+
+      if (!formData.employee_role) {
+        newErrors.employee_role = "Please select a Role.";
       }
 
-      if (!formData.employee_country) {
-        newErrors.employee_country = "Please select a country.";
-      }
 
-      if (!formData.employee_state) {
-        newErrors.employee_state = "Please select a state.";
-      }
+      // if (!formData.employee_dateofjoin) {
+      //   newErrors.employee_dateofjoin = "Date of joining is required.";
+      // }
 
-      if (!formData.employee_city) {
-        newErrors.employee_city = "Please select a city.";
-      }
 
-      if (!formData.employee_address) {
-        newErrors.employee_address = "Address is required.";
-      }
+      // if (!formData.employee_country) {
+      //   newErrors.employee_country = "Please select a country.";
+      // }
+
+
+      // if (!formData.employee_state) {
+      //   newErrors.employee_state = "Please select a state.";
+      // }
+
+
+      // if (!formData.employee_city) {
+      //   newErrors.employee_city = "Please select a city.";
+      // }
+
+
+      // if (!formData.employee_address) {
+      //  newErrors.employee_address = "Address is required.";
+      // }
       if (!formData.employee_type) {
         newErrors.employee_type = "employee type is required.";
       }
 
-      if (!formData.employee_pincode) {
-        newErrors.employee_pincode = "Pincode is required.";
-      } else if (!/^\d{6}$/.test(formData.employee_pincode)) {
+
+      // if (!formData.employee_pincode) {
+      //   newErrors.employee_pincode = "Pincode is required.";
+      // } else
+      if (!/^\d{6}$/.test(formData.employee_pincode)) {
         newErrors.employee_pincode = "Pincode must be 6 digits.";
       }
       return newErrors;
     };
+
 
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
@@ -475,12 +509,15 @@ const Employee = () => {
       return;
     }
 
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/emp/update/${formData.Employee_id}`
         : "https://aligndesk.dropyourbusiness.com/api/emp/add";
 
+
       const method = editMode ? "put" : "post";
+
 
       await axios({
         method,
@@ -488,14 +525,21 @@ const Employee = () => {
         data: formData,
       });
 
-      toast.success(editMode ? "Employee updated successfully!" : "Employee added successfully!");
+
+      toast.success(
+        editMode
+          ? "Employee updated successfully!"
+          : "Employee added successfully!"
+      );
       fetchEmployees(); // Refresh the table
       closeModal();
     } catch (error) {
       console.error("Error submitting data:", error);
-      toast.error("Failed to submit data. Please try again.");
+      // toast.error("Failed to submit data. Please try again.");
+      // toast.error("Email already exists. Please use a different email.");
     }
   };
+
 
   // Table columns
   const columns = [
@@ -503,8 +547,9 @@ const Employee = () => {
     {
       Header: "Name",
       accessor: (row) =>
-        `${row.FirstName || ""} ${row.MiddleName || ""} ${row.LastName || ""
-          }`.trim(),
+        `${row.FirstName || ""} ${row.MiddleName || ""} ${
+          row.LastName || ""
+        }`.trim(),
       id: "FullName", // Provide a unique ID for the column
     },
     { Header: "Email", accessor: "Email" },
@@ -528,6 +573,7 @@ const Employee = () => {
     // { Header: "Role", accessor: "Role" },
     { Header: "Designation", accessor: "EmpType" },
   ];
+
 
   return (
     <div>
@@ -569,14 +615,21 @@ const Employee = () => {
         />
       </div>
 
+
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
           <p>Loading...</p>
         </div>
       ) : (
-        <TableOne columns={columns} data={filteredEmployee.slice().reverse()} handleEdit={handleEdit} handleDelete={handleDelete} />
+        <TableOne
+          columns={columns}
+          data={filteredEmployee.slice().reverse()}
+          handleEdit={handleEdit}
+          handleDelete={handleDelete}
+        />
       )}
+
 
       <Modal
         isOpen={isModalOpen}
@@ -594,6 +647,7 @@ const Employee = () => {
         <h2>{editMode ? "Edit Employee" : "Add Employee"}</h2>
         {/* <h2>{editMode ? "Edit Employee" : "Add Manager"}</h2> */}
 
+
         <form onSubmit={handleSubmit}>
           <div className="form-main">
             <div className="form-row">
@@ -604,6 +658,7 @@ const Employee = () => {
                 error={!!errors.employee_first_name}
                 helperText={errors.employee_first_name}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -614,6 +669,7 @@ const Employee = () => {
                 }}
               />
 
+
               <TextField
                 label="Middle Name"
                 name="employee_middle_name"
@@ -621,6 +677,7 @@ const Employee = () => {
                 error={!!errors.employee_middle_name}
                 helperText={errors.employee_middle_name}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -637,6 +694,7 @@ const Employee = () => {
                 error={!!errors.employee_last_name}
                 helperText={errors.employee_last_name}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -648,6 +706,7 @@ const Employee = () => {
               />
             </div>
 
+
             <div className="form-row">
               <TextField
                 label="Email"
@@ -656,6 +715,7 @@ const Employee = () => {
                 error={!!errors.employee_email}
                 helperText={errors.employee_email}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -665,6 +725,7 @@ const Employee = () => {
                   ),
                 }}
               />
+
 
               <TextField
                 label="Password"
@@ -700,9 +761,13 @@ const Employee = () => {
               />
             </div>
 
+
             <div className="form-row" style={{ gap: "50px" }}>
               <div className="gender">
-                <FormControl style={{ display: "flex" }} error={!!errors.employee_gender}>
+                <FormControl
+                  style={{ display: "flex" }}
+                  error={!!errors.employee_gender}
+                >
                   <FormLabel id="demo-row-radio-buttons-group-label">
                     Gender
                     {errors.employee_gender && (
@@ -738,6 +803,32 @@ const Employee = () => {
                     />
                   </RadioGroup>
                 </FormControl>
+              </div>
+              <div className="form-row">
+                <TextField
+                  select
+                  label="Role"
+                  name="employee_role"
+                  value={formData.employee_role}
+                  error={!!errors.employee_role}
+                  helperText={errors.employee_role}
+                  onChange={handleInputChange}
+                  fullWidth
+                  style={{ width: "190px" }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <SlOrganization />
+                      </InputAdornment>
+                    ),
+                  }}
+                >
+                  <MenuItem value="E">Employee</MenuItem>
+                  <MenuItem value="T">Team Leader</MenuItem>
+                </TextField>
               </div>
               <div className="emp-contact">
                 <TextField
@@ -806,6 +897,7 @@ const Employee = () => {
                 }}
               />
 
+
               <TextField
                 type="date"
                 label="Date Of Join"
@@ -849,6 +941,7 @@ const Employee = () => {
                 ))}
               </TextField>
 
+
               <TextField
                 select
                 label="State"
@@ -874,6 +967,7 @@ const Employee = () => {
                   </MenuItem>
                 ))}
               </TextField>
+
 
               <TextField
                 select
@@ -902,6 +996,7 @@ const Employee = () => {
                 ))}
               </TextField>
             </div>
+
 
             <div className="form-row">
               <TextField
@@ -953,6 +1048,7 @@ const Employee = () => {
                 name="employee_profile"
               />
 
+
               {/* <label>
                 Attach File:
                 <input
@@ -964,6 +1060,7 @@ const Employee = () => {
               </label> */}
             </div>
           </div>
+
 
           <div>
             <div className="all-button-form">
@@ -981,4 +1078,10 @@ const Employee = () => {
   );
 };
 
+
 export default Employee;
+
+
+
+
+

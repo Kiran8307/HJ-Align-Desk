@@ -32,6 +32,7 @@ import FormLabel from "@mui/material/FormLabel";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+
 const Manager = () => {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -45,6 +46,7 @@ const Manager = () => {
   const [searchTerm, setSearchTerm] = useState("");
   // const [file,s etFile]=useState(null);  // for profile upload
   // const [preview,setPreview]=useState(null);// for profile upload
+
 
   const [formData, setFormData] = useState({
     employee_first_name: "",
@@ -72,6 +74,7 @@ const Manager = () => {
   const [imageUrl, setImageUrl] = useState(null); // State to store the selected image URL
   const [editMode, setEditMode] = useState(false);
 
+
   // Handle file input change
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -82,20 +85,22 @@ const Manager = () => {
       const showImage = URL.revokeObjectURL(imageUrl);
       console.log("showImage-->", showImage);
 
+
       setImageUrl(newImageUrl);
     }
   };
+
 
   // Search filter function
   const handleSearchChange = (e) => {
     const value = e.target.value.toLowerCase();
     setSearchTerm(value);
-    const filtered = employees.filter((emp) =>{
-      return(
-      emp.FirstName.toLowerCase().includes(value) ||
-      emp.DeptName.toLowerCase().includes(value)
+    const filtered = employees.filter((emp) => {
+      return (
+        emp.FirstName.toLowerCase().includes(value) ||
+        emp.DeptName.toLowerCase().includes(value)
       );
-  });
+    });
     setFilteredManager(filtered);
   };
   // Fetch Department data from the API
@@ -122,6 +127,7 @@ const Manager = () => {
     fetchDepartment();
   }, []);
 
+
   // Fetch Country data from the API
   const fetchCountry = async () => {
     setLoading(true);
@@ -134,12 +140,13 @@ const Manager = () => {
         CountryName: country.name,
       }));
       console.log("countryData-->", country);
-      setCountry(countryData); 
+      setCountry(countryData);
     } catch (error) {
       console.error("Error fetching country data:", error);
     }
     setLoading(false);
   };
+
 
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
@@ -155,6 +162,7 @@ const Manager = () => {
       }));
       console.log("stateData-->", stateData);
 
+
       setState(stateData);
       setCity([]); // Clear cities when country or state changes
     } catch (error) {
@@ -162,6 +170,7 @@ const Manager = () => {
     }
     setLoading(false);
   };
+
 
   // Fetch City data based on selected State
   const fetchCity = async (stateId) => {
@@ -181,10 +190,12 @@ const Manager = () => {
     setLoading(false);
   };
 
+
   useEffect(() => {
     fetchDepartment();
     fetchCountry();
   }, []);
+
 
   useEffect(() => {
     if (formData.employee_country) {
@@ -192,11 +203,13 @@ const Manager = () => {
     }
   }, [formData.employee_country]);
 
+
   useEffect(() => {
     if (formData.employee_state) {
       fetchCity(formData.employee_state); // Fetch cities when a state is selected
     }
   }, [formData.employee_state]);
+
 
   // Fetch employee data from the API
   const fetchEmployees = async () => {
@@ -243,10 +256,12 @@ const Manager = () => {
     fetchEmployees();
   }, []);
 
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
+
 
   const openModal = (employee = null) => {
     if (employee) {
@@ -284,9 +299,11 @@ const Manager = () => {
     setIsModalOpen(true);
   };
 
+
   const closeModal = () => {
     setIsModalOpen(false);
   };
+
 
   //code for delete Employee
   const handleDelete = async (emp) => {
@@ -312,13 +329,14 @@ const Manager = () => {
           (item) => item.Employee_id !== employee_id
         );
         setEmployees(updatedManager); //update the Employee state after delete the Employee
-        setFilteredManager(updatedManager);//Ensure filtered list is also updated
+        setFilteredManager(updatedManager); //Ensure filtered list is also updated
       }
     } catch (error) {
       console.error("Error deleting Manager:", error);
       toast.error("An error occurred while deleting the Manager.");
     }
   };
+
 
   const handleEdit = (manager) => {
     setFormData({
@@ -343,12 +361,15 @@ const Manager = () => {
       employee_type: manager.EmpType || "",
     });
 
+
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
 
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
 
     // Validation Logic
     const validateForm = () => {
@@ -358,13 +379,16 @@ const Manager = () => {
         newErrors.employee_first_name = "First name is required.";
       }
 
+
       if (!formData.employee_last_name) {
         newErrors.employee_last_name = "Last name is required.";
       }
 
+
       if (!formData.employee_middle_name) {
         newErrors.employee_middle_name = "Middle name is required.";
       }
+
 
       if (!formData.employee_email) {
         newErrors.employee_email = "Email is required.";
@@ -372,16 +396,20 @@ const Manager = () => {
         newErrors.employee_email = "Please enter a valid email address.";
       }
       // Check for duplicate email
-      const emailExists = employees.some(emp => emp.Email === formData.employee_email);
-      if (emailExists && !editMode) { // Only check for duplicates if not in edit mode
-          newErrors.employee_email = "Email already exists. Please use a different email.";
+      const emailExists = employees.some(
+        (emp) => emp.Email === formData.employee_email
+      );
+      if (emailExists && !editMode) {
+        toast.error("Email already exists!");
       }
+
 
       if (!formData.employee_password) {
         newErrors.employee_password = "Password is required.";
       } else if (formData.employee_password.length < 6) {
         newErrors.employee_password = "Password must be at least 6 characters.";
       }
+
 
       if (!formData.employee_confirm_password) {
         newErrors.employee_confirm_password = "Confirm Password is required.";
@@ -392,50 +420,62 @@ const Manager = () => {
           "Confirm Password must be same as Password";
       }
 
-      if (!formData.employee_contact) {
-        newErrors.employee_contact = "Contact number is required.";
-      } else if (!/^\d{10}$/.test(formData.employee_contact)) {
+
+      // if (!formData.employee_contact) {
+      //   newErrors.employee_contact = "Contact number is required.";
+      // } else
+      if (!/^\d{10}$/.test(formData.employee_contact)) {
         newErrors.employee_contact = "Contact number must be 10 digits.";
       }
 
-      if (!formData.employee_gender) {
-        newErrors.employee_gender = "Please select a Gender.";
-      }
+
+      // if (!formData.employee_gender) {
+      //   newErrors.employee_gender = "Please select a Gender.";
+      // }
+
 
       if (!formData.employee_dept_id) {
         newErrors.employee_dept_id = "Please select a department.";
       }
 
-      if (!formData.employee_dateofjoin) {
-        newErrors.employee_dateofjoin = "Date of joining is required.";
-      }
 
-      if (!formData.employee_country) {
-        newErrors.employee_country = "Please select a country.";
-      }
+      // if (!formData.employee_dateofjoin) {
+      //   newErrors.employee_dateofjoin = "Date of joining is required.";
+      // }
 
-      if (!formData.employee_state) {
-        newErrors.employee_state = "Please select a state.";
-      }
 
-      if (!formData.employee_city) {
-        newErrors.employee_city = "Please select a city.";
-      }
+      // if (!formData.employee_country) {
+      //   newErrors.employee_country = "Please select a country.";
+      // }
 
-      if (!formData.employee_address) {
-        newErrors.employee_address = "Address is required.";
-      }
+
+      // if (!formData.employee_state) {
+      //   newErrors.employee_state = "Please select a state.";
+      // }
+
+
+      // if (!formData.employee_city) {
+      //   newErrors.employee_city = "Please select a city.";
+      // }
+
+
+      // if (!formData.employee_address) {
+      //   newErrors.employee_address = "Address is required.";
+      // }
       if (!formData.employee_type) {
         newErrors.employee_type = "employee type is required.";
       }
 
-      if (!formData.employee_pincode) {
-        newErrors.employee_pincode = "Pincode is required.";
-      } else if (!/^\d{6}$/.test(formData.employee_pincode)) {
+
+      // if (!formData.employee_pincode) {
+      //   newErrors.employee_pincode = "Pincode is required.";
+      // } else
+      if (!/^\d{6}$/.test(formData.employee_pincode)) {
         newErrors.employee_pincode = "Pincode must be 6 digits.";
       }
       return newErrors;
     };
+
 
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
@@ -443,18 +483,22 @@ const Manager = () => {
       return;
     }
 
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/emp/update/${formData.Employee_id}`
         : "https://aligndesk.dropyourbusiness.com/api/emp/add";
 
+
       const method = editMode ? "put" : "post";
+
 
       await axios({
         method,
         url,
         data: formData,
       });
+
 
       toast.success(
         editMode
@@ -465,9 +509,11 @@ const Manager = () => {
       closeModal();
     } catch (error) {
       console.error("Error submitting data:", error);
-      toast.error("Failed to submit data. Please try again.");
+      // toast.error("Failed to submit data. Please try again.");
+      // toast.error("Email already exists!");
     }
   };
+
 
   // Table columns
   const columns = [
@@ -501,6 +547,7 @@ const Manager = () => {
     // { Header: "Role", accessor: "Role" },
     { Header: "Designation", accessor: "EmpType" },
   ];
+
 
   return (
     <div>
@@ -555,6 +602,7 @@ const Manager = () => {
         />
       )}
 
+
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
@@ -571,6 +619,7 @@ const Manager = () => {
         <h2>{editMode ? "Edit Manager" : "Add Manager"}</h2>
         {/* <h2>{editMode ? "Edit Employee" : "Add Manager"}</h2> */}
 
+
         <form onSubmit={handleSubmit}>
           <div className="form-main">
             <div className="form-row">
@@ -581,6 +630,7 @@ const Manager = () => {
                 error={!!errors.employee_first_name}
                 helperText={errors.employee_first_name}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -591,6 +641,7 @@ const Manager = () => {
                 }}
               />
 
+
               <TextField
                 label="Middle Name"
                 name="employee_middle_name"
@@ -598,6 +649,7 @@ const Manager = () => {
                 error={!!errors.employee_middle_name}
                 helperText={errors.employee_middle_name}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -614,6 +666,7 @@ const Manager = () => {
                 error={!!errors.employee_last_name}
                 helperText={errors.employee_last_name}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -625,6 +678,7 @@ const Manager = () => {
               />
             </div>
 
+
             <div className="form-row">
               <TextField
                 label="Email"
@@ -632,6 +686,7 @@ const Manager = () => {
                 value={formData.employee_email}
                 error={!!errors.employee_email}
                 helperText={errors.employee_email}
+                disabled={editMode} // Disable when editing
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -642,6 +697,7 @@ const Manager = () => {
                   ),
                 }}
               />
+
 
               <TextField
                 label="Password"
@@ -660,6 +716,7 @@ const Manager = () => {
                 }}
               />
 
+
               <TextField
                 label="Confirm Password"
                 name="employee_confirm_password"
@@ -677,6 +734,7 @@ const Manager = () => {
                 }}
               />
             </div>
+
 
             <div className="form-row" style={{ gap: "50px" }}>
               <div className="gender">
@@ -787,6 +845,7 @@ const Manager = () => {
                 }}
               />
 
+
               <TextField
                 type="date"
                 label="Date Of Join"
@@ -830,6 +889,7 @@ const Manager = () => {
                 ))}
               </TextField>
 
+
               <TextField
                 select
                 label="State"
@@ -855,6 +915,7 @@ const Manager = () => {
                   </MenuItem>
                 ))}
               </TextField>
+
 
               <TextField
                 select
@@ -883,6 +944,7 @@ const Manager = () => {
                 ))}
               </TextField>
             </div>
+
 
             <div className="form-row">
               <TextField
@@ -934,6 +996,7 @@ const Manager = () => {
                 name="employee_profile"
               />
 
+
               {/* <label>
                 Attach File:
                 <input
@@ -946,16 +1009,13 @@ const Manager = () => {
             </div>
           </div>
 
+
           <div>
             <div className="all-button-form">
               <button type="submit" className="add-button">
                 {editMode ? "Save Changes" : "Add"}
               </button>
-              <button
-                type="button"
-                className="cancel-button"
-                onClick={closeModal}
-              >
+              <button type="button" onClick={closeModal} className="btn-cancel">
                 Cancel
               </button>
             </div>
@@ -965,5 +1025,6 @@ const Manager = () => {
     </div>
   );
 };
+
 
 export default Manager;
