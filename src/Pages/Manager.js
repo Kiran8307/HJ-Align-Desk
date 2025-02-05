@@ -54,7 +54,7 @@ const Manager = () => {
     employee_last_name: "",
     employee_email: "",
     employee_password: "",
-    employee_gender: "male",
+    employee_gender: "",
     employee_contact: "",
     employee_dept_id: "",
     employee_type: "",
@@ -349,11 +349,16 @@ const Manager = () => {
       employee_contact: manager.Contact || "",
       employee_address: manager.Address || "",
       employee_pincode: manager.Pincode || "",
-      employee_gender: manager.Gender || "male",
-      employee_country: manager.Country || "",
-      employee_state: manager.State || "",
-      employee_city: manager.City || "",
-      employee_dept_id: manager.DeptName || "",
+      employee_gender: manager.Gender || "",
+      employee_country:
+        country.find((c) => c.CountryName === manager.Country)?.CountryId || "",
+      employee_state:
+        state.find((s) => s.StateName === manager.State)?.StateId || "",
+      employee_city:
+        city.find((ct) => ct.CityName === manager.City)?.CityId || "",
+      employee_dept_id:
+        department.find((d) => d.DepartmentName === manager.DeptName)
+          ?.DepartmentId || "",
       employee_dateofjoin: manager.DateofJoin || "",
       employee_dateofleave: manager.DateofLeave || "",
       // employee_profile:manager.Profile || "",
@@ -399,10 +404,11 @@ const Manager = () => {
       const emailExists = employees.some(
         (emp) => emp.Email === formData.employee_email
       );
+
       if (emailExists && !editMode) {
         toast.error("Email already exists!");
+        return; // Stop form submission
       }
-
 
       if (!formData.employee_password) {
         newErrors.employee_password = "Password is required.";
@@ -420,7 +426,6 @@ const Manager = () => {
           "Confirm Password must be same as Password";
       }
 
-
       // if (!formData.employee_contact) {
       //   newErrors.employee_contact = "Contact number is required.";
       // } else
@@ -428,36 +433,29 @@ const Manager = () => {
         newErrors.employee_contact = "Contact number must be 10 digits.";
       }
 
-
       // if (!formData.employee_gender) {
       //   newErrors.employee_gender = "Please select a Gender.";
       // }
-
 
       if (!formData.employee_dept_id) {
         newErrors.employee_dept_id = "Please select a department.";
       }
 
-
       // if (!formData.employee_dateofjoin) {
       //   newErrors.employee_dateofjoin = "Date of joining is required.";
       // }
-
 
       // if (!formData.employee_country) {
       //   newErrors.employee_country = "Please select a country.";
       // }
 
-
       // if (!formData.employee_state) {
       //   newErrors.employee_state = "Please select a state.";
       // }
 
-
       // if (!formData.employee_city) {
       //   newErrors.employee_city = "Please select a city.";
       // }
-
 
       // if (!formData.employee_address) {
       //   newErrors.employee_address = "Address is required.";
@@ -465,7 +463,6 @@ const Manager = () => {
       if (!formData.employee_type) {
         newErrors.employee_type = "employee type is required.";
       }
-
 
       // if (!formData.employee_pincode) {
       //   newErrors.employee_pincode = "Pincode is required.";
@@ -509,8 +506,16 @@ const Manager = () => {
       closeModal();
     } catch (error) {
       console.error("Error submitting data:", error);
-      // toast.error("Failed to submit data. Please try again.");
-      // toast.error("Email already exists!");
+
+      // 🔹 2. Check if API returned "Email already exists"
+      if (
+        error.response &&
+        error.response.data.message.includes("Email already exists")
+      ) {
+        toast.error("Email already exists!");
+      } else {
+        toast.error("Email already exists!");
+      }
     }
   };
 
@@ -820,7 +825,6 @@ const Manager = () => {
                   ),
                 }}
               >
-                {/* <MenuItem value="">Select State</MenuItem> */}
                 {department.map((dept) => (
                   <MenuItem key={dept.DepartmentId} value={dept.DepartmentId}>
                     {dept.DepartmentName}
@@ -878,7 +882,6 @@ const Manager = () => {
                   ),
                 }}
               >
-                {/* <MenuItem value="">Select Company</MenuItem> */}
                 {country.map((countryData) => (
                   <MenuItem
                     key={countryData.CountryId}
@@ -908,7 +911,6 @@ const Manager = () => {
                   ),
                 }}
               >
-                {/* <MenuItem value="">Select State</MenuItem> */}
                 {state.map((stateData) => (
                   <MenuItem key={stateData.StateId} value={stateData.StateId}>
                     {stateData.StateName}
@@ -936,7 +938,6 @@ const Manager = () => {
                 }}
                 FaTreeCity
               >
-                {/* <MenuItem value="">Select State</MenuItem> */}
                 {city.map((cityData) => (
                   <MenuItem key={cityData.CityId} value={cityData.CityId}>
                     {cityData.CityName}

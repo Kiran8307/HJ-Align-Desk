@@ -7,30 +7,25 @@ import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
 import { TextField, MenuItem } from "@mui/material";
-// import { Upload, message, Modal as AntdModal } from "antd";
-// import { InboxOutlined } from "@ant-design/icons";
 import { InputAdornment } from "@mui/material";
 import { MdGroups } from "react-icons/md";
 import { AiOutlineProject } from "react-icons/ai";
-// import { HiUserGroup } from "react-icons/hi";
-import { Multiselect } from "multiselect-react-dropdown";
 import { ToastContainer, toast } from "react-toastify";
 
 
 const Team = () => {
-  const [team, setTeam] = useState([]);
+  const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [project, setProjects] = useState([]);
-  const [employee, setEmployees] = useState([]);
+  const [employees, setEmployees] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
-  const [filteredTeam, setFilteredTeam] = useState([]); // For search functionality
+  const [filteredTeams, setFilteredTeams] = useState([]);
   const [searchTerm, setSearchTerm] = useState(""); // State for search input
+
   const [formData, setFormData] = useState({
-    // team_id: "",
     team_project_id: "",
-    team_employee_id: [],
-    // team_employee_id: "",
+    team_employee_id: "",
     team_name: "",
     team_isactive: true,
   });
@@ -69,39 +64,25 @@ const Team = () => {
     fetchProjects();
   }, []);
 
-
-  //multiselectField
-  const handleMultiselectChange = (selectedList) => {
-    setFormData({
-      ...formData,
-      team_employee_id: selectedList.map((item) => item.Employee_id),
-    });
-  };
-
-
-  // // Fetch employees data from the API
+  // Fetch employees data from the API
   const fetchEmployees = async () => {
     setLoading(true);
     try {
       const response = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
-      console.log(response);
       const employeeData = response.data.employees
-        .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
+        .filter((emp) => emp.employee_role === "T") // Filter only employees with role "T"
         .map((emp) => ({
-          Employee_id: emp.employee_id,
+          EmployeeId: emp.employee_id,
           EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
         }));
-      console.log("Filtered employees:", employeeData);
       setEmployees(employeeData);
     } catch (error) {
       console.error("Error fetching employee data:", error);
     }
     setLoading(false);
   };
-
-
   useEffect(() => {
     fetchEmployees();
   }, []);
@@ -118,7 +99,7 @@ const Team = () => {
       const teamData = response.data.team.map((t) => ({
         TeamId: t.team_id,
         TeamProjectID: t.team_project_id,
-        TemEmpId: t.team_employee_id,
+        TeamEmployeeID: t.team_employee_id,
         TeamName: t.team_name,
         TeamIsActive: t.team_isactive,
       }));
@@ -139,16 +120,7 @@ const Team = () => {
 
 
       // Map team data with the corresponding project name and employee name
-      const teamDataWithDetails = teamData.map((team) => {
-        // const employeeIds = Array.isArray(team.TemEmpId)
-        //   ? team.TemEmpId
-        //   : [team.TemEmpId]; // Ensure it's an array
-        // return {
-        //   ...team,
-        //   TeamEmployeeIds: employeeIds, // Store it as an array
-        // };
-
-
+      const teamsDataWithDetails = teamData.map((team) => {
         // Find the corresponding project
         const project = projectData.find(
           (proj) => proj.project_id === team.TeamProjectID
@@ -156,24 +128,20 @@ const Team = () => {
 
 
         // Find the corresponding employee
-        const employee = employeeData.find(
-          (emp) => emp.employee_id === team.TemEmpId
+        const employees = employeeData.find(
+          (emp) => emp.employee_id === team.TeamEmployeeID
         );
+
         return {
           ...team,
           ProjectName: project ? project.project_name : "Unknown Project",
-          EmployeeName: employee
-            ? `${employee.employee_first_name} ${employee.employee_last_name}`
+          EmployeeName: employees
+            ? `${employees.employee_first_name}${employees.employee_last_name}`
             : "Unknown Employee",
         };
       });
-      console.log("employee-->", employee);
-      console.log(
-        "Team with Project Names and Employee Names -->",
-        teamDataWithDetails
-      );
-      setTeam(teamDataWithDetails);
-      setFilteredTeam(teamDataWithDetails);
+      setTeams(teamsDataWithDetails);
+      setFilteredTeams(teamsDataWithDetails);
     } catch (error) {
       console.error("Error Fetching Team, Project, or Employee Data: ", error);
     }
@@ -185,16 +153,14 @@ const Team = () => {
 
 
   //edit
-  const handleEdit = (t) => {
+  const handleEdit = (team) => {
     setFormData({
-      team_id: t.TeamId,
-      team_project_id: t.TeamProjectID,
-      team_employee_id: t.TemEmpId,
-      team_name: t.TeamName,
-      team_isactive: t.TeamIsActive,
+      team_id: team.TeamId,
+      team_project_id: team.TeamProjectID,
+      team_employee_id: team.TeamEmployeeID,
+      team_name: team.TeamName,
+      team_isactive: team.TeamIsActive,
     });
-
-
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
@@ -202,7 +168,7 @@ const Team = () => {
 
   //delete
   const handleDelete = async (t) => {
-    const team_id = t.id;
+    const team_id = t.TeamId;
     if (!team_id) {
       toast.error("Invalid team ID. Please try again.");
       return;
@@ -219,11 +185,10 @@ const Team = () => {
       if (response.status === 200) {
         // Remove the deleted teams from the state
         toast.success("Team deleted successfully!");
-        console.log("success delete")
-        const updatedTeams = team.filter(
-          (item) => item.TeamId !== team_id
-        );
-        setTeam(updatedTeams); //update the teams state after delete the teams
+        console.log("success delete");
+        const updatedTeams = teams.filter((item) => item.TeamId !== team_id);
+        setTeams(updatedTeams);
+        setFilteredTeams(updatedTeams);
       }
     } catch (error) {
       console.error("Error deleting Team:", error);
@@ -231,6 +196,19 @@ const Team = () => {
     }
   };
 
+  // Search filter function
+  const handleSearchChange = (e) => {
+    const value = e.target.value.toLowerCase();
+    setSearchTerm(value);
+    const filtered = teams.filter((t) => {
+      return (
+        t.TeamName.toLowerCase().includes(value) ||
+        t.EmployeeName.toLowerCase().includes(value) ||
+        t.ProjectName.toLowerCase().includes(value)
+      );
+    });
+    setFilteredTeams(filtered);
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -240,8 +218,14 @@ const Team = () => {
 
   const openModal = (teamData = null) => {
     if (teamData) {
-      setFormData(teamData);
-      // setEditMode(true);
+      setFormData({
+        team_id: teamData.TeamId,
+        team_project_id: teamData.TeamProjectID,
+        team_employee_id: teamData.TeamEmployeeID,
+        team_name: teamData.TeamName,
+        team_isactive: teamData.TeamIsActive,
+      });
+      setEditMode(true); // Set edit mode
     } else {
       setFormData({
         team_id: "",
@@ -253,8 +237,7 @@ const Team = () => {
       setEditMode(false);
     }
     setIsModalOpen(true);
-    // Reset validation errors
-    setErrors({});
+    setErrors({}); // Reset validation errors
   };
   const closeModal = () => {
     setIsModalOpen(false);
@@ -276,20 +259,33 @@ const Team = () => {
 
 
       if (!formData.team_employee_id) {
-        newErrors.team_employee_id = "Employee name is required.";
+        newErrors.team_employee_id = "Team Leader is required.";
       }
       return newErrors;
     };
 
 
     const errors = validateForm();
-    console.log("formData.team_employee_id:", formData.team_employee_id); // Log the value
 
 
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
+
+    // Check for duplicate team name only when adding a new team
+    if (!editMode) {
+      const isDuplicate = teams.some(
+        (team) =>
+          team.TeamName.toLowerCase() === formData.team_name.toLowerCase()
+      );
+
+      if (isDuplicate) {
+        toast.error("Team name already exists!");
+        return; // Stop the submission
+      }
+    }
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/team/update/${formData.team_id}`
@@ -320,14 +316,14 @@ const Team = () => {
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "Team Name", accessor: "TeamName" },
+    { Header: "Team", accessor: "TeamName" },
     {
-      Header: "Project Name",
+      Header: "Project",
       accessor: "ProjectName",
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A"),
     },
     {
-      Header: "Employee Name",
+      Header: "Team Leader",
       accessor: "EmployeeName",
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A"),
     },
@@ -383,7 +379,7 @@ const Team = () => {
       ) : (
         <TableOne
           columns={columns}
-          data={filteredTeam.slice().reverse()}
+          data={filteredTeams.slice().reverse()}
           handleEdit={handleEdit}
           handleDelete={handleDelete}
         />
@@ -398,7 +394,7 @@ const Team = () => {
         shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
         style={{
           content: {
-            width: "400px", //////ujghyjhjj
+            width: "400px",
           },
         }}
       >
@@ -416,6 +412,7 @@ const Team = () => {
                 error={!!errors.team_name}
                 helperText={errors.team_name}
                 onChange={handleInputChange}
+                disabled={editMode} //Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -451,32 +448,41 @@ const Team = () => {
                   </MenuItem>
                 ))}
               </TextField>
-
-
-              <Multiselect
-                options={employee || []} // Options for the dropdown
-                selectedValues={employee.filter((item) =>
-                  formData.team_employee_id.includes(item.Employee_id)
-                )} // The selected values based on the `team_employee_id` array
-                displayValue="EmployeeName" // Value to display in the dropdown
-                onSelect={handleMultiselectChange} // When the user selects an item
-                onRemove={handleMultiselectChange} // When the user removes an item
-                showCheckbox={true} // Show checkboxes
-                value={formData.team_employee_id}
-                error={!!errors.team_employee_id}
-                placeholder="Select Employee"
-                avoidHighlightFirstOption={true}
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <FaUser />
-                    </InputAdornment>
-                  ),
-                }}
-              />
-
-
+            </div>
+            <div className="form-row">
+              <div className="form-field">
+                <TextField
+                  select
+                  label="Team Leader"
+                  name="team_employee_id"
+                  value={formData.team_employee_id || ""}
+                  error={!!errors.team_employee_id}
+                  helperText={errors.team_employee_id}
+                  onChange={handleInputChange}
+                  fullWidth
+                  style={{ width: "190px" }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <FaUser />
+                      </InputAdornment>
+                    ),
+                  }}
+                >
+                  <MenuItem value="">Select Team Leader</MenuItem>
+                  {employees.map((employees) => (
+                    <MenuItem
+                      key={employees.EmployeeId}
+                      value={employees.EmployeeId}
+                    >
+                      {employees.EmployeeName}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </div>
             </div>
           </div>
 

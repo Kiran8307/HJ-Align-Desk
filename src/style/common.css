@@ -25,6 +25,7 @@
 td.table-cell {
   text-transform: capitalize;
 }    
+
 .form-company-name {
   display: flex;
   justify-content: center;
@@ -150,12 +151,85 @@ gap: 15px;
 .btn-cancel{
   background-color: #c92424;
 }
-.css-72ha5p {
-  -webkit-box-flex: 1;
-  -webkit-flex-grow: 1;
-  -ms-flex-positive: 1;
-  flex-grow: 1;
-  background-color: #f5f5f5;
-  padding: 24px;
-  margin-left: 173px;
+.task-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+
+.task-card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  width: 300px;
+  padding: 20px;
+  transition: transform 0.3s ease;
+}
+
+.task-card:hover {
+  transform: scale(1.05);
+}
+
+.task-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.task-card-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #333;
+}
+
+.status {
+  padding: 5px 10px;
+  background-color: #f0ad4e;
+  border-radius: 5px;
+  color: white;
+  font-size: 14px;
+}
+
+.task-description {
+  font-size: 14px;
+  color: #555;
+  margin-top: 10px;
+}
+
+.task-details {
+  margin-top: 15px;
+  font-size: 14px;
+  color: #777;
+}
+
+.task-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+}
+
+.mark-complete-btn {
+  background-color: #5cb85c;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.mark-complete-btn:hover {
+  background-color: #4cae4c;
+}
+
+.attachment-link {
+  color: #0275d8;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+}
+
+.attachment-link:hover {
+  text-decoration: underline;
 }

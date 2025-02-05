@@ -54,7 +54,7 @@ const Employee = () => {
     employee_last_name: "",
     employee_email: "",
     employee_password: "",
-    employee_gender: "male",
+    employee_gender: "",
     employee_contact: "",
     employee_dept_id: "",
     employee_type: "",
@@ -228,7 +228,7 @@ const Employee = () => {
       );
       console.log(response);
       const employeeData = response.data.employees
-        .filter((emp) => emp.employee_role === "E") // Filter only employees with role "Mz"
+        .filter((emp) => emp.employee_role === "E" || emp.employee_role === "T") // Filter only employees with role "E"
         .map((emp) => ({
           Employee_id: emp.employee_id,
           DeptName: emp.department?.department_name || "N/A", // Extract department name
@@ -357,11 +357,17 @@ const Employee = () => {
       employee_contact: employee.Contact || "",
       employee_address: employee.Address || "",
       employee_pincode: employee.Pincode || "",
-      employee_gender: employee.Gender || "male",
-      employee_country: employee.Country || "", // Ensure it matches CountryId
-      employee_state: employee.State || "", // Ensure it matches StateId
-      employee_city: employee.City || "", // Ensure it matches CityId
-      employee_dept_id: employee.DeptName || "",
+      employee_gender: employee.Gender || "",
+      employee_country:
+        country.find((c) => c.CountryName === employee.Country)?.CountryId ||
+        "",
+      employee_state:
+        state.find((s) => s.StateName === employee.State)?.StateId || "",
+      employee_city:
+        city.find((ct) => ct.CityName === employee.City)?.CityId || "",
+      employee_dept_id:
+        department.find((d) => d.DepartmentName === employee.DeptName)
+          ?.DepartmentId || "",
       employee_dateofjoin: employee.DateofJoin || "",
       employee_dateofleave: employee.DateofLeave || "",
       employee_isactive: employee.IsActive || false,
@@ -424,21 +430,10 @@ const Employee = () => {
         toast.error("Email already exists!");
       }
 
-
       if (!formData.employee_password) {
         newErrors.employee_password = "Password is required.";
       } else if (formData.employee_password.length < 6) {
         newErrors.employee_password = "Password must be at least 6 characters.";
-      }
-
-
-      if (!formData.employee_confirm_password) {
-        newErrors.employee_confirm_password = "Confirm Password is required.";
-      } else if (
-        formData.employee_confirm_password !== formData.employee_password
-      ) {
-        newErrors.employee_confirm_password =
-          "Confirm Password must be same as Password";
       }
 
 
@@ -449,41 +444,33 @@ const Employee = () => {
         newErrors.employee_contact = "Contact number must be 10 digits.";
       }
 
-
       // if (!formData.employee_gender) {
       //   newErrors.employee_gender = "Please select a Gender.";
       // }
-
 
       if (!formData.employee_dept_id) {
         newErrors.employee_dept_id = "Please select a department.";
       }
 
-
       if (!formData.employee_role) {
         newErrors.employee_role = "Please select a Role.";
       }
-
 
       // if (!formData.employee_dateofjoin) {
       //   newErrors.employee_dateofjoin = "Date of joining is required.";
       // }
 
-
       // if (!formData.employee_country) {
       //   newErrors.employee_country = "Please select a country.";
       // }
-
 
       // if (!formData.employee_state) {
       //   newErrors.employee_state = "Please select a state.";
       // }
 
-
       // if (!formData.employee_city) {
       //   newErrors.employee_city = "Please select a city.";
       // }
-
 
       // if (!formData.employee_address) {
       //  newErrors.employee_address = "Address is required.";
@@ -491,7 +478,6 @@ const Employee = () => {
       if (!formData.employee_type) {
         newErrors.employee_type = "employee type is required.";
       }
-
 
       // if (!formData.employee_pincode) {
       //   newErrors.employee_pincode = "Pincode is required.";
@@ -570,7 +556,18 @@ const Employee = () => {
     { Header: "City", accessor: "City" },
     { Header: "Profile", accessor: "Profile" },
     // { Header: "File", accessor: "File" },
-    // { Header: "Role", accessor: "Role" },
+    {
+      Header: "Role",
+      accessor: "Role",
+      Cell: ({ value }) => {
+        // Mapping values to readable role names
+        const roleMapping = {
+          T: "Team Leader",
+          E: "Employee",
+        };
+        return roleMapping[value] || value; // Default to the value if not found in mapping
+      },
+    },
     { Header: "Designation", accessor: "EmpType" },
   ];
 
@@ -812,6 +809,7 @@ const Employee = () => {
                   value={formData.employee_role}
                   error={!!errors.employee_role}
                   helperText={errors.employee_role}
+                  disabled={editMode} // Disable when editing
                   onChange={handleInputChange}
                   fullWidth
                   style={{ width: "190px" }}
@@ -872,7 +870,6 @@ const Employee = () => {
                   ),
                 }}
               >
-                {/* <MenuItem value="">Select State</MenuItem> */}
                 {department.map((dept) => (
                   <MenuItem key={dept.DepartmentId} value={dept.DepartmentId}>
                     {dept.DepartmentName}
@@ -930,7 +927,6 @@ const Employee = () => {
                   ),
                 }}
               >
-                {/* <MenuItem value="">Select Company</MenuItem> */}
                 {country.map((countryData) => (
                   <MenuItem
                     key={countryData.CountryId}
@@ -960,7 +956,6 @@ const Employee = () => {
                   ),
                 }}
               >
-                {/* <MenuItem value="">Select State</MenuItem> */}
                 {state.map((stateData) => (
                   <MenuItem key={stateData.StateId} value={stateData.StateId}>
                     {stateData.StateName}
@@ -988,7 +983,6 @@ const Employee = () => {
                 }}
                 FaTreeCity
               >
-                {/* <MenuItem value="">Select State</MenuItem> */}
                 {city.map((cityData) => (
                   <MenuItem key={cityData.CityId} value={cityData.CityId}>
                     {cityData.CityName}

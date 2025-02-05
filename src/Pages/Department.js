@@ -141,6 +141,18 @@ const Department = () => {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
+    // 🔍 Check if department with the same name already exists
+    const duplicateDepartment = department.find(
+      (d) =>
+        d.DepartmentName.toLowerCase() ===
+        formData.department_name.toLowerCase()
+    );
+
+    if (duplicateDepartment) {
+      toast.error("Department with this name already exists!");
+      return; // Stop form submission
+    }
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/dept/update/${formData.department_id}`
@@ -162,14 +174,14 @@ const Department = () => {
       setErrors({}); // Clear errors after successful submission
     } catch (error) {
       console.error("Error submitting data:", error);
-      toast.error("Failed to submit data. Please try again.");
+      toast.error("Company with this name and email already exists!");
     }
   };
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
     // { Header: "Department Id", accessor: "DepartmentId" },
-    { Header: "Department Name", accessor: "DepartmentName" },
+    { Header: "Department", accessor: "DepartmentName" },
     {
       Header: "Active",
       accessor: "DepartmentIsActive",

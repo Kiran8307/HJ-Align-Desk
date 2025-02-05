@@ -29,7 +29,6 @@ import FormLabel from "@mui/material/FormLabel";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-
 const Admin = () => {
   const [admin, setAdmin] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,7 +40,7 @@ const Admin = () => {
   const [filteredAdmin, setFilteredAdmin] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [company, setCompany] = useState([]);
-
+  const [selectedFile, setSelectedFile] = useState([]);
 
   const [formData, setFormData] = useState({
     admin_company_id: "",
@@ -62,9 +61,10 @@ const Admin = () => {
     admin_isactive: true,
   });
 
-
   const [editMode, setEditMode] = useState(false);
-
+  const handleFileChange = (event) => {
+    setSelectedFile(event.target.files[0]);
+  };
 
   // Search filter function
   const handleSearchChange = (e) => {
@@ -78,7 +78,6 @@ const Admin = () => {
     });
     setFilteredAdmin(filtered);
   };
-
 
   // Fetch Company data from the API
   const fetchCompany = async () => {
@@ -101,7 +100,6 @@ const Admin = () => {
     fetchCompany();
   }, []);
 
-
   // Fetch Country data from the API
   const fetchCountry = async () => {
     setLoading(true);
@@ -119,7 +117,6 @@ const Admin = () => {
     }
     setLoading(false);
   };
-
 
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
@@ -140,7 +137,6 @@ const Admin = () => {
     setLoading(false);
   };
 
-
   // Fetch City data based on selected State
   const fetchCity = async (stateId) => {
     setLoading(true);
@@ -159,11 +155,9 @@ const Admin = () => {
     setLoading(false);
   };
 
-
   useEffect(() => {
     fetchCountry();
   }, []);
-
 
   useEffect(() => {
     if (formData.admin_country) {
@@ -171,13 +165,11 @@ const Admin = () => {
     }
   }, [formData.admin_country]);
 
-
   useEffect(() => {
     if (formData.admin_state) {
       fetchCity(formData.admin_state);
     }
   }, [formData.admin_state]);
-
 
   // Fetch employee data from the API
   const fetchAdmin = async () => {
@@ -193,7 +185,6 @@ const Admin = () => {
         map[company.company_id] = company.company_name;
         return map;
       }, {});
-
 
       const adminData = adminResponse.data.admin.map((a) => ({
         company_id: a.admin_company_id,
@@ -225,12 +216,10 @@ const Admin = () => {
     fetchAdmin();
   }, []);
 
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
-
 
   const openModal = (admin = null) => {
     if (admin) {
@@ -241,7 +230,7 @@ const Admin = () => {
         admin_fullname: "",
         admin_email: "",
         admin_password: "",
-        admin_gender: "male",
+        admin_gender: "",
         admin_contact: "",
         admin_country: "",
         admin_state: "",
@@ -260,11 +249,9 @@ const Admin = () => {
     setIsModalOpen(true);
   };
 
-
   const closeModal = () => {
     setIsModalOpen(false);
   };
-
 
   const handleDelete = async (a) => {
     const admin_id = a.Admin_id;
@@ -282,7 +269,7 @@ const Admin = () => {
       );
       if (response.status === 200) {
         toast.success("Admin deleted successfully!");
-        const updatedAdmin = admin.filter((item) => item.admin_id !== admin_id);
+        const updatedAdmin = admin.filter((item) => item.Admin_id !== admin_id);
         setAdmin(updatedAdmin);
         setFilteredAdmin(updatedAdmin);
       }
@@ -313,7 +300,6 @@ const Admin = () => {
     setIsModalOpen(true);
   };
 
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     const validateForm = () => {
@@ -330,11 +316,10 @@ const Admin = () => {
         newErrors.admin_email = "Please enter a valid email address.";
       }
       // Check for duplicate email
-      const emailExists = admin.some((a) => a.Email === formData.admin_email);
-      if (emailExists && !editMode) {
-        toast.error("Email already exists!");
-      }
-
+      // const emailExists = admin.some((a) => a.Email === formData.admin_email);
+      // if (emailExists && !editMode) {
+      //   toast.error("Email already exists!");
+      // }
 
       if (!formData.admin_password) {
         newErrors.admin_password = "Password is required.";
@@ -379,32 +364,53 @@ const Admin = () => {
       if (!/^\d{6}$/.test(formData.admin_pincode)) {
         newErrors.admin_pincode = "Pincode must be 6 digits.";
       }
+      // Check for duplicate email
+      const emailExists = admin.some(
+        (a) => a.Email.toLowerCase() === formData.admin_email.toLowerCase()
+      );
+      // Check for duplicate company
+      const companyExists = admin.some(
+        (a) =>
+          a.CompanyName.toLowerCase() ===
+          company
+            .find((c) => c.CompanyId === formData.admin_company_id)
+            ?.CompanyName.toLowerCase()
+      );
+
+      if (emailExists && !editMode) {
+        toast.error("Email already exists!");
+        return false; // Prevent submission
+      }
+
+      if (companyExists && !editMode) {
+        toast.error("Company Name already exists!");
+        return false; // Prevent submission
+      }
+
       return newErrors;
     };
 
-
     const errors = validateForm();
+
+    if (errors === false) return; // Stop submission if duplicate found
+
     if (Object.keys(errors).length > 0) {
       setErrors(errors);
       return;
     }
-
 
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/admin/update/${formData.admin_id}`
         : "https://aligndesk.dropyourbusiness.com/api/admin/add";
 
-
       const method = editMode ? "put" : "post";
-
 
       await axios({
         method,
         url,
         data: formData,
       });
-
 
       toast.success(
         editMode ? "Admin Updated Successfully!" : "Admin Added Successfully!"
@@ -416,7 +422,6 @@ const Admin = () => {
       // toast.error("Failed to submit data. Please try again.");
     }
   };
-
 
   // Table columns
   const columns = [
@@ -440,7 +445,6 @@ const Admin = () => {
     },
     { Header: "Profile", accessor: "Profile" },
   ];
-
 
   return (
     <div>
@@ -493,7 +497,6 @@ const Admin = () => {
           handleDelete={handleDelete}
         />
       )}
-
 
       <Modal
         isOpen={isModalOpen}
@@ -669,10 +672,10 @@ const Admin = () => {
               <TextField
                 type="date"
                 label="Date Of Join"
-                name="employee_dateofjoin"
-                value={formData.employee_dateofjoin}
-                error={!!errors.employee_dateofjoin}
-                helperText={errors.employee_dateofjoin}
+                name="admin_dateofjoin"
+                value={formData.admin_dateofjoin}
+                error={!!errors.admin_dateofjoin}
+                helperText={errors.admin_dateofjoin}
                 onChange={handleInputChange}
                 InputLabelProps={{ shrink: true }}
                 fullWidth
@@ -794,6 +797,26 @@ const Admin = () => {
                 }}
               />
             </div>
+            <div className="form-row">
+              <input
+                type="file"
+                // accept="image/*"
+                onChange={handleFileChange}
+                value={formData.employee_profile}
+                label="Profile"
+                name="employee_profile"
+              />
+
+              {/* <label>
+                Attach File:
+                <input
+                  type="file"
+                  name="employee_attachfile"
+                  value={formData.employee_attachfile}
+                  onChange={handleInputChange}
+                />
+              </label> */}
+            </div>
           </div>
           <div>
             <div className="all-button-form">
@@ -814,6 +837,5 @@ const Admin = () => {
     </div>
   );
 };
-
 
 export default Admin;
