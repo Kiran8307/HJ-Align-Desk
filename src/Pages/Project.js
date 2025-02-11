@@ -24,7 +24,6 @@ import { FaCalendarAlt } from "react-icons/fa";
 import dayjs from "dayjs";
 import { ToastContainer, toast } from "react-toastify";
 
-
 const Project = () => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,7 +48,6 @@ const Project = () => {
     },
   ]);
 
-
   //set Data
   const [formData, setFormData] = useState({
     project_company_id: "",
@@ -64,9 +62,7 @@ const Project = () => {
     project_attach_file: "",
   });
 
-
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-
 
   // Search filter function
   const handleSearchChange = (e) => {
@@ -80,7 +76,6 @@ const Project = () => {
     });
     setFilteredProjects(filtered);
   };
-
 
   // Fetch Company data from the API
   const fetchCompany = async () => {
@@ -105,11 +100,9 @@ const Project = () => {
     fetchCompany();
   }, []);
 
-
   const handleSelect = (ranges) => {
     const selectedRange = ranges.selection;
     setDateRange([selectedRange]);
-
 
     // Create the taskDuration payload
     const taskDuration = {
@@ -117,10 +110,8 @@ const Project = () => {
       endDate: selectedRange.endDate.toISOString(), // Convert to ISO string
     };
 
-
     console.log("Task Duration Payload:", taskDuration);
   };
-
 
   // Fetch Project data from the API
   const fetchProjects = async () => {
@@ -133,13 +124,11 @@ const Project = () => {
         "https://aligndesk.dropyourbusiness.com/api/company"
       );
 
-
       //using reduce fun it's work on reverse num in array
       const companyMap = companyResponse.data.company.reduce((map, company) => {
         map[company.company_id] = company.company_name;
         return map;
       }, {});
-
 
       const projectData = projectResponse.data.project.map((pro) => ({
         id: pro.project_id,
@@ -168,13 +157,11 @@ const Project = () => {
     fetchProjects();
   }, []);
 
-
   // Handle file selection
   const handleFileChange = (info) => {
     let files = info.fileList.map((file) => file.originFileObj || file);
     setFileList(files);
   };
-
 
   //Handle remove file
   const handleRemoveFile = (fileToRemove) => {
@@ -186,13 +173,11 @@ const Project = () => {
     }
   };
 
-
   // Handle file preview
   const handlePreview = async (file) => {
     let previewUrl =
       file.url ||
       (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
-
 
     if (previewUrl) {
       setPreviewImage(previewUrl);
@@ -203,12 +188,10 @@ const Project = () => {
     }
   };
 
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
-
 
   //open modal
   const openModal = (project = null) => {
@@ -235,12 +218,10 @@ const Project = () => {
     setIsModalOpen(true);
   };
 
-
   //close the modal
   const closeModal = () => {
     setIsModalOpen(false);
   };
-
 
   //date-range
   const handleDateRangeChange = (ranges) => {
@@ -256,17 +237,14 @@ const Project = () => {
     setShowDatePicker(false); // Hide the date picker after selecting a range
   };
 
-
   const toggleDatePicker = () => {
     setShowDatePicker(!showDatePicker); // Toggle date picker visibility
   };
-
 
   // Handle Form Submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     console.log("submit--->");
-
 
     //Validate the form
     const validateForm = () => {
@@ -275,16 +253,13 @@ const Project = () => {
         newErrors.project_company_id = "Please Select Company.";
       }
 
-
       if (!formData.project_name) {
         newErrors.project_name = "Project name is required.";
       }
 
-
       if (!formData.project_duration) {
         newErrors.project_duration = "Duratation is required.";
       }
-
 
       if (!formData.project_priority) {
         newErrors.project_priority = "Please Select Priority.";
@@ -292,13 +267,11 @@ const Project = () => {
       return newErrors;
     };
 
-
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
-
 
     // Check if the project name already exists under the selected company
     if (
@@ -314,12 +287,10 @@ const Project = () => {
       return;
     }
 
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/project/update/${formData.project_id}`
         : "https://aligndesk.dropyourbusiness.com/api/project/add";
-
 
       const method = editMode ? "put" : "post";
       const formDataToSend = new FormData();
@@ -340,7 +311,6 @@ const Project = () => {
           : "Project added successfully!"
       );
 
-
       fetchProjects(); // Refresh data
       closeModal();
       setErrors({}); // Clear errors after successful submission
@@ -349,7 +319,6 @@ const Project = () => {
       toast.error("Failed to submit data. Please try again.");
     }
   };
-
 
   //edit
   const handleEdit = (pro) => {
@@ -369,11 +338,9 @@ const Project = () => {
       project_attach_file: pro.ProjectAttachFile || "",
     });
 
-
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
-
 
   //delete
   const handleDelete = async (pro) => {
@@ -407,7 +374,6 @@ const Project = () => {
     }
   };
 
-
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
@@ -424,7 +390,6 @@ const Project = () => {
     { Header: "Status", accessor: "ProjectStatus" },
     { Header: "File", accessor: "ProjectAttachFile" },
   ];
-
 
   return (
     <div className="project-page">
@@ -448,7 +413,6 @@ const Project = () => {
         </button>  
       </div>
 
-
       {/* Search Bar */}
       <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
         <TextField
@@ -468,7 +432,6 @@ const Project = () => {
         />
       </div>
 
-
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
@@ -482,7 +445,6 @@ const Project = () => {
           handleDelete={handleDelete}
         />
       )}
-
 
       <Modal
         isOpen={isModalOpen}
@@ -498,14 +460,12 @@ const Project = () => {
       >
         <h2>{editMode ? "Edit Project" : "Add Project"}</h2>
 
-
         <form className="project-form" onSubmit={handleSubmit}>
           <div className="form-container">
             {/* Row 1 */}
             <div className="form-row">
               <div className="form-field">
                 {/* <label>Company Name</label> */}
-
 
                 <TextField
                   select
@@ -554,7 +514,6 @@ const Project = () => {
               </div>
             </div>
 
-
             {/* Row 2 */}
             <div className="form-row">
               <div className="form-field">
@@ -581,7 +540,6 @@ const Project = () => {
                 />
               </div>
 
-
               {/* Conditional Rendering of DateRangePicker */}
               {showDatePicker && (
                 <div style={{ position: "absolute", zIndex: 1000 }}>
@@ -605,7 +563,6 @@ const Project = () => {
                   fullWidth
                 /> */}
             </div>
-
 
             {/* Row 3 */}
             <div className="form-row">
@@ -656,7 +613,6 @@ const Project = () => {
                 }}
               />
             </div>
-
 
             {/* Row 4 */}
             <div className="form-row">
@@ -712,8 +668,3 @@ const Project = () => {
   );
 };
 export default Project;
-
-
-
-
-

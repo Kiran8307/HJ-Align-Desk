@@ -32,7 +32,6 @@ import FormLabel from "@mui/material/FormLabel";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-
 const Manager = () => {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -46,7 +45,6 @@ const Manager = () => {
   const [searchTerm, setSearchTerm] = useState("");
   // const [file,s etFile]=useState(null);  // for profile upload
   // const [preview,setPreview]=useState(null);// for profile upload
-
 
   const [formData, setFormData] = useState({
     employee_first_name: "",
@@ -74,7 +72,6 @@ const Manager = () => {
   const [imageUrl, setImageUrl] = useState(null); // State to store the selected image URL
   const [editMode, setEditMode] = useState(false);
 
-
   // Handle file input change
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -85,11 +82,9 @@ const Manager = () => {
       const showImage = URL.revokeObjectURL(imageUrl);
       console.log("showImage-->", showImage);
 
-
       setImageUrl(newImageUrl);
     }
   };
-
 
   // Search filter function
   const handleSearchChange = (e) => {
@@ -127,7 +122,6 @@ const Manager = () => {
     fetchDepartment();
   }, []);
 
-
   // Fetch Country data from the API
   const fetchCountry = async () => {
     setLoading(true);
@@ -147,7 +141,6 @@ const Manager = () => {
     setLoading(false);
   };
 
-
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
     setLoading(true);
@@ -162,7 +155,6 @@ const Manager = () => {
       }));
       console.log("stateData-->", stateData);
 
-
       setState(stateData);
       setCity([]); // Clear cities when country or state changes
     } catch (error) {
@@ -170,7 +162,6 @@ const Manager = () => {
     }
     setLoading(false);
   };
-
 
   // Fetch City data based on selected State
   const fetchCity = async (stateId) => {
@@ -190,12 +181,10 @@ const Manager = () => {
     setLoading(false);
   };
 
-
   useEffect(() => {
     fetchDepartment();
     fetchCountry();
   }, []);
-
 
   useEffect(() => {
     if (formData.employee_country) {
@@ -203,13 +192,11 @@ const Manager = () => {
     }
   }, [formData.employee_country]);
 
-
   useEffect(() => {
     if (formData.employee_state) {
       fetchCity(formData.employee_state); // Fetch cities when a state is selected
     }
   }, [formData.employee_state]);
-
 
   // Fetch employee data from the API
   const fetchEmployees = async () => {
@@ -256,12 +243,10 @@ const Manager = () => {
     fetchEmployees();
   }, []);
 
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
-
 
   const openModal = (employee = null) => {
     if (employee) {
@@ -299,11 +284,9 @@ const Manager = () => {
     setIsModalOpen(true);
   };
 
-
   const closeModal = () => {
     setIsModalOpen(false);
   };
-
 
   //code for delete Employee
   const handleDelete = async (emp) => {
@@ -337,7 +320,6 @@ const Manager = () => {
     }
   };
 
-
   const handleEdit = (manager) => {
     setFormData({
       employee_role: manager.Role,
@@ -366,15 +348,12 @@ const Manager = () => {
       employee_type: manager.EmpType || "",
     });
 
-
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
 
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-
 
     // Validation Logic
     const validateForm = () => {
@@ -384,16 +363,13 @@ const Manager = () => {
         newErrors.employee_first_name = "First name is required.";
       }
 
-
       if (!formData.employee_last_name) {
         newErrors.employee_last_name = "Last name is required.";
       }
 
-
       if (!formData.employee_middle_name) {
         newErrors.employee_middle_name = "Middle name is required.";
       }
-
 
       if (!formData.employee_email) {
         newErrors.employee_email = "Email is required.";
@@ -405,19 +381,16 @@ const Manager = () => {
         (emp) => emp.Email === formData.employee_email
       );
 
-
       if (emailExists && !editMode) {
         toast.error("Email already exists!");
         return; // Stop form submission
       }
-
 
       if (!formData.employee_password) {
         newErrors.employee_password = "Password is required.";
       } else if (formData.employee_password.length < 6) {
         newErrors.employee_password = "Password must be at least 6 characters.";
       }
-
 
       if (!formData.employee_confirm_password) {
         newErrors.employee_confirm_password = "Confirm Password is required.";
@@ -428,7 +401,6 @@ const Manager = () => {
           "Confirm Password must be same as Password";
       }
 
-
       // if (!formData.employee_contact) {
       //   newErrors.employee_contact = "Contact number is required.";
       // } else
@@ -436,36 +408,29 @@ const Manager = () => {
         newErrors.employee_contact = "Contact number must be 10 digits.";
       }
 
-
       // if (!formData.employee_gender) {
       //   newErrors.employee_gender = "Please select a Gender.";
       // }
-
 
       if (!formData.employee_dept_id) {
         newErrors.employee_dept_id = "Please select a department.";
       }
 
-
       // if (!formData.employee_dateofjoin) {
       //   newErrors.employee_dateofjoin = "Date of joining is required.";
       // }
-
 
       // if (!formData.employee_country) {
       //   newErrors.employee_country = "Please select a country.";
       // }
 
-
       // if (!formData.employee_state) {
       //   newErrors.employee_state = "Please select a state.";
       // }
 
-
       // if (!formData.employee_city) {
       //   newErrors.employee_city = "Please select a city.";
       // }
-
 
       // if (!formData.employee_address) {
       //   newErrors.employee_address = "Address is required.";
@@ -473,7 +438,6 @@ const Manager = () => {
       if (!formData.employee_type) {
         newErrors.employee_type = "employee type is required.";
       }
-
 
       // if (!formData.employee_pincode) {
       //   newErrors.employee_pincode = "Pincode is required.";
@@ -484,29 +448,24 @@ const Manager = () => {
       return newErrors;
     };
 
-
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setErrors(errors);
       return;
     }
 
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/emp/update/${formData.Employee_id}`
         : "https://aligndesk.dropyourbusiness.com/api/emp/add";
 
-
       const method = editMode ? "put" : "post";
-
 
       await axios({
         method,
         url,
         data: formData,
       });
-
 
       toast.success(
         editMode
@@ -517,7 +476,6 @@ const Manager = () => {
       closeModal();
     } catch (error) {
       console.error("Error submitting data:", error);
-
 
       // 🔹 2. Check if API returned "Email already exists"
       if (
@@ -530,7 +488,6 @@ const Manager = () => {
       }
     }
   };
-
 
   // Table columns
   const columns = [
@@ -564,7 +521,6 @@ const Manager = () => {
     // { Header: "Role", accessor: "Role" },
     { Header: "Designation", accessor: "EmpType" },
   ];
-
 
   return (
     <div>
@@ -619,7 +575,6 @@ const Manager = () => {
         />
       )}
 
-
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
@@ -635,7 +590,6 @@ const Manager = () => {
       >
         <h2>{editMode ? "Edit Manager" : "Add Manager"}</h2>
         {/* <h2>{editMode ? "Edit Employee" : "Add Manager"}</h2> */}
-
 
         <form onSubmit={handleSubmit}>
           <div className="form-main">
@@ -657,7 +611,6 @@ const Manager = () => {
                   ),
                 }}
               />
-
 
               <TextField
                 label="Middle Name"
@@ -695,7 +648,6 @@ const Manager = () => {
               />
             </div>
 
-
             <div className="form-row">
               <TextField
                 label="Email"
@@ -715,7 +667,6 @@ const Manager = () => {
                 }}
               />
 
-
               <TextField
                 label="Password"
                 name="employee_password"
@@ -732,7 +683,6 @@ const Manager = () => {
                   ),
                 }}
               />
-
 
               <TextField
                 label="Confirm Password"
@@ -751,7 +701,6 @@ const Manager = () => {
                 }}
               />
             </div>
-
 
             <div className="form-row" style={{ gap: "50px" }}>
               <div className="gender">
@@ -861,7 +810,6 @@ const Manager = () => {
                 }}
               />
 
-
               <TextField
                 type="date"
                 label="Date Of Join"
@@ -904,7 +852,6 @@ const Manager = () => {
                 ))}
               </TextField>
 
-
               <TextField
                 select
                 label="State"
@@ -929,7 +876,6 @@ const Manager = () => {
                   </MenuItem>
                 ))}
               </TextField>
-
 
               <TextField
                 select
@@ -957,7 +903,6 @@ const Manager = () => {
                 ))}
               </TextField>
             </div>
-
 
             <div className="form-row">
               <TextField
@@ -1009,7 +954,6 @@ const Manager = () => {
                 name="employee_profile"
               />
 
-
               {/* <label>
                 Attach File:
                 <input
@@ -1021,7 +965,6 @@ const Manager = () => {
               </label> */}
             </div>
           </div>
-
 
           <div>
             <div className="all-button-form">
@@ -1039,10 +982,4 @@ const Manager = () => {
   );
 };
 
-
 export default Manager;
-
-
-
-
-

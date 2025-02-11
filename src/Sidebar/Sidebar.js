@@ -12,17 +12,72 @@ const Sidebar = () => {
   const userRole = localStorage.getItem("role");
 
   const menuItems = [
-    { path: "/dashboard", icon: <MdDashboard />, label: "Dashboard", roles: ["admin", "manager", "employee"] },
-    { path: "/admin", icon: <FaUserShield />, label: "Admin", roles: ["admin"] },
-    { path: "/company", icon: <FaBuilding />, label: "Company", roles: ["admin", "manager"] },
-    { path: "/manager", icon: <FaUserTie />, label: "Manager", roles: ["admin"] },
-    { path: "/employee", icon: <HiUserGroup />, label: "Employee", roles: ["admin", "manager"] },
-    { path: "/project", icon: <AiOutlineProject />, label: "Project", roles: ["admin", "manager"] },
-    { path: "/task", icon: <BsListCheck />, label: "Task", roles: ["manager","admin"] },
-    { path: "/team", icon: <MdGroups />, label: "Team", roles: ["admin", "manager"] },
-    { path: "/subteam", icon: <MdGroups />, label: "Sub Team", roles: ["manager","admin"] },
-    { path: "/department", icon: <IoBusinessOutline />, label: "Department", roles: ["admin", "manager"] },
-    { path: "/taskupdate", icon: <IoBusinessOutline />, label: "Task Update", roles: ["employee"] },
+    {
+      path: "/dashboard",
+      icon: <MdDashboard />,
+      label: "Dashboard",
+      roles: ["admin", "manager", "employee"],
+    },
+    {
+      path: "/admin",
+      icon: <FaUserShield />,
+      label: "Admin",
+      roles: ["admin"],
+    },
+    {
+      path: "/company",
+      icon: <FaBuilding />,
+      label: "Company",
+      roles: ["admin", "manager"],
+    },
+    {
+      path: "/manager",
+      icon: <FaUserTie />,
+      label: "Manager",
+      roles: ["admin"],
+    },
+    {
+      path: "/employee",
+      icon: <HiUserGroup />,
+      label: "Employee",
+      roles: ["admin", "manager"],
+    },
+    {
+      path: "/project",
+      icon: <AiOutlineProject />,
+      label: "Project",
+      roles: ["admin", "manager"],
+    },
+    {
+      path: "/task",
+      icon: <BsListCheck />,
+      label: "Task",
+      roles: ["manager", "admin"],
+    },
+    {
+      path: "/team",
+      icon: <MdGroups />,
+      label: "Team",
+      roles: ["admin", "manager"],
+    },
+    {
+      path: "/subteam",
+      icon: <MdGroups />,
+      label: "Sub Team",
+      roles: ["manager", "admin"],
+    },
+    {
+      path: "/department",
+      icon: <IoBusinessOutline />,
+      label: "Department",
+      roles: ["admin", "manager"],
+    },
+    {
+      path: "/taskupdate",
+      icon: <IoBusinessOutline />,
+      label: "Task Update",
+      roles: ["employee"],
+    },
   ];
 
   return (
