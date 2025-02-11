@@ -10,7 +10,7 @@ import { ToastContainer, toast } from "react-toastify"; // Notifications
 
 // UI Components from Material UI & Ant Design
 import { TextField, MenuItem, InputAdornment, styled } from "@mui/material";
-import { Upload, message, Modal as AntdModal } from "antd";
+import { Upload, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 
 
@@ -557,6 +557,11 @@ const Company = () => {
         onRequestClose={closeModal}
         contentLabel="Company Form"
         className="add-comapny-modal"
+        style={{
+          content: {
+            width: "800px",
+          },
+        }}
         shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
       >
         <h2>{editMode ? "Edit Company" : "Add Company"}</h2>

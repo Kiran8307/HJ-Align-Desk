@@ -629,7 +629,7 @@ const Manager = () => {
         // shouldCloseOnOverlayClick={false}
         style={{
           content: {
-            width: "900px",
+            width: "800px",
           },
         }}
       >

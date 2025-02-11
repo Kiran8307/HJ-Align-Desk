@@ -383,7 +383,7 @@ const SubTeam = () => {
         shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
         style={{
           content: {
-            width: "400px",
+            width: "250px",
           },
         }}
       >

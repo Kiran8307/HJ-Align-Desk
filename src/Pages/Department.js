@@ -263,7 +263,7 @@ const Department = () => {
         className="add-department-modal"
         style={{
           content: {
-            width: "400px",
+            width: "250px",
           },
         }}
       >

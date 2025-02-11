@@ -173,9 +173,9 @@ const TaskPage = () => {
     try {
       // Fetch task data
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/tasks"
+        `https://aligndesk.dropyourbusiness.com/api/project-tasks/assigner/${userId}`
       );
-      const taskData = response.data.task.map((t) => ({
+      const taskData = response.data.tasks.map((t) => ({
         TaskId: t.project_task_id,
         ProjectId: t.project_task_project_id,
         TaskAssignTo: t.project_task_assignto,
@@ -207,7 +207,7 @@ const TaskPage = () => {
 
 
       // Map task data with project and employee details
-      const teamDataWithDetails = taskData.map((task) => {
+      const taskDataWithDetails = taskData.map((task) => {
         // Find the corresponding project
         const project = projectData.find(
           (proj) => proj.project_id === task.ProjectId
@@ -237,8 +237,8 @@ const TaskPage = () => {
 
 
       // Update tasks state with the enriched data
-      setTasks(teamDataWithDetails);
-      setFilteredTasks(teamDataWithDetails);
+      setTasks(taskDataWithDetails);
+      setFilteredTasks(taskDataWithDetails);
     } catch (error) {
       console.error("Error fetching task, project or employee data:", error);
     }
@@ -628,7 +628,7 @@ const TaskPage = () => {
         shouldCloseOnOverlayClick={false}
         style={{
           content: {
-            width: "550px",
+            width: "350px",
           },
         }}
       >

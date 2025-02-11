@@ -7,7 +7,7 @@ import { AiOutlineProject } from "react-icons/ai";
 import { MdOutlineLowPriority } from "react-icons/md";
 import { BsTextParagraph } from "react-icons/bs";
 import Modal from "react-modal";
-import "./../style/modal.css";
+import "../style/modal.css";
 import "./../style/common.css";
 //for modal textfield
 import { TextField, MenuItem } from "@mui/material";
@@ -445,7 +445,7 @@ const Project = () => {
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
-        </button>
+        </button>  
       </div>
 
 
@@ -488,11 +488,11 @@ const Project = () => {
         isOpen={isModalOpen}
         onRequestClose={closeModal}
         contentLabel="Project Form"
-        className="add-employee-modal"
+        className="add-project-modal"
         shouldCloseOnOverlayClick={false} //other click on screen, never close form
         style={{
           content: {
-            width: "620px",
+            width: "400px",
           },
         }}
       >

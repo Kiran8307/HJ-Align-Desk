@@ -1,0 +1,88 @@
+/* TaskCard.css */
+
+/* Card Container */
+.task-card {
+    margin: 16px;
+    border-radius: 12px;
+    text-align: left;
+    padding: 16px;
+    background-color: #ffffff;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease-in-out;
+    border-left: 6px solid #ccc;
+    
+}
+
+.task-card:hover {
+    transform: scale(1.02);
+}
+
+/* Priority Badge */
+.priority-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    color: white;
+    margin-top: 8px;
+}
+
+/* Priority Colors */
+.priority-heigh {
+    background-color: #d32f2f;
+    /* Red */
+}
+
+.priority-medium {
+    background-color: #fbc02d;
+    /* Yellow */
+}
+
+.priority-low {
+    background-color: #388e3c;
+    /* Green */
+}
+
+/* Status Colors (Border Left) */
+.task-status-pending {
+    border-left-color: #ffa500;
+    /* Orange */
+}
+
+.task-status-hold {
+    border-left-color: #ff4500;
+    /* Red-Orange */
+}
+
+.task-status-ongoing {
+    border-left-color: #1e90ff;
+    /* Dodger Blue */
+}
+
+.task-status-completed {
+    border-left-color: #32cd32;
+    /* Lime Green */
+}
+
+/* Status Text */
+.status-text {
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.status-pending {
+    color: #ffa500;
+}
+
+.status-hold {
+    color: #ff4500;
+}
+
+.status-ongoing {
+    color: #1e90ff;
+}
+
+.status-completed {
+    color: #32cd32;
+}

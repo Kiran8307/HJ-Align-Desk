@@ -16,7 +16,7 @@
  
   /* Modal Content */
   .ReactModal__Content {
-    width: 750px;
+    /* width: 750px; */
     background: #ffffff;
     border-radius: 10px;
     padding: 20px;
@@ -81,7 +81,7 @@
  
   .ReactModal__Content input:focus,
   .ReactModal__Content select:focus {
-    border-color: #7c99f7;
+    border-color: #c3c4c9;
   }
  
   /* Buttons */
