@@ -10,7 +10,6 @@ import { InputAdornment } from "@mui/material";
 import { IoBusinessOutline } from "react-icons/io5";
 import { ToastContainer, toast } from "react-toastify";
 
-
 const Department = () => {
   const [department, setDepartment] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,7 +24,6 @@ const Department = () => {
   });
   const [editMode, setEditMode] = useState(false); // Edit mode flag
 
-
   // Search filter function
   const handleSearchChange = (e) => {
     const value = e.target.value.toLowerCase();
@@ -35,7 +33,6 @@ const Department = () => {
     );
     setFilteredDepartments(filtered);
   };
-
 
   //code for delete department
   const handleDelete = async (dept) => {
@@ -68,7 +65,6 @@ const Department = () => {
       toast.error("An error occurred while deleting the department.");
     }
   };
-
 
   // Fetch Department data from the API
   const fetchDepartment = async () => {
@@ -149,22 +145,18 @@ const Department = () => {
         formData.department_name.toLowerCase()
     );
 
-
     if (duplicateDepartment) {
       toast.error("Department with this name already exists!");
       return; // Stop form submission
     }
-
 
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/dept/update/${formData.department_id}`
         : "https://aligndesk.dropyourbusiness.com/api/dept/add";
 
-
       console.log("Submitting to URL:", url);
       const method = editMode ? "put" : "post";
-
 
       await axios({
         method,
@@ -185,7 +177,6 @@ const Department = () => {
     }
   };
 
-
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
@@ -197,7 +188,6 @@ const Department = () => {
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
   ];
-
 
   return (
     <div className="department-page">
@@ -221,7 +211,6 @@ const Department = () => {
         </button>
       </div>
 
-
       {/* Search Bar */}
       <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
         <TextField
@@ -240,7 +229,6 @@ const Department = () => {
           }}
         />
       </div>
-
 
       {loading ? (
         <div className="loader-container">
@@ -268,7 +256,6 @@ const Department = () => {
         }}
       >
         <h2>{editMode ? "Edit Department" : "Add  Department"}</h2>
-
 
         <form className="department-form" onSubmit={handleSubmit}>
           <div className="form-container">
@@ -309,8 +296,3 @@ const Department = () => {
   );
 };
 export default Department;
-
-
-
-
-

@@ -1,167 +1,174 @@
 /* Modal Overlay */
 .add-employee-modal {
-    
-    display: flex;
-    justify-content: center !important;
-    align-items: center;
-  }
 
-.ReactModal__Overlay.ReactModal__Overlay--after-open   {
+  display: flex;
+  justify-content: center !important;
+  align-items: center;
+}
+
+
+.ReactModal__Overlay.ReactModal__Overlay--after-open {
   display: flex;
   background-color: rgb(97 97 97 / 73%) !important;
   justify-content: center;
   align-items: center;
 }
-  
-  /* Modal Content */
-  .ReactModal__Content {
-    width: 750px;
-    background: #ffffff;
-    border-radius: 10px;
-    padding: 20px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    animation: fadeIn 0.3s ease-in-out;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-  }
-  
-  /* Modal Heading */
-  .ReactModal__Content h2 {
-    margin: 0 0 15px;
-    font-size: 24px;
-    font-weight: 600;
-    color: #333;
-    text-align: center;
-  }
-  
-  /* Form */
-  .ReactModal__Content form {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    padding: 0px;
-  }
-  
-  /* Form Labels */
-  .ReactModal__Content label {
-    font-size: 14px;
-    color: #555;
-    display: flex;
-    /* flex-direction: column; */
-  }
-  
-  /* Input Fields */
-  .ReactModal__Content input
-  {
-    height: 20px;
-    padding: 12px 10px;
-    width: 100%;
-    /* border: 1px solid #ccc; */
-    border-radius: 5px;
-    font-size: 14px;
-    color: #333;
-    outline: none;
-    transition: border-color 0.2s ease-in-out;
-  }
 
-  .ReactModal__Content select {
-    height: 40px;
-    padding: 12px 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    font-size: 14px;
-    color: #333;
-    outline: none;
-    transition: border-color 0.2s ease-in-out;
-  }
-  
-  .ReactModal__Content input:focus,
-  .ReactModal__Content select:focus {
-    border-color: #7c99f7;
-  }
-  
-  /* Buttons */
-  .ReactModal__Content button {
-    height: 40px;
-    width:80px;
-    border: none;
-    border-radius: 5px;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s ease-in-out;
-  }
-  
-  .ReactModal__Content button[type="submit"] {
-    background-color:#135ec0;
-    color: #fff;
-  }
-  
-  .ReactModal__Content button[type="submit"]:hover {
-    background-color: #6aa5f3;
-  }
-  
-  .ReactModal__Content button[type="button"] {
-    background-color: #c92424; 
-    color: #ffffff;
-  }
-  .close-button{
-    /* background-color: #c92424 !important; */
+/* Modal Content */
+.ReactModal__Content {
+  width: 750px;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  animation: fadeIn 0.3s ease-in-out;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+/* Modal Heading */
+.ReactModal__Content h2 {
+  margin: 0 0 15px;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+}
+
+/* Form */
+.ReactModal__Content form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 0px;
+}
+
+/* Form Labels */
+.ReactModal__Content label {
+  font-size: 14px;
+  color: #555;
+  display: flex;
+  /* flex-direction: column; */
+}
+
+/* Input Fields */
+.ReactModal__Content input {
+  height: 20px;
+  padding: 12px 10px;
+  width: 100%;
+  /* border: 1px solid #ccc; */
+  border-radius: 5px;
+  font-size: 14px;
+  color: #333;
+  outline: none;
+  transition: border-color 0.2s ease-in-out;
+}
+
+
+.ReactModal__Content select {
+  height: 40px;
+  padding: 12px 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+  color: #333;
+  outline: none;
+  transition: border-color 0.2s ease-in-out;
+}
+
+.ReactModal__Content input:focus,
+.ReactModal__Content select:focus {
+  border-color: #7c99f7;
+}
+
+/* Buttons */
+.ReactModal__Content button {
+  height: 40px;
+  width: 80px;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease-in-out;
+}
+
+.ReactModal__Content button[type="submit"] {
+  background-color: #135ec0;
+  color: #fff;
+}
+
+.ReactModal__Content button[type="submit"]:hover {
+  background-color: #6aa5f3;
+}
+
+.ReactModal__Content button[type="button"] {
+  /* background-color: #c92424; */
+  /* background-color: #c92424; */
+  color: #ffffff;
+}
+
+.close-button {
+  /* background-color: #c92424 !important; */
+
   background-color: #c92424 !important;
-  }
-  
-  .ReactModal__Content button[type="button"]:hover {
-    background-color: #dd5353;
-  }
-  
-  /* Responsive Design */
-  @media (max-width: 500px) {
-    .ReactModal__Content {
-      width: 90%;
-    }
-  }
-  
-  /* Fade-in Animation */
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: scale(0.9);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-  
-  .all-button-form{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+}
 
+.ReactModal__Content button[type="button"]:hover {
+  /* background-color: #dd5353; */
+}
+
+/* Responsive Design */
+@media (max-width: 500px) {
+  .ReactModal__Content {
+    width: 90%;
   }
-  input[type="file"] {
-    height: 20px;
+}
+
+/* Fade-in Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.all-button-form {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+
+}
+
+input[type="file"] {
+  height: 20px;
 }
 
 
 label#demo-row-radio-buttons-group-label {
-text-align: center;
-display: flex;
-/* justify-content: center;
+  text-align: center;
+  display: flex;
+  /* justify-content: center;
 align-items: center; */
-margin-right: 15px;
-font-size: 17px;
-}
-.ReactModal__Content input {
-height: 20px;
-padding: 12px 10px;
-width: 100%;
-border: 1px solid #ccc;
-border-radius: 5px;
-font-size: 14px;
-color: #333;
-outline: none;
-transition: border-color 0.2s ease-in-out;
+  margin-right: 15px;
+  font-size: 17px;
 }
 
+.ReactModal__Content input {
+  height: 20px;
+  padding: 12px 10px;
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+  color: #333;
+  outline: none;
+  transition: border-color 0.2s ease-in-out;
+}

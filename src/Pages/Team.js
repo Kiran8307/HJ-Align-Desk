@@ -13,7 +13,6 @@ import { MdGroups } from "react-icons/md";
 import { AiOutlineProject } from "react-icons/ai";
 import { ToastContainer, toast } from "react-toastify";
 
-
 const Team = () => {
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,7 +23,6 @@ const Team = () => {
   const [filteredTeams, setFilteredTeams] = useState([]);
   const [searchTerm, setSearchTerm] = useState(""); // State for search input
 
-
   const [formData, setFormData] = useState({
     team_project_id: "",
     team_employee_id: "",
@@ -32,9 +30,7 @@ const Team = () => {
     team_isactive: true,
   });
 
-
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-
 
   // Fetch project data from the API
   const fetchProjects = async () => {
@@ -59,7 +55,6 @@ const Team = () => {
     fetchProjects();
   }, []);
 
-
   // Fetch employees data from the API
   const fetchEmployees = async () => {
     setLoading(true);
@@ -83,7 +78,6 @@ const Team = () => {
     fetchEmployees();
   }, []);
 
-
   //featch Team data from the API
   const fetchTeams = async () => {
     setLoading(true);
@@ -100,13 +94,11 @@ const Team = () => {
         TeamIsActive: t.team_isactive,
       }));
 
-
       // Fetch the projects
       const projectResponse = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/projects"
       );
       const projectData = projectResponse.data.project;
-
 
       // Fetch the employees
       const employeeResponse = await axios.get(
@@ -114,20 +106,16 @@ const Team = () => {
       );
       const employeeData = employeeResponse.data.employees;
 
-
       // Map team data with the corresponding project name and employee name
       const teamsDataWithDetails = teamData.map((team) => {
         // Find the corresponding project
         const project = projectData.find(
           (proj) => proj.project_id === team.TeamProjectID
         );
-
-
         // Find the corresponding employee
         const employees = employeeData.find(
           (emp) => emp.employee_id === team.TeamEmployeeID
         );
-
 
         return {
           ...team,
@@ -148,7 +136,6 @@ const Team = () => {
     fetchTeams();
   }, []);
 
-
   //edit
   const handleEdit = (team) => {
     setFormData({
@@ -161,7 +148,6 @@ const Team = () => {
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
-
 
   //delete
   const handleDelete = async (t) => {
@@ -193,7 +179,6 @@ const Team = () => {
     }
   };
 
-
   // Search filter function
   const handleSearchChange = (e) => {
     const value = e.target.value.toLowerCase();
@@ -208,12 +193,10 @@ const Team = () => {
     setFilteredTeams(filtered);
   };
 
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
-
 
   const openModal = (teamData = null) => {
     if (teamData) {
@@ -242,7 +225,6 @@ const Team = () => {
     setIsModalOpen(false);
   };
 
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     const validateForm = () => {
@@ -251,11 +233,9 @@ const Team = () => {
         newErrors.team_name = "Team name is required.";
       }
 
-
       if (!formData.team_project_id) {
         newErrors.team_project_id = "Project name is required.";
       }
-
 
       if (!formData.team_employee_id) {
         newErrors.team_employee_id = "Team Leader is required.";
@@ -263,15 +243,12 @@ const Team = () => {
       return newErrors;
     };
 
-
     const errors = validateForm();
-
 
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
-
 
     // Check for duplicate team name only when adding a new team
     if (!editMode) {
@@ -280,22 +257,18 @@ const Team = () => {
           team.TeamName.toLowerCase() === formData.team_name.toLowerCase()
       );
 
-
       if (isDuplicate) {
         toast.error("Team name already exists!");
         return; // Stop the submission
       }
     }
 
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/team/update/${formData.team_id}`
         : "https://aligndesk.dropyourbusiness.com/api/team/add";
 
-
       const method = editMode ? "put" : "post";
-
 
       await axios({
         method,
@@ -313,7 +286,6 @@ const Team = () => {
       toast.error("Failed to submit data. Please try again.");
     }
   };
-
 
   //Table columns
   const columns = [
@@ -357,7 +329,6 @@ const Team = () => {
         </button>
       </div>
 
-
       {/* Search Bar */}
       <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
         <TextField
@@ -377,7 +348,6 @@ const Team = () => {
         />
       </div>
 
-
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
@@ -392,7 +362,6 @@ const Team = () => {
         />
       )}
 
-
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
@@ -406,7 +375,6 @@ const Team = () => {
         }}
       >
         <h2>{editMode ? "Edit Team" : "Add Team"}</h2>
-
 
         <form className="team-form" onSubmit={handleSubmit}>
           <div className="form-container">
@@ -429,7 +397,6 @@ const Team = () => {
                   ),
                 }}
               />
-
 
               <TextField
                 select
@@ -493,7 +460,6 @@ const Team = () => {
             </div>
           </div>
 
-
           <div className="all-button-form">
             <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
             <button type="button" onClick={closeModal} className="close-button">
@@ -506,8 +472,3 @@ const Team = () => {
   );
 };
 export default Team;
-
-
-
-
-

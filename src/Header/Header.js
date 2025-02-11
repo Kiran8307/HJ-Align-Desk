@@ -1,14 +1,15 @@
-import {React,useState,useEffect} from "react";
+import { React, useState, useEffect } from "react";
 import "./Header.css";
-import  {useNavigate} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { FaUserTie } from "react-icons/fa";
 import { RxFontStyle } from "react-icons/rx";
+
 const Header = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [role, setRole] = useState(null);
   const navigate = useNavigate();
-   // Toggle the dropdown visibility
-   const toggleDropdown = () => {
+  // Toggle the dropdown visibility
+  const toggleDropdown = () => {
     setDropdownOpen((prev) => !prev);
   };
 
@@ -23,21 +24,19 @@ const Header = () => {
     navigate("/ "); // Navigate to the login page
   };
 
-    // Retrieve user role from localStorage
-    useEffect(() => {
-      // Retrieve the user object from localStorage
-      const user = JSON.parse(localStorage.getItem('user'));
-  
-      // If user exists and has a role, set the role in state
-      if (user && user.role) {
-        setRole(user.role);
-      } else {
-        setRole('Role not found.');
-      }
-    }, []); // Empty dependency array ensures this runs once on component mount
-  
-       
-  
+  // Retrieve user role from localStorage
+  useEffect(() => {
+    // Retrieve the user object from localStorage
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    // If user exists and has a role, set the role in state
+    if (user && user.role) {
+      setRole(user.role);
+    } else {
+      setRole("Role not found.");
+    }
+  }, []); // Empty dependency array ensures this runs once on component mount
+
   return (
     <div className="header">
       <div className="header-left">
@@ -51,22 +50,26 @@ const Header = () => {
             alt="Profile"
             className="profile-image"
           /> */}
-          <FaUserTie/>
+          <FaUserTie />
         </div>
       </div>
 
       {dropdownOpen && (
         <div className="dropdown">
           <ul>
-            <li onClick={() => { closeDropdown(); alert("My Profile Clicked"); }}>My Profile</li>
+            <li
+              onClick={() => {
+                closeDropdown();
+                alert("My Profile Clicked");
+              }}
+            >
+              My Profile
+            </li>
             <li onClick={handleLogout}>Logout</li>
           </ul>
         </div>
       )}
-
     </div>
-
-    
   );
 };
 
