@@ -3,11 +3,11 @@ import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaSearch } from "react-icons/fa";
-import { Upload, message, Modal as AntdModal } from "antd";
+import { Upload } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import { AiOutlineProject } from "react-icons/ai";
-import { MdAssignmentInd, MdOutlineLowPriority } from "react-icons/md";
-import { BiTask } from "react-icons/bi";
+import { MdAssignmentInd, MdDelete, MdOutlineLowPriority,  MdPreview } from "react-icons/md";
+import { BiTask} from "react-icons/bi";
 import { BsTextParagraph } from "react-icons/bs";
 import Modal from "react-modal";
 import "./../style/modal.css";
@@ -20,7 +20,7 @@ import "react-date-range/dist/styles.css"; // Main CSS file
 import "react-date-range/dist/theme/default.css"; // Theme CSS file
 // Import locale data
 import { enUS } from "date-fns/locale";
-import { FaCalendarAlt } from "react-icons/fa";
+import { FaCalendarAlt, FaFileUpload } from "react-icons/fa";
 import { InputAdornment } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
 import { BsListCheck } from "react-icons/bs";
@@ -154,7 +154,7 @@ const TaskPage = () => {
 
   //featch Task data from the API
   // Fetch Task data and map with project and employee data
-  const fetchTasks = async () => {
+  const fetchTasks = async (task) => {
     setLoading(true);
     try {
       // Fetch task data
@@ -224,10 +224,6 @@ const TaskPage = () => {
     }
     setLoading(false);
   };
-
-  // useEffect(() => {
-  //   fetchTasks();
-  // }, []);
 
   useEffect(() => {
     fetchTasks();
@@ -308,8 +304,8 @@ const TaskPage = () => {
     setFormData({
       ...formData,
       project_task_duration: `${dayjs(selection.startDate).format(
-        "YYYY-MM-DD"
-      )} - ${dayjs(selection.endDate).format("YYYY-MM-DD")}`, // Save as formatted date range
+        "DD-MM-YYYY"
+      )} - ${dayjs(selection.endDate).format("DD-MM-YYYY")}`, // Save as formatted date range
     });
     setShowDatePicker(false); // Hide the date picker after selecting a range
   };
@@ -453,52 +449,63 @@ const TaskPage = () => {
     }
   };
 
-  // const handleSubmit = async (e) => {
-  //   console.log("handlesubmit->>");
-  //   e.preventDefault();
-  //   // Validate the form
-  //   const validateForm = () => {
-  //     const newErrors = {};
-  //     if (!formData.project_task_title) {
-  //       newErrors.project_task_title = "Task Title is required.";
-  //     }
-  //     if (!formData.project_task_assignto) {
-  //       newErrors.project_task_assignto = "Employee Name is required.";
-  //     }
-  //     if (!formData.project_task_priority) {
-  //       newErrors.project_task_priority = "Please Select Periority.";
-  //     }
-  //     if (!formData.project_task_duration) {
-  //       newErrors.project_task_duration = "Duration is required.";
-  //     }
-  //     if (!formData.project_task_project_id) {
-  //       newErrors.project_task_project_id = "Please Select Project.";
-  //     }
-  //     // console.log("errors->",errors);
-  //     return newErrors;
-  //   };
-  //   const errors = validateForm();
-  //   if (Object.keys(errors).length > 0) {
-  //     setErrors(errors); // Set errors in state for display
-  //     return; // Stop the submission
-  //   }
-  //   try {
-  //     const url = editMode
-  //       ? `https://aligndesk.dropyourbusiness.com/api/task/edit/${formData.project_task_id}`
-  //       : "https://aligndesk.dropyourbusiness.com/api/task/add";
-  //     const method = editMode ? "put" : "post";
-  //     await axios({
-  //       method,
-  //       url,
-  //       data: formData,
-  //     });
-  //     fetchTasks(); // Refresh data
-  //     closeModal();
-  //     setErrors({}); // Clear errors after successful submission
-  //   } catch (error) {
-  //     console.error("Error submitting data:", error);
-  //   }
-  // };
+  //for upload file attachment in task
+  const handleFileUpload = async (taskId, file) => {
+    if (!file) {
+      toast.error("Please select a file.");
+      return;
+    }
+  
+    const formData = new FormData();
+    formData.append("project_task_attach_file", file);
+  
+    try {
+      const response = await axios.post(
+        `https://aligndesk.dropyourbusiness.com/api/task/add-attachment/${taskId}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+  
+      if (response.status === 200 || response.status === 201) {
+        toast.success("File uploaded successfully!");
+        fetchTasks(); // Refresh tasks after upload
+      } else {
+        toast.error("Failed to upload file.");
+      }
+    } catch (error) {
+      console.error("File upload error:", error);
+      toast.error("An error occurred: The Task Attach File must be a file of type: pdf, doc, docx, xlsx, csv, txt");
+    }
+  };
+  //function for delete the file
+  const handleFileDelete = async (t) => {
+    const task_id = t.TaskId;
+    if (!task_id) {
+      toast.error("Invalid task ID. Please try again.");
+      return;
+    }
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this task File?"
+    );
+    if (!confirmed) return;
+    try {
+      const response = await axios.delete(
+        `https://aligndesk.dropyourbusiness.com/api/task/delete-attachment/${task_id}`
+      );
+      console.log("response", response);
+      if (response.status === 200 || response.status === 201) {
+        // Remove the deleted tasks from the state
+        toast.success("Task File deleted successfully!");
+        console.log("success delete");
+        fetchTasks();
+      }
+    } catch (error) {
+      console.error("Error deleting Task:", error);
+      toast.error("An error occurred while deleting the Task.");
+    }
+  };
 
   //Table columns
   const columns = [
@@ -508,7 +515,6 @@ const TaskPage = () => {
     { Header: "Employee", accessor: "EmployeeName" },
     { Header: "Priority", accessor: "Priority" },
     { Header: "Duration", accessor: "TaskDuration" },
-    // { Header: "Start Date", accessor: "TaskIsStart" },
     { Header: "Description", accessor: "TaskDescription" },
     {
       Header: "Active",
@@ -516,8 +522,111 @@ const TaskPage = () => {
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
     { Header: "Status", accessor: "TaskStatus" },
-    { Header: "File", accessor: "TaskFile" },
+  
+    // File Upload Column
+    {
+      Header: "Upload File",
+      accessor: "TaskFileUpload", // Renamed accessor to avoid duplication
+      Cell: ({ row }) => (
+        <div>
+          <label
+            htmlFor={`file-upload-${row.original.TaskId}`}
+            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+          >
+           <FaFileUpload style={{width:"25px",height:"25px"}}/>
+          </label>
+          <input
+            type="file"
+            id={`file-upload-${row.original.TaskId}`}
+            style={{ display: "none" }}
+            onChange={(e) => handleFileUpload(row.original.TaskId, e.target.files[0])}
+          />
+        </div>
+      ),
+    },
+  
+    // File Preview Column (Fixed Duplicate Accessor Issue)
+    {
+      Header: "File Preview",
+      accessor: "TaskFilePreview",
+      Cell: ({ row }) => {
+        const [isHovered, setIsHovered] = useState(false);
+    
+        return row.original.TaskFile ? (
+          <div
+            style={{ display: "inline-block", position: "relative" }}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+          >
+            {/* Default Preview Icon */}
+            <MdPreview style={{ width: "25px", height: "25px", color: "gray", cursor: "pointer" }} />
+    
+            {/* Show Options on Hover */}
+            {isHovered && (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "30px",
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  background: "#fff",
+                  boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
+                  borderRadius: "5px",
+                  padding: "5px",
+                  display: "flex",
+                  flexDirection: "column",
+                  zIndex: 10,
+                }}
+              >
+                {/* Preview Button */}
+                <a
+                  href={row.original.TaskFile}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    textDecoration: "none",
+                    color: "black",
+                    padding: "5px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    cursor: "pointer",
+                    borderBottom: "1px solid #ddd",
+                  }}
+                >
+                  <MdPreview style={{ width: "20px", height: "20px" }} />
+                  Preview
+                </a>
+    
+                {/* Delete Button */}
+                <button
+                  onClick={() => handleFileDelete(row.original)}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    color: "red",
+                    padding: "5px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    cursor: "pointer",
+                  }}
+                >
+                  <MdDelete style={{ width: "20px", height: "20px" }} />
+                  Delete
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          "No File"
+        );
+      },
+    },
+    
   ];
+  
+  
   return (
     <div>
       <ToastContainer />
