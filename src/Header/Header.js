@@ -1,55 +1,68 @@
-import { React, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import "./Header.css";
 import { useNavigate } from "react-router-dom";
 import { FaUserTie } from "react-icons/fa";
-import { RxFontStyle } from "react-icons/rx";
+
+// Modal Component
+const Modal = ({ isOpen, onClose, children }) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="modal-overlay">
+      <div className="modal-content">
+        {/* <span className="close-button" onClick={onClose}>
+          &times;
+        </span> */}
+        {children}
+      </div>
+    </div>
+  );
+};
 
 const Header = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [role, setRole] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const navigate = useNavigate();
-  // Toggle the dropdown visibility
+
   const toggleDropdown = () => {
     setDropdownOpen((prev) => !prev);
   };
 
-  // Close the dropdown if clicking outside
   const closeDropdown = () => {
     setDropdownOpen(false);
   };
 
   const handleLogout = () => {
-    localStorage.clear(); // Clear all data from localStorage
-    closeDropdown(); // Close the dropdown
-    navigate("/ "); // Navigate to the login page
+    localStorage.clear();
+    closeDropdown();
+    navigate("/");
   };
 
-  // Retrieve user role from localStorage
-  useEffect(() => {
-    // Retrieve the user object from localStorage
-    const user = JSON.parse(localStorage.getItem("user"));
+  const openProfileModal = () => {
+    closeDropdown();
+    setIsModalOpen(true);
+  };
 
-    // If user exists and has a role, set the role in state
+  const closeProfileModal = () => {
+    setIsModalOpen(false);
+  };
+
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user"));
     if (user && user.role) {
       setRole(user.role);
     } else {
       setRole("Role not found.");
     }
-  }, []); // Empty dependency array ensures this runs once on component mount
+  }, []);
 
   return (
     <div className="header">
-      <div className="header-left">
-        {/* You can add a logo here if needed */}
-      </div>
+      <div className="header-left">{/* Add logo if needed */}</div>
       <div className="header-right" onClick={toggleDropdown}>
         <span className="greeting">Hello {role},</span>
         <div className="profile-icon">
-          {/* <img
-            src="https://via.placeholder.com/40"
-            alt="Profile"
-            className="profile-image"
-          /> */}
           <FaUserTie />
         </div>
       </div>
@@ -57,18 +70,19 @@ const Header = () => {
       {dropdownOpen && (
         <div className="dropdown">
           <ul>
-            <li
-              onClick={() => {
-                closeDropdown();
-                alert("My Profile Clicked");
-              }}
-            >
-              My Profile
-            </li>
+            <li onClick={openProfileModal}>My Profile</li>
             <li onClick={handleLogout}>Logout</li>
           </ul>
         </div>
       )}
+
+      {/* Profile Modal */}
+      <Modal isOpen={isModalOpen} onClose={closeProfileModal}>
+        <h2>My Profile</h2>
+        <p>Role: {role}</p>
+
+        <button onClick={closeProfileModal}>Close</button>
+      </Modal>
     </div>
   );
 };

@@ -424,18 +424,73 @@ const Company = () => {
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "Company Name", accessor: "CompanyName" },
+    {
+      Header: "Profile",
+      accessor: "CompanyLogo",
+      Cell: ({ row }) => (
+        <div>
+          <label
+            htmlFor={`file-upload-${row.original.CompanyId}`}
+            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+          >
+            <img
+              src="../images/companyicon.png"
+              style={{ width: "30px", height: "30px" }}
+            />
+          </label>
+          <input
+            type="file"
+            id={`file-upload-${row.original.CompanyId}`}
+            style={{ display: "none" }}
+            onChange={(e) =>
+              handleImageUpload(row.original.CompanyId, e.target.files[0])
+            }
+          />
+        </div>
+      ),
+    },
+    { Header: "Name", accessor: "CompanyName" },
     { Header: "E-mail", accessor: "CompanyEmail" },
     { Header: "Contact", accessor: "CompanyContact" },
     { Header: "Address", accessor: "CompanyAddress" },
     { Header: "Pincode", accessor: "CompanyPincode" },
     { Header: "Type", accessor: "CompanyType" },
-    { Header: "Logo", accessor: "CompanyLogo" },
     { Header: "File", accessor: "CompanyAttach" },
     { Header: "Country", accessor: "Country" },
     { Header: "State", accessor: "State" },
     { Header: "City", accessor: "City" },
   ];
+
+  //for upload image attachment in  company
+  const handleImageUpload = async (CompanyId, img) => {
+    if (!img) {
+      toast.error("Please select a image.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("company_logo", img);
+
+    try {
+      const response = await axios.post(
+        `https://aligndesk.dropyourbusiness.com/api/companylogo/add-image/${CompanyId}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      if (response.status === 200 || response.status === 201) {
+        toast.success("Image uploaded successfully!");
+        fetchCompanys(); // Refresh company after upload
+      } else {
+        toast.error("Failed to upload image.");
+      }
+    } catch (error) {
+      console.error("Image upload error:", error);
+      toast.error("An error occurred while uploading the image.");
+    }
+  };
 
   return (
     <div>
@@ -579,7 +634,6 @@ const Company = () => {
                 }}
               />
 
-
               <TextField
                 label="Residential Address"
                 name="company_address"
@@ -648,7 +702,6 @@ const Company = () => {
                 ))}
               </TextField>
 
-
               <TextField
                 select
                 label="State"
@@ -674,7 +727,6 @@ const Company = () => {
                   </MenuItem>
                 ))}
               </TextField>
-
 
               <TextField
                 select
@@ -704,7 +756,7 @@ const Company = () => {
               </TextField>
             </div>
             {/* Row-4 */}
-            <div className="form-row">
+            {/* <div className="form-row">
               <input
                 type="file"
                 // accept="image/*"
@@ -713,9 +765,9 @@ const Company = () => {
                 label="Logo"
                 name="company_logo"
               />
-            </div>
+            </div> */}
             {/* Row-5 */}
-            <div className="form-row">
+            {/* <div className="form-row">
               <Upload.Dragger
                 name="company_attachfile"
                 fileList={fileList.map((file, index) => ({
@@ -739,15 +791,15 @@ const Company = () => {
                 </p>
                 <p className="ant-upload-text">Click or drag file to upload</p>
               </Upload.Dragger>
-            </div>
-            <AntdModal
+            </div> */}
+            {/* <AntdModal
               visible={previewVisible}
               title={previewTitle}
               footer={null}
               onCancel={() => setPreviewVisible(false)}
             >
               <img alt="Preview" style={{ width: "100%" }} src={previewImage} />
-            </AntdModal>
+            </AntdModal> */}
           </div>
           {/* Actions */}
           <div className="form-actions">
@@ -768,8 +820,3 @@ const Company = () => {
   );
 };
 export default Company;
-
-
-
-
-

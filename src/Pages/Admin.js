@@ -426,6 +426,31 @@ const Admin = () => {
   // Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    {
+      Header: "Profile",
+      accessor: "Profile",
+      Cell: ({ row }) => (
+        <div>
+          <label
+            htmlFor={`file-upload-${row.original.Admin_id}`}
+            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+          >
+            <img
+              src="../images/adminicon.png"
+              style={{ width: "30px", height: "30px" }}
+            />
+          </label>
+          <input
+            type="file"
+            id={`file-upload-${row.original.Admin_id}`}
+            style={{ display: "none" }}
+            onChange={(e) =>
+              handleImageUpload(row.original.Admin_id, e.target.files[0])
+            }
+          />
+        </div>
+      ),
+    },
     { Header: "Company", accessor: "CompanyName" },
     { Header: "Name", accessor: "FullName" },
     { Header: "Email", accessor: "Email", className: "text-transform:none" },
@@ -443,9 +468,38 @@ const Admin = () => {
       accessor: "IsActive",
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
-    { Header: "Profile", accessor: "Profile" },
   ];
 
+  //for upload image attachment in admin
+  const handleImageUpload = async (Admin_id, img) => {
+    if (!img) {
+      toast.error("Please select a image.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("admin_image", img);
+
+    try {
+      const response = await axios.post(
+        `https://aligndesk.dropyourbusiness.com/api/admin/add-image/${Admin_id}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      if (response.status === 200 || response.status === 201) {
+        toast.success("Image uploaded successfully!");
+        fetchAdmin(); // Refresh admin after upload
+      } else {
+        toast.error("Failed to upload image.");
+      }
+    } catch (error) {
+      console.error("Image upload error:", error);
+      toast.error("An error occurred while uploading the image.");
+    }
+  };
   return (
     <div>
       <ToastContainer />
@@ -797,7 +851,7 @@ const Admin = () => {
                 }}
               />
             </div>
-            <div className="form-row">
+            {/* <div className="form-row">
               <input
                 type="file"
                 // accept="image/*"
@@ -805,9 +859,9 @@ const Admin = () => {
                 value={formData.employee_profile}
                 label="Profile"
                 name="employee_profile"
-              />
+              /> */}
 
-              {/* <label>
+            {/* <label>
                 Attach File:
                 <input
                   type="file"
@@ -816,7 +870,7 @@ const Admin = () => {
                   onChange={handleInputChange}
                 />
               </label> */}
-            </div>
+            {/* </div> */}
           </div>
           <div>
             <div className="all-button-form">

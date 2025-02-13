@@ -4,7 +4,7 @@
   padding: 10px;
   border: none;
   border-radius: 5px;
-  background: #135ec0;
+  background: #0092E8;
   font-size: 16px;
   color: #fff;
   cursor: pointer;
@@ -256,7 +256,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 
 
 .attachment-link {
-  color: #0275d8;
+  color: #004A78;
   text-decoration: none;
   display: flex;
   align-items: center;

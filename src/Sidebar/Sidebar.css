@@ -1,63 +1,110 @@
+/* Sidebar Container */
 .sidebar {
-  height: 100%;
-  width: 150px;
-  background-color: #002946;
+  height: 100vh;
+  width: 220px;
+  background: linear-gradient(135deg, #004A78, #006DAE);
   color: #ecf0f1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 20px;
-  padding-right: 40px;
-  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+  padding: 20px;
+  box-shadow: 3px 0 8px rgba(0, 0, 0, 0.15);
   position: fixed;
-
+  transition: width 0.3s ease-in-out;
 }
 
+/* Logo/Image */
 .image img {
-  height: 50px;
-  margin-top: 0px;
-  margin-bottom: 10px;
+  height: 65px;
+  margin-bottom: 15px;
 }
 
+/* Sidebar Title */
 .sidebar-title {
-  font-size: 24px;
+  font-size: 22px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
   margin-bottom: 20px;
 }
 
+/* Sidebar Menu */
 .sidebar-menu {
   list-style: none;
   padding: 0;
   margin: 0;
   width: 100%;
-  margin-top: -10px;
 }
 
+/* Sidebar List Items */
 .sidebar-menu li {
-  width: 120%;
-  margin: 5px;
+  width: 100%;
+  margin: 5px 0;
 }
 
+/* Sidebar Links */
 .sidebar-menu li a {
   text-decoration: none;
   color: #ecf0f1;
-  padding-left: 0px;
-  padding: 10px;
+  padding: 12px 18px;
   display: flex;
-  justify-content: left;
-  gap: 9px;
-  border-radius: 100px;
-  transition: background-color 0.3s ease;
+  align-items: center;
+  gap: 12px;
+  border-radius: 8px;
+  transition: all 0.3s ease-in-out;
+  font-size: 16px;
+  font-weight: 500;
+  position: relative;
 }
 
-.sidebar-menu li a:hover {
-  background-color: #c0c7eba2;
-}
-
-.sidebar-link.active-link {
-  background-color: #fcfcfcd7;
-  color: #767676;
-}
-
+/* Hover Effect - Smooth Background */
+.sidebar-menu li a:hover,
 .sidebar-menu li a:focus {
-  background-color: #4b90e9;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  transform: translateX(5px);
+  /* Small slide effect */
+}
+
+/* Active Link - Left Accent Bar */
+/* .sidebar-link.active-link {
+  background: none;
+  color: #fff;
+  font-weight: bold;
+  position: relative;
+} */
+
+/* .sidebar-link.active-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 70%;
+  width: 4px;
+  background: #9d870a; 
+  transform: translateY(-50%);
+  border-radius: 5px;
+} */
+
+/* Collapsible Sidebar for Mobile Screens */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 80px;
+    align-items: flex-start;
+    padding: 20px 10px;
+  }
+
+  .sidebar-title {
+    display: none;
+  }
+
+  .sidebar-menu li a {
+    justify-content: center;
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .sidebar-menu li a span {
+    display: none;
+  }
 }

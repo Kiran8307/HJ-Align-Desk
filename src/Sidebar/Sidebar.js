@@ -19,17 +19,18 @@ const Sidebar = () => {
       roles: ["admin", "manager", "employee"],
     },
     {
-      path: "/admin",
-      icon: <FaUserShield />,
-      label: "Admin",
-      roles: ["admin"],
-    },
-    {
       path: "/company",
       icon: <FaBuilding />,
       label: "Company",
       roles: ["admin", "manager"],
     },
+    {
+      path: "/admin",
+      icon: <FaUserShield />,
+      label: "Admin",
+      roles: ["admin"],
+    },
+
     {
       path: "/manager",
       icon: <FaUserTie />,

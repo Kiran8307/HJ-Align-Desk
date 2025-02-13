@@ -80,7 +80,7 @@
 
 .ReactModal__Content input:focus,
 .ReactModal__Content select:focus {
-  border-color: #7c99f7;
+  border-color: #0092E8;
 }
 
 /* Buttons */
@@ -95,7 +95,7 @@
 }
 
 .ReactModal__Content button[type="submit"] {
-  background-color: #135ec0;
+  background-color: #0092E8;
   color: #fff;
 }
 
@@ -112,7 +112,8 @@
 .close-button {
   /* background-color: #c92424 !important; */
 
-  background-color: #c92424 !important;
+  background-color: #C70039 !important;
+  color: #fff;
 }
 
 .ReactModal__Content button[type="button"]:hover {

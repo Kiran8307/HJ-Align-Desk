@@ -410,7 +410,7 @@ const Project = () => {
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
-        </button>  
+        </button>
       </div>
 
       {/* Search Bar */}
@@ -615,7 +615,7 @@ const Project = () => {
             </div>
 
             {/* Row 4 */}
-            <div className="form-row">
+            {/* <div className="form-row">
               <Upload.Dragger
                 name="project_attach_file"
                 fileList={fileList.map((file, index) => ({
@@ -647,7 +647,7 @@ const Project = () => {
               onCancel={() => setPreviewVisible(false)}
             >
               <img alt="Preview" style={{ width: "100%" }} src={previewImage} />
-            </AntdModal>
+            </AntdModal> */}
             {/* Actions */}
             <div className="form-actions">
               <button variant="contained" color="primary" type="submit">

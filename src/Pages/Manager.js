@@ -493,6 +493,31 @@ const Manager = () => {
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
     {
+      Header: "Profile",
+      accessor: "Profile",
+      Cell: ({ row }) => (
+        <div>
+          <label
+            htmlFor={`file-upload-${row.original.Employee_id}`}
+            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+          >
+            <img
+              src="../images/managericon.jpg"
+              style={{ width: "30px", height: "30px" }}
+            />
+          </label>
+          <input
+            type="file"
+            id={`file-upload-${row.original.Employee_id}`}
+            style={{ display: "none" }}
+            onChange={(e) =>
+              handleImageUpload(row.original.Employee_id, e.target.files[0])
+            }
+          />
+        </div>
+      ),
+    },
+    {
       Header: "Name",
       accessor: (row) =>
         `${row.FirstName || ""} ${row.MiddleName || ""} ${
@@ -516,11 +541,42 @@ const Manager = () => {
     { Header: "Country", accessor: "Country" },
     { Header: "State", accessor: "State" },
     { Header: "City", accessor: "City" },
-    { Header: "Profile", accessor: "Profile" },
+
     // { Header: "File", accessor: "File" },
     // { Header: "Role", accessor: "Role" },
     { Header: "Designation", accessor: "EmpType" },
   ];
+
+  //for upload imges attachment in manager
+  const handleImageUpload = async (Employee_id, img) => {
+    if (!img) {
+      toast.error("Please select a image.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("employee_image", img);
+
+    try {
+      const response = await axios.post(
+        `https://aligndesk.dropyourbusiness.com/api/emp/add-image/${Employee_id}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      if (response.status === 200 || response.status === 201) {
+        toast.success("Image uploaded successfully!");
+        fetchEmployees(); // Refresh manager after upload
+      } else {
+        toast.error("Failed to upload image.");
+      }
+    } catch (error) {
+      console.error("Image upload error:", error);
+      toast.error("An error occurred while uploading the image.");
+    }
+  };
 
   return (
     <div>
@@ -943,18 +999,18 @@ const Manager = () => {
                 }}
               />
             </div>
-            <div className="form-row">
-              {/* <input type="file" name="profile" onChange={handleFileChange}/> */}
-              <input
+            {/* <div className="form-row"> */}
+            {/* <input type="file" name="profile" onChange={handleFileChange}/> */}
+            {/* <input
                 type="file"
                 // accept="image/*"
                 onChange={handleImageChange}
                 value={formData.employee_profile}
                 label="Profile"
                 name="employee_profile"
-              />
+              /> */}
 
-              {/* <label>
+            {/* <label>
                 Attach File:
                 <input
                   type="file"
@@ -963,7 +1019,7 @@ const Manager = () => {
                   onChange={handleInputChange}
                 />
               </label> */}
-            </div>
+            {/* </div> */}
           </div>
 
           <div>

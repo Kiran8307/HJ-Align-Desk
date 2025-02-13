@@ -1,20 +1,20 @@
 .layout-container {
-    display: flex;
-  }
-  
-  .sidebar-content {
-    width: 250px;
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    background-color: #001223;
-    height: 100vh;
-    z-index: 1000;
-  }
-  
-  .main-content {
-    margin-left: 200px; 
-    padding: 20px;
-    width: calc(100% - 250px);
-    min-height: 80vh;
-  }
+  display: flex;
+}
+
+.sidebar-content {
+  width: 250px;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  background-color: #001223;
+  height: 100vh;
+  z-index: 1000;
+}
+
+.main-content {
+  margin-left: 200px;
+  padding: 20px;
+  width: calc(100% - 250px);
+  min-height: 80vh;
+}

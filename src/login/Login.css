@@ -2,11 +2,11 @@
 
 .container {
   display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      background-color: #f4f4f4;
-      overflow: hidden;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #f4f4f4;
+  overflow: hidden;
 }
 
 .image-section {
@@ -15,17 +15,17 @@
   justify-content: center;
   align-items: center;
   height: -webkit-fill-available;
-  width:70%;
+  width: 70%;
 }
 
 .image-seaction img {
-  width:initial;
+  width: initial;
   max-width: 500px;
   height: auto;
   border-radius: 10px;
   transition: opacity 1s ease-in-out;
   object-fit: cover;
-  
+
 }
 
 .form-section {
@@ -36,7 +36,7 @@
   flex-direction: column;
   background: white;
   /* padding: 20px; */
-  width:30%;
+  width: 30%;
   height: -webkit-fill-available;
   border-radius: 10px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -59,8 +59,13 @@
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .right-section-login {

@@ -790,7 +790,7 @@ const TaskPage = () => {
             </div>
 
             {/* Row 5 */}
-            <div className="form-row">
+            {/* <div className="form-row">
               <Upload.Dragger
                 name="project_task_attach_file"
                 fileList={fileList.map((file, index) => ({
@@ -814,7 +814,7 @@ const TaskPage = () => {
                 </p>
                 <p className="ant-upload-text">Click or drag file to upload</p>
               </Upload.Dragger>
-            </div>
+            </div> */}
           </div>
           <div className="all-button-form">
             <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
