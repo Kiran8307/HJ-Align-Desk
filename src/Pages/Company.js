@@ -15,11 +15,17 @@ import { InboxOutlined } from "@ant-design/icons";
 // Icons for UI elements
 import { AiOutlineProject } from "react-icons/ai";
 import { GiWorld } from "react-icons/gi";
-import { MdEmail, MdBadge } from "react-icons/md";
-import { FaBuilding, FaSearch, FaAddressCard } from "react-icons/fa";
+import { MdEmail, MdBadge, MdPreview, MdDelete } from "react-icons/md";
+import {
+  FaBuilding,
+  FaSearch,
+  FaAddressCard,
+  FaFileUpload,
+} from "react-icons/fa";
 import { TbMapPinCode } from "react-icons/tb";
 import { FaMobileRetro, FaTreeCity, FaCity } from "react-icons/fa6";
-import { Style } from "@mui/icons-material";
+import { BiSolidShow } from "react-icons/bi";
+import { Exception } from "sass";
 
 const Company = () => {
   // Store company, country, state, and city data
@@ -304,15 +310,6 @@ const Company = () => {
     //Validate the form
     const validateForm = () => {
       const newErrors = {};
-      // if (!formData.company_country) {
-      //   newErrors.company_country = "Country is required.";
-      // }
-      // if (!formData.company_state) {
-      //   newErrors.company_state = "State is required.";
-      // }
-      // if (!formData.company_city) {
-      //   newErrors.company_city = "City is required.";
-      // }
 
       if (!formData.company_name) {
         newErrors.company_name = "Company name is required.";
@@ -334,23 +331,6 @@ const Company = () => {
         newErrors.company_pincode = "Pincode must be 6 digits.";
       }
 
-      // if (!formData.company_address) {
-      //   newErrors.company_address = "Address is required.";
-      // }
-      // if (!formData.company_pincode) {
-      //   newErrors.company_pincode = "Pincode is required.";
-      // } else if (!/^\d{6}$/.test(formData.company_pincode)) {
-      //   newErrors.company_pincode = "Pincode must be 6 digits.";
-      // }
-      // if (!formData.company_type) {
-      //   newErrors.company_type = "Type is required.";
-      // }
-      // if (!formData.company_logo) {
-      //   newErrors.company_logo = "logo is required.";
-      // }
-      // if (!formData.company_attachfile) {
-      //   newErrors.company_attachfile = "Attach File is required.";
-      // }
       return newErrors;
     };
 
@@ -421,20 +401,204 @@ const Company = () => {
     }
   };
 
+  //for upload file attachment in task
+  const handleFileUpload = async (CompanyId, file) => {
+    if (!file) {
+      toast.error("Please select a file.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("company_attachfile", file);
+
+    try {
+      const response = await axios.post(
+        `https://aligndesk.dropyourbusiness.com/api/company/add-document/${CompanyId}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      if (response.status === 200 || response.status === 201) {
+        toast.success("File uploaded successfully!");
+        fetchCompanys(); // Refresh tasks after upload
+      } else {
+        toast.error("Failed to upload file.");
+      }
+    } catch (error) {
+      console.error("File upload error:", error);
+      toast.error(
+        "An error occurred: The company attach file must be a file of type: pdf, doc, docx, xlsx, csv, txt"
+      );
+    }
+  };
+
+  const handleFileDelete = async (c) => {
+    const company_id = c.CompanyId;
+    if (!company_id) {
+      toast.error("Invalid company ID. Please try again.");
+      return;
+    }
+    const confirmed = window.confirm(
+      "Are you sure you want to Delete this Company File?"
+    );
+    if (!confirmed) return;
+    try {
+      const response = await axios.delete(
+        `https://aligndesk.dropyourbusiness.com/api/company/delete-document/${company_id}`
+      );
+      console.log("response", response);
+      if (response.status === 200 || response.status === 201) {
+        // Remove the deleted comoanys from the state
+        toast.success("Company File Deleted Successfully!");
+        console.log("success delete");
+        fetchCompanys();
+      }
+    } catch (error) {
+      console.error("Error deleting Company:", error);
+      toast.error("An error occurred while deleting the Company File.");
+    }
+  };
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "Company Name", accessor: "CompanyName" },
+    { Header: "Logo", accessor: "CompanyLogo" },
+    //   Cell: ({ row }) => (
+    //     <div>
+    //       <label
+    //         htmlFor={`file-upload-${row.original.CompanyId}`}
+    //         style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+    //       >
+    //        <img src="../images/logo.jpg" style={{width:"30px", height:"30px"}}/>
+    //       </label>
+    //       <input
+    //         type="file"
+    //         id={`file-upload-${row.original.CompanyId}`}
+    //         style={{ display: "none" }}
+    //         onChange={(e) => handleFileUpload(row.original.CompanyId, e.target.files[0])}
+    //       />
+    //     </div>
+    //   ),
+    // },
+    { Header: "Company", accessor: "CompanyName" },
     { Header: "E-mail", accessor: "CompanyEmail" },
     { Header: "Contact", accessor: "CompanyContact" },
     { Header: "Address", accessor: "CompanyAddress" },
     { Header: "Pincode", accessor: "CompanyPincode" },
     { Header: "Type", accessor: "CompanyType" },
-    { Header: "Logo", accessor: "CompanyLogo" },
-    { Header: "File", accessor: "CompanyAttach" },
     { Header: "Country", accessor: "Country" },
     { Header: "State", accessor: "State" },
     { Header: "City", accessor: "City" },
+    // File Upload Column
+    {
+      Header: "Upload File",
+      accessor: "CompanyFileUpload", // Renamed accessor to avoid duplication
+      Cell: ({ row }) => (
+        <div>
+          <label
+            htmlFor={`file-upload-${row.original.CompanyId}`}
+            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+          >
+            <FaFileUpload style={{ width: "20px", height: "20px" }} />
+          </label>
+          <input
+            type="file"
+            id={`file-upload-${row.original.CompanyId}`}
+            style={{ display: "none" }}
+            onChange={(e) =>
+              handleFileUpload(row.original.CompanyId, e.target.files[0])
+            }
+          />
+        </div>
+      ),
+    },
+
+    // File Preview Column (Fixed Duplicate Accessor Issue)
+    {
+      Header: "File Preview",
+      accessor: "CompanyFilePreview",
+      Cell: ({ row }) => {
+        const [isHovered, setIsHovered] = useState(false);
+
+        return row.original.CompanyAttach ? (
+          <div
+            style={{ display: "inline-block", position: "relative" }}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+          >
+            {/* Default Preview Icon */}
+            <MdPreview
+              style={{
+                width: "25px",
+                height: "25px",
+                color: "gray",
+                cursor: "pointer",
+              }}
+            />
+
+            {/* Show Options on Hover */}
+            {isHovered && (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "30px",
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  background: "#fff",
+                  boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
+                  borderRadius: "5px",
+                  padding: "5px",
+                  display: "flex",
+                  flexDirection: "column",
+                  zIndex: 10,
+                }}
+              >
+                {/* Preview Button */}
+                <a
+                  href={row.original.CompanyAttach}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    textDecoration: "none",
+                    color: "black",
+                    padding: "5px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    cursor: "pointer",
+                    borderBottom: "1px solid #ddd",
+                  }}
+                >
+                  <MdPreview style={{ width: "20px", height: "20px" }} />
+                  Preview
+                </a>
+
+                {/* Delete Button */}
+                <button
+                  onClick={() => handleFileDelete(row.original)}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    color: "red",
+                    padding: "5px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    cursor: "pointer",
+                  }}
+                >
+                  <MdDelete style={{ width: "20px", height: "20px" }} />
+                  Delete
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          "No File"
+        );
+      },
+    },
   ];
 
   return (
@@ -579,7 +743,6 @@ const Company = () => {
                 }}
               />
 
-
               <TextField
                 label="Residential Address"
                 name="company_address"
@@ -648,7 +811,6 @@ const Company = () => {
                 ))}
               </TextField>
 
-
               <TextField
                 select
                 label="State"
@@ -674,7 +836,6 @@ const Company = () => {
                   </MenuItem>
                 ))}
               </TextField>
-
 
               <TextField
                 select
@@ -768,8 +929,3 @@ const Company = () => {
   );
 };
 export default Company;
-
-
-
-
-
