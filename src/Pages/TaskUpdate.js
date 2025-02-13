@@ -65,14 +65,13 @@ const TaskUpdate = () => {
     fetchTasks();
   }, []);
 
-
   const fetchSubTasks = async (TaskId) => {
     setLoading(true);
     try {
       const response = await axios.get(
         `https://aligndesk.dropyourbusiness.com/api/subtasks/projecttask/${TaskId}`
       );
-  
+
       if (response.status === 200) {
         // If tasks are found, update the subtask list
         const subTaskData = response.data.subtasks.map((t) => ({
@@ -97,7 +96,7 @@ const TaskUpdate = () => {
     }
     setLoading(false);
   };
-  
+
   const handleAddSubTask = async (TaskId) => {
     const payload = {
       task_ptm_id: TaskId,
@@ -107,14 +106,14 @@ const TaskUpdate = () => {
       task_isactive: true,
       task_attach_file: "",
     };
-  
+
     try {
       const response = await axios.post(
         "https://aligndesk.dropyourbusiness.com/api/subtask/add",
         payload,
         { headers: { "Content-Type": "application/json" } }
       );
-  
+
       if (response.status === 200) {
         toast.success("New subtask created successfully!");
         fetchSubTasks(TaskId); // Fetch again to update state
@@ -126,7 +125,6 @@ const TaskUpdate = () => {
       toast.error("Error creating subtask.");
     }
   };
-  
 
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
@@ -138,16 +136,16 @@ const TaskUpdate = () => {
       toast.error("No task selected!");
       return;
     }
-  
+
     const payload = {
       task_ptm_id: selectedTaskId,
       task_Updateby: userId,
       task_progress: progress.toString(),
       task_comment: comment,
       task_isactive: true,
-      task_attach_file: "", 
+      task_attach_file: "",
     };
-  
+
     try {
       if (subtask.length > 0) {
         // Update the existing subtask
@@ -156,10 +154,10 @@ const TaskUpdate = () => {
           payload,
           { headers: { "Content-Type": "application/json" } }
         );
-  
+
         if (updateResponse.status === 200) {
           toast.success("Task updated successfully!");
-          fetchTasks(); 
+          fetchTasks();
           setOpen(false);
         } else {
           toast.error("Failed to update task.");
@@ -171,7 +169,7 @@ const TaskUpdate = () => {
           payload,
           { headers: { "Content-Type": "application/json" } }
         );
-  
+
         if (addResponse.status === 201 || addResponse.status === 200) {
           toast.success("New subtask created successfully!");
           fetchTasks();
@@ -185,7 +183,6 @@ const TaskUpdate = () => {
       toast.error("Error submitting task.");
     }
   };
-  
 
   // Open description dialog
   const handleSeeMore = (fullDescription) => {
@@ -203,7 +200,12 @@ const TaskUpdate = () => {
   // Render Task Card
   const renderTaskCard = (task) => {
     return (
-      <Card key={task.TaskId} className={`task-card task-status-${task.TaskStatus?.toLowerCase() || "default"}`}>
+      <Card
+        key={task.TaskId}
+        className={`task-card task-status-${
+          task.TaskStatus?.toLowerCase() || "default"
+        }`}
+      >
         <CardContent>
           <Typography variant="h6" fontWeight="bold">
             {task.TaskTitle}
@@ -215,7 +217,11 @@ const TaskUpdate = () => {
             Assigned By: <strong>{task.TaskAssignBy}</strong>
           </Typography>
 
-          <Box className={`priority-badge priority-${task.Priority?.toLowerCase() || "default"}`}>
+          <Box
+            className={`priority-badge priority-${
+              task.Priority?.toLowerCase() || "default"
+            }`}
+          >
             Priority: {task.Priority}
           </Box>
 
@@ -227,7 +233,12 @@ const TaskUpdate = () => {
             Duration: {task.TaskDuration}
           </Typography>
 
-          <Typography variant="body2" className={`status-text status-${task.TaskStatus?.toLowerCase() || "default"}`}>
+          <Typography
+            variant="body2"
+            className={`status-text status-${
+              task.TaskStatus?.toLowerCase() || "default"
+            }`}
+          >
             Status: {task.TaskStatus}
           </Typography>
         </CardContent>
@@ -277,7 +288,14 @@ const TaskUpdate = () => {
             <Box>
               <Typography variant="subtitle1">Previous Updates:</Typography>
               {subtask.map((st) => (
-                <Box key={st.TUM_Id} sx={{ marginBottom: "10px", padding: "5px", border: "1px solid #ccc" }}>
+                <Box
+                  key={st.TUM_Id}
+                  sx={{
+                    marginBottom: "10px",
+                    padding: "5px",
+                    border: "1px solid #ccc",
+                  }}
+                >
                   <Typography>Progress: {st.TUM_Progress}%</Typography>
                   <Typography>Comment: {st.TUM_Comment}</Typography>
                 </Box>
@@ -285,8 +303,19 @@ const TaskUpdate = () => {
             </Box>
           )}
 
-          <Slider value={progress} onChange={(e, val) => setProgress(val)} min={0} max={100} step={1} />
-          <input type="text" value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Enter comment" />
+          <Slider
+            value={progress}
+            onChange={(e, val) => setProgress(val)}
+            min={0}
+            max={100}
+            step={1}
+          />
+          <input
+            type="text"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder="Enter comment"
+          />
           <input type="file" onChange={handleFileChange} />
         </DialogContent>
         <DialogActions>
