@@ -286,6 +286,7 @@ const TaskUpdate = () => {
           )}
 
           <Slider value={progress} onChange={(e, val) => setProgress(val)} min={0} max={100} step={1} />
+          <Typography>Progress: {progress}%</Typography>
           <input type="text" value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Enter comment" />
           <input type="file" onChange={handleFileChange} />
         </DialogContent>
