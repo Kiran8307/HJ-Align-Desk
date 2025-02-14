@@ -29,10 +29,12 @@ const Header = () => {
 
   const navigate = useNavigate();
 
+  // Fetch user profile immediately when the page loads
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user"));
     if (user && user.role) {
       setRole(user.role);
+      fetchUserProfile(user); // Fetch profile immediately on load
     } else {
       setRole("Role not found.");
     }
