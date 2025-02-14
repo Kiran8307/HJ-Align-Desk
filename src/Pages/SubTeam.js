@@ -276,7 +276,7 @@ const SubTeam = () => {
 
   //Table columns
   const columns = [
-    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     {
       Header: "Team",
       // accessor: "SubTeamMasterId",

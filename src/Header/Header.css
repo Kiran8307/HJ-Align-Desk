@@ -154,12 +154,13 @@
 
 .modal-content {
   background: white;
-  padding: 20px;
+  padding: 11px;
   border-radius: 10px;
   width: 300px;
   text-align: center;
   position: relative;
-  color: black
+  color: black;
+  width: 39%;
 }
 
 /* .close-button {
@@ -169,3 +170,10 @@
   font-size: 20px;
   cursor: pointer;
 } */
+.header-profile-img {
+  width: 40px;
+  /* Adjust the size as needed */
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}

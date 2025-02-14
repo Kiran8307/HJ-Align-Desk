@@ -2,18 +2,18 @@ import { useState, useEffect } from "react";
 import "./Header.css";
 import { useNavigate } from "react-router-dom";
 import { FaUserTie } from "react-icons/fa";
+import "./../Header/profile.css";
 
-// Modal Component
 const Modal = ({ isOpen, onClose, children }) => {
   if (!isOpen) return null;
 
   return (
     <div className="modal-overlay">
       <div className="modal-content">
-        {/* <span className="close-button" onClick={onClose}>
-          &times;
-        </span> */}
         {children}
+        <button onClick={onClose} className="close-btn">
+          Close
+        </button>
       </div>
     </div>
   );
@@ -23,30 +23,11 @@ const Header = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [role, setRole] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [userData, setUserData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
   const navigate = useNavigate();
-
-  const toggleDropdown = () => {
-    setDropdownOpen((prev) => !prev);
-  };
-
-  const closeDropdown = () => {
-    setDropdownOpen(false);
-  };
-
-  const handleLogout = () => {
-    localStorage.clear();
-    closeDropdown();
-    navigate("/");
-  };
-
-  const openProfileModal = () => {
-    closeDropdown();
-    setIsModalOpen(true);
-  };
-
-  const closeProfileModal = () => {
-    setIsModalOpen(false);
-  };
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user"));
@@ -57,13 +38,82 @@ const Header = () => {
     }
   }, []);
 
+  const fetchUserProfile = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      if (!user || !user.id || !user.role) {
+        throw new Error("User not found in localStorage.");
+      }
+
+      let apiUrl = "";
+
+      if (user.role === "admin") {
+        apiUrl = `https://aligndesk.dropyourbusiness.com/api/admin/${user.id}`;
+      } else if (user.role === "employee" || user.role === "manager") {
+        apiUrl = `https://aligndesk.dropyourbusiness.com/api/emp/${user.id}`;
+      } else {
+        throw new Error("Invalid role.");
+      }
+
+      console.log("Fetching from:", apiUrl);
+      const response = await fetch(apiUrl);
+
+      if (!response.ok) {
+        if (response.status === 404) {
+          setError("Profile not found.");
+        } else {
+          setError(`Failed to fetch user data. Status: ${response.status}`);
+        }
+        return;
+      }
+
+      const data = await response.json();
+      console.log("API Response Data:", data);
+
+      setUserData(data.admin || data.employee || null);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const openProfileModal = () => {
+    setIsModalOpen(true);
+    fetchUserProfile();
+  };
+
+  const handleLogout = () => {
+    localStorage.clear();
+    setDropdownOpen(false);
+    navigate("/");
+  };
+
   return (
     <div className="header">
-      <div className="header-left">{/* Add logo if needed */}</div>
-      <div className="header-right" onClick={toggleDropdown}>
+      <div className="header-left"></div>
+      <div
+        className="header-right"
+        onClick={() => setDropdownOpen((prev) => !prev)}
+      >
         <span className="greeting">Hello {role},</span>
+
         <div className="profile-icon">
-          <FaUserTie />
+          {/* Conditionally render the profile image based on the role */}
+          {userData && (
+            <img
+              src={
+                role === "admin"
+                  ? userData.admin_profile
+                  : userData.employee_profile
+              }
+              alt="Profile"
+              className="header-profile-img"
+            />
+          )}
         </div>
       </div>
 
@@ -76,12 +126,81 @@ const Header = () => {
         </div>
       )}
 
-      {/* Profile Modal */}
-      <Modal isOpen={isModalOpen} onClose={closeProfileModal}>
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
         <h2>My Profile</h2>
-        <p>Role: {role}</p>
+        {loading && <p>Loading...</p>}
+        {error && <p style={{ color: "red" }}>{error}</p>}
+        {userData && (
+          <div className="profile-container">
+            {userData && (
+              <div className="profile-image">
+                <img
+                  src={
+                    role === "admin"
+                      ? userData.admin_profile
+                      : userData.employee_profile
+                  }
+                  alt="Profile"
+                  className="profile-img"
+                />
+              </div>
+            )}
+            <div className="profile-details">
+              {role === "admin" && (
+                <>
+                  <div className="detail-item">
+                    <strong>Name:</strong>{" "}
+                    <span>{userData.admin_fullname}</span>
+                  </div>
+                  <div className="detail-item">
+                    <strong>Email:</strong> <span>{userData.admin_email}</span>
+                  </div>
+                  <div className="detail-item">
+                    <strong>Address:</strong>{" "}
+                    <span>{userData.admin_address}</span>
+                  </div>
+                  <div className="detail-item">
+                    <strong>Contact:</strong>{" "}
+                    <span>{userData.admin_contact}</span>
+                  </div>
+                  <div className="detail-item">
+                    <strong>Gender:</strong>{" "}
+                    <span>{userData.admin_gender}</span>
+                  </div>
+                </>
+              )}
 
-        <button onClick={closeProfileModal}>Close</button>
+              {(role === "manager" || role === "employee") && (
+                <>
+                  <div className="detail-item">
+                    <strong>Full Name:</strong>{" "}
+                    <span>{`${userData.employee_first_name} ${userData.employee_middle_name} ${userData.employee_last_name}`}</span>
+                  </div>
+                  <div className="detail-item">
+                    <strong>Email:</strong>{" "}
+                    <span>{userData.employee_email}</span>
+                  </div>
+                  <div className="detail-item">
+                    <strong>Address:</strong>{" "}
+                    <span>{`${userData.employee_address}, ${userData.employee_city}, ${userData.employee_state}, ${userData.employee_pincode}`}</span>
+                  </div>
+                  <div className="detail-item">
+                    <strong>Contact:</strong>{" "}
+                    <span>{userData.employee_contact}</span>
+                  </div>
+                  <div className="detail-item">
+                    <strong>Gender:</strong>{" "}
+                    <span>{userData.employee_gender}</span>
+                  </div>
+                  <div className="detail-item">
+                    <strong>Department:</strong>{" "}
+                    <span>{userData.department?.department_name || "N/A"}</span>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );

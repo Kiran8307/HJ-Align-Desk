@@ -144,7 +144,7 @@ const Project = () => {
         ProjectIsCompleted: pro.project_iscompleted,
         ProjectIsActive: pro.project_isactive,
         ProjectStatus: pro.project_status,
-        ProjectAttachFile: pro.project_attach_file ,
+        ProjectAttachFile: pro.project_attach_file,
         project_isactive: true,
       }));
       setProjects(projectData);
@@ -375,16 +375,16 @@ const Project = () => {
     }
   };
 
-//for project fle upload
+  //for project fle upload
   const handleFileUpload = async (id, file) => {
     if (!file) {
       toast.error("Please select a file.");
       return;
     }
-  
+
     const formData = new FormData();
     formData.append("project_attach_file", file);
-  
+
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/project/add-attachment/${id}`,
@@ -393,7 +393,7 @@ const Project = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }
       );
-  
+
       if (response.status === 200 || response.status === 201) {
         toast.success("File uploaded successfully!");
         fetchProjects(); // Refresh project after upload
@@ -402,7 +402,9 @@ const Project = () => {
       }
     } catch (error) {
       console.error("File upload error:", error);
-      toast.error("An error occurred: The Project attach file must be a file of type: pdf, doc, docx, xlsx, csv, txt");
+      toast.error(
+        "An error occurred: The Project attach file must be a file of type: pdf, doc, docx, xlsx, csv, txt"
+      );
     }
   };
 
@@ -435,7 +437,7 @@ const Project = () => {
 
   // Table columns
   const columns = [
-    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     { Header: "Company", accessor: "CompanyName" }, // Display company name
     { Header: "Project", accessor: "ProjectName" },
     { Header: "Description", accessor: "ProjectDescription" },
@@ -447,106 +449,115 @@ const Project = () => {
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
     { Header: "Status", accessor: "ProjectStatus" },
-   // File Upload Column
-        {
-          Header: "Upload File",
-          accessor: "ProjectAttachFileUpload", // Renamed accessor to avoid duplication
-          Cell: ({ row }) => (
-            <div>
-              <label
-                htmlFor={`file-upload-${row.original.id}`}
-                style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+    // File Upload Column
+    {
+      Header: "Upload File",
+      accessor: "ProjectAttachFileUpload", // Renamed accessor to avoid duplication
+      Cell: ({ row }) => (
+        <div>
+          <label
+            htmlFor={`file-upload-${row.original.id}`}
+            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+          >
+            <FaFileUpload style={{ width: "25px", height: "25px" }} />
+          </label>
+          <input
+            type="file"
+            id={`file-upload-${row.original.id}`}
+            style={{ display: "none" }}
+            onChange={(e) =>
+              handleFileUpload(row.original.id, e.target.files[0])
+            }
+          />
+        </div>
+      ),
+    },
+
+    // File Preview Column (Fixed Duplicate Accessor Issue)
+    {
+      Header: "File Preview",
+      accessor: "ProjectFilePreview",
+      Cell: ({ row }) => {
+        const [isHovered, setIsHovered] = useState(false);
+
+        return row.original.ProjectAttachFile ? (
+          <div
+            style={{ display: "inline-block", position: "relative" }}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+          >
+            {/* Default Preview Icon */}
+            <MdPreview
+              style={{
+                width: "25px",
+                height: "25px",
+                color: "gray",
+                cursor: "pointer",
+              }}
+            />
+
+            {/* Show Options on Hover */}
+            {isHovered && (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "30px",
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  background: "#fff",
+                  boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
+                  borderRadius: "5px",
+                  padding: "5px",
+                  display: "flex",
+                  flexDirection: "column",
+                  zIndex: 10,
+                }}
               >
-               <FaFileUpload style={{width:"25px",height:"25px"}}/>
-              </label>
-              <input
-                type="file"
-                id={`file-upload-${row.original.id}`}
-                style={{ display: "none" }}
-                onChange={(e) => handleFileUpload(row.original.id, e.target.files[0])}
-              />
-            </div>
-          ),
-        },
-      
-        // File Preview Column (Fixed Duplicate Accessor Issue)
-        {
-            Header: "File Preview",
-            accessor: "ProjectFilePreview",
-            Cell: ({ row }) => {
-              const [isHovered, setIsHovered] = useState(false);
-          
-              return row.original.ProjectAttachFile ? (
-                <div
-                  style={{ display: "inline-block", position: "relative" }}
-                  onMouseEnter={() => setIsHovered(true)}
-                  onMouseLeave={() => setIsHovered(false)}
+                {/* Preview Button */}
+                <a
+                  href={row.original.ProjectAttachFile}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    textDecoration: "none",
+                    color: "black",
+                    padding: "5px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    cursor: "pointer",
+                    borderBottom: "1px solid #ddd",
+                  }}
                 >
-                  {/* Default Preview Icon */}
-                  <MdPreview style={{ width: "25px", height: "25px", color: "gray", cursor: "pointer" }} />
-          
-                  {/* Show Options on Hover */}
-                  {isHovered && (
-                    <div
-                      style={{
-                        position: "absolute",
-                        top: "30px",
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        background: "#fff",
-                        boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
-                        borderRadius: "5px",
-                        padding: "5px",
-                        display: "flex",
-                        flexDirection: "column",
-                        zIndex: 10,
-                      }}
-                    >
-                      {/* Preview Button */}
-                      <a
-                        href={row.original.ProjectAttachFile}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                          textDecoration: "none",
-                          color: "black",
-                          padding: "5px",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "5px",
-                          cursor: "pointer",
-                          borderBottom: "1px solid #ddd",
-                        }}
-                      >
-                        <MdPreview style={{ width: "20px", height: "20px" }} />
-                        Preview
-                      </a>
-          
-                      {/* Delete Button */}
-                      <button
-                        onClick={() => handleFileDelete(row.original)}
-                        style={{
-                          background: "none",
-                          border: "none",
-                          color: "red",
-                          padding: "5px",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "5px",
-                          cursor: "pointer",
-                        }}
-                      >
-                        <MdDelete style={{ width: "20px", height: "20px" }} />
-                        Delete
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                "No File"
-              );
-            },
-          },
+                  <MdPreview style={{ width: "20px", height: "20px" }} />
+                  Preview
+                </a>
+
+                {/* Delete Button */}
+                <button
+                  onClick={() => handleFileDelete(row.original)}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    color: "red",
+                    padding: "5px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    cursor: "pointer",
+                  }}
+                >
+                  <MdDelete style={{ width: "20px", height: "20px" }} />
+                  Delete
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          "No File"
+        );
+      },
+    },
   ];
 
   return (

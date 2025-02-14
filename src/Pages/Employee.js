@@ -45,6 +45,9 @@ const Employee = () => {
   const [searchTerm, setSearchTerm] = useState(""); // State for search input
   // const [file,s etFile]=useState(null);  // for profile upload
   // const [preview,setPreview]=useState(null);// for profile upload
+  const [employeeProfile, setEmployeeProfile] = useState(
+    "../images/defaultimage.png"
+  ); // State to store profile image
 
   const [formData, setFormData] = useState({
     employee_first_name: "",
@@ -233,11 +236,14 @@ const Employee = () => {
           IsActive: emp.employee_isactive,
           Gender: emp.employee_gender,
           Contact: emp.employee_contact,
-          Profile: emp.employee_profile,
+          Profile: emp.employee_profile || "../images/defaultimage.png", // Default image callback
           File: emp.employee_attachfile,
           Role: emp.employee_role,
           EmpType: emp.employee_type,
         }));
+      if (employeeData.length > 0) {
+        setEmployeeProfile(employeeData[0].Profile); // Set first admin's profile as default
+      }
       console.log("Filtered employees:", employeeData);
       setEmployees(employeeData);
       setFilteredEmployee(employeeData);
@@ -507,7 +513,7 @@ const Employee = () => {
 
   // Table columns
   const columns = [
-    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     {
       Header: "Profile",
       accessor: "Profile",
@@ -515,11 +521,12 @@ const Employee = () => {
         <div>
           <label
             htmlFor={`file-upload-${row.original.Employee_id}`}
-            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+            style={{ cursor: "pointer" }}
           >
             <img
-              src="../images/empicon.png"
-              style={{ width: "30px", height: "30px" }}
+              src={row.original.Profile}
+              alt="Profile"
+              style={{ width: "30px", height: "30px", borderRadius: "50%" }}
             />
           </label>
           <input

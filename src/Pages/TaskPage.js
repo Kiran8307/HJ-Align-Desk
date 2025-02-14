@@ -6,8 +6,13 @@ import { FaSearch } from "react-icons/fa";
 import { Upload } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import { AiOutlineProject } from "react-icons/ai";
-import { MdAssignmentInd, MdDelete, MdOutlineLowPriority,  MdPreview } from "react-icons/md";
-import { BiTask} from "react-icons/bi";
+import {
+  MdAssignmentInd,
+  MdDelete,
+  MdOutlineLowPriority,
+  MdPreview,
+} from "react-icons/md";
+import { BiTask } from "react-icons/bi";
 import { BsTextParagraph } from "react-icons/bs";
 import Modal from "react-modal";
 import "./../style/modal.css";
@@ -455,10 +460,10 @@ const TaskPage = () => {
       toast.error("Please select a file.");
       return;
     }
-  
+
     const formData = new FormData();
     formData.append("project_task_attach_file", file);
-  
+
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/task/add-attachment/${taskId}`,
@@ -467,7 +472,7 @@ const TaskPage = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }
       );
-  
+
       if (response.status === 200 || response.status === 201) {
         toast.success("File uploaded successfully!");
         fetchTasks(); // Refresh tasks after upload
@@ -476,7 +481,9 @@ const TaskPage = () => {
       }
     } catch (error) {
       console.error("File upload error:", error);
-      toast.error("An error occurred: The Task Attach File must be a file of type: pdf, doc, docx, xlsx, csv, txt");
+      toast.error(
+        "An error occurred: The Task Attach File must be a file of type: pdf, doc, docx, xlsx, csv, txt"
+      );
     }
   };
   //function for delete the file
@@ -509,7 +516,7 @@ const TaskPage = () => {
 
   //Table columns
   const columns = [
-    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     { Header: "Title", accessor: "TaskTitle" },
     { Header: "Project", accessor: "ProjectName" },
     { Header: "Employee", accessor: "EmployeeName" },
@@ -522,7 +529,7 @@ const TaskPage = () => {
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
     { Header: "Status", accessor: "TaskStatus" },
-  
+
     // File Upload Column
     {
       Header: "Upload File",
@@ -533,25 +540,27 @@ const TaskPage = () => {
             htmlFor={`file-upload-${row.original.TaskId}`}
             style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
           >
-           <FaFileUpload style={{width:"25px",height:"25px"}}/>
+            <FaFileUpload style={{ width: "25px", height: "25px" }} />
           </label>
           <input
             type="file"
             id={`file-upload-${row.original.TaskId}`}
             style={{ display: "none" }}
-            onChange={(e) => handleFileUpload(row.original.TaskId, e.target.files[0])}
+            onChange={(e) =>
+              handleFileUpload(row.original.TaskId, e.target.files[0])
+            }
           />
         </div>
       ),
     },
-  
+
     // File Preview Column (Fixed Duplicate Accessor Issue)
     {
       Header: "File Preview",
       accessor: "TaskFilePreview",
       Cell: ({ row }) => {
         const [isHovered, setIsHovered] = useState(false);
-    
+
         return row.original.TaskFile ? (
           <div
             style={{ display: "inline-block", position: "relative" }}
@@ -559,8 +568,15 @@ const TaskPage = () => {
             onMouseLeave={() => setIsHovered(false)}
           >
             {/* Default Preview Icon */}
-            <MdPreview style={{ width: "25px", height: "25px", color: "gray", cursor: "pointer" }} />
-    
+            <MdPreview
+              style={{
+                width: "25px",
+                height: "25px",
+                color: "gray",
+                cursor: "pointer",
+              }}
+            />
+
             {/* Show Options on Hover */}
             {isHovered && (
               <div
@@ -597,7 +613,7 @@ const TaskPage = () => {
                   <MdPreview style={{ width: "20px", height: "20px" }} />
                   Preview
                 </a>
-    
+
                 {/* Delete Button */}
                 <button
                   onClick={() => handleFileDelete(row.original)}
@@ -623,10 +639,8 @@ const TaskPage = () => {
         );
       },
     },
-    
   ];
-  
-  
+
   return (
     <div>
       <ToastContainer />

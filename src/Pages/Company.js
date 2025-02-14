@@ -50,6 +50,9 @@ const Company = () => {
 
   const [errors, setErrors] = useState({}); // Error handling state(Validation Errors)
 
+  const [companyProfile, setCompanyProfile] = useState(
+    "../images/defaultimage.png"
+  ); // State to store profile image
   // Form data for creating/updating a company
   const [formData, setFormData] = useState({
     company_country: "", //FK Country Master
@@ -250,9 +253,12 @@ const Company = () => {
         CompanyAddress: c.company_address,
         CompanyPincode: c.company_pincode,
         CompanyType: c.company_type,
-        CompanyLogo: c.company_logo,
+        CompanyLogo: c.company_logo || "../images/defaultimage.png", // Default image callback,
         CompanyAttach: c.company_attachfile,
       }));
+      if (companyData.length > 0) {
+        setCompanyProfile(companyData[0].Profile); // Set first admin's profile as default
+      }
       console.log("Company Data main->>", companyData);
       // Update tasks state with the enriched data
       setCompany(companyData);
@@ -460,40 +466,40 @@ const Company = () => {
       toast.error("An error occurred while deleting the Company File.");
     }
   };
- //for upload image attachment in  company
- const handleImageUpload = async (CompanyId, img) => {
-  if (!img) {
-    toast.error("Please select a image.");
-    return;
-  }
-
-  const formData = new FormData();
-  formData.append("company_logo", img);
-
-  try {
-    const response = await axios.post(
-      `https://aligndesk.dropyourbusiness.com/api/companylogo/add-image/${CompanyId}`,
-      formData,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-      }
-    );
-
-    if (response.status === 200 || response.status === 201) {
-      toast.success("Image uploaded successfully!");
-      fetchCompanys(); // Refresh company after upload
-    } else {
-      toast.error("Failed to upload image.");
+  //for upload image attachment in  company
+  const handleImageUpload = async (CompanyId, img) => {
+    if (!img) {
+      toast.error("Please select a image.");
+      return;
     }
-  } catch (error) {
-    console.error("Image upload error:", error);
-    toast.error("An error occurred while uploading the image.");
-  }
-};
-  
+
+    const formData = new FormData();
+    formData.append("company_logo", img);
+
+    try {
+      const response = await axios.post(
+        `https://aligndesk.dropyourbusiness.com/api/companylogo/add-image/${CompanyId}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      if (response.status === 200 || response.status === 201) {
+        toast.success("Image uploaded successfully!");
+        fetchCompanys(); // Refresh company after upload
+      } else {
+        toast.error("Failed to upload image.");
+      }
+    } catch (error) {
+      console.error("Image upload error:", error);
+      toast.error("An error occurred while uploading the image.");
+    }
+  };
+
   //Table columns
   const columns = [
-    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     {
       Header: "Profile",
       accessor: "CompanyLogo",
@@ -501,11 +507,12 @@ const Company = () => {
         <div>
           <label
             htmlFor={`file-upload-${row.original.CompanyId}`}
-            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+            style={{ cursor: "pointer" }}
           >
             <img
-              src="../images/companyicon.png"
-              style={{ width: "30px", height: "30px" }}
+              src={row.original.CompanyLogo}
+              alt="Profile"
+              style={{ width: "30px", height: "30px", borderRadius: "50%" }}
             />
           </label>
           <input

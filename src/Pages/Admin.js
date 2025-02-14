@@ -41,6 +41,9 @@ const Admin = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [company, setCompany] = useState([]);
   const [selectedFile, setSelectedFile] = useState([]);
+  const [adminProfile, setAdminProfile] = useState(
+    "../images/defaultimage.png"
+  ); // State to store profile image
 
   const [formData, setFormData] = useState({
     admin_company_id: "",
@@ -203,8 +206,11 @@ const Admin = () => {
         DateofLeave: a.admin_dateofleave,
         IsLastLogin: a.admin_islastlogin,
         IsActive: a.admin_isactive,
-        Profile: a.admin_profile,
+        Profile: a.admin_profile || "../images/defaultimage.png", // Default image callback
       }));
+      if (adminData.length > 0) {
+        setAdminProfile(adminData[0].Profile); // Set first admin's profile as default
+      }
       setAdmin(adminData);
       setFilteredAdmin(adminData);
     } catch (error) {
@@ -425,7 +431,7 @@ const Admin = () => {
 
   // Table columns
   const columns = [
-    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     {
       Header: "Profile",
       accessor: "Profile",
@@ -433,11 +439,12 @@ const Admin = () => {
         <div>
           <label
             htmlFor={`file-upload-${row.original.Admin_id}`}
-            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+            style={{ cursor: "pointer" }}
           >
             <img
-              src="../images/adminicon.png"
-              style={{ width: "30px", height: "30px" }}
+              src={row.original.Profile}
+              alt="Profile"
+              style={{ width: "30px", height: "30px", borderRadius: "50%" }}
             />
           </label>
           <input
@@ -473,10 +480,9 @@ const Admin = () => {
   //for upload image attachment in admin
   const handleImageUpload = async (Admin_id, img) => {
     if (!img) {
-      toast.error("Please select a image.");
+      toast.error("Please select an image.");
       return;
     }
-
     const formData = new FormData();
     formData.append("admin_image", img);
 
@@ -484,22 +490,20 @@ const Admin = () => {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/admin/add-image/${Admin_id}`,
         formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-        }
+        { headers: { "Content-Type": "multipart/form-data" } }
       );
-
       if (response.status === 200 || response.status === 201) {
         toast.success("Image uploaded successfully!");
-        fetchAdmin(); // Refresh admin after upload
+        fetchAdmin(); // Refresh admin data to reflect the new image
       } else {
         toast.error("Failed to upload image.");
       }
     } catch (error) {
       console.error("Image upload error:", error);
-      toast.error("An error occurred while uploading the image.");
+      toast.error("Image must be a jpg, jpeg, png file.");
     }
   };
+
   return (
     <div>
       <ToastContainer />
@@ -517,10 +521,12 @@ const Admin = () => {
         <h1>
           <FaUserTie /> Admin
         </h1>
+
         <button className="add-button" onClick={() => openModal()}>
           + Add
         </button>
       </div>
+
       {/* Search Bar */}
       <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
         <TextField
@@ -538,6 +544,7 @@ const Admin = () => {
           }}
         />
       </div>
+
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>

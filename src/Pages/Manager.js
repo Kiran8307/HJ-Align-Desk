@@ -45,7 +45,9 @@ const Manager = () => {
   const [searchTerm, setSearchTerm] = useState("");
   // const [file,s etFile]=useState(null);  // for profile upload
   // const [preview,setPreview]=useState(null);// for profile upload
-
+  const [managerProfile, setManagerProfile] = useState(
+    "../images/defaultimage.png"
+  ); // State to store profile image
   const [formData, setFormData] = useState({
     employee_first_name: "",
     employee_middle_name: "",
@@ -226,11 +228,14 @@ const Manager = () => {
           IsActive: emp.employee_isactive,
           Gender: emp.employee_gender,
           Contact: emp.employee_contact,
-          Profile: emp.employee_profile,
+          Profile: emp.employee_profile || "../images/defaultimage.png", // Default image callback,
           File: emp.employee_attachfile,
           Role: emp.employee_role,
           EmpType: emp.employee_type,
         }));
+      if (employeeData.length > 0) {
+        setManagerProfile(employeeData[0].Profile); // Set first admin's profile as default
+      }
       console.log("Filtered employees:", employeeData);
       setEmployees(employeeData);
       setFilteredManager(employeeData);
@@ -491,7 +496,7 @@ const Manager = () => {
 
   // Table columns
   const columns = [
-    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     {
       Header: "Profile",
       accessor: "Profile",
@@ -499,11 +504,12 @@ const Manager = () => {
         <div>
           <label
             htmlFor={`file-upload-${row.original.Employee_id}`}
-            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+            style={{ cursor: "pointer" }}
           >
             <img
-              src="../images/managericon.jpg"
-              style={{ width: "30px", height: "30px" }}
+              src={row.original.Profile}
+              alt="Profile"
+              style={{ width: "30px", height: "30px", borderRadius: "50%" }}
             />
           </label>
           <input
@@ -547,10 +553,10 @@ const Manager = () => {
     { Header: "Designation", accessor: "EmpType" },
   ];
 
-  //for upload imges attachment in manager
+  //for upload image attachment in emp
   const handleImageUpload = async (Employee_id, img) => {
     if (!img) {
-      toast.error("Please select a image.");
+      toast.error("Please select a img.");
       return;
     }
 
@@ -568,7 +574,7 @@ const Manager = () => {
 
       if (response.status === 200 || response.status === 201) {
         toast.success("Image uploaded successfully!");
-        fetchEmployees(); // Refresh manager after upload
+        fetchEmployees(); // Refresh tasks after upload
       } else {
         toast.error("Failed to upload image.");
       }

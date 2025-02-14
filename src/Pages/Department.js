@@ -179,7 +179,7 @@ const Department = () => {
 
   // Table columns
   const columns = [
-    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     // { Header: "Department Id", accessor: "DepartmentId" },
     { Header: "Department", accessor: "DepartmentName" },
     {
