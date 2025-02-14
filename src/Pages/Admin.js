@@ -3,6 +3,7 @@ import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import Modal from "react-modal";
 import "./../style/common.css";
+import "./../Table/table.css";
 import {
   TextField,
   MenuItem,
@@ -458,17 +459,52 @@ const Admin = () => {
         </div>
       ),
     },
-    { Header: "Company", accessor: "CompanyName" },
-    { Header: "Name", accessor: "FullName" },
-    { Header: "Email", accessor: "Email", className: "text-transform:none" },
-    { Header: "Gender", accessor: "Gender" },
-    { Header: "Contact", accessor: "Contact" },
-    { Header: "Country", accessor: "Country" },
-    { Header: "State", accessor: "State" },
-    { Header: "City", accessor: "City" },
-    { Header: "Address", accessor: "Address" },
-    { Header: "Pincode", accessor: "Pincode" },
-    { Header: "DOJ", accessor: "DateofJoin" },
+    {
+      Header: "Company",
+      accessor: "CompanyName",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Name",
+      accessor: "FullName",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Email",
+      accessor: "Email",
+      className: "table-cell email-cell",
+      Cell: ({ row }) => (
+        <span className="email-cell">{row.original.Email.toLowerCase()}</span>
+      ),
+    },
+    {
+      Header: "Gender",
+      accessor: "Gender",
+      className: "table-cell capitalize-text",
+    },
+    { Header: "Contact", accessor: "Contact", className: "table-cell" },
+    {
+      Header: "Country",
+      accessor: "Country",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "State",
+      accessor: "State",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "City",
+      accessor: "City",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Address",
+      accessor: "Address",
+      className: "table-cell capitalize-text",
+    },
+    { Header: "Pincode", accessor: "Pincode", className: "table-cell" },
+    { Header: "DOJ", accessor: "DateofJoin", className: "table-cell" },
     // { Header: "DOL", accessor: "DateofLeave" },
     {
       Header: "Is Active",

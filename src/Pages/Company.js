@@ -5,6 +5,7 @@ import TableOne from "../Table/TableOne"; // Import your table component
 import Modal from "react-modal"; // Modal for adding/editing companies
 import "./../style/modal.css";
 import "./../style/common.css";
+import "./../Table/table.css";
 import { ToastContainer, toast } from "react-toastify"; // Notifications
 
 // UI Components from Material UI & Ant Design
@@ -526,15 +527,48 @@ const Company = () => {
         </div>
       ),
     },
-    { Header: "Company", accessor: "CompanyName" },
-    { Header: "E-mail", accessor: "CompanyEmail" },
-    { Header: "Contact", accessor: "CompanyContact" },
-    { Header: "Address", accessor: "CompanyAddress" },
-    { Header: "Pincode", accessor: "CompanyPincode" },
-    { Header: "Type", accessor: "CompanyType" },
-    { Header: "Country", accessor: "Country" },
-    { Header: "State", accessor: "State" },
-    { Header: "City", accessor: "City" },
+    {
+      Header: "Company",
+      accessor: "CompanyName",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "E-mail",
+      accessor: "CompanyEmail",
+      className: "table-cell email-cell",
+      Cell: ({ row }) => (
+        <span className="email-cell">
+          {row.original.CompanyEmail.toLowerCase()}
+        </span>
+      ),
+    },
+    { Header: "Contact", accessor: "CompanyContact", className: "table-cell" },
+    {
+      Header: "Address",
+      accessor: "CompanyAddress",
+      className: "table-cell capitalize-text",
+    },
+    { Header: "Pincode", accessor: "CompanyPincode", className: "table-cell" },
+    {
+      Header: "Type",
+      accessor: "CompanyType",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Country",
+      accessor: "Country",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "State",
+      accessor: "State",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "City",
+      accessor: "City",
+      className: "table-cell capitalize-text",
+    },
     // File Upload Column
     {
       Header: "Upload File",

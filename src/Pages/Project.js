@@ -9,6 +9,7 @@ import { BsTextParagraph } from "react-icons/bs";
 import Modal from "react-modal";
 import "../style/modal.css";
 import "./../style/common.css";
+import "./../Table/table.css";
 //for modal textfield
 import { TextField, MenuItem } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
@@ -438,17 +439,37 @@ const Project = () => {
   // Table columns
   const columns = [
     { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
-    { Header: "Company", accessor: "CompanyName" }, // Display company name
-    { Header: "Project", accessor: "ProjectName" },
-    { Header: "Description", accessor: "ProjectDescription" },
-    { Header: "Priority", accessor: "ProjectPriority" },
-    { Header: "Duration", accessor: "ProjectDuration" },
+    {
+      Header: "Company",
+      accessor: "CompanyName",
+      className: "table-cell capitalize-text",
+    }, // Display company name
+    {
+      Header: "Project",
+      accessor: "ProjectName",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Description",
+      accessor: "ProjectDescription",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Priority",
+      accessor: "ProjectPriority",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Duration",
+      accessor: "ProjectDuration",
+      className: "table-cell",
+    },
     {
       Header: "Active",
       accessor: "ProjectIsActive",
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
-    { Header: "Status", accessor: "ProjectStatus" },
+    { Header: "Status", accessor: "ProjectStatus", className: "table-cell" },
     // File Upload Column
     {
       Header: "Upload File",

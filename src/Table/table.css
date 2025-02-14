@@ -91,3 +91,13 @@
     padding: 10px;
   }
 }
+
+/* Capitalize first letter of non-email fields */
+.table-cell {
+  text-transform: capitalize;
+}
+
+/* Ensure email text remains unchanged */
+.email-cell {
+  text-transform: none !important;
+}
