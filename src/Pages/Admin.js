@@ -16,6 +16,7 @@ import {
   FaAddressCard,
   FaCity,
   FaSearch,
+  FaBuilding,
 } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { TbMapPinCode } from "react-icons/tb";
@@ -501,7 +502,7 @@ const Admin = () => {
     }
   };
   return (
-    <div>
+    <div >
       <ToastContainer />
       <div
         className="page-head"
@@ -510,7 +511,7 @@ const Admin = () => {
           alignItems: "center",
           justifyContent: "space-between",
           fontSize: "10px",
-          marginLeft: "15%",
+          marginLeft: "1%",
           marginRight: "2%",
         }}
       >
@@ -522,7 +523,7 @@ const Admin = () => {
         </button>
       </div>
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
         <TextField
           label="Search"
           variant="outlined"
@@ -560,7 +561,7 @@ const Admin = () => {
         className="add-Admin-modal"
         style={{
           content: {
-            width: "900px",
+            width: "625px",
           },
         }}
       >
@@ -568,27 +569,6 @@ const Admin = () => {
         <form>
           <div className="form-main">
             <div className="form-row">
-              <TextField
-                select
-                label="Company"
-                name="admin_company_id"
-                value={formData.admin_company_id}
-                error={!!errors.admin_company_id}
-                helperText={errors.admin_company_id}
-                disabled={editMode} // Disable when editing
-                onChange={handleInputChange}
-                fullWidth
-                style={{ width: "190px" }}
-              >
-                {company.map((companyData) => (
-                  <MenuItem
-                    key={companyData.CompanyId}
-                    value={companyData.CompanyId}
-                  >
-                    {companyData.CompanyName}
-                  </MenuItem>
-                ))}
-              </TextField>
               <TextField
                 label="Full Name"
                 name="admin_fullname"
@@ -606,6 +586,34 @@ const Admin = () => {
                   ),
                 }}
               />
+              <TextField
+                select
+                label="Company"
+                name="admin_company_id"
+                value={formData.admin_company_id}
+                error={!!errors.admin_company_id}
+                helperText={errors.admin_company_id}
+                disabled={editMode} // Disable when editing
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width:"290px" }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaBuilding />
+                    </InputAdornment>
+                  ),
+                }}
+              >
+                {company.map((companyData) => (
+                  <MenuItem
+                    key={companyData.CompanyId}
+                    value={companyData.CompanyId}
+                  >
+                    {companyData.CompanyName}
+                  </MenuItem>
+                ))}
+              </TextField>
             </div>
             <div className="form-row">
               <TextField
@@ -657,7 +665,7 @@ const Admin = () => {
                 }}
               />
             </div>
-            <div className="form-row" style={{ gap: "50px" }}>
+            <div className="form-row" style={{ gap: "21px" }}>
               <div className="gender">
                 <FormControl
                   style={{ display: "flex" }}
@@ -721,9 +729,8 @@ const Admin = () => {
                   }}
                 />
               </div>
-            </div>
-            <div className="form-row">
-              <TextField
+              <div className="date-of-join">
+            <TextField
                 type="date"
                 label="Date Of Join"
                 name="admin_dateofjoin"
@@ -736,6 +743,8 @@ const Admin = () => {
                 style={{ width: "190px" }}
               />
             </div>
+            </div>
+           
             <div className="form-row">
               <TextField
                 select
@@ -823,7 +832,7 @@ const Admin = () => {
                 helperText={errors.admin_address}
                 onChange={handleInputChange}
                 fullWidth
-                style={{ width: "385px" }}
+                style={{ width: "400px" }}
                 multiline
                 rows={1}
                 InputProps={{
@@ -873,7 +882,7 @@ const Admin = () => {
             {/* </div> */}
           </div>
           <div>
-            <div className="all-button-form">
+            <div className="all-button-form">   
               <button
                 type="submit"
                 onClick={handleSubmit}

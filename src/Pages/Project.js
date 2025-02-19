@@ -490,9 +490,9 @@ const Project = () => {
                     <div
                       style={{
                         position: "absolute",
-                        top: "30px",
-                        left: "50%",
-                        transform: "translateX(-50%)",
+                        top: "-22px",
+                        left: "80px",
+                        transform: "translateX(-60%)",
                         background: "#fff",
                         boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
                         borderRadius: "5px",
@@ -550,7 +550,7 @@ const Project = () => {
   ];
 
   return (
-    <div className="project-page">
+    <div>
       <ToastContainer />
       <div
         className="page-head"
@@ -559,7 +559,7 @@ const Project = () => {
           alignItems: "center",
           justifyContent: "space-between",
           fontSize: "10px",
-          marginLeft: "15%",
+          marginLeft: "1%",
           marginRight: "2%",
         }}
       >
@@ -572,7 +572,7 @@ const Project = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
         <TextField
           label="Search"
           variant="outlined"
@@ -809,7 +809,7 @@ const Project = () => {
             {/* Actions */}
             <div className="form-actions">
               <button variant="contained" color="primary" type="submit">
-                {editMode ? "Save Changes" : "Add"}
+                {editMode ? "Save" : "Add"}
               </button>
               <button
                 variant="outlined"

@@ -190,7 +190,7 @@ const Department = () => {
   ];
 
   return (
-    <div className="department-page">
+    <div>
       <ToastContainer />
       <div
         className="page-head"
@@ -199,7 +199,7 @@ const Department = () => {
           alignItems: "center",
           justifyContent: "space-between",
           fontSize: "10px",
-          marginLeft: "15%",
+          marginLeft: "1%",
           marginRight: "2%",
         }}
       >
@@ -212,7 +212,7 @@ const Department = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
         <TextField
           label="Search"
           variant="outlined"

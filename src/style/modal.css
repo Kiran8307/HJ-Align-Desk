@@ -16,10 +16,10 @@
 
 /* Modal Content */
 .ReactModal__Content {
-  width: 750px;
+  /* width: 750px; */
   background: #ffffff;
   border-radius: 10px;
-  padding: 20px;
+  padding: 9px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   animation: fadeIn 0.3s ease-in-out;
   display: flex;
@@ -56,7 +56,7 @@
 /* Input Fields */
 .ReactModal__Content input {
   height: 20px;
-  padding: 12px 10px;
+  padding: 12px 0px;
   width: 100%;
   /* border: 1px solid #ccc; */
   border-radius: 5px;
@@ -69,7 +69,7 @@
 
 .ReactModal__Content select {
   height: 40px;
-  padding: 12px 10px;
+  padding: 12px 0px;
   border: 1px solid #ccc;
   border-radius: 5px;
   font-size: 14px;
@@ -116,9 +116,9 @@
   color: #fff;
 }
 
-.ReactModal__Content button[type="button"]:hover {
+/* .ReactModal__Content button[type="button"]:hover {
   background-color: #dd5353;
-}
+} */
 
 /* Responsive Design */
 @media (max-width: 500px) {
@@ -162,14 +162,75 @@ align-items: center; */
   font-size: 17px;
 }
 
-.ReactModal__Content input {
-  height: 20px;
-  padding: 12px 10px;
-  width: 100%;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  font-size: 14px;
+
+
+/* Modal content */
+.progress-modal-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Title */
+.progress-modal-title {
+  font-size: 1.5rem;
+  font-weight: bold;
   color: #333;
-  outline: none;
-  transition: border-color 0.2s ease-in-out;
+  margin-bottom: 15px;
+}
+
+/* Table styling */
+.progress-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 15px;
+}
+
+.progress-table th, 
+.progress-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: center;
+}
+
+.progress-table th {
+  background: #007bff;
+  color: white;
+}
+
+.progress-table tr:nth-child(even) {
+  background: #f9f9f9;
+}
+
+/* Loading text */
+.loading-text {
+  font-size: 1rem;
+  color: #666;
+}
+
+/* Close button */
+.progress-table .close-modal-btn {
+  background: #007bff;
+  color: white;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.progress-table .close-modal-btn:hover {
+  background: #0056b3;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from {
+      opacity: 0;
+      transform: scale(0.9);
+  }
+  to {
+      opacity: 1;
+      transform: scale(1);
+  }
 }

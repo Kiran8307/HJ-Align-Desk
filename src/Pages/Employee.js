@@ -3,6 +3,7 @@ import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import Modal from "react-modal";
 import "./../style/common.css";
+import "./../style/modal.css";
 import {
   TextField,
   MenuItem,
@@ -614,7 +615,7 @@ const Employee = () => {
           alignItems: "center",
           justifyContent: "space-between",
           fontSize: "10px",
-          marginLeft: "15%",
+          marginLeft: "1%",
           marginRight: "2%",
         }}
       >
@@ -626,7 +627,7 @@ const Employee = () => {
         </button>
       </div>
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
         <TextField
           label="Search"
           variant="outlined"
@@ -667,7 +668,7 @@ const Employee = () => {
         // shouldCloseOnOverlayClick={false}
         style={{
           content: {
-            width: "800px",
+            width: "625px",
           },
         }}
       >
@@ -784,7 +785,7 @@ const Employee = () => {
               />
             </div>
 
-            <div className="form-row" style={{ gap: "50px" }}>
+            <div className="form-row" style={{ gap: "8px" }}>
               <div className="gender">
                 <FormControl
                   style={{ display: "flex" }}
@@ -827,31 +828,23 @@ const Employee = () => {
                 </FormControl>
               </div>
               <div className="form-row">
-                <TextField
-                  select
-                  label="Role"
-                  name="employee_role"
-                  value={formData.employee_role}
-                  error={!!errors.employee_role}
-                  helperText={errors.employee_role}
-                  disabled={editMode} // Disable when editing
-                  onChange={handleInputChange}
-                  fullWidth
-                  style={{ width: "190px" }}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment
-                        position="start"
-                        style={{ color: "black" }}
-                      >
-                        <SlOrganization />
-                      </InputAdornment>
-                    ),
-                  }}
-                >
-                  <MenuItem value="E">Employee</MenuItem>
-                  <MenuItem value="T">Team Leader</MenuItem>
-                </TextField>
+              <TextField
+                label="Designation"
+                name="employee_type"
+                value={formData.employee_type}
+                error={!!errors.employee_type}
+                helperText={errors.employee_type}
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width: "195px" }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <MdBadge />
+                    </InputAdornment>
+                  ),
+                }}
+              />
               </div>
               <div className="emp-contact">
                 <TextField
@@ -902,22 +895,31 @@ const Employee = () => {
                 ))}
               </TextField>
               <TextField
-                label="Designation"
-                name="employee_type"
-                value={formData.employee_type}
-                error={!!errors.employee_type}
-                helperText={errors.employee_type}
-                onChange={handleInputChange}
-                fullWidth
-                style={{ width: "195px" }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <MdBadge />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+                  select
+                  label="Role"
+                  name="employee_role"
+                  value={formData.employee_role}
+                  error={!!errors.employee_role}
+                  helperText={errors.employee_role}
+                  disabled={editMode} // Disable when editing
+                  onChange={handleInputChange}
+                  fullWidth
+                  style={{ width: "190px" }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <SlOrganization />
+                      </InputAdornment>
+                    ),
+                  }}
+                >
+                  <MenuItem value="E">Employee</MenuItem>
+                  <MenuItem value="T">Team Leader</MenuItem>
+                </TextField>
+             
 
               <TextField
                 type="date"

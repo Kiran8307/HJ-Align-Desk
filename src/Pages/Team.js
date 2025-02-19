@@ -310,14 +310,14 @@ const Team = () => {
   return (
     <div>
       <ToastContainer />
-      <div
+      <div v  
         className="page-head"
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           fontSize: "10px",
-          marginLeft: "15%",
+          marginLeft: "1%",
           marginRight: "2%",
         }}
       >
@@ -330,7 +330,7 @@ const Team = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
         <TextField
           label="Search"
           variant="outlined"
@@ -370,7 +370,7 @@ const Team = () => {
         shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
         style={{
           content: {
-            width: "250px",
+            width: "215px",
           },
         }}
       >

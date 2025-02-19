@@ -588,7 +588,7 @@ const Manager = () => {
           alignItems: "center",
           justifyContent: "space-between",
           fontSize: "10px",
-          marginLeft: "15%",
+          marginLeft: "1%",
           marginRight: "2%",
         }}
       >
@@ -600,7 +600,7 @@ const Manager = () => {
         </button>
       </div>
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
         <TextField
           label="Search"
           variant="outlined"
@@ -640,7 +640,7 @@ const Manager = () => {
         // shouldCloseOnOverlayClick={false}
         style={{
           content: {
-            width: "800px",
+            width: "625px",
           },
         }}
       >
@@ -758,7 +758,7 @@ const Manager = () => {
               />
             </div>
 
-            <div className="form-row" style={{ gap: "50px" }}>
+            <div className="form-row" style={{ gap: "145px" }}>
               <div className="gender">
                 <FormControl
                   style={{ display: "flex" }}
@@ -970,7 +970,7 @@ const Manager = () => {
                 helperText={errors.employee_address}
                 onChange={handleInputChange}
                 fullWidth
-                style={{ width: "385px" }}
+                style={{ width: "400px" }}
                 multiline
                 rows={1} // You can adjust the number of rows as needed
                 InputProps={{
@@ -1025,7 +1025,7 @@ const Manager = () => {
           <div>
             <div className="all-button-form">
               <button type="submit" className="add-button">
-                {editMode ? "Save Changes" : "Add"}
+                {editMode ? "Save" : "Add"}
               </button>
               <button type="button" onClick={closeModal} className="btn-cancel">
                 Cancel

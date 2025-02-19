@@ -1,4 +1,11 @@
 /* Button Styles */
+.main-content {
+  margin-left: 220px;
+  min-height: 80vh;
+  /* padding: 20px; */
+  padding-right: 0px;
+  width: calc(100% - 230px);
+}
 .add-button {
   width: 100px;
   padding: 10px;
@@ -12,6 +19,9 @@
 }
 
 
+.page-head{
+  margin-left: 50px;
+}
 .form-main-project {
   display: flex;
   justify-content: center;
@@ -97,15 +107,11 @@ background-color: #fff;
 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); */
 }
 
-
 .form-container {
   display: flex;
   flex-direction: column;
   gap: 5px;
-
-
 }
-
 
 .form-row {
   display: flex;
@@ -113,11 +119,9 @@ box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); */
   padding: 8px;
 }
 
-
 .form-field {
   flex: 1;
 }
-
 
 .form-actions {
   display: flex;
@@ -180,14 +184,14 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 
 
-.task-card {
+/* .task-card {
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   width: 300px;
   padding: 20px;
   transition: transform 0.3s ease;
-}
+} */
 
 
 .task-card:hover {

@@ -3,23 +3,18 @@ import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaSearch } from "react-icons/fa";
-import { Upload } from "antd";
-import { InboxOutlined } from "@ant-design/icons";
 import { AiOutlineProject } from "react-icons/ai";
-import { MdAssignmentInd, MdDelete, MdOutlineLowPriority,  MdPreview } from "react-icons/md";
-import { BiTask} from "react-icons/bi";
+import { MdAssignmentInd, MdDelete, MdFilePresent, MdOutlineLowPriority, MdPreview } from "react-icons/md";
+import { BiTask } from "react-icons/bi";
 import { BsTextParagraph } from "react-icons/bs";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
-//for modal textfield
-import { TextField, MenuItem } from "@mui/material";
-//for daterangepicker
-import { DateRangePicker } from "react-date-range";
+import { TextField, MenuItem } from "@mui/material";//for modal textfield
+import { DateRangePicker } from "react-date-range";//for daterangepicker
 import "react-date-range/dist/styles.css"; // Main CSS file
 import "react-date-range/dist/theme/default.css"; // Theme CSS file
-// Import locale data
-import { enUS } from "date-fns/locale";
+import { enUS } from "date-fns/locale";// Import locale data
 import { FaCalendarAlt, FaFileUpload } from "react-icons/fa";
 import { InputAdornment } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
@@ -36,6 +31,7 @@ const TaskPage = () => {
   const [filteredTask, setFilteredTasks] = useState([]); // For search functionality
   const [searchTerm, setSearchTerm] = useState(""); // State for search input
   const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
+   const [subtask, setSubTasks] = useState([]);
   const [dateRange, setDateRange] = useState([
     //daterange
     {
@@ -45,6 +41,10 @@ const TaskPage = () => {
     },
   ]);
 
+const [subtaskData, setSubtaskData] = useState(null); // State to store subtask data
+const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal open state
+
+
   //This is for File uploading
   const [fileList, setFileList] = useState([]);
   const [previewVisible, setPreviewVisible] = useState(false);
@@ -53,6 +53,8 @@ const TaskPage = () => {
 
   const userData = JSON.parse(localStorage.getItem("user")); //get id from local storage
   const userId = userData.id;
+  const userRole = userData.role;
+  console.log("user Role-->",userRole);
   console.log("userId-->", userId);
 
   //set data
@@ -154,14 +156,18 @@ const TaskPage = () => {
 
   //featch Task data from the API
   // Fetch Task data and map with project and employee data
-  const fetchTasks = async (task) => {
+  const fetchTasks = async () => {
     setLoading(true);
     try {
+      let taskUrl;
+      if(userData.role == 'admin'){
+          taskUrl = `https://aligndesk.dropyourbusiness.com/api/tasks`;
+      }else{
+          taskUrl = `https://aligndesk.dropyourbusiness.com/api/project-tasks/assigner/${userId}`;
+      }
       // Fetch task data
-      const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/project-tasks/assigner/${userId}`
-      );
-      const taskData = response.data.tasks.map((t) => ({
+      const response = await axios.get(taskUrl);
+      const taskData = response.data.task.map((t) => ({
         TaskId: t.project_task_id,
         ProjectId: t.project_task_project_id,
         TaskAssignTo: t.project_task_assignto,
@@ -274,7 +280,7 @@ const TaskPage = () => {
       setFormData({
         project_task_project_id: "",
         project_task_assignto: [],
-        project_task_assignto: "",
+        // project_task_assignto: "",
         project_task_assignby: userId,
         project_task_priority: "",
         project_task_title: "",
@@ -455,10 +461,10 @@ const TaskPage = () => {
       toast.error("Please select a file.");
       return;
     }
-  
+
     const formData = new FormData();
     formData.append("project_task_attach_file", file);
-  
+
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/task/add-attachment/${taskId}`,
@@ -467,7 +473,7 @@ const TaskPage = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }
       );
-  
+
       if (response.status === 200 || response.status === 201) {
         toast.success("File uploaded successfully!");
         fetchTasks(); // Refresh tasks after upload
@@ -507,6 +513,35 @@ const TaskPage = () => {
     }
   };
 
+  //Handle Progress for showing a progress data in modal  
+  const handleProgress = async (project_task_id) => {
+    console.log("Fetching progress for TaskId:", project_task_id);
+    setLoading(true);
+    
+    try {
+        const response = await fetch(`https://aligndesk.dropyourbusiness.com/api/subtasks/projecttask/${project_task_id.TaskId}`);
+        
+        if (!response.ok) {
+            throw new Error("Failed to fetch progress data");
+        }
+
+        const data = await response.json();
+        
+        if (response.status === 200 || response.status === 201) {
+            setSubtaskData(data);  // Store the fetched data in state
+            setIsProgressModalOpen(true); // Open the modal
+        } else {
+            toast.error("No progress data available for this task.");
+        }
+    } catch (err) {
+        toast.warn("No progress data available for this task.");
+        console.error(err);
+    } finally {
+        setLoading(false);
+    }
+};
+
+
   //Table columns
   const columns = [
     { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
@@ -522,7 +557,7 @@ const TaskPage = () => {
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
     { Header: "Status", accessor: "TaskStatus" },
-  
+
     // File Upload Column
     {
       Header: "Upload File",
@@ -533,7 +568,7 @@ const TaskPage = () => {
             htmlFor={`file-upload-${row.original.TaskId}`}
             style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
           >
-           <FaFileUpload style={{width:"25px",height:"25px"}}/>
+            <FaFileUpload style={{ width: "25px", height: "25px" }} />
           </label>
           <input
             type="file"
@@ -544,14 +579,14 @@ const TaskPage = () => {
         </div>
       ),
     },
-  
+
     // File Preview Column (Fixed Duplicate Accessor Issue)
     {
       Header: "File Preview",
       accessor: "TaskFilePreview",
       Cell: ({ row }) => {
         const [isHovered, setIsHovered] = useState(false);
-    
+
         return row.original.TaskFile ? (
           <div
             style={{ display: "inline-block", position: "relative" }}
@@ -560,15 +595,15 @@ const TaskPage = () => {
           >
             {/* Default Preview Icon */}
             <MdPreview style={{ width: "25px", height: "25px", color: "gray", cursor: "pointer" }} />
-    
+
             {/* Show Options on Hover */}
             {isHovered && (
               <div
                 style={{
                   position: "absolute",
-                  top: "30px",
-                  left: "50%",
-                  transform: "translateX(-50%)",
+                  top: "-22px",
+                  left: "80px",
+                  transform: "translateX(-60%)",
                   background: "#fff",
                   boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
                   borderRadius: "5px",
@@ -597,7 +632,7 @@ const TaskPage = () => {
                   <MdPreview style={{ width: "20px", height: "20px" }} />
                   Preview
                 </a>
-    
+
                 {/* Delete Button */}
                 <button
                   onClick={() => handleFileDelete(row.original)}
@@ -623,10 +658,10 @@ const TaskPage = () => {
         );
       },
     },
-    
+
   ];
-  
-  
+
+
   return (
     <div>
       <ToastContainer />
@@ -637,7 +672,7 @@ const TaskPage = () => {
           alignItems: "center",
           justifyContent: "space-between",
           fontSize: "10px",
-          marginLeft: "15%",
+          marginLeft: "1%",
           marginRight: "2%",
         }}
       >
@@ -650,7 +685,7 @@ const TaskPage = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
         <TextField
           label="Search"
           variant="outlined"
@@ -668,6 +703,59 @@ const TaskPage = () => {
         />
       </div>
 
+      
+      {/* //For modal show  */}
+      <Modal
+    isOpen={isProgressModalOpen}
+    onRequestClose={() => setIsProgressModalOpen(false)}
+    contentLabel="Task Progress"
+    className="progress-modal"
+    shouldCloseOnOverlayClick={true}
+>
+            <div className="progress-modal-content">
+                <h2 className="progress-modal-title">Task Progress</h2>
+
+                {subtaskData ? (
+                    <div className="progress-modal-data">
+                        <table className="progress-table" style={{ border:"none" }}>
+                            <thead>
+                                <tr>
+                                    <th>Updated By</th>
+                                    <th>Progress</th>
+                                    <th>Comment</th>
+                                    <th>File</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {subtaskData.subtasks.map((subtask, index) => (
+                                    <tr key={index}>
+                                        <td>{subtask.task_Updateby}</td>
+                                        <td>{subtask.task_progress}%</td>
+                                        <td>{subtask.task_comment}</td>
+                                        {subtask.task_attach_file && (
+                                        <button
+                                          className="open-file-btn"
+                                          onClick={() => window.open(subtask.task_attach_file, "_blank")}
+                                        >
+                                          <MdFilePresent style={{fontSize:"35px"}}/>
+                                        </button>
+                                      )}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                ) : (
+                    <p className="loading-text">Loading task progress...</p>
+                )}
+
+                <button className="close-modal-btn" onClick={() => setIsProgressModalOpen(false)}>
+                    Close
+                </button>
+            </div>
+        </Modal>
+
+
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
@@ -679,6 +767,8 @@ const TaskPage = () => {
           data={filteredTask.slice().reverse()}
           handleEdit={handleEdit}
           handleDelete={handleDelete}
+          handleProgress={handleProgress}
+          isTaskProgress={true}
         />
       )}
       <Modal
@@ -689,7 +779,7 @@ const TaskPage = () => {
         shouldCloseOnOverlayClick={false}
         style={{
           content: {
-            width: "350px",
+            width: "315px",
           },
         }}
       >
@@ -926,7 +1016,7 @@ const TaskPage = () => {
             </div> */}
           </div>
           <div className="all-button-form">
-            <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
+            <button type="submit">{editMode ? "Save" : "Add"}</button>
             <button type="button" onClick={closeModal} className="close-button">
               Cancel
             </button>

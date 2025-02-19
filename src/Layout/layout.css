@@ -12,9 +12,9 @@
   z-index: 1000;
 }
 
-.main-content {
-  margin-left: 200px;
+/* .main-content {
+  margin-left: 100px;
   padding: 20px;
   width: calc(100% - 250px);
   min-height: 80vh;
-}
+} */

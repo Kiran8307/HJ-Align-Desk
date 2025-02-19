@@ -3,9 +3,10 @@ import React from "react"; // React library for building UI components
 import { useTable } from "react-table"; // Hook from react-table to manage table logic
 import { FaEdit, FaTrashAlt } from "react-icons/fa"; // Import edit and delete icons
 import "./../Table/table.css"; // Import external CSS for styling
+import { GiProgression } from "react-icons/gi";
 
 // TableOne Component - A reusable table component with edit and delete functionality
-const TableOne = ({ columns, data = [], handleDelete, handleEdit }) => {
+const TableOne = ({ columns, data = [], handleDelete, handleEdit, handleProgress, isTaskProgress }) => {
   // Destructure functions from useTable hook to manage table behavior
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
@@ -65,6 +66,16 @@ const TableOne = ({ columns, data = [], handleDelete, handleEdit }) => {
                   {" "}
                   {/* Action buttons column */}
                   <div className="tablebutton">
+
+                    {isTaskProgress && (
+                      <button
+                        className="btn-progress"
+                        onClick={() => handleProgress(row.original)} // Call handleProgress with row data
+                      >
+                        <GiProgression /> {/* Progress Icon */}
+                      </button>
+                    )}
+
                     {/* Edit Button */}
                     <button
                       className="btn-edit"
