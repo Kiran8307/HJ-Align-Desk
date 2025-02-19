@@ -494,6 +494,7 @@ const Company = () => {
 
   //for upload file attachment in task
   const handleFileUpload = async (CompanyId, file) => {
+    console.log("file uplpoad",file)
     if (!file) {
       toast.error("Please select a file.");
       return;
@@ -551,11 +552,31 @@ const Company = () => {
       toast.error("An error occurred while deleting the Company File.");
     }
   };
-  //for upload image attachment in  company
-  const handleImageUpload = async (CompanyId, img) => {
-    if (!img) {
-      toast.error("Please select a image.");
-      return;
+ //for upload image attachment in  company
+ const handleImageUpload = async (CompanyId, img) => {
+  console.log("image upload",img)
+  if (!img) {
+    toast.error("Please select a image.");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("company_logo", img);
+
+  try {
+    const response = await axios.post(
+      `https://aligndesk.dropyourbusiness.com/api/companylogo/add-image/${CompanyId}`,
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+
+    if (response.status === 200 || response.status === 201) {
+      toast.success("Image uploaded successfully!");
+      fetchCompanys(); // Refresh company after upload
+    } else {
+      toast.error("Failed to upload image.");
     }
 
     const formData = new FormData();
@@ -602,7 +623,7 @@ const Company = () => {
           </label>
           <input
             type="file"
-            id={`file-upload-${row.original.CompanyId}`}
+            id={`img-upload-${row.original.CompanyId}`}
             style={{ display: "none" }}
             onChange={(e) =>
               handleImageSelection(
@@ -709,9 +730,9 @@ const Company = () => {
               <div
                 style={{
                   position: "absolute",
-                  top: "30px",
-                  left: "50%",
-                  transform: "translateX(-50%)",
+                  top: "-22px",
+                  left: "80px",
+                  transform: "translateX(-60%)",
                   background: "#fff",
                   boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
                   borderRadius: "5px",
@@ -778,7 +799,7 @@ const Company = () => {
           alignItems: "center",
           justifyContent: "space-between",
           fontSize: "10px",
-          marginLeft: "15%",
+          marginLeft: "1%",
           marginRight: "2%",
         }}
       >
@@ -790,7 +811,7 @@ const Company = () => {
         </button>
       </div>
       {/* Search Bar */}
-      <div className="search-bar">
+      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
         <TextField
           label="Search"
           variant="outlined"
@@ -885,7 +906,7 @@ const Company = () => {
         className="add-comapny-modal"
         style={{
           content: {
-            width: "800px",
+            width: "625px",
           },
         }}
         shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
@@ -967,26 +988,7 @@ const Company = () => {
                 }}
               />
 
-              <TextField
-                label="Residential Address"
-                name="company_address"
-                id="outlined-textarea"
-                value={formData.company_address}
-                error={!!errors.company_address}
-                helperText={errors.company_address}
-                onChange={handleInputChange}
-                fullWidth
-                style={{ width: "385px" }}
-                multiline
-                rows={1} // You can adjust the number of rows as needed
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <FaAddressCard />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+             
               <TextField
                 label="Pincode"
                 name="company_pincode"
@@ -1089,55 +1091,32 @@ const Company = () => {
               </TextField>
             </div>
             {/* Row-4 */}
-            {/* <div className="form-row">
-              <input
-                type="file"
-                // accept="image/*"
+            <div className="form-row"></div>
+            <TextField
+                label="Residential Address"
+                name="company_address"
+                id="outlined-textarea"
+                value={formData.company_address}
+                error={!!errors.company_address}
+                helperText={errors.company_address}
                 onChange={handleInputChange}
-                value={formData.company_logo}
-                label="Logo"
-                name="company_logo"
-              />
-            </div> */}
-            {/* Row-5 */}
-            {/* <div className="form-row">
-              <Upload.Dragger
-                name="company_attachfile"
-                fileList={fileList.map((file, index) => ({
-                  uid: file.uid || index.toString(),
-                  name: file.name,
-                  status: "done",
-                  url: file.originFileObj
-                    ? URL.createObjectURL(file.originFileObj)
-                    : null,
-                }))}
-                onPreview={handlePreview}
-                beforeUpload={(file) => {
-                  setFileList((prevFiles) => [...prevFiles, file]);
-                  return false; // Prevent automatic upload
+                fullWidth
+                style={{ width: "100%" }}
+                multiline
+                rows={1} // You can adjust the number of rows as needed
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaAddressCard />
+                    </InputAdornment>
+                  ),
                 }}
-                onChange={handleFileChange}
-                multiple={true} //Allows multiple file selection
-              >
-                <p className="ant-upload-drag-icon">
-                  <InboxOutlined />
-                </p>
-                <p className="ant-upload-text">Click or drag file to upload</p>
-              </Upload.Dragger>
-            </div> */}
-            {/* <AntdModal
-              visible={previewVisible}
-              title={previewTitle}
-              footer={null}
-              onCancel={() => setPreviewVisible(false)}
-            >
-              <img alt="Preview" style={{ width: "100%" }} src={previewImage} />
-            </AntdModal> */}
+              />
           </div>
           {/* Actions */}
           <div className="form-actions">
             <button variant="contained" color="primary" type="submit">
-              {editMode ? "Save Changes" : "Add"}
+              {editMode ? "Save" : "Add"}
             </button>
             <button
               variant="outlined"

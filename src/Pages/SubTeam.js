@@ -348,7 +348,7 @@ const SubTeam = () => {
           alignItems: "center",
           justifyContent: "space-between",
           fontSize: "10px",
-          marginLeft: "15%",
+          marginLeft: "1%",
           marginRight: "2%",
         }}
       >
@@ -361,7 +361,7 @@ const SubTeam = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar">
+      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
         <TextField
           label="Search"
           variant="outlined"
@@ -424,7 +424,7 @@ const SubTeam = () => {
         shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
         style={{
           content: {
-            width: "250px",
+            width: "205px",
           },
         }}
       >
@@ -501,7 +501,7 @@ const SubTeam = () => {
             </div>
             <div className="form-actions">
               <button variant="contained" color="primary" type="submit">
-                {editMode ? "Save Changes" : "Add"}
+                {editMode ? "Save" : "Add"}
               </button>
               <button
                 variant="outlined"

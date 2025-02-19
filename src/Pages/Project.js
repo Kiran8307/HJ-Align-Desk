@@ -564,39 +564,75 @@ const Project = () => {
                     borderBottom: "1px solid #ddd",
                   }}
                 >
-                  <MdPreview style={{ width: "20px", height: "20px" }} />
-                  Preview
-                </a>
-
-                {/* Delete Button */}
-                <button
-                  onClick={() => handleFileDelete(row.original)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "red",
-                    padding: "5px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <MdDelete style={{ width: "20px", height: "20px" }} />
-                  Delete
-                </button>
-              </div>
-            )}
-          </div>
-        ) : (
-          "No File"
-        );
-      },
-    },
+                  {/* Default Preview Icon */}
+                  <MdPreview style={{ width: "25px", height: "25px", color: "gray", cursor: "pointer" }} />
+          
+                  {/* Show Options on Hover */}
+                  {isHovered && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "-22px",
+                        left: "80px",
+                        transform: "translateX(-60%)",
+                        background: "#fff",
+                        boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
+                        borderRadius: "5px",
+                        padding: "5px",
+                        display: "flex",
+                        flexDirection: "column",
+                        zIndex: 10,
+                      }}
+                    >
+                      {/* Preview Button */}
+                      <a
+                        href={row.original.ProjectAttachFile}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          textDecoration: "none",
+                          color: "black",
+                          padding: "5px",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "5px",
+                          cursor: "pointer",
+                          borderBottom: "1px solid #ddd",
+                        }}
+                      >
+                        <MdPreview style={{ width: "20px", height: "20px" }} />
+                        Preview
+                      </a>
+          
+                      {/* Delete Button */}
+                      <button
+                        onClick={() => handleFileDelete(row.original)}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          color: "red",
+                          padding: "5px",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "5px",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <MdDelete style={{ width: "20px", height: "20px" }} />
+                        Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                "No File"
+              );
+            },
+          },
   ];
 
   return (
-    <div className="project-page">
+    <div>
       <ToastContainer />
       <div
         className="page-head"
@@ -605,7 +641,7 @@ const Project = () => {
           alignItems: "center",
           justifyContent: "space-between",
           fontSize: "10px",
-          marginLeft: "15%",
+          marginLeft: "1%",
           marginRight: "2%",
         }}
       >
@@ -618,7 +654,7 @@ const Project = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar">
+      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
         <TextField
           label="Search"
           variant="outlined"
@@ -876,7 +912,7 @@ const Project = () => {
             {/* Actions */}
             <div className="form-actions">
               <button variant="contained" color="primary" type="submit">
-                {editMode ? "Save Changes" : "Add"}
+                {editMode ? "Save" : "Add"}
               </button>
               <button
                 variant="outlined"

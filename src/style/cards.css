@@ -1,8 +1,9 @@
 /* TaskCard.css */
 /* Card Container */
+
 .task-card {
-    margin: 16px;
-    border-radius: 12px;
+    margin-left: auto;
+    border-radius: 20px;
     text-align: left;
     padding: 16px;
     background-color: #ffffff;
@@ -22,7 +23,7 @@
     border-radius: 12px;
     font-size: 12px;
     font-weight: bold;
-    color: white;
+    color: black;
     margin-top: 8px;
 }
 
@@ -49,7 +50,7 @@
 }
 
 .task-status-hold {
-    border-left-color: #ff4500;
+    border-left-color: #f74707;
     /* Red-Orange */
 }
 
@@ -74,7 +75,7 @@
 }
 
 .status-hold {
-    color: #ff4500;
+    color: #f74707;
 }
 
 .status-ongoing {
@@ -84,3 +85,43 @@
 .status-completed {
     color: #32cd32;
 }
+
+select {
+    /* appearance: none; */
+    background-color: #ffffff;
+    border: 1px solid #007bff;
+    border-radius: 20px;
+    padding: 4px 6px;
+    margin-left: 5px;
+    min-width: 60px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Dropdown arrow */
+  select::-ms-expand {
+    display: none;
+  }
+  
+  select:hover {
+    background-color: #f8f9fa;
+    border-color: #0056b3;
+  }
+  
+  select:focus {
+    border-color: #0056b3;
+    box-shadow: 0px 0px 5px rgba(0, 91, 187, 0.5);
+  }
+  
+  /* Style dropdown options */
+  option {
+    background-color: #ffffff;
+    color: #333;
+    font-size: 16px;
+    padding: 8px;
+  }

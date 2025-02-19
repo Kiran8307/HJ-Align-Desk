@@ -1,12 +1,13 @@
 .table-container {
-  margin: 20px auto;
-  padding: 20px;
+  margin: 15px ;
+  padding: 0px;
   border-radius: 12px;
   background-color: #ffffff;
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
   overflow-x: auto;
-  width: 90%;
-  max-width: 1200px;
+  width: 100%;
+  margin-left: 0px;
+  /* max-width: 1200px; */
 }
 
 /* Table Styling */
@@ -18,7 +19,7 @@
 }
 
 .table-header-row {
-  background-color: #0092E8;
+  background-color: #004A78;
   color: #fff;
 }
 
@@ -27,7 +28,7 @@
   text-align: center;
   font-size: 16px;
   font-weight: 600;
-  border-bottom: 3px solid #0092E8;
+  border-bottom: 3px solid #004A78;
   letter-spacing: 0.5px;
 }
 
@@ -55,6 +56,7 @@
   gap: 8px;
 }
 
+.btn-progress,
 .btn-edit,
 .btn-delete {
   border: none;
@@ -69,7 +71,7 @@
 }
 
 .btn-edit:hover {
-  color: #28a745;
+  color: #0dc939;
   transform: scale(1.1);
 }
 

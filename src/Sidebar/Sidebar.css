@@ -1,13 +1,13 @@
 /* Sidebar Container */
 .sidebar {
   height: 100vh;
-  width: 165px;
-  background: linear-gradient(135deg, #004A78, #006DAE);
+  width: 215px;
+  background: linear-gradient(135deg, #004A78, #004A78);
   color: #ecf0f1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 20px;
+  padding-top: 20px;
   box-shadow: 3px 0 8px rgba(0, 0, 0, 0.15);
   position: fixed;
   transition: width 0.3s ease-in-out;
@@ -38,8 +38,8 @@
 
 /* Sidebar List Items */
 .sidebar-menu li {
-  width: 100%;
-  margin: 5px 0;
+  width: 90%;
+  margin: 5px;
 }
 
 /* Sidebar Links */
@@ -66,28 +66,8 @@
   /* Small slide effect */
 }
 
-/* Active Link - Left Accent Bar */
-/* .sidebar-link.active-link {
-  background: none;
-  color: #fff;
-  font-weight: bold;
-  position: relative;
-} */
-
-/* .sidebar-link.active-link::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  height: 70%;
-  width: 4px;
-  background: #9d870a; 
-  transform: translateY(-50%);
-  border-radius: 5px;
-} */
-
 /* Collapsible Sidebar for Mobile Screens */
-@media (max-width: 768px) {
+/* @media (max-width: 768px) {
   .sidebar {
     width: 80px;
     align-items: flex-start;
@@ -107,4 +87,4 @@
   .sidebar-menu li a span {
     display: none;
   }
-}
+} */
