@@ -7,7 +7,7 @@ import "./../style/modal.css";
 import "./../style/common.css";
 import "./../Table/table.css";
 import "./../style/pop-up.css";
-import "font-awesome/css/font-awesome.min.css";
+// import "font-awesome/css/font-awesome.min.css";
 import { CiWarning } from "react-icons/ci";
 
 import { ToastContainer, toast } from "react-toastify"; // Notifications
@@ -560,25 +560,6 @@ const Company = () => {
     return;
   }
 
-  const formData = new FormData();
-  formData.append("company_logo", img);
-
-  try {
-    const response = await axios.post(
-      `https://aligndesk.dropyourbusiness.com/api/companylogo/add-image/${CompanyId}`,
-      formData,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-      }
-    );
-
-    if (response.status === 200 || response.status === 201) {
-      toast.success("Image uploaded successfully!");
-      fetchCompanys(); // Refresh company after upload
-    } else {
-      toast.error("Failed to upload image.");
-    }
-
     const formData = new FormData();
     formData.append("company_logo", img);
 
@@ -601,7 +582,7 @@ const Company = () => {
       console.error("Image upload error:", error);
       toast.error("An error occurred while uploading the image.");
     }
-  };
+ };
 
   //Table columns
   const columns = [
@@ -612,7 +593,7 @@ const Company = () => {
       Cell: ({ row }) => (
         <div>
           <label
-            htmlFor={`file-upload-${row.original.CompanyId}`}
+            htmlFor={`img-upload-${row.original.CompanyId}`}
             style={{ cursor: "pointer" }}
           >
             <img

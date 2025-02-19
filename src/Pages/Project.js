@@ -452,121 +452,56 @@ const Project = () => {
 
   // Table columns
   const columns = [
-    { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
-    {
-      Header: "Company",
-      accessor: "CompanyName",
-      className: "table-cell capitalize-text",
-    }, // Display company name
-    {
-      Header: "Project",
-      accessor: "ProjectName",
-      className: "table-cell capitalize-text",
-    },
-    {
-      Header: "Description",
-      accessor: "ProjectDescription",
-      className: "table-cell capitalize-text",
-    },
-    {
-      Header: "Priority",
-      accessor: "ProjectPriority",
-      className: "table-cell capitalize-text",
-    },
-    {
-      Header: "Duration",
-      accessor: "ProjectDuration",
-      className: "table-cell",
-    },
+    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Company", accessor: "CompanyName" }, // Display company name
+    { Header: "Project", accessor: "ProjectName" },
+    { Header: "Description", accessor: "ProjectDescription" },
+    { Header: "Priority", accessor: "ProjectPriority" },
+    { Header: "Duration", accessor: "ProjectDuration" },
     {
       Header: "Active",
       accessor: "ProjectIsActive",
       Cell: ({ value }) => (value ? "Active" : "Inactive"),
     },
-    { Header: "Status", accessor: "ProjectStatus", className: "table-cell" },
-    // File Upload Column
-    {
-      Header: "Upload File",
-      accessor: "ProjectAttachFileUpload", // Renamed accessor to avoid duplication
-      Cell: ({ row }) => (
-        <div>
-          <label
-            htmlFor={`file-upload-${row.original.id}`}
-            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
-          >
-            <FaFileUpload style={{ width: "25px", height: "25px" }} />
-          </label>
-          <input
-            type="file"
-            id={`file-upload-${row.original.id}`}
-            style={{ display: "none" }}
-            onChange={(e) =>
-              handleFileUpload(row.original.id, e.target.files[0])
-            }
-          />
-        </div>
-      ),
-    },
-
-    // File Preview Column (Fixed Duplicate Accessor Issue)
-    {
-      Header: "File Preview",
-      accessor: "ProjectFilePreview",
-      Cell: ({ row }) => {
-        const [isHovered, setIsHovered] = useState(false);
-
-        return row.original.ProjectAttachFile ? (
-          <div
-            style={{ display: "inline-block", position: "relative" }}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-          >
-            {/* Default Preview Icon */}
-            <MdPreview
-              style={{
-                width: "25px",
-                height: "25px",
-                color: "gray",
-                cursor: "pointer",
-              }}
-            />
-
-            {/* Show Options on Hover */}
-            {isHovered && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: "30px",
-                  left: "50%",
-                  transform: "translateX(-50%)",
-                  background: "#fff",
-                  boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
-                  borderRadius: "5px",
-                  padding: "5px",
-                  display: "flex",
-                  flexDirection: "column",
-                  zIndex: 10,
-                }}
+    { Header: "Status", accessor: "ProjectStatus" },
+   // File Upload Column
+        {
+          Header: "Upload File",
+          accessor: "ProjectAttachFileUpload", // Renamed accessor to avoid duplication
+          Cell: ({ row }) => (
+            <div>
+              <label
+                htmlFor={`file-upload-${row.original.id}`}
+                style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
               >
-                {/* Preview Button */}
-                <a
-                  href={row.original.ProjectAttachFile}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    textDecoration: "none",
-                    color: "black",
-                    padding: "5px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    cursor: "pointer",
-                    borderBottom: "1px solid #ddd",
-                  }}
+               <FaFileUpload style={{width:"25px",height:"25px"}}/>
+              </label>
+              <input
+                type="file"
+                id={`file-upload-${row.original.id}`}
+                style={{ display: "none" }}
+                onChange={(e) => handleFileUpload(row.original.id, e.target.files[0])}
+              />
+            </div>
+          ),
+        },
+     
+        // File Preview Column (Fixed Duplicate Accessor Issue)
+        {
+            Header: "File Preview",
+            accessor: "ProjectFilePreview",
+            Cell: ({ row }) => {
+              const [isHovered, setIsHovered] = useState(false);
+         
+              return row.original.ProjectAttachFile ? (
+                <div
+                  style={{ display: "inline-block", position: "relative" }}
+                  onMouseEnter={() => setIsHovered(true)}
+                  onMouseLeave={() => setIsHovered(false)}
                 >
                   {/* Default Preview Icon */}
                   <MdPreview style={{ width: "25px", height: "25px", color: "gray", cursor: "pointer" }} />
-          
+         
                   {/* Show Options on Hover */}
                   {isHovered && (
                     <div
@@ -603,7 +538,7 @@ const Project = () => {
                         <MdPreview style={{ width: "20px", height: "20px" }} />
                         Preview
                       </a>
-          
+         
                       {/* Delete Button */}
                       <button
                         onClick={() => handleFileDelete(row.original)}
