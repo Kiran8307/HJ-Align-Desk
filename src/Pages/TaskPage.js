@@ -6,6 +6,7 @@ import { FaSearch } from "react-icons/fa";
 import { Upload } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import { AiOutlineProject } from "react-icons/ai";
+import { CiWarning } from "react-icons/ci";
 import {
   MdAssignmentInd,
   MdDelete,
@@ -17,6 +18,8 @@ import { BsTextParagraph } from "react-icons/bs";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
+import "./../style/pop-up.css";
+
 //for modal textfield
 import { TextField, MenuItem } from "@mui/material";
 //for daterangepicker
@@ -37,10 +40,14 @@ const TaskPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [project, setProject] = useState([]);
   const [employee, setEmployees] = useState([]);
+  const [showDeleteBox, setShowDeleteBox] = useState(false);
+  const [deleteServiceName, setDeleteServiceName] = useState("");
+  const [deleteServiceId, setDeleteServiceId] = useState(null);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredTask, setFilteredTasks] = useState([]); // For search functionality
   const [searchTerm, setSearchTerm] = useState(""); // State for search input
   const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
+
   const [dateRange, setDateRange] = useState([
     //daterange
     {
@@ -342,33 +349,49 @@ const TaskPage = () => {
   };
 
   //delete
+  // Handle delete action, set task name and ID
   const handleDelete = async (t) => {
     const task_id = t.TaskId;
+    const task_name = t.TaskTitle;
+
     if (!task_id) {
       toast.error("Invalid task ID. Please try again.");
       return;
     }
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this task?"
-    );
-    if (!confirmed) return;
+
+    // Set task name and ID to state before showing the pop-up
+    setDeleteServiceName(task_name); // Dynamically sets the task name
+    setDeleteServiceId(task_id); // Dynamically sets the task ID
+    setShowDeleteBox(true); // Show the confirmation popup
+  };
+
+  // Confirm delete action
+  const confirmDelete = async () => {
+    if (!deleteServiceId) return;
+
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/task/delete/${task_id}`
+        `https://aligndesk.dropyourbusiness.com/api/task/delete/${deleteServiceId}`
       );
-      console.log("response", response);
       if (response.status === 200) {
-        // Remove the deleted tasks from the state
         toast.success("Task deleted successfully!");
-        console.log("success delete");
-        const updatedTasks = tasks.filter((item) => item.TaskId !== task_id);
-        setTasks(updatedTasks); //update the tasks state after delete the tasks
-        setFilteredTasks(updatedTasks); //Ensure filtered list is also updated // Page Referace when delete data
+        const updatedTasks = tasks.filter(
+          (item) => item.TaskId !== deleteServiceId
+        );
+        setTasks(updatedTasks);
+        setFilteredTasks(updatedTasks);
       }
+      setShowDeleteBox(false); // Close the confirmation box after deletion
     } catch (error) {
       console.error("Error deleting Task:", error);
       toast.error("An error occurred while deleting the Task.");
+      setShowDeleteBox(false); // Close the box on error
     }
+  };
+
+  // Cancel delete action
+  const cancelDelete = () => {
+    setShowDeleteBox(false); // Close the confirmation box without deleting
   };
 
   // Handle Form Submission
@@ -664,7 +687,7 @@ const TaskPage = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
@@ -695,6 +718,36 @@ const TaskPage = () => {
           handleDelete={handleDelete}
         />
       )}
+      {/* Custom Delete Confirmation Box */}
+      {showDeleteBox && (
+        <div className="popup-overlay">
+          <div className="popup-box">
+            <div className="popup-header">
+              <CiWarning /> Confirm Delete
+            </div>
+            <div className="popup-message">
+              Are you sure you want to delete the task{" "}
+              <span className="task-name">{deleteServiceName}</span> from the
+              system?
+            </div>
+            <div className="popup-buttons">
+              <button
+                className="confirm-button"
+                onClick={confirmDelete} // Trigger confirmDelete
+              >
+                Yes, Delete
+              </button>
+              <button
+                className="cancel-button"
+                onClick={cancelDelete} // Trigger cancelDelete
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal} //other click on screen, never close form modal

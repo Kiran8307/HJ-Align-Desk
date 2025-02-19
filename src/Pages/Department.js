@@ -5,10 +5,12 @@ import { FaSearch } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
+import "./../style/pop-up.css";
 import { TextField } from "@mui/material";
 import { InputAdornment } from "@mui/material";
 import { IoBusinessOutline } from "react-icons/io5";
 import { ToastContainer, toast } from "react-toastify";
+import { CiWarning } from "react-icons/ci";
 
 const Department = () => {
   const [department, setDepartment] = useState([]);
@@ -24,6 +26,13 @@ const Department = () => {
   });
   const [editMode, setEditMode] = useState(false); // Edit mode flag
 
+  const [departments, setDepartments] = useState([]);
+
+  // State for delete confirmation
+  const [deleteDepartmentId, setDeleteDepartmentId] = useState(null);
+  const [deleteDepartmentName, setDeleteDepartmentName] = useState("");
+  const [showDeleteDepartmentBox, setShowDeleteDepartmentBox] = useState(false);
+
   // Search filter function
   const handleSearchChange = (e) => {
     const value = e.target.value.toLowerCase();
@@ -35,35 +44,44 @@ const Department = () => {
   };
 
   //code for delete department
-  const handleDelete = async (dept) => {
-    const department_id = dept.DepartmentId;
-    if (!department_id) {
-      toast.error("Invalid department ID. Please try again.");
-      return;
-    }
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this department?"
-    );
-    if (!confirmed) return;
+  // Open delete confirmation pop-up
+  const handleDelete = (dept) => {
+    setDeleteDepartmentId(dept.DepartmentId);
+    setDeleteDepartmentName(dept.DepartmentName || "Unnamed Department"); // Adjust field name
+    setShowDeleteDepartmentBox(true);
+  };
+
+  // Confirm deletion
+  const confirmDeleteDepartment = async () => {
+    if (!deleteDepartmentId) return;
+
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/dept/delete/${department_id}`
+        `https://aligndesk.dropyourbusiness.com/api/dept/delete/${deleteDepartmentId}`
       );
-      console.log("response", response);
+
       if (response.status === 200) {
-        // Remove the deleted department from the state
         toast.success("Department deleted successfully!");
-        console.log("success delete");
+
+        //Update the state correctly
         const updatedDepartments = department.filter(
-          (item) => item.DepartmentId !== department_id
+          (item) => item.DepartmentId !== deleteDepartmentId
         );
-        setDepartment(updatedDepartments); //update the department state after delete the department
-        setFilteredDepartments(updatedDepartments); //Ensure filtered list is also updated // Page Referace when delete data
+
+        setDepartment(updatedDepartments); // Update department state
+        setFilteredDepartments(updatedDepartments); // Update search results
       }
     } catch (error) {
       console.error("Error deleting department:", error);
       toast.error("An error occurred while deleting the department.");
+    } finally {
+      setShowDeleteDepartmentBox(false); // Close the pop-up
     }
+  };
+
+  // Cancel deletion
+  const cancelDeleteDepartment = () => {
+    setShowDeleteDepartmentBox(false);
   };
 
   // Fetch Department data from the API
@@ -212,7 +230,7 @@ const Department = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
@@ -243,6 +261,37 @@ const Department = () => {
           handleDelete={handleDelete}
         />
       )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteDepartmentBox && (
+        <div className="popup-overlay">
+          <div className="popup-box">
+            <div className="popup-header">
+              <CiWarning /> Confirm Delete
+            </div>
+            <div className="popup-message">
+              Are you sure you want to delete the department{" "}
+              <span className="department-name">{deleteDepartmentName}</span>{" "}
+              from the system?
+            </div>
+            <div className="popup-buttons">
+              <button
+                className="confirm-button"
+                onClick={confirmDeleteDepartment}
+              >
+                Yes, Delete
+              </button>
+              <button
+                className="cancel-button"
+                onClick={cancelDeleteDepartment}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}

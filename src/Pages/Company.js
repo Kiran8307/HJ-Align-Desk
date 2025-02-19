@@ -6,6 +6,10 @@ import Modal from "react-modal"; // Modal for adding/editing companies
 import "./../style/modal.css";
 import "./../style/common.css";
 import "./../Table/table.css";
+import "./../style/pop-up.css";
+import "font-awesome/css/font-awesome.min.css";
+import { CiWarning } from "react-icons/ci";
+
 import { ToastContainer, toast } from "react-toastify"; // Notifications
 
 // UI Components from Material UI & Ant Design
@@ -51,9 +55,21 @@ const Company = () => {
 
   const [errors, setErrors] = useState({}); // Error handling state(Validation Errors)
 
+  // Define state variables for deletion
+  const [deleteCompanyName, setDeleteCompanyName] = useState("");
+  const [deleteCompanyId, setDeleteCompanyId] = useState(null);
+  const [showDeleteCompanyBox, setShowDeleteCompanyBox] = useState(false);
+
   const [companyProfile, setCompanyProfile] = useState(
-    "../images/defaultimage.png"
+    "../images/imageicon.png"
   ); // State to store profile image
+
+  // Define state variables for logo uploading
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedCompanyId, setSelectedCompanyId] = useState(null);
+  const [selectedCompanyName, setSelectedCompanyName] = useState("");
+
   // Form data for creating/updating a company
   const [formData, setFormData] = useState({
     company_country: "", //FK Country Master
@@ -134,36 +150,104 @@ const Company = () => {
   };
 
   //delete
+  // Handle delete action for company, set company name and ID
   const handleDelete = async (c) => {
     const company_id = c.CompanyId;
+    const company_name = c.CompanyName; // Get the company name for display
+
     if (!company_id) {
       toast.error("Invalid company ID. Please try again.");
       return;
     }
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this company?"
-    );
-    if (!confirmed) return;
+
+    // Set company name and ID to state before showing the pop-up
+    setDeleteCompanyName(company_name); // Dynamically set the company name
+    setDeleteCompanyId(company_id); // Dynamically set the company ID
+    setShowDeleteCompanyBox(true); // Show the confirmation popup
+  };
+
+  // Confirm delete action for company
+  const confirmDeleteCompany = async () => {
+    if (!deleteCompanyId) return;
+
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/company/delete/${company_id}`
+        `https://aligndesk.dropyourbusiness.com/api/company/delete/${deleteCompanyId}`
       );
       console.log("response", response);
       if (response.status === 200) {
-        // Remove the deleted comoanys from the state
         toast.success("Company deleted successfully!");
         console.log("success delete");
         const updatedCompanys = company.filter(
-          (item) => item.CompanyId !== company_id
+          (item) => item.CompanyId !== deleteCompanyId
         );
-        setCompany(updatedCompanys); //update the subteams state after delete the subteams
-        setFilteredCompanys(updatedCompanys); //Ensure filtered list is also updated // Page Referace when delete data
+        setCompany(updatedCompanys); // Update the company state after deletion
+        setFilteredCompanys(updatedCompanys); // Ensure filtered list is also updated
       }
+      setShowDeleteCompanyBox(false); // Close the confirmation box after deletion
     } catch (error) {
       console.error("Error deleting Company:", error);
       toast.error("An error occurred while deleting the Company.");
+      setShowDeleteCompanyBox(false); // Close the box on error
     }
   };
+
+  // Cancel delete action for company
+  const cancelDeleteCompany = () => {
+    setShowDeleteCompanyBox(false); // Close the confirmation box without deleting
+  };
+
+  //logo confirmation
+  const handleImageSelection = (CompanyId, CompanyName, img) => {
+    if (!img) {
+      toast.error("Please select an image.");
+      return;
+    }
+    console.log("Image selected for upload:", img); // Debugging
+    setSelectedImage(img);
+    setSelectedCompanyId(CompanyId);
+    setSelectedCompanyName(CompanyName);
+    setIsUploadModalOpen(true); // Open confirmation modal
+  };
+
+  const confirmImageUpload = async () => {
+    if (!selectedImage || !selectedCompanyId) return;
+
+    const formData = new FormData();
+    formData.append("company_logo", selectedImage);
+
+    try {
+      const response = await axios.post(
+        `https://aligndesk.dropyourbusiness.com/api/companylogo/add-image/${selectedCompanyId}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      if (response.status === 200 || response.status === 201) {
+        toast.success("Image uploaded successfully!");
+        fetchCompanys(); // Refresh company after upload
+      } else {
+        toast.error("Failed to upload image.");
+      }
+    } catch (error) {
+      console.error("Image upload error:", error);
+      toast.error("An error occurred while uploading the image.");
+    }
+    setIsUploadModalOpen(false); // Close the confirmation modal
+    setSelectedImage(null);
+    setSelectedCompanyId(null);
+    setSelectedCompanyName("");
+  };
+
+  const cancelImageUpload = () => {
+    setIsUploadModalOpen(false);
+    setSelectedImage(null);
+    setSelectedCompanyId(null);
+    setSelectedCompanyName("");
+  };
+
   // Fetch Country data from the API
   const fetchCountry = async () => {
     setLoading(true);
@@ -254,7 +338,7 @@ const Company = () => {
         CompanyAddress: c.company_address,
         CompanyPincode: c.company_pincode,
         CompanyType: c.company_type,
-        CompanyLogo: c.company_logo || "../images/defaultimage.png", // Default image callback,
+        CompanyLogo: c.company_logo || "../images/imageicon.png", // Default image callback,
         CompanyAttach: c.company_attachfile,
       }));
       if (companyData.length > 0) {
@@ -521,7 +605,11 @@ const Company = () => {
             id={`file-upload-${row.original.CompanyId}`}
             style={{ display: "none" }}
             onChange={(e) =>
-              handleImageUpload(row.original.CompanyId, e.target.files[0])
+              handleImageSelection(
+                row.original.CompanyId,
+                row.original.CompanyName,
+                e.target.files[0]
+              )
             }
           />
         </div>
@@ -702,7 +790,7 @@ const Company = () => {
         </button>
       </div>
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
@@ -733,6 +821,63 @@ const Company = () => {
           handleDelete={handleDelete}
         />
       )}
+
+      {showDeleteCompanyBox && (
+        <div className="popup-overlay">
+          <div className="popup-box">
+            <div className="popup-header">
+              <CiWarning />
+              Confirm Delete
+            </div>
+
+            <div className="popup-message">
+              Are you sure you want to remove the company{" "}
+              <span className="company-name">{deleteCompanyName}</span> from the
+              system?
+            </div>
+            <div className="popup-buttons">
+              <button
+                className="confirm-button"
+                onClick={confirmDeleteCompany} // Trigger confirmDeleteCompany
+              >
+                Yes, Delete
+              </button>
+              <button
+                className="cancel-button"
+                onClick={cancelDeleteCompany} // Trigger cancelDeleteCompany
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* // Upload Confirmation Modal for Company */}
+      <Modal
+        isOpen={isUploadModalOpen}
+        onRequestClose={cancelImageUpload}
+        contentLabel="Confirm Upload"
+        className="upload-confirmation-modal"
+      >
+        <h2>
+          <CiWarning />
+          Confirm Upload
+        </h2>
+        <p>
+          Are you sure you want to upload this logo for{" "}
+          <strong>{selectedCompanyName}</strong> Comapny?
+        </p>
+        <div className="form-actions">
+          <button onClick={confirmImageUpload} className="confirm-button">
+            Yes, Upload
+          </button>
+          <button onClick={cancelImageUpload} className="cancel-button">
+            Cancel
+          </button>
+        </div>
+      </Modal>
+
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}

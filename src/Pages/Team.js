@@ -7,11 +7,13 @@ import { FaUser } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
+import "./../style/pop-up.css";
 import { TextField, MenuItem } from "@mui/material";
 import { InputAdornment } from "@mui/material";
 import { MdGroups } from "react-icons/md";
 import { AiOutlineProject } from "react-icons/ai";
 import { ToastContainer, toast } from "react-toastify";
+import { CiWarning } from "react-icons/ci";
 
 const Team = () => {
   const [teams, setTeams] = useState([]);
@@ -22,6 +24,10 @@ const Team = () => {
   const [errors, setErrors] = useState({}); //error show state
   const [filteredTeams, setFilteredTeams] = useState([]);
   const [searchTerm, setSearchTerm] = useState(""); // State for search input
+  // State to manage delete team details
+  const [deleteTeamName, setDeleteTeamName] = useState("");
+  const [deleteTeamId, setDeleteTeamId] = useState(null);
+  const [showDeleteTeamBox, setShowDeleteTeamBox] = useState(false);
 
   const [formData, setFormData] = useState({
     team_project_id: "",
@@ -150,33 +156,49 @@ const Team = () => {
   };
 
   //delete
-  const handleDelete = async (t) => {
-    const team_id = t.TeamId;
+  // Handle delete action
+  const handleDelete = async (team) => {
+    const team_id = team.TeamId;
+    const team_name = team.TeamName || "Unnamed Team"; // Replace with actual team name field
+
     if (!team_id) {
       toast.error("Invalid team ID. Please try again.");
       return;
     }
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this team?"
-    );
-    if (!confirmed) return;
+
+    // Set the team name and ID to state before showing the pop-up
+    setDeleteTeamName(team_name);
+    setDeleteTeamId(team_id);
+    setShowDeleteTeamBox(true); // Show the custom confirmation box
+  };
+
+  // Confirm delete function
+  const confirmDeleteTeam = async () => {
+    if (!deleteTeamId) return;
+
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/team/delete/${team_id}`
+        `https://aligndesk.dropyourbusiness.com/api/team/delete/${deleteTeamId}`
       );
-      console.log("response", response);
       if (response.status === 200) {
-        // Remove the deleted teams from the state
         toast.success("Team deleted successfully!");
-        console.log("success delete");
-        const updatedTeams = teams.filter((item) => item.TeamId !== team_id);
-        setTeams(updatedTeams);
-        setFilteredTeams(updatedTeams);
+        const updatedTeams = teams.filter(
+          (item) => item.TeamId !== deleteTeamId
+        );
+        setTeams(updatedTeams); // Update the teams state after deletion
+        setFilteredTeams(updatedTeams); // Update the filtered teams list
       }
+      setShowDeleteTeamBox(false); // Close the confirmation box
     } catch (error) {
       console.error("Error deleting Team:", error);
       toast.error("An error occurred while deleting the Team.");
+      setShowDeleteTeamBox(false); // Close the box on error
     }
+  };
+
+  // Cancel delete function
+  const cancelDeleteTeam = () => {
+    setShowDeleteTeamBox(false); // Close the confirmation box
   };
 
   // Search filter function
@@ -330,7 +352,7 @@ const Team = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
@@ -360,6 +382,29 @@ const Team = () => {
           handleEdit={handleEdit}
           handleDelete={handleDelete}
         />
+      )}
+
+      {showDeleteTeamBox && (
+        <div className="popup-overlay">
+          <div className="popup-box">
+            <div className="popup-header">
+              <CiWarning /> Confirm Delete
+            </div>
+            <div className="popup-message">
+              Are you sure you want to delete the team{" "}
+              <span className="team-name">{deleteTeamName}</span> from the
+              system?
+            </div>
+            <div className="popup-buttons">
+              <button className="confirm-button" onClick={confirmDeleteTeam}>
+                Yes, Delete
+              </button>
+              <button className="cancel-button" onClick={cancelDeleteTeam}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       <Modal

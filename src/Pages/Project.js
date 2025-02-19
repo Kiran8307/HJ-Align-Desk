@@ -10,6 +10,7 @@ import Modal from "react-modal";
 import "../style/modal.css";
 import "./../style/common.css";
 import "./../Table/table.css";
+import { CiWarning } from "react-icons/ci";
 //for modal textfield
 import { TextField, MenuItem } from "@mui/material";
 import { Upload, message, Modal as AntdModal } from "antd";
@@ -49,6 +50,11 @@ const Project = () => {
       key: "selection",
     },
   ]);
+
+  // State to store project deletion details
+  const [deleteProjectName, setDeleteProjectName] = useState("");
+  const [deleteProjectId, setDeleteProjectId] = useState(null);
+  const [showDeleteProjectBox, setShowDeleteProjectBox] = useState(false);
 
   //set Data
   const [formData, setFormData] = useState({
@@ -347,33 +353,41 @@ const Project = () => {
   //delete
   const handleDelete = async (pro) => {
     const project_id = pro.id;
+    const project_name = pro.ProjectName || "Unnamed Project"; // You can change this according to your field
     if (!project_id) {
       toast.error("Invalid project ID. Please try again.");
       return;
     }
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this project?"
-    );
-    if (!confirmed) return;
+
+    // Set the project name and ID to state before showing the pop-up
+    setDeleteProjectName(project_name);
+    setDeleteProjectId(project_id);
+    setShowDeleteProjectBox(true); // Show the custom confirmation box
+  };
+  const confirmDeleteProject = async () => {
+    if (!deleteProjectId) return;
+
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/project/delete/${project_id}`
+        `https://aligndesk.dropyourbusiness.com/api/project/delete/${deleteProjectId}`
       );
-      console.log("response", response);
       if (response.status === 200) {
-        // Remove the deleted projects from the state
         toast.success("Project deleted successfully!");
-        console.log("success delete");
         const updatedProjects = projects.filter(
-          (item) => item.id !== project_id
+          (item) => item.id !== deleteProjectId
         );
-        setProjects(updatedProjects); //update the projects state after delete the projects
-        setFilteredProjects(updatedProjects); //Ensure filtered list is also updated // Page Referace when delete data
+        setProjects(updatedProjects); // Update the projects state after deleting the project
+        setFilteredProjects(updatedProjects); // Ensure filtered list is updated
       }
+      setShowDeleteProjectBox(false); // Close the confirmation box
     } catch (error) {
       console.error("Error deleting Project:", error);
       toast.error("An error occurred while deleting the Project.");
+      setShowDeleteProjectBox(false); // Close the box on error
     }
+  };
+  const cancelDeleteProject = () => {
+    setShowDeleteProjectBox(false); // Close the confirmation box
   };
 
   //for project fle upload
@@ -604,7 +618,7 @@ const Project = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
@@ -635,7 +649,28 @@ const Project = () => {
           handleDelete={handleDelete}
         />
       )}
-
+      {showDeleteProjectBox && (
+        <div className="popup-overlay">
+          <div className="popup-box">
+            <div className="popup-header">
+              <CiWarning /> Confirm Delete
+            </div>
+            <div className="popup-message">
+              Are you sure you want to delete the project{" "}
+              <span className="project-name">{deleteProjectName}</span> from the
+              system?
+            </div>
+            <div className="popup-buttons">
+              <button className="confirm-button" onClick={confirmDeleteProject}>
+                Yes, Delete
+              </button>
+              <button className="cancel-button" onClick={cancelDeleteProject}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}

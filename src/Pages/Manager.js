@@ -4,6 +4,8 @@ import TableOne from "../Table/TableOne"; // Import your table component
 import Modal from "react-modal";
 import "./../style/common.css";
 import "./../Table/table.css";
+import "./../style/pop-up.css";
+import { CiWarning } from "react-icons/ci";
 import {
   TextField,
   MenuItem,
@@ -47,8 +49,18 @@ const Manager = () => {
   // const [file,s etFile]=useState(null);  // for profile upload
   // const [preview,setPreview]=useState(null);// for profile upload
   const [managerProfile, setManagerProfile] = useState(
-    "../images/defaultimage.png"
+    "../images/imageicon.png"
   ); // State to store profile image
+
+  const [showDeleteEmployeeBox, setShowDeleteEmployeeBox] = useState(false);
+  const [deleteEmployeeName, setDeleteEmployeeName] = useState("");
+  const [deleteEmployeeId, setDeleteEmployeeId] = useState(null);
+
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
+  const [selectedEmployeeName, setSelectedEmployeeName] = useState("");
+
   const [formData, setFormData] = useState({
     employee_first_name: "",
     employee_middle_name: "",
@@ -229,7 +241,7 @@ const Manager = () => {
           IsActive: emp.employee_isactive,
           Gender: emp.employee_gender,
           Contact: emp.employee_contact,
-          Profile: emp.employee_profile || "../images/defaultimage.png", // Default image callback,
+          Profile: emp.employee_profile || "../images/imageicon.png", // Default image callback,
           File: emp.employee_attachfile,
           Role: emp.employee_role,
           EmpType: emp.employee_type,
@@ -297,33 +309,106 @@ const Manager = () => {
   //code for delete Employee
   const handleDelete = async (emp) => {
     const employee_id = emp.Employee_id;
+    const employee_fullName = `${emp.FirstName || ""} ${emp.MiddleName || ""} ${
+      emp.LastName || ""
+    }`
+      .trim()
+      .replace(/\s+/g, " ");
+
     if (!employee_id) {
-      toast.error("Invalid Manager ID. Please try again.");
+      toast.error("Invalid Employee ID. Please try again.");
       return;
     }
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this Manager?"
-    );
-    if (!confirmed) return;
+
+    // Set the employee full name and ID before showing the confirmation box
+    setDeleteEmployeeName(employee_fullName);
+    setDeleteEmployeeId(employee_id);
+    setShowDeleteEmployeeBox(true); // Show the custom confirmation box
+  };
+
+  const confirmDeleteEmployee = async () => {
+    if (!deleteEmployeeId) return;
+
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/emp/delete/${employee_id}`
+        `https://aligndesk.dropyourbusiness.com/api/emp/delete/${deleteEmployeeId}`
       );
-      console.log("response", response);
       if (response.status === 200) {
-        // Remove the deleted department from the state
-        toast.success("Manager deleted successfully!");
-        console.log("success delete");
-        const updatedManager = employees.filter(
-          (item) => item.Employee_id !== employee_id
+        toast.success("Employee deleted successfully!");
+        const updatedEmployees = employees.filter(
+          (item) => item.Employee_id !== deleteEmployeeId
         );
-        setEmployees(updatedManager); //update the Employee state after delete the Employee
-        setFilteredManager(updatedManager); //Ensure filtered list is also updated
+        setEmployees(updatedEmployees);
+        setFilteredManager(updatedEmployees);
+      }
+      setShowDeleteEmployeeBox(false); // Close the confirmation box
+    } catch (error) {
+      console.error("Error deleting Employee:", error);
+      toast.error("An error occurred while deleting the Employee.");
+      setShowDeleteEmployeeBox(false); // Close the box on error
+    }
+  };
+
+  const cancelDeleteEmployee = () => {
+    setShowDeleteEmployeeBox(false); // Close the box
+  };
+
+  //confirmation for image
+  const handleImageSelection = (
+    Employee_id,
+    FirstName,
+    MiddleName,
+    LastName,
+    img
+  ) => {
+    if (!img) {
+      toast.error("Please select an image.");
+      return;
+    }
+    const fullName = `${FirstName} ${MiddleName} ${LastName}`.trim();
+    console.log("Selected Employee:", fullName); // Debugging
+    setSelectedImage(img);
+    setSelectedEmployeeId(Employee_id);
+    setSelectedEmployeeName(fullName);
+    setIsUploadModalOpen(true); // Open confirmation modal
+  };
+
+  const confirmImageUpload = async () => {
+    if (!selectedImage || !selectedEmployeeId) return;
+
+    const formData = new FormData();
+    formData.append("employee_image", selectedImage);
+
+    try {
+      const response = await axios.post(
+        `https://aligndesk.dropyourbusiness.com/api/emp/add-image/${selectedEmployeeId}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      if (response.status === 200 || response.status === 201) {
+        toast.success("Image uploaded successfully!");
+        fetchEmployees(); // Refresh employee data after upload
+      } else {
+        toast.error("Failed to upload image.");
       }
     } catch (error) {
-      console.error("Error deleting Manager:", error);
-      toast.error("An error occurred while deleting the Manager.");
+      console.error("Image upload error:", error);
+      toast.error("An error occurred while uploading the image.");
     }
+    setIsUploadModalOpen(false); // Close the confirmation modal
+    setSelectedImage(null);
+    setSelectedEmployeeId(null);
+    setSelectedEmployeeName("");
+  };
+
+  const cancelImageUpload = () => {
+    setIsUploadModalOpen(false);
+    setSelectedImage(null);
+    setSelectedEmployeeId(null);
+    setSelectedEmployeeName("");
   };
 
   const handleEdit = (manager) => {
@@ -407,47 +492,18 @@ const Manager = () => {
           "Confirm Password must be same as Password";
       }
 
-      // if (!formData.employee_contact) {
-      //   newErrors.employee_contact = "Contact number is required.";
-      // } else
       if (!/^\d{10}$/.test(formData.employee_contact)) {
         newErrors.employee_contact = "Contact number must be 10 digits.";
       }
-
-      // if (!formData.employee_gender) {
-      //   newErrors.employee_gender = "Please select a Gender.";
-      // }
 
       if (!formData.employee_dept_id) {
         newErrors.employee_dept_id = "Please select a department.";
       }
 
-      // if (!formData.employee_dateofjoin) {
-      //   newErrors.employee_dateofjoin = "Date of joining is required.";
-      // }
-
-      // if (!formData.employee_country) {
-      //   newErrors.employee_country = "Please select a country.";
-      // }
-
-      // if (!formData.employee_state) {
-      //   newErrors.employee_state = "Please select a state.";
-      // }
-
-      // if (!formData.employee_city) {
-      //   newErrors.employee_city = "Please select a city.";
-      // }
-
-      // if (!formData.employee_address) {
-      //   newErrors.employee_address = "Address is required.";
-      // }
       if (!formData.employee_type) {
         newErrors.employee_type = "employee type is required.";
       }
 
-      // if (!formData.employee_pincode) {
-      //   newErrors.employee_pincode = "Pincode is required.";
-      // } else
       if (!/^\d{6}$/.test(formData.employee_pincode)) {
         newErrors.employee_pincode = "Pincode must be 6 digits.";
       }
@@ -518,7 +574,13 @@ const Manager = () => {
             id={`file-upload-${row.original.Employee_id}`}
             style={{ display: "none" }}
             onChange={(e) =>
-              handleImageUpload(row.original.Employee_id, e.target.files[0])
+              handleImageSelection(
+                row.original.Employee_id,
+                row.original.FirstName,
+                row.original.MiddleName,
+                row.original.LastName,
+                e.target.files[0]
+              )
             }
           />
         </div>
@@ -643,7 +705,7 @@ const Manager = () => {
         </button>
       </div>
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
@@ -673,6 +735,56 @@ const Manager = () => {
           handleDelete={handleDelete}
         />
       )}
+
+      {showDeleteEmployeeBox && (
+        <div className="popup-overlay">
+          <div className="popup-box">
+            <div className="popup-header">
+              <CiWarning /> Confirm Delete
+            </div>
+            <div className="popup-message">
+              Are you sure you want to remove the manager{" "}
+              <span className="employee-name">{deleteEmployeeName}</span> from
+              the system?
+            </div>
+            <div className="popup-buttons">
+              <button
+                className="confirm-button"
+                onClick={confirmDeleteEmployee}
+              >
+                Yes, Delete
+              </button>
+              <button className="cancel-button" onClick={cancelDeleteEmployee}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* // Upload Confirmation Modal for Employees */}
+      <Modal
+        isOpen={isUploadModalOpen}
+        onRequestClose={cancelImageUpload}
+        contentLabel="Confirm Upload"
+        className="upload-confirmation-modal"
+      >
+        <h2>
+          <CiWarning />
+          Confirm Upload
+        </h2>
+        <p>
+          Are you sure you want to upload a new profile picture for{" "}
+          <strong>{selectedEmployeeName}</strong>?
+        </p>
+        <div className="form-actions">
+          <button onClick={confirmImageUpload} className="confirm-button">
+            Yes, Upload
+          </button>
+          <button onClick={cancelImageUpload} className="cancel-button">
+            Cancel
+          </button>
+        </div>
+      </Modal>
 
       <Modal
         isOpen={isModalOpen}
@@ -1042,27 +1154,6 @@ const Manager = () => {
                 }}
               />
             </div>
-            {/* <div className="form-row"> */}
-            {/* <input type="file" name="profile" onChange={handleFileChange}/> */}
-            {/* <input
-                type="file"
-                // accept="image/*"
-                onChange={handleImageChange}
-                value={formData.employee_profile}
-                label="Profile"
-                name="employee_profile"
-              /> */}
-
-            {/* <label>
-                Attach File:
-                <input
-                  type="file"
-                  name="employee_attachfile"
-                  value={formData.employee_attachfile}
-                  onChange={handleInputChange}
-                />
-              </label> */}
-            {/* </div> */}
           </div>
 
           <div>

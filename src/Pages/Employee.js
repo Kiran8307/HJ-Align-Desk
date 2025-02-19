@@ -4,6 +4,8 @@ import TableOne from "../Table/TableOne"; // Import your table component
 import Modal from "react-modal";
 import "./../style/common.css";
 import "./../Table/table.css";
+import "font-awesome/css/font-awesome.min.css";
+import "./../style/pop-up.css";
 import {
   TextField,
   MenuItem,
@@ -32,6 +34,7 @@ import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { CiWarning } from "react-icons/ci";
 
 const Employee = () => {
   const [employees, setEmployees] = useState([]);
@@ -46,9 +49,19 @@ const Employee = () => {
   const [searchTerm, setSearchTerm] = useState(""); // State for search input
   // const [file,s etFile]=useState(null);  // for profile upload
   // const [preview,setPreview]=useState(null);// for profile upload
+
+  const [showDeleteEmployeeBox, setShowDeleteEmployeeBox] = useState(false);
+  const [deleteEmployeeName, setDeleteEmployeeName] = useState("");
+  const [deleteEmployeeId, setDeleteEmployeeId] = useState(null);
+
   const [employeeProfile, setEmployeeProfile] = useState(
-    "../images/defaultimage.png"
+    "../images/imageicon.png"
   ); // State to store profile image
+
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
+  const [selectedEmployeeName, setSelectedEmployeeName] = useState("");
 
   const [formData, setFormData] = useState({
     employee_first_name: "",
@@ -97,19 +110,6 @@ const Employee = () => {
     });
     setFilteredEmployee(filtered);
   };
-
-  // Handle file input change
-  // const handleImageChange = (e) => {
-  //   const file = e.target.files[0];
-  //   if (file) {
-  //     // Create a URL for the uploaded image file
-  //     const newImageUrl = URL.createObjectURL(file);
-  //     console.log("newImageUrl-->",newImageUrl)
-  //     const showImage = URL.revokeObjectURL(imageUrl);
-  //     console.log("showImage-->",showImage)
-  //     setImageUrl(newImageUrl);
-  //   }
-  // };
 
   // Fetch Department data from the API
   const fetchDepartment = async () => {
@@ -237,7 +237,7 @@ const Employee = () => {
           IsActive: emp.employee_isactive,
           Gender: emp.employee_gender,
           Contact: emp.employee_contact,
-          Profile: emp.employee_profile || "../images/defaultimage.png", // Default image callback
+          Profile: emp.employee_profile || "../images/imageicon.png", // Default image callback
           File: emp.employee_attachfile,
           Role: emp.employee_role,
           EmpType: emp.employee_type,
@@ -304,33 +304,106 @@ const Employee = () => {
   //code for delete Employee
   const handleDelete = async (emp) => {
     const employee_id = emp.Employee_id;
+    const employee_fullName = `${emp.FirstName || ""} ${emp.MiddleName || ""} ${
+      emp.LastName || ""
+    }`
+      .trim()
+      .replace(/\s+/g, " ");
+
     if (!employee_id) {
       toast.error("Invalid Employee ID. Please try again.");
       return;
     }
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this Employee?"
-    );
-    if (!confirmed) return;
+
+    // Set the employee full name and ID before showing the confirmation box
+    setDeleteEmployeeName(employee_fullName);
+    setDeleteEmployeeId(employee_id);
+    setShowDeleteEmployeeBox(true); // Show the custom confirmation box
+  };
+
+  const confirmDeleteEmployee = async () => {
+    if (!deleteEmployeeId) return;
+
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/emp/delete/${employee_id}`
+        `https://aligndesk.dropyourbusiness.com/api/emp/delete/${deleteEmployeeId}`
       );
-      console.log("response", response);
       if (response.status === 200) {
-        // Remove the deleted department from the state
         toast.success("Employee deleted successfully!");
-        console.log("success delete");
         const updatedEmployees = employees.filter(
-          (item) => item.Employee_id !== employee_id
+          (item) => item.Employee_id !== deleteEmployeeId
         );
-        setEmployees(updatedEmployees); //update the Employee state after delete the Employee
-        setFilteredEmployee(updatedEmployees); //Ensure filtered list is also updated
+        setEmployees(updatedEmployees);
+        setFilteredEmployee(updatedEmployees);
       }
+      setShowDeleteEmployeeBox(false); // Close the confirmation box
     } catch (error) {
       console.error("Error deleting Employee:", error);
       toast.error("An error occurred while deleting the Employee.");
+      setShowDeleteEmployeeBox(false); // Close the box on error
     }
+  };
+
+  const cancelDeleteEmployee = () => {
+    setShowDeleteEmployeeBox(false); // Close the box
+  };
+
+  //confirmation for image
+  const handleImageSelection = (
+    Employee_id,
+    FirstName,
+    MiddleName,
+    LastName,
+    img
+  ) => {
+    if (!img) {
+      toast.error("Please select an image.");
+      return;
+    }
+    const fullName = `${FirstName} ${MiddleName} ${LastName}`.trim();
+    console.log("Selected Employee:", fullName); // Debugging
+    setSelectedImage(img);
+    setSelectedEmployeeId(Employee_id);
+    setSelectedEmployeeName(fullName);
+    setIsUploadModalOpen(true); // Open confirmation modal
+  };
+
+  const confirmImageUpload = async () => {
+    if (!selectedImage || !selectedEmployeeId) return;
+
+    const formData = new FormData();
+    formData.append("employee_image", selectedImage);
+
+    try {
+      const response = await axios.post(
+        `https://aligndesk.dropyourbusiness.com/api/emp/add-image/${selectedEmployeeId}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      if (response.status === 200 || response.status === 201) {
+        toast.success("Image uploaded successfully!");
+        fetchEmployees(); // Refresh employee data after upload
+      } else {
+        toast.error("Failed to upload image.");
+      }
+    } catch (error) {
+      console.error("Image upload error:", error);
+      toast.error("An error occurred while uploading the image.");
+    }
+    setIsUploadModalOpen(false); // Close the confirmation modal
+    setSelectedImage(null);
+    setSelectedEmployeeId(null);
+    setSelectedEmployeeName("");
+  };
+
+  const cancelImageUpload = () => {
+    setIsUploadModalOpen(false);
+    setSelectedImage(null);
+    setSelectedEmployeeId(null);
+    setSelectedEmployeeName("");
   };
 
   const handleEdit = (employee) => {
@@ -367,22 +440,6 @@ const Employee = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // if (!selectedFile) {
-    //   setUploadStatus("Please select a file to upload.");
-    //   return;
-    // }
-    // const formData = new FormData();
-    // formData.append("employee_image", selectedFile);
-    // try {
-    //   const response = await axios.post(`https://aligndesk.dropyourbusiness.com/api/emp/add-image/${userId}`,formData , {
-    //     headers: {
-    //       "Content-Type": "multipart/form-data",
-    //     },
-    //   });
-    //   setUploadStatus(`File uploaded successfully: ${response.status}`);
-    // } catch (error) {
-    //   setUploadStatus(`Failed to upload file: ${error.response || error.message}`);
-    // }
 
     // Validation Logic
     const validateForm = () => {
@@ -428,9 +485,6 @@ const Employee = () => {
           "Confirm Password must be same as Password";
       }
 
-      // if (!formData.employee_contact) {
-      //   newErrors.employee_contact = "Contact number is required.";
-      // } else
       if (!/^\d{10}$/.test(formData.employee_contact)) {
         newErrors.employee_contact = "Contact number must be 10 digits.";
       }
@@ -447,32 +501,10 @@ const Employee = () => {
         newErrors.employee_role = "Please select a Role.";
       }
 
-      // if (!formData.employee_dateofjoin) {
-      //   newErrors.employee_dateofjoin = "Date of joining is required.";
-      // }
-
-      // if (!formData.employee_country) {
-      //   newErrors.employee_country = "Please select a country.";
-      // }
-
-      // if (!formData.employee_state) {
-      //   newErrors.employee_state = "Please select a state.";
-      // }
-
-      // if (!formData.employee_city) {
-      //   newErrors.employee_city = "Please select a city.";
-      // }
-
-      // if (!formData.employee_address) {
-      //  newErrors.employee_address = "Address is required.";
-      // }
       if (!formData.employee_type) {
         newErrors.employee_type = "employee type is required.";
       }
 
-      // if (!formData.employee_pincode) {
-      //   newErrors.employee_pincode = "Pincode is required.";
-      // } else
       if (!/^\d{6}$/.test(formData.employee_pincode)) {
         newErrors.employee_pincode = "Pincode must be 6 digits.";
       }
@@ -507,8 +539,6 @@ const Employee = () => {
       closeModal();
     } catch (error) {
       console.error("Error submitting data:", error);
-      // toast.error("Failed to submit data. Please try again.");
-      // toast.error("Email already exists. Please use a different email.");
     }
   };
 
@@ -535,7 +565,13 @@ const Employee = () => {
             id={`file-upload-${row.original.Employee_id}`}
             style={{ display: "none" }}
             onChange={(e) =>
-              handleImageUpload(row.original.Employee_id, e.target.files[0])
+              handleImageSelection(
+                row.original.Employee_id,
+                row.original.FirstName,
+                row.original.MiddleName,
+                row.original.LastName,
+                e.target.files[0]
+              )
             }
           />
         </div>
@@ -598,7 +634,6 @@ const Employee = () => {
       className: "table-cell capitalize-text",
     },
 
-    // { Header: "File", accessor: "File" },
     {
       Header: "Role",
       accessor: "Role",
@@ -671,7 +706,7 @@ const Employee = () => {
         </button>
       </div>
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
@@ -703,6 +738,57 @@ const Employee = () => {
         />
       )}
 
+      {showDeleteEmployeeBox && (
+        <div className="popup-overlay">
+          <div className="popup-box">
+            <div className="popup-header">
+              <CiWarning /> Confirm Delete
+            </div>
+            <div className="popup-message">
+              Are you sure you want to remove the employee{" "}
+              <span className="employee-name">{deleteEmployeeName}</span> from
+              the system?
+            </div>
+            <div className="popup-buttons">
+              <button
+                className="confirm-button"
+                onClick={confirmDeleteEmployee}
+              >
+                Yes, Delete
+              </button>
+              <button className="cancel-button" onClick={cancelDeleteEmployee}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* // Upload Confirmation Modal for Employees */}
+      <Modal
+        isOpen={isUploadModalOpen}
+        onRequestClose={cancelImageUpload}
+        contentLabel="Confirm Upload"
+        className="upload-confirmation-modal"
+      >
+        <h2>
+          <CiWarning />
+          Confirm Upload
+        </h2>
+        <p>
+          Are you sure you want to upload a new profile picture for{" "}
+          <strong>{selectedEmployeeName}</strong>?
+        </p>
+        <div className="form-actions">
+          <button onClick={confirmImageUpload} className="confirm-button">
+            Yes, Upload
+          </button>
+          <button onClick={cancelImageUpload} className="cancel-button">
+            Cancel
+          </button>
+        </div>
+      </Modal>
+
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
@@ -717,7 +803,6 @@ const Employee = () => {
         }}
       >
         <h2>{editMode ? "Edit Employee" : "Add Employee"}</h2>
-        {/* <h2>{editMode ? "Edit Employee" : "Add Manager"}</h2> */}
 
         <form onSubmit={handleSubmit}>
           <div className="form-main">
@@ -814,7 +899,6 @@ const Employee = () => {
               <TextField
                 label="Confirm Password"
                 name="employee_confirm_password"
-                // value={formData.employee_password}
                 error={!!errors.employee_confirm_password}
                 helperText={errors.employee_confirm_password}
                 onChange={handleInputChange}
@@ -1097,27 +1181,6 @@ const Employee = () => {
                 }}
               />
             </div>
-            {/* <div className="form-row"> */}
-            {/* <input type="file" name="profile" onChange={handleFileChange}/> */}
-            {/* <input
-                type="file"
-                // accept="image/*"
-                onChange={handleFileChange}
-                value={formData.employee_profile}
-                label="Profile"
-                name="employee_profile"
-              /> */}
-
-            {/* <label>
-                Attach File:
-                <input
-                  type="file"
-                  name="employee_attachfile"
-                  value={formData.employee_attachfile}
-                  onChange={handleInputChange}
-                />
-              </label> */}
-            {/* </div> */}
           </div>
 
           <div>

@@ -276,3 +276,12 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   padding: 24px;
   margin-left: 173px;
 }
+
+.search-bar {
+  width: 20%;
+  position: relative;
+  /* z-index: -1 !important; */
+  top: 10px;
+  /* background: #0092e8; */
+  left: 15%;
+}

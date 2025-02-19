@@ -4,6 +4,8 @@ import TableOne from "../Table/TableOne"; // Import your table component
 import Modal from "react-modal";
 import "./../style/common.css";
 import "./../Table/table.css";
+import "./../style/pop-up.css";
+import { CiWarning } from "react-icons/ci";
 import {
   TextField,
   MenuItem,
@@ -42,9 +44,18 @@ const Admin = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [company, setCompany] = useState([]);
   const [selectedFile, setSelectedFile] = useState([]);
-  const [adminProfile, setAdminProfile] = useState(
-    "../images/defaultimage.png"
-  ); // State to store profile image
+  const [adminProfile, setAdminProfile] = useState("../images/imageicon.png"); // State to store profile image
+  const [admins, setAdmins] = useState([]);
+  const [filteredAdmins, setFilteredAdmins] = useState([]);
+  // State for delete confirmation
+  const [deleteAdminId, setDeleteAdminId] = useState(null);
+  const [deleteAdminName, setDeleteAdminName] = useState("");
+  const [showDeleteAdminBox, setShowDeleteAdminBox] = useState(false);
+
+  const [showUploadConfirm, setShowUploadConfirm] = useState(false);
+  const [uploadAdminName, setUploadAdminName] = useState("");
+  const [pendingFile, setPendingFile] = useState(null);
+  const [pendingAdminId, setPendingAdminId] = useState(null);
 
   const [formData, setFormData] = useState({
     admin_company_id: "",
@@ -207,7 +218,7 @@ const Admin = () => {
         DateofLeave: a.admin_dateofleave,
         IsLastLogin: a.admin_islastlogin,
         IsActive: a.admin_isactive,
-        Profile: a.admin_profile || "../images/defaultimage.png", // Default image callback
+        Profile: a.admin_profile || "../images/imageicon.png", // Default image callback
       }));
       if (adminData.length > 0) {
         setAdminProfile(adminData[0].Profile); // Set first admin's profile as default
@@ -260,31 +271,43 @@ const Admin = () => {
     setIsModalOpen(false);
   };
 
-  const handleDelete = async (a) => {
-    const admin_id = a.Admin_id;
-    if (!admin_id) {
-      toast.error("Invalid Admin ID. Please try again.");
-      return;
-    }
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this Admin?"
-    );
-    if (!confirmed) return;
+  // Open delete confirmation pop-up
+  const handleDelete = (admin) => {
+    setDeleteAdminId(admin.Admin_id);
+    setDeleteAdminName(admin.FullName || "Unnamed Admin"); // Assuming FullName exists
+    setShowDeleteAdminBox(true);
+  };
+
+  // Confirm deletion
+  const confirmDeleteAdmin = async () => {
+    if (!deleteAdminId) return;
+
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/admin/delete/${admin_id}`
+        `https://aligndesk.dropyourbusiness.com/api/admin/delete/${deleteAdminId}`
       );
+
       if (response.status === 200) {
         toast.success("Admin deleted successfully!");
-        const updatedAdmin = admin.filter((item) => item.Admin_id !== admin_id);
-        setAdmin(updatedAdmin);
-        setFilteredAdmin(updatedAdmin);
+        const updatedAdmins = admins.filter(
+          (item) => item.Admin_id !== deleteAdminId
+        );
+        setAdmins(updatedAdmins);
+        setFilteredAdmins(updatedAdmins);
       }
     } catch (error) {
-      console.error("Error deleting Admin:", error);
+      console.error("Error deleting admin:", error);
       toast.error("An error occurred while deleting the Admin.");
+    } finally {
+      setShowDeleteAdminBox(false);
     }
   };
+
+  // Cancel deletion
+  const cancelDeleteAdmin = () => {
+    setShowDeleteAdminBox(false);
+  };
+
   const handleEdit = (admin) => {
     setFormData({
       admin_id: admin.Admin_id,
@@ -322,11 +345,6 @@ const Admin = () => {
       } else if (!/\S+@\S+\.\S+/.test(formData.admin_email)) {
         newErrors.admin_email = "Please enter a valid email address.";
       }
-      // Check for duplicate email
-      // const emailExists = admin.some((a) => a.Email === formData.admin_email);
-      // if (emailExists && !editMode) {
-      //   toast.error("Email already exists!");
-      // }
 
       if (!formData.admin_password) {
         newErrors.admin_password = "Password is required.";
@@ -342,32 +360,7 @@ const Admin = () => {
       if (!/^\d{10}$/.test(formData.admin_contact)) {
         newErrors.admin_contact = "Contact number must be 10 digits.";
       }
-      // if (!formData.admin_contact) {
-      //   newErrors.admin_contact = "Contact number is required.";
-      // } else if (!/^\d{10}$/.test(formData.admin_contact)) {
-      //   newErrors.admin_contact = "Contact number must be 10 digits.";
-      // }
-      // if (!formData.admin_gender) {
-      //   newErrors.admin_gender = "Please select a Gender.";
-      // }
-      // if (!formData.admin_dateofjoin) {
-      //   newErrors.admin_dateofjoin = "Date of joining is required.";
-      // }
-      // if (!formData.admin_country) {
-      //   newErrors.admin_country = "Please select a country.";
-      // }
-      // if (!formData.admin_state) {
-      //   newErrors.admin_state = "Please select a state.";
-      // }
-      // if (!formData.admin_city) {
-      //   newErrors.admin_city = "Please select a city.";
-      // }
-      // if (!formData.admin_address) {
-      //   newErrors.admin_address = "Address is required.";
-      // }
-      // if (!formData.admin_pincode) {
-      //   newErrors.admin_pincode = "Pincode is required.";
-      // } else
+
       if (!/^\d{6}$/.test(formData.admin_pincode)) {
         newErrors.admin_pincode = "Pincode must be 6 digits.";
       }
@@ -453,12 +446,17 @@ const Admin = () => {
             id={`file-upload-${row.original.Admin_id}`}
             style={{ display: "none" }}
             onChange={(e) =>
-              handleImageUpload(row.original.Admin_id, e.target.files[0])
+              handleImageUpload(
+                row.original.Admin_id,
+                e.target.files[0],
+                row.original.FullName
+              )
             }
           />
         </div>
       ),
     },
+
     {
       Header: "Company",
       accessor: "CompanyName",
@@ -514,30 +512,48 @@ const Admin = () => {
   ];
 
   //for upload image attachment in admin
-  const handleImageUpload = async (Admin_id, img) => {
-    if (!img) {
-      toast.error("Please select an image.");
-      return;
-    }
+  const handleImageUpload = (Admin_id, img, AdminName) => {
+    setShowUploadConfirm(true);
+
+    setUploadAdminName(AdminName);
+    setPendingFile(img); // Store file temporarily
+    setPendingAdminId(Admin_id);
+    setShowUploadConfirm(true); // Show confirmation modal
+  };
+  const confirmUpload = async () => {
+    if (!pendingFile || !pendingAdminId) return;
+
     const formData = new FormData();
-    formData.append("admin_image", img);
+    formData.append("admin_image", pendingFile);
 
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/admin/add-image/${Admin_id}`,
+        `https://aligndesk.dropyourbusiness.com/api/admin/add-image/${pendingAdminId}`,
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
+
       if (response.status === 200 || response.status === 201) {
         toast.success("Image uploaded successfully!");
-        fetchAdmin(); // Refresh admin data to reflect the new image
+        fetchAdmin(); // Refresh admin data
       } else {
         toast.error("Failed to upload image.");
       }
     } catch (error) {
       console.error("Image upload error:", error);
-      toast.error("Image must be a jpg, jpeg, png file.");
+      toast.error("Image must be a jpg, jpeg, or png file.");
+    } finally {
+      setShowUploadConfirm(false);
+      setPendingFile(null);
+      setPendingAdminId(null);
     }
+  };
+
+  // Cancel upload (just close the modal)
+  const cancelUpload = () => {
+    setShowUploadConfirm(false);
+    setPendingFile(null);
+    setPendingAdminId(null);
   };
 
   return (
@@ -564,7 +580,7 @@ const Admin = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
@@ -593,6 +609,52 @@ const Admin = () => {
           handleEdit={handleEdit}
           handleDelete={handleDelete}
         />
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteAdminBox && (
+        <div className="popup-overlay">
+          <div className="popup-box">
+            <div className="popup-header">
+              <CiWarning /> Confirm Delete
+            </div>
+            <div className="popup-message">
+              Are you sure you want to delete Admin{" "}
+              <span className="admin-name">{deleteAdminName}</span> from the
+              system?
+            </div>
+            <div className="popup-buttons">
+              <button className="confirm-button" onClick={confirmDeleteAdmin}>
+                Yes, Delete
+              </button>
+              <button className="cancel-button" onClick={cancelDeleteAdmin}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showUploadConfirm && (
+        <div className="popup-overlay">
+          <div className="popup-box">
+            <div className="popup-header">
+              <CiWarning />
+              Confirm Upload
+            </div>
+            <div className="popup-message">
+              Are you sure you want to upload a new profile picture for
+              <strong> {uploadAdminName}</strong>?
+            </div>
+            <div className="popup-buttons">
+              <button className="confirm-button" onClick={confirmUpload}>
+                Yes, Upload
+              </button>
+              <button className="cancel-button" onClick={cancelUpload}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       <Modal
@@ -894,26 +956,6 @@ const Admin = () => {
                 }}
               />
             </div>
-            {/* <div className="form-row">
-              <input
-                type="file"
-                // accept="image/*"
-                onChange={handleFileChange}
-                value={formData.employee_profile}
-                label="Profile"
-                name="employee_profile"
-              /> */}
-
-            {/* <label>
-                Attach File:
-                <input
-                  type="file"
-                  name="employee_attachfile"
-                  value={formData.employee_attachfile}
-                  onChange={handleInputChange}
-                />
-              </label> */}
-            {/* </div> */}
           </div>
           <div>
             <div className="all-button-form">

@@ -3,7 +3,8 @@ import "./Header.css";
 import { useNavigate } from "react-router-dom";
 import { FaUserTie } from "react-icons/fa";
 import "./../Header/profile.css";
-
+import "./../Header/logout-popup.css";
+import { CiWarning } from "react-icons/ci";
 const Modal = ({ isOpen, onClose, children }) => {
   if (!isOpen) return null;
 
@@ -26,7 +27,7 @@ const Header = () => {
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false); // State to control the confirmation modal
   const navigate = useNavigate();
 
   // Fetch user profile immediately when the page loads
@@ -88,10 +89,30 @@ const Header = () => {
     fetchUserProfile();
   };
 
+  // Handle click on the logout button
+  const handleLogoutClick = () => {
+    console.log("Logout button clicked"); // Debugging line
+    setShowLogoutConfirm(true); // Set the state to show the confirmation modal
+  };
+
+  // Actual logout function
   const handleLogout = () => {
     localStorage.clear();
     setDropdownOpen(false);
     navigate("/");
+  };
+
+  // When the user confirms the logout action
+  const handleConfirmLogout = () => {
+    console.log("User confirmed logout"); // Debugging line
+    handleLogout(); // Proceed with logout
+    setShowLogoutConfirm(false); // Hide the confirmation modal
+  };
+
+  // When the user cancels the logout action
+  const handleCancelLogout = () => {
+    console.log("User cancelled logout"); // Debugging line
+    setShowLogoutConfirm(false); // Close the confirmation modal
   };
 
   return (
@@ -104,15 +125,28 @@ const Header = () => {
         <span className="greeting">Hello {role},</span>
 
         <div className="profile-icon">
-          {/* Conditionally render the profile image based on the role */}
-          {userData && (
+          {userData ? (
             <img
               src={
                 role === "admin"
-                  ? userData.admin_profile
-                  : userData.employee_profile
+                  ? userData.admin_profile || "../images/adminicon.jpg"
+                  : role === "manager"
+                  ? userData.employee_profile || "../images/managericon.png"
+                  : userData.employee_profile || "../images/employeeicon.png"
               }
               alt="Profile"
+              className="header-profile-img"
+            />
+          ) : (
+            <img
+              src={
+                role === "admin"
+                  ? "/images/adminicon.jpg"
+                  : role === "manager"
+                  ? "../images/managericon.png"
+                  : "../images/employeeicon.png"
+              }
+              alt="Default Profile"
               className="header-profile-img"
             />
           )}
@@ -123,12 +157,46 @@ const Header = () => {
         <div className="dropdown">
           <ul>
             <li onClick={openProfileModal}>My Profile</li>
-            <li onClick={handleLogout}>Logout</li>
+            <li onClick={handleLogoutClick}>Logout</li>
           </ul>
         </div>
       )}
 
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+      {/* Confirmation Modal */}
+      {showLogoutConfirm && (
+        <div className="modal-overlay">
+          <div className="modal">
+            {/* Popup Header with Icon */}
+            <div className="popup-header">
+              <CiWarning />
+              {/* Warning icon */}
+              {/* Logout icon */}
+              <span>Confirm Logout</span>
+            </div>
+            <p className="p">
+              Are you sure you want to log out{" "}
+              {/* Dynamically display the full name based on the role */}
+              {role === "admin" && userData?.admin_fullname}
+              {(role === "manager" || role === "employee") &&
+                userData?.employee_first_name && (
+                  <>
+                    {`${userData.employee_first_name} ${userData.employee_middle_name} ${userData.employee_last_name}`}
+                  </>
+                )}
+              ?
+            </p>
+            <div className="modal-buttons">
+              <button onClick={handleConfirmLogout}>Yes, Logout</button>
+              <button onClick={handleCancelLogout}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        style={{ width: "500px" }}
+      >
         <h2>My Profile</h2>
         {loading && <p>Loading...</p>}
         {error && <p style={{ color: "red" }}>{error}</p>}
@@ -139,8 +207,11 @@ const Header = () => {
                 <img
                   src={
                     role === "admin"
-                      ? userData.admin_profile
-                      : userData.employee_profile
+                      ? userData.admin_profile || "../images/adminicon.jpg"
+                      : role === "manager"
+                      ? userData.employee_profile || "../images/managericon.png"
+                      : userData.employee_profile ||
+                        "../images/employeeicon.png"
                   }
                   alt="Profile"
                   className="profile-img"
