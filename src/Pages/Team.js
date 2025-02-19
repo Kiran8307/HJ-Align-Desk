@@ -506,7 +506,7 @@ const Team = () => {
           </div>
 
           <div className="all-button-form">
-            <button type="submit">{editMode ? "Save Changes" : "Add"}</button>
+            <button type="submit">{editMode ? "Save" : "Add"}</button>
             <button type="button" onClick={closeModal} className="close-button">
               Cancel
             </button>
