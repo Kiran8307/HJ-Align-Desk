@@ -197,8 +197,26 @@ const Admin = () => {
       const companyResponse = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/company"
       );
+
+      //Mapping for company
       const companyMap = companyResponse.data.company.reduce((map, company) => {
         map[company.company_id] = company.company_name;
+        return map;
+      }, {});
+
+      // Mapping for countries, states, and cities
+      const countryMap = country.reduce((map, c) => {
+        map[c.CountryId] = c.CountryName;
+        return map;
+      }, {});
+
+      const stateMap = state.reduce((map, s) => {
+        map[s.StateId] = s.StateName;
+        return map;
+      }, {});
+
+      const cityMap = city.reduce((map, c) => {
+        map[c.CityId] = c.CityName;
         return map;
       }, {});
 
@@ -210,9 +228,9 @@ const Admin = () => {
         Email: a.admin_email,
         Gender: a.admin_gender,
         Contact: a.admin_contact,
-        Country: a.admin_country,
-        State: a.admin_state,
-        City: a.admin_city,
+        Country: countryMap[a.admin_country] || "Unknown", // Convert ID to name
+        State: stateMap[a.admin_state] || "Unknown", // Convert ID to name
+        City: cityMap[a.admin_city] || "Unknown", // Convert ID to name
         Address: a.admin_address,
         Pincode: a.admin_pincode,
         DateofJoin: a.admin_dateofjoin,
@@ -558,7 +576,7 @@ const Admin = () => {
   };
 
   return (
-    <div >
+    <div>
       <ToastContainer />
       <div
         className="page-head"
@@ -701,7 +719,7 @@ const Admin = () => {
                 disabled={editMode} // Disable when editing
                 onChange={handleInputChange}
                 fullWidth
-                style={{ width:"290px" }}
+                style={{ width: "290px" }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start" style={{ color: "black" }}>
@@ -835,21 +853,21 @@ const Admin = () => {
                 />
               </div>
               <div className="date-of-join">
-            <TextField
-                type="date"
-                label="Date Of Join"
-                name="admin_dateofjoin"
-                value={formData.admin_dateofjoin}
-                error={!!errors.admin_dateofjoin}
-                helperText={errors.admin_dateofjoin}
-                onChange={handleInputChange}
-                InputLabelProps={{ shrink: true }}
-                fullWidth
-                style={{ width: "190px" }}
-              />
+                <TextField
+                  type="date"
+                  label="Date Of Join"
+                  name="admin_dateofjoin"
+                  value={formData.admin_dateofjoin}
+                  error={!!errors.admin_dateofjoin}
+                  helperText={errors.admin_dateofjoin}
+                  onChange={handleInputChange}
+                  InputLabelProps={{ shrink: true }}
+                  fullWidth
+                  style={{ width: "190px" }}
+                />
+              </div>
             </div>
-            </div>
-           
+
             <div className="form-row">
               <TextField
                 select
@@ -967,7 +985,7 @@ const Admin = () => {
             </div>
           </div>
           <div>
-            <div className="all-button-form">   
+            <div className="all-button-form">
               <button
                 type="submit"
                 onClick={handleSubmit}

@@ -6,7 +6,14 @@ import "./../Table/table.css"; // Import external CSS for styling
 import { GiProgression } from "react-icons/gi";
 
 // TableOne Component - A reusable table component with edit and delete functionality
-const TableOne = ({ columns, data = [], handleDelete, handleEdit, handleProgress, isTaskProgress }) => {
+const TableOne = ({
+  columns,
+  data = [],
+  handleDelete,
+  handleEdit,
+  handleProgress,
+  isTaskProgress,
+}) => {
   // Destructure functions from useTable hook to manage table behavior
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
@@ -66,7 +73,6 @@ const TableOne = ({ columns, data = [], handleDelete, handleEdit, handleProgress
                   {" "}
                   {/* Action buttons column */}
                   <div className="tablebutton">
-
                     {isTaskProgress && (
                       <button
                         className="btn-progress"

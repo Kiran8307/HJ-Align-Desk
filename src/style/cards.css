@@ -1,5 +1,34 @@
-/* TaskCard.css */
-/* Card Container */
+.task-container {
+    display: flex;
+    gap: 24px;
+    padding: 24px;
+    justify-content: center;
+    align-items: flex-start;
+    overflow-x: auto;
+    background: linear-gradient(to right, #f4f4f4, #eaeaea);
+    border-radius: 12px;
+    /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); */
+}
+
+.task-column {
+    flex: 1 1;
+    background: #ffffff85;
+    padding: 20px;
+    border-radius: 10px;
+    min-height: 420px;
+    /* box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1); */
+    display: flex;
+    flex-direction: column;
+    /* transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; */
+}
+
+.task-column h3 {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 18px;
+    color: #333;
+}
 
 .task-card {
     margin-left: auto;
@@ -7,121 +36,44 @@
     text-align: left;
     padding: 16px;
     background-color: #ffffff;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-    transition: transform 0.2s ease-in-out;
+    /* box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); */
+    /* transition: transform 0.2s ease-in-out; */
     border-left: 6px solid #ccc;
 }
 
-.task-card:hover {
-    transform: scale(1.02);
+.task-card h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: bold;
+    color: #222;
 }
 
-/* Priority Badge */
+.task-card p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    color: #555;
+}
+
 .priority-badge {
     display: inline-block;
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 13px;
     font-weight: bold;
-    color: black;
-    margin-top: 8px;
+    margin-left: 10px;
 }
 
-/* Priority Colors */
-.priority-heigh {
-    background-color: #d32f2f;
-    /* Red */
+.priority-high {
+    background: #e74c3c;
+    color: white;
 }
 
 .priority-medium {
-    background-color: #fbc02d;
-    /* Yellow */
+    background: #f39c12;
+    color: white;
 }
 
 .priority-low {
-    background-color: #388e3c;
-    /* Green */
+    background: #27ae60;
+    color: white;
 }
-
-/* Status Colors (Border Left) */
-.task-status-pending {
-    border-left-color: #ffa500;
-    /* Orange */
-}
-
-.task-status-hold {
-    border-left-color: #f74707;
-    /* Red-Orange */
-}
-
-.task-status-ongoing {
-    border-left-color: #1e90ff;
-    /* Dodger Blue */
-}
-
-.task-status-completed {
-    border-left-color: #32cd32;
-    /* Lime Green */
-}
-
-/* Status Text */
-.status-text {
-    font-weight: bold;
-    margin-top: 8px;
-}
-
-.status-pending {
-    color: #ffa500;
-}
-
-.status-hold {
-    color: #f74707;
-}
-
-.status-ongoing {
-    color: #1e90ff;
-}
-
-.status-completed {
-    color: #32cd32;
-}
-
-select {
-    /* appearance: none; */
-    background-color: #ffffff;
-    border: 1px solid #007bff;
-    border-radius: 20px;
-    padding: 4px 6px;
-    margin-left: 5px;
-    min-width: 60px;
-    font-size: 16px;
-    font-weight: 500;
-    color: #333;
-    cursor: pointer;
-    outline: none;
-    transition: all 0.3s ease-in-out;
-    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
-  }
-  
-  /* Dropdown arrow */
-  select::-ms-expand {
-    display: none;
-  }
-  
-  select:hover {
-    background-color: #f8f9fa;
-    border-color: #0056b3;
-  }
-  
-  select:focus {
-    border-color: #0056b3;
-    box-shadow: 0px 0px 5px rgba(0, 91, 187, 0.5);
-  }
-  
-  /* Style dropdown options */
-  option {
-    background-color: #ffffff;
-    color: #333;
-    font-size: 16px;
-    padding: 8px;
-  }

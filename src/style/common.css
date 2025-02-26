@@ -6,6 +6,7 @@
   padding-right: 0px;
   width: calc(100% - 230px);
 }
+
 .add-button {
   width: 100px;
   padding: 10px;
@@ -19,9 +20,10 @@
 }
 
 
-.page-head{
+.page-head {
   margin-left: 50px;
 }
+
 .form-main-project {
   display: flex;
   justify-content: center;
@@ -176,7 +178,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   background-color: #c92424;
 }
 
-.task-container {
+/* .task-container {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
@@ -194,7 +196,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 } */
 
 
-.task-card:hover {
+/* .task-card:hover {
   transform: scale(1.05);
 }
 
@@ -241,7 +243,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   justify-content: space-between;
   align-items: center;
   margin-top: 15px;
-}
+} */
 
 
 .mark-complete-btn {
