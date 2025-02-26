@@ -554,7 +554,7 @@ const Employee = () => {
             <img
               src={row.original.Profile}
               alt="Profile"
-              style={{ width: "30px", height: "30px", borderRadius: "50%" }}
+              style={{ width: "50px", height: "50px", borderRadius: "50%" }}
             />
           </label>
           <input
@@ -703,14 +703,14 @@ const Employee = () => {
         </button>
       </div>
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "15%", width: "20%" }}>
+      <div className="search-bar" >
         <TextField
           label="Search"
           variant="outlined"
           value={searchTerm}
           onChange={handleSearchChange}
           // fullWidth
-          style={{ height: "8vh" }}
+          style={{ height: "10vh",marginLeft:"-300px"  }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start" style={{ color: "black" }}>

@@ -5,13 +5,11 @@
   text-align: center;
 }
 
-
 .subteam-card-container {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-
 
 /* Flex container to keep employee name and icons in the same row */
 .subteam-card-header {
@@ -21,7 +19,6 @@
   width: 100%;
 }
 
-
 /* Employee name styling */
 .subteam-employee {
   font-size: 1rem;
@@ -29,13 +26,11 @@
   margin: 0;
 }
 
-
 /* Icons container */
 .subteam-actions {
   display: flex;
   gap: 10px;
 }
-
 
 /* Edit & Delete Icons */
 .edit-icon,
@@ -45,16 +40,13 @@
   transition: color 0.2s ease-in-out;
 }
 
-
 .edit-icon:hover {
   color: #007bff;
 }
 
-
 .delete-icon:hover {
   color: #e74c3c;
 }
-
 
 /* Board Layout - Allows flexible column heights */
 .subteam-board {
@@ -66,7 +58,6 @@
   align-items: flex-start;
   /* Ensures teams with fewer employees don’t stretch */
 }
-
 
 /* Team Column - Adapts height based on content */
 .subteam-column {
@@ -82,7 +73,6 @@
   /* Allow columns to grow based on content */
 }
 
-
 /* Column Title Styling */
 .subteam-column-title {
   font-size: 1.2rem;
@@ -91,7 +81,6 @@
   text-align: center;
 }
 
-
 /* Container for employee cards */
 .subteam-card-container {
   display: flex;
@@ -99,7 +88,6 @@
   gap: 10px;
   width: 100%;
 }
-
 
 /* Employee Cards - Adjust height based on content */
 .subteam-card {
@@ -119,7 +107,6 @@
   word-wrap: break-word;
 }
 
-
 /* Employee Name */
 .subteam-employee {
   font-size: 1rem;
@@ -129,12 +116,11 @@
   word-wrap: break-word;
 }
 
-
 /* Action Icons - Stay aligned */
 .subteam-actions {
   display: flex;
   gap: 10px;
   align-items: center;
-  align-self: flex-end;
+  align-self: normal; 
   /* Keep actions aligned at the bottom */
 }

@@ -7,7 +7,7 @@ import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
 import "./../style/pop-up.css";
-import "./../style/subteam.css";
+
 import { TextField, MenuItem } from "@mui/material";
 import { InputAdornment } from "@mui/material";
 import { MdGroups } from "react-icons/md";
@@ -15,8 +15,7 @@ import { FaUser } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify";
 import { CiWarning } from "react-icons/ci";
 import { Multiselect } from "multiselect-react-dropdown";
-import { FaEdit, FaTrash } from "react-icons/fa";
-
+ 
 const SubTeam = () => {
   const [subteam, setSubTeam] = useState([]);
   const [team, setTeam] = useState([]); //team
@@ -400,14 +399,14 @@ const SubTeam = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
           value={searchTerm}
           onChange={handleSearchChange}
           // fullWidth
-          style={{ height: "8vh" }}
+          style={{height: "10vh",marginLeft:"-300px" }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start" style={{ color: "black" }}>

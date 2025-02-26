@@ -230,14 +230,14 @@ const Department = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
+      <div className="search-bar" >
         <TextField
           label="Search"
           variant="outlined"
           value={searchTerm}
           onChange={handleSearchChange}
           // fullWidth
-          style={{ height: "8vh" }}
+          style={{ height: "10vh",marginLeft:"-300px"  }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start" style={{ color: "black" }}>

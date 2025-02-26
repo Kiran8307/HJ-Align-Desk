@@ -13,6 +13,7 @@ import Team from "./Pages/Team";
 import Report from "./Pages/Report";
 import TaskPage from "./Pages/TaskPage";
 import SubTeam from "./Pages/SubTeam";
+import Msubteam from "./Pages/Msubteam";
 import ProtectedRoute from "./Auth/ProtectedRoute";
 import TaskUpdate from "./Pages/TaskUpdate";
 
@@ -108,6 +109,17 @@ function App() {
               <ProtectedRoute allowedRoles={["manager", "admin"]}>
                 <Layout>
                   <SubTeam />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            exact
+            path="/Msubteam"
+            element={
+              <ProtectedRoute allowedRoles={["manager"]}>
+                <Layout>
+                  <Msubteam />
                 </Layout>
               </ProtectedRoute>
             }
