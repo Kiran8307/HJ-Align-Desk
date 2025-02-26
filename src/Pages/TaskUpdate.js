@@ -531,7 +531,7 @@ const TaskUpdate = () => {
         </Dialog>
       </Box>
     </div>
-  );
+  );  
 };
 
 export default TaskUpdate;

@@ -1,5 +1,5 @@
 import { React, useState, useEffect } from "react";
-import "./Login.css";
+import "../login/Login.css";
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -9,7 +9,7 @@ const images = [
   "./images/login1.png",
   "./images/login2.png",
   "./images/login3.png",
-  "./images/login-1.png",
+  // "./images/login-1.png",
 ];
 
 const Login = () => {

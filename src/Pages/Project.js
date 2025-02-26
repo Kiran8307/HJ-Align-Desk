@@ -238,8 +238,8 @@ const Project = () => {
     setFormData({
       ...formData,
       project_duration: `${dayjs(selection.startDate).format(
-        "YYYY-MM-DD"
-      )} - ${dayjs(selection.endDate).format("YYYY-MM-DD")}`, // Save as formatted date range
+        "DD-MM-YYYY"
+      )} - ${dayjs(selection.endDate).format("DD-MM-YYYY")}`, // Save as formatted date range
     });
     console.log("handleDateRangeChange->>", ranges); // Corrected to log ranges
     setShowDatePicker(false); // Hide the date picker after selecting a range
@@ -565,7 +565,10 @@ const Project = () => {
             },
           },
   ];
-
+  const hasAccess = (allowedRoles) => {
+    const userRole = localStorage.getItem("role");
+    return allowedRoles.includes(userRole);
+  };
   return (
     <div>
       <ToastContainer />
@@ -583,20 +586,22 @@ const Project = () => {
         <h1>
           <AiOutlineProject /> Project
         </h1>
+        {hasAccess(["admin"]) &&
         <button className="add-button" onClick={() => openModal()}>
           + Add
         </button>
+        }
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
+      <div className="search-bar" >
         <TextField
           label="Search"
           variant="outlined"
           value={searchTerm}
           onChange={handleSearchChange}
           // fullWidth
-          style={{ height: "8vh" }}
+          style={{ height: "10vh",marginLeft:"-300px" }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start" style={{ color: "black" }}>

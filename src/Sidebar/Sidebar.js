@@ -65,7 +65,13 @@ const Sidebar = () => {
       path: "/subteam",
       icon: <MdGroups />,
       label: "Sub Team",
-      roles: ["manager", "admin"],
+      roles: ["admin"],
+    },
+    {
+      path: "/msubteam",
+      icon: <MdGroups />,
+      label: "Sub Team",
+      roles: ["manager"],
     },
     {
       path: "/department",
