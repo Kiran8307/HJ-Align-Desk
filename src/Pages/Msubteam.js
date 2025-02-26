@@ -11,6 +11,7 @@ import "./../style/subteam.css";
 import { TextField, MenuItem } from "@mui/material";
 import { InputAdornment } from "@mui/material";
 import { MdGroups } from "react-icons/md";
+import { FaUser } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify";
 import { CiWarning } from "react-icons/ci";
 import { Multiselect } from "multiselect-react-dropdown";
@@ -41,8 +42,8 @@ const Msubteam = () => {
 
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-  
- 
+
+
   // Search filter function
   const handleSearchChange = (e) => {
     const value = e.target.value.toLowerCase();
@@ -71,7 +72,7 @@ const Msubteam = () => {
   }, {});
 
 
- // Fetch SubTeam data from the API
+  //featch SubTeam data from the API
 const fetchSubTeams = async () => {
   setLoading(true);
   try {
@@ -93,7 +94,7 @@ const fetchSubTeams = async () => {
     const employeeData = employeeResponse.data.employees.map((emp) => ({
       EmployeeId: emp.employee_id,
       EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`,
-      EmployeeProfile: emp.employee_profile 
+      EmployeeProfile: emp.employee_profile
         ? emp.employee_profile
         : "/images/employeeicon.png", // Default profile image if missing
     }));
@@ -133,9 +134,37 @@ const fetchSubTeams = async () => {
   setLoading(false);
 };
 
+
 useEffect(() => {
   fetchSubTeams();
 }, []);
+
+
+
+  /// Fetch employees data from the API
+  const fetchEmployees = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/emp"
+      );
+      console.log(response);
+      const employeeData = response.data.employees
+        .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
+        .map((emp) => ({
+          Employee_id: emp.employee_id,
+          EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
+        }));
+      console.log("Filtered employees:", employeeData);
+      setEmployees(employeeData);
+    } catch (error) {
+      console.error("Error fetching employee data:", error);
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchEmployees();
+  }, []);
 
   //featch Team data from the API
   const fetchTeams = async () => {
@@ -164,59 +193,83 @@ useEffect(() => {
     fetchTeams();
   }, []);
 
+
   //edit
   const handleEdit = (st) => {
-    console.log("Opening Edit Modal for:", st); // Debugging log
+    console.log("Opening Edit Modal for:", st);
+
+
+    // Find the selected employees based on their IDs
+    const selectedEmployees = employee.filter((emp) =>
+      Array.isArray(st.SubTeamEmployeeId)
+        ? st.SubTeamEmployeeId.includes(emp.Employee_id)
+        : emp.Employee_id === st.SubTeamEmployeeId
+    );
+
+
     setFormData({
       subteam_id: st.SubTeamId,
       subteam_teammaster_id: st.SubTeamMasterId,
-      subteam_employee_ids: st.SubTeamEmployeeId,
+      subteam_employee_ids: selectedEmployees.map((emp) => emp.Employee_id), // Store only IDs
     });
+
+
     setEditMode(true);
-    setIsModalOpen(true); // Ensure this updates
+    setIsModalOpen(true);
   };
 
+
   //delete
-  // Handle delete action
   const handleDelete = async (subteamData) => {
     console.log("Opening Delete Confirmation for:", subteamData); // Debugging log
     setDeleteSubTeamName(subteamData.TeamName);
     setDeleteSubTeamId(subteamData.SubTeamId);
     setShowDeleteSubTeamBox(true);
   };
- 
+
+
   // Confirm delete function
   const confirmDeleteSubTeam = async () => {
     if (!deleteSubTeamId) return;
+
+
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/subteam/delete/${deleteSubTeamId}`
       );
       if (response.status === 200) {
         toast.success("SubTeam deleted successfully!");
+
+
+        // Remove the deleted subteam from both lists
         const updatedSubTeams = subteam.filter(
           (item) => item.SubTeamId !== deleteSubTeamId
         );
-        setSubTeam(updatedSubTeams); // Update the subteams state after deletion
-        setFilteredSubteams(updatedSubTeams); // Update the filtered subteams list
+
+
+        setSubTeam(updatedSubTeams);
+        setFilteredSubteams(updatedSubTeams); // Ensure filtered list is also updated
       }
-      setShowDeleteSubTeamBox(false); // Close the confirmation box
+      setShowDeleteSubTeamBox(false);
     } catch (error) {
       console.error("Error deleting SubTeam:", error);
       toast.error("An error occurred while deleting the SubTeam.");
-      setShowDeleteSubTeamBox(false); // Close the box on error
+      setShowDeleteSubTeamBox(false);
     }
   };
+
 
   // Cancel delete function
   const cancelDeleteSubTeam = () => {
     setShowDeleteSubTeamBox(false); // Close the confirmation box
   };
 
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
+
 
   const openModal = (subteamData = null) => {
     if (subteamData) {
@@ -225,17 +278,19 @@ useEffect(() => {
         subteam_teammaster_id: subteamData.SubTeamMasterId || "",
         subteam_employee_ids: Array.isArray(subteamData.SubTeamEmployeeId)
           ? subteamData.SubTeamEmployeeId
-          : [subteamData.SubTeamEmployeeId], //Ensure it's always an array
+          : [],
       });
       setEditMode(true);
     } else {
       setFormData({
         subteam_id: "",
         subteam_teammaster_id: "",
-        subteam_employee_ids: [], //Corrected to an empty array
+        subteam_employee_ids: [],
       });
       setEditMode(false);
     }
+
+
     setIsModalOpen(true);
     setErrors({});
   };
@@ -257,7 +312,8 @@ useEffect(() => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // Validate form before submitting
+
+
     const validateForm = () => {
       const newErrors = {};
       if (!formData.subteam_teammaster_id) {
@@ -274,31 +330,53 @@ useEffect(() => {
 
 
     const errors = validateForm();
-
-
     if (Object.keys(errors).length > 0) {
-      setErrors(errors); // Display validation errors
+      setErrors(errors);
       return;
     }
 
 
     try {
-      const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/subteam/update/${formData.subteam_id}`
-        : "https://aligndesk.dropyourbusiness.com/api/add-multiple-subteams";
+      let url, method, requestData;
 
 
-      const method = editMode ? "put" : "post";
+      if (editMode) {
+        url = "https://aligndesk.dropyourbusiness.com/api/change-employee-team";
+        method = "PUT";
+        requestData = {
+          subteam_id: formData.subteam_id,
+          subteam_teammaster_id: formData.subteam_teammaster_id,
+          subteam_employee_ids: Array.isArray(formData.subteam_employee_ids)
+            ? formData.subteam_employee_ids
+            : [],
+        };
 
 
-      // Send data as array
-      await axios({
+        if (!requestData.subteam_id) {
+          toast.error("SubTeam ID is missing!");
+          return;
+        }
+
+
+        if (requestData.subteam_employee_ids.length === 0) {
+          toast.error("At least one employee must be selected!");
+          return;
+        }
+      } else {
+        url =
+          "https://aligndesk.dropyourbusiness.com/api/add-multiple-subteams";
+        method = "POST";
+        requestData = {
+          subteam_teammaster_id: formData.subteam_teammaster_id,
+          subteam_employee_ids: formData.subteam_employee_ids || [],
+        };
+      }
+
+
+      const response = await axios({
         method,
         url,
-        data: {
-          subteam_teammaster_id: formData.subteam_teammaster_id,
-          subteam_employee_ids: formData.subteam_employee_ids, // Ensure it's an array
-        },
+        data: requestData,
       });
 
 
@@ -307,15 +385,19 @@ useEffect(() => {
           ? "SubTeam updated successfully!"
           : "SubTeam added successfully!"
       );
-      fetchSubTeams(); // Refresh the data
+      fetchSubTeams(); // Refresh data
       closeModal();
       setErrors({});
     } catch (error) {
-      console.error("Error submitting data:", error);
-      toast.error("An error occurred while submitting data.");
+      console.error("Error submitting data:", error.response?.data);
+      toast.error(
+        error.response?.data?.message ||
+          "An error occurred while submitting data."
+      );
     }
   };
-  return (
+
+return (
     <div>
       <ToastContainer />
       <div
@@ -347,7 +429,7 @@ useEffect(() => {
           onChange={handleSearchChange}
           // fullWidth
           style={{ height: "8vh" }}
-          InputProps={{  
+          InputProps={{
             startAdornment: (
               <InputAdornment position="start" style={{ color: "black" }}>
                 <FaSearch />
@@ -356,7 +438,10 @@ useEffect(() => {
           }}
         />
       </div>
-     {/* Display Trello-Style Cards */}
+
+
+      
+      {/* Display Trello-Style Cards */}
       {loading ? (
         <p>Loading...</p>
       ) : (
@@ -369,10 +454,10 @@ useEffect(() => {
                 <div key={subteam.SubTeamId} className="subteam-card">
                   {/* Moved employee image, name, and action icons inside a single row */}
                   <div className="subteam-card-header">
-                    <img 
-                      src={subteam.EmployeeProfile} 
-                      alt={subteam.EmployeeName} 
-                      className="subteam-employee-image" 
+                    <img
+                      src={subteam.EmployeeProfile}
+                      alt={subteam.EmployeeName}
+                      className="subteam-employee-image"
                       style={{ width: "50px", height: "50px", borderRadius: "50%" }}
                     />
                     <p className="subteam-employee">{subteam.EmployeeName}</p>
@@ -388,6 +473,7 @@ useEffect(() => {
         ))}
       </div>
 )}
+
 
       {showDeleteSubTeamBox && (
         <div className="popup-overlay">
@@ -471,20 +557,18 @@ useEffect(() => {
               <div className="form-field">
                 {/* Select Multiple Employee */}
                 <Multiselect
-                  options={employee || []} // Options for the dropdown
-                  selectedValues={employee.filter((item) =>
-                    formData.subteam_employee_ids.includes(item.Employee_id)
-                  )} // The selected values based on the `team_employee_id` array
-                  displayValue="EmployeeName" // Value to display in the dropdown
+                  options={employee || []} // Employee list
+                  selectedValues={employee.filter((emp) =>
+                    formData.subteam_employee_ids.includes(emp.Employee_id)
+                  )} // Show selected employees
+                  displayValue="EmployeeName"
                   onSelect={handleMultiselectChange} // When the user selects an item
                   onRemove={handleMultiselectChange} // When the user removes an item
-                  showCheckbox={true} // Show checkboxes
-                  value={formData.subteam_employee_ids}
-                  error={!!errors.team_employee_id}
+                  showCheckbox={true}
                   placeholder="Select Employee"
                   avoidHighlightFirstOption={true}
-                  fullWidth
-               />
+                  disabled={editMode} // Disable when in edit mode
+                />
               </div>
             </div>
             <div className="form-actions">
@@ -506,3 +590,6 @@ useEffect(() => {
   );
 };
 export default Msubteam;
+
+
+
