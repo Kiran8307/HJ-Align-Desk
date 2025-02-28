@@ -458,11 +458,6 @@ const Project = () => {
     { Header: "Description", accessor: "ProjectDescription" },
     { Header: "Priority", accessor: "ProjectPriority" },
     { Header: "Duration", accessor: "ProjectDuration" },
-    {
-      Header: "Active",
-      accessor: "ProjectIsActive",
-      Cell: ({ value }) => (value ? "Active" : "Inactive"),
-    },
     { Header: "Status", accessor: "ProjectStatus" },
     // // File Upload Column
     // {

@@ -52,7 +52,6 @@ const Admin = () => {
   const [deleteAdminId, setDeleteAdminId] = useState(null);
   const [deleteAdminName, setDeleteAdminName] = useState("");
   const [showDeleteAdminBox, setShowDeleteAdminBox] = useState(false);
-
   const [showUploadConfirm, setShowUploadConfirm] = useState(false);
   const [uploadAdminName, setUploadAdminName] = useState("");
   const [pendingFile, setPendingFile] = useState(null);
@@ -197,24 +196,20 @@ const Admin = () => {
       const companyResponse = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/company"
       );
-
       //Mapping for company
       const companyMap = companyResponse.data.company.reduce((map, company) => {
         map[company.company_id] = company.company_name;
         return map;
       }, {});
-
       // Mapping for countries, states, and cities
       const countryMap = country.reduce((map, c) => {
         map[c.CountryId] = c.name;
         return map;
       }, {});
-
       const stateMap = state.reduce((map, s) => {
         map[s.StateId] = s.name;
         return map;
       }, {});
-
       const cityMap = city.reduce((map, c) => {
         map[c.CityId] = c.name;
         return map;
@@ -300,12 +295,10 @@ const Admin = () => {
   // Confirm deletion
   const confirmDeleteAdmin = async () => {
     if (!deleteAdminId) return;
-
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/admin/delete/${deleteAdminId}`
       );
-
       if (response.status === 200) {
         toast.success("Admin deleted successfully!");
         const updatedAdmins = admins.filter(
@@ -379,7 +372,6 @@ const Admin = () => {
       if (!/^\d{10}$/.test(formData.admin_contact)) {
         newErrors.admin_contact = "Contact number must be 10 digits.";
       }
-
       if (!/^\d{6}$/.test(formData.admin_pincode)) {
         newErrors.admin_pincode = "Pincode must be 6 digits.";
       }
@@ -395,24 +387,18 @@ const Admin = () => {
             .find((c) => c.CompanyId === formData.admin_company_id)
             ?.CompanyName.toLowerCase()
       );
-
       if (emailExists && !editMode) {
         toast.error("Email already exists!");
         return false; // Prevent submission
       }
-
       if (companyExists && !editMode) {
         toast.error("Company Name already exists!");
         return false; // Prevent submission
       }
-
       return newErrors;
     };
-
     const errors = validateForm();
-
     if (errors === false) return; // Stop submission if duplicate found
-
     if (Object.keys(errors).length > 0) {
       setErrors(errors);
       return;
@@ -422,9 +408,7 @@ const Admin = () => {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/admin/update/${formData.admin_id}`
         : "https://aligndesk.dropyourbusiness.com/api/admin/add";
-
       const method = editMode ? "put" : "post";
-
       await axios({
         method,
         url,
@@ -522,12 +506,12 @@ const Admin = () => {
     },
     { Header: "Pincode", accessor: "Pincode", className: "table-cell" },
     { Header: "DOJ", accessor: "DateofJoin", className: "table-cell" },
-    // { Header: "DOL", accessor: "DateofLeave" },
-    {
-      Header: "Is Active",
-      accessor: "IsActive",
-      Cell: ({ value }) => (value ? "Active" : "Inactive"),
-    },
+    // // { Header: "DOL", accessor: "DateofLeave" },
+    // {
+    //   Header: "Is Active",
+    //   accessor: "IsActive",
+    //   Cell: ({ value }) => (value ? "Active" : "Inactive"),
+    // },
   ];
 
   //for upload image attachment in admin
