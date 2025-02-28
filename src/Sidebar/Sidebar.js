@@ -22,7 +22,7 @@ const Sidebar = () => {
       path: "/company",
       icon: <FaBuilding />,
       label: "Company",
-      roles: ["admin", "manager"],
+      roles: ["admin"],
     },
     {
       path: "/admin",

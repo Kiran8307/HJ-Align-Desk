@@ -51,7 +51,7 @@ function App() {
             exact
             path="/company"
             element={
-              <ProtectedRoute allowedRoles={["admin", "manager", "employee"]}>
+              <ProtectedRoute allowedRoles={["admin", "employee"]}>
                 <Layout>
                   <Company />
                 </Layout>

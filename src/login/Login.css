@@ -110,3 +110,22 @@ h2 {
 .submit-button:hover {
   background-color: #2980b9;
 }
+
+.password-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-container input {
+  width: 100%;
+  padding-right: 40px;
+  /* Make space for the icon */
+}
+
+.eye-icon {
+  position: absolute;
+  right: 10px;
+  cursor: pointer;
+  color: gray;
+}

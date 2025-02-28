@@ -467,16 +467,17 @@ const Employee = () => {
         toast.error("Email already exists!");
       }
 
-      if (!formData.employee_password) {
+     
+      if (!editMode && !formData.employee_password) {
         newErrors.employee_password = "Password is required.";
-      } else if (formData.employee_password.length < 6) {
+      } else if (!editMode && formData.employee_password.length < 6) {
         newErrors.employee_password = "Password must be at least 6 characters.";
       }
+   
 
-      if (!formData.employee_confirm_password) {
+      if (!editMode && !formData.employee_confirm_password) {
         newErrors.employee_confirm_password = "Confirm Password is required.";
-      } else if (
-        formData.employee_confirm_password !== formData.employee_password
+      } else if (!editMode && formData.employee_confirm_password !== formData.employee_password
       ) {
         newErrors.employee_confirm_password =
           "Confirm Password must be same as Password";
@@ -703,14 +704,14 @@ const Employee = () => {
         </button>
       </div>
       {/* Search Bar */}
-      <div className="search-bar" >
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
           value={searchTerm}
           onChange={handleSearchChange}
           // fullWidth
-          style={{ height: "10vh",marginLeft:"-300px"  }}
+          style={{ height: "10vh", marginLeft: "-300px" }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start" style={{ color: "black" }}>
@@ -884,6 +885,7 @@ const Employee = () => {
                 error={!!errors.employee_password}
                 helperText={errors.employee_password}
                 onChange={handleInputChange}
+                disabled={editMode} //Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -893,12 +895,14 @@ const Employee = () => {
                   ),
                 }}
               />
+
               <TextField
                 label="Confirm Password"
                 name="employee_confirm_password"
                 error={!!errors.employee_confirm_password}
                 helperText={errors.employee_confirm_password}
                 onChange={handleInputChange}
+                disabled={editMode} //Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -953,23 +957,26 @@ const Employee = () => {
                 </FormControl>
               </div>
               <div className="form-row">
-              <TextField
-                label="Designation"
-                name="employee_type"
-                value={formData.employee_type}
-                error={!!errors.employee_type}
-                helperText={errors.employee_type}
-                onChange={handleInputChange}
-                fullWidth
-                style={{ width: "195px" }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <MdBadge />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+                <TextField
+                  label="Designation"
+                  name="employee_type"
+                  value={formData.employee_type}
+                  error={!!errors.employee_type}
+                  helperText={errors.employee_type}
+                  onChange={handleInputChange}
+                  fullWidth
+                  style={{ width: "195px" }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <MdBadge />
+                      </InputAdornment>
+                    ),
+                  }}
+                />
               </div>
               <div className="emp-contact">
                 <TextField
@@ -1020,31 +1027,27 @@ const Employee = () => {
                 ))}
               </TextField>
               <TextField
-                  select
-                  label="Role"
-                  name="employee_role"
-                  value={formData.employee_role}
-                  error={!!errors.employee_role}
-                  helperText={errors.employee_role}
-                  disabled={editMode} // Disable when editing
-                  onChange={handleInputChange}
-                  fullWidth
-                  style={{ width: "190px" }}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment
-                        position="start"
-                        style={{ color: "black" }}
-                      >
-                        <SlOrganization />
-                      </InputAdornment>
-                    ),
-                  }}
-                >
-                  <MenuItem value="E">Employee</MenuItem>
-                  <MenuItem value="T">Team Leader</MenuItem>
-                </TextField>
-             
+                select
+                label="Role"
+                name="employee_role"
+                value={formData.employee_role}
+                error={!!errors.employee_role}
+                helperText={errors.employee_role}
+                // disabled={editMode} // Disable when editing
+                onChange={handleInputChange}
+                fullWidth
+                style={{ width: "190px" }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <SlOrganization />
+                    </InputAdornment>
+                  ),
+                }}
+              >
+                <MenuItem value="E">Employee</MenuItem>
+                <MenuItem value="T">Team Leader</MenuItem>
+              </TextField>
 
               <TextField
                 type="date"

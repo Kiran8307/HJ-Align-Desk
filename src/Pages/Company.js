@@ -494,7 +494,7 @@ const Company = () => {
 
   //for upload file attachment in task
   const handleFileUpload = async (CompanyId, file) => {
-    console.log("file uplpoad",file)
+    console.log("file uplpoad", file);
     if (!file) {
       toast.error("Please select a file.");
       return;
@@ -552,13 +552,13 @@ const Company = () => {
       toast.error("An error occurred while deleting the Company File.");
     }
   };
- //for upload image attachment in  company
- const handleImageUpload = async (CompanyId, img) => {
-  console.log("image upload",img)
-  if (!img) {
-    toast.error("Please select a image.");
-    return;
-  }
+  //for upload image attachment in  company
+  const handleImageUpload = async (CompanyId, img) => {
+    console.log("image upload", img);
+    if (!img) {
+      toast.error("Please select a image.");
+      return;
+    }
 
     const formData = new FormData();
     formData.append("company_logo", img);
@@ -582,7 +582,7 @@ const Company = () => {
       console.error("Image upload error:", error);
       toast.error("An error occurred while uploading the image.");
     }
- };
+  };
 
   //Table columns
   const columns = [
@@ -659,112 +659,176 @@ const Company = () => {
       accessor: "City",
       className: "table-cell capitalize-text",
     },
-    // File Upload Column
-    {
-      Header: "Upload File",
-      accessor: "CompanyFileUpload", // Renamed accessor to avoid duplication
-      Cell: ({ row }) => (
-        <div>
-          <label
-            htmlFor={`file-upload-${row.original.CompanyId}`}
-            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
-          >
-            <FaFileUpload style={{ width: "20px", height: "20px" }} />
-          </label>
-          <input
-            type="file"
-            id={`file-upload-${row.original.CompanyId}`}
-            style={{ display: "none" }}
-            onChange={(e) =>
-              handleFileUpload(row.original.CompanyId, e.target.files[0])
-            }
-          />
-        </div>
-      ),
-    },
+    // // File Upload Column
+    // {
+    //   Header: "Upload File",
+    //   accessor: "CompanyFileUpload", // Renamed accessor to avoid duplication
+    //   Cell: ({ row }) => (
+    //     <div>
+    //       <label
+    //         htmlFor={`file-upload-${row.original.CompanyId}`}
+    //         style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+    //       >
+    //         <FaFileUpload style={{ width: "20px", height: "20px" }} />
+    //       </label>
+    //       <input
+    //         type="file"
+    //         id={`file-upload-${row.original.CompanyId}`}
+    //         style={{ display: "none" }}
+    //         onChange={(e) =>
+    //           handleFileUpload(row.original.CompanyId, e.target.files[0])
+    //         }
+    //       />
+    //     </div>
+    //   ),
+    // },
 
-    // File Preview Column (Fixed Duplicate Accessor Issue)
+    // // File Preview Column (Fixed Duplicate Accessor Issue)
+    // {
+    //   Header: "File Preview",
+    //   accessor: "CompanyFilePreview",
+    //   Cell: ({ row }) => {
+    //     const [isHovered, setIsHovered] = useState(false);
+
+    //     return row.original.CompanyAttach ? (
+    //       <div
+    //         style={{ display: "inline-block", position: "relative" }}
+    //         onMouseEnter={() => setIsHovered(true)}
+    //         onMouseLeave={() => setIsHovered(false)}
+    //       >
+    //         {/* Default Preview Icon */}
+    //         <MdPreview
+    //           style={{
+    //             width: "25px",
+    //             height: "25px",
+    //             color: "gray",
+    //             cursor: "pointer",
+    //           }}
+    //         />
+
+    //         {/* Show Options on Hover */}
+    //         {isHovered && (
+    //           <div
+    //             style={{
+    //               position: "absolute",
+    //               top: "-22px",
+    //               left: "80px",
+    //               transform: "translateX(-60%)",
+    //               background: "#fff",
+    //               boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
+    //               borderRadius: "5px",
+    //               padding: "5px",
+    //               display: "flex",
+    //               flexDirection: "column",
+    //               zIndex: 10,
+    //             }}
+    //           >
+    //             {/* Preview Button */}
+    //             <a
+    //               href={row.original.CompanyAttach}
+    //               target="_blank"
+    //               rel="noopener noreferrer"
+    //               style={{
+    //                 textDecoration: "none",
+    //                 color: "black",
+    //                 padding: "5px",
+    //                 display: "flex",
+    //                 alignItems: "center",
+    //                 gap: "5px",
+    //                 cursor: "pointer",
+    //                 borderBottom: "1px solid #ddd",
+    //               }}
+    //             >
+    //               <MdPreview style={{ width: "20px", height: "20px" }} />
+    //               Preview
+    //             </a>
+
+    //             {/* Delete Button */}
+    //             <button
+    //               onClick={() => handleFileDelete(row.original)}
+    //               style={{
+    //                 background: "none",
+    //                 border: "none",
+    //                 color: "red",
+    //                 padding: "5px",
+    //                 display: "flex",
+    //                 alignItems: "center",
+    //                 gap: "5px",
+    //                 cursor: "pointer",
+    //               }}
+    //             >
+    //               <MdDelete style={{ width: "20px", height: "20px" }} />
+    //               Delete
+    //             </button>
+    //           </div>
+    //         )}
+    //       </div>
+    //     ) : (
+    //       "No File"
+    //     );
+    //   },
+    // },
     {
-      Header: "File Preview",
-      accessor: "CompanyFilePreview",
+      Header: "File",
+      accessor: "CompanyAttach",
       Cell: ({ row }) => {
         const [isHovered, setIsHovered] = useState(false);
+        const hasFile = !!row.original.CompanyAttach; // Check if file exists
 
-        return row.original.CompanyAttach ? (
+        return (
           <div
-            style={{ display: "inline-block", position: "relative" }}
+            className="file-cell"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
           >
-            {/* Default Preview Icon */}
-            <MdPreview
-              style={{
-                width: "25px",
-                height: "25px",
-                color: "gray",
-                cursor: "pointer",
-              }}
-            />
-
-            {/* Show Options on Hover */}
-            {isHovered && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: "-22px",
-                  left: "80px",
-                  transform: "translateX(-60%)",
-                  background: "#fff",
-                  boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
-                  borderRadius: "5px",
-                  padding: "5px",
-                  display: "flex",
-                  flexDirection: "column",
-                  zIndex: 10,
-                }}
-              >
-                {/* Preview Button */}
-                <a
-                  href={row.original.CompanyAttach}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    textDecoration: "none",
-                    color: "black",
-                    padding: "5px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    cursor: "pointer",
-                    borderBottom: "1px solid #ddd",
-                  }}
+            {/* If no file, show upload option */}
+            {!hasFile ? (
+              <>
+                <label
+                  htmlFor={`file-upload-${row.original.CompanyId}`}
+                  className="file-upload-label"
                 >
-                  <MdPreview style={{ width: "20px", height: "20px" }} />
-                  Preview
-                </a>
+                  <FaFileUpload className="file-icon" />
+                </label>
+                <input
+                  type="file"
+                  id={`file-upload-${row.original.CompanyId}`}
+                  style={{ display: "none" }}
+                  onChange={(e) =>
+                    handleFileUpload(row.original.CompanyId, e.target.files[0])
+                  }
+                />
+              </>
+            ) : (
+              <>
+                {/* Show Preview Icon */}
+                <MdPreview className="file-icon" />
 
-                {/* Delete Button */}
-                <button
-                  onClick={() => handleFileDelete(row.original)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "red",
-                    padding: "5px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <MdDelete style={{ width: "20px", height: "20px" }} />
-                  Delete
-                </button>
-              </div>
+                {/* Show options on hover */}
+                {isHovered && (
+                  <div className="file-hover-options">
+                    <a
+                      href={row.original.CompanyAttach}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="file-option"
+                    >
+                      <MdPreview className="file-icon" />
+                      Preview
+                    </a>
+
+                    <button
+                      onClick={() => handleFileDelete(row.original)}
+                      className="file-delete-button"
+                    >
+                      <MdDelete className="file-icon" />
+                      Delete
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
-        ) : (
-          "No File"
         );
       },
     },
@@ -799,7 +863,7 @@ const Company = () => {
           value={searchTerm}
           onChange={handleSearchChange}
           // fullWidth
-          style={{ height: "10vh",marginLeft:"-300px" }}
+          style={{ height: "10vh", marginLeft: "-300px" }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start" style={{ color: "black" }}>
@@ -969,7 +1033,6 @@ const Company = () => {
                 }}
               />
 
-             
               <TextField
                 label="Pincode"
                 name="company_pincode"
@@ -1074,25 +1137,25 @@ const Company = () => {
             {/* Row-4 */}
             <div className="form-row"></div>
             <TextField
-                label="Residential Address"
-                name="company_address"
-                id="outlined-textarea"
-                value={formData.company_address}
-                error={!!errors.company_address}
-                helperText={errors.company_address}
-                onChange={handleInputChange}
-                fullWidth
-                style={{ width: "100%" }}
-                multiline
-                rows={1} // You can adjust the number of rows as needed
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <FaAddressCard />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+              label="Residential Address"
+              name="company_address"
+              id="outlined-textarea"
+              value={formData.company_address}
+              error={!!errors.company_address}
+              helperText={errors.company_address}
+              onChange={handleInputChange}
+              fullWidth
+              style={{ width: "100%" }}
+              multiline
+              rows={1} // You can adjust the number of rows as needed
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start" style={{ color: "black" }}>
+                    <FaAddressCard />
+                  </InputAdornment>
+                ),
+              }}
+            />
           </div>
           {/* Actions */}
           <div className="form-actions">

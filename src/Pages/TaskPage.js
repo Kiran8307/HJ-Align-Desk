@@ -4,17 +4,23 @@ import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import { FaSearch } from "react-icons/fa";
 import { AiOutlineProject } from "react-icons/ai";
-import { MdAssignmentInd, MdDelete, MdFilePresent, MdOutlineLowPriority, MdPreview } from "react-icons/md";
+import {
+  MdAssignmentInd,
+  MdDelete,
+  MdFilePresent,
+  MdOutlineLowPriority,
+  MdPreview,
+} from "react-icons/md";
 import { BiTask } from "react-icons/bi";
 import { BsTextParagraph } from "react-icons/bs";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
-import { TextField, MenuItem } from "@mui/material";//for modal textfield
-import { DateRangePicker } from "react-date-range";//for daterangepicker
+import { TextField, MenuItem } from "@mui/material"; //for modal textfield
+import { DateRangePicker } from "react-date-range"; //for daterangepicker
 import "react-date-range/dist/styles.css"; // Main CSS file
 import "react-date-range/dist/theme/default.css"; // Theme CSS file
-import { enUS } from "date-fns/locale";// Import locale data
+import { enUS } from "date-fns/locale"; // Import locale data
 import { FaCalendarAlt, FaFileUpload } from "react-icons/fa";
 import { InputAdornment } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
@@ -35,7 +41,7 @@ const TaskPage = () => {
   const [filteredTask, setFilteredTasks] = useState([]); // For search functionality
   const [searchTerm, setSearchTerm] = useState(""); // State for search input
   const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
-   const [subtask, setSubTasks] = useState([]);
+  const [subtask, setSubTasks] = useState([]);
   const [dateRange, setDateRange] = useState([
     //daterange
     {
@@ -45,9 +51,8 @@ const TaskPage = () => {
     },
   ]);
 
-const [subtaskData, setSubtaskData] = useState(null); // State to store subtask data
-const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal open state
-
+  const [subtaskData, setSubtaskData] = useState(null); // State to store subtask data
+  const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal open state
 
   //This is for File uploading
   const [fileList, setFileList] = useState([]);
@@ -58,7 +63,7 @@ const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal 
   const userData = JSON.parse(localStorage.getItem("user")); //get id from local storage
   const userId = userData.id;
   const userRole = userData.role;
-  console.log("user Role-->",userRole);
+  console.log("user Role-->", userRole);
   console.log("userId-->", userId);
 
   //set data
@@ -164,10 +169,10 @@ const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal 
     setLoading(true);
     try {
       let taskUrl;
-      if(userData.role == 'admin'){
-          taskUrl = `https://aligndesk.dropyourbusiness.com/api/tasks`;
-      }else{
-          taskUrl = `https://aligndesk.dropyourbusiness.com/api/project-tasks/assigner/${userId}`;
+      if (userData.role == "admin") {
+        taskUrl = `https://aligndesk.dropyourbusiness.com/api/tasks`;
+      } else {
+        taskUrl = `https://aligndesk.dropyourbusiness.com/api/project-tasks/assigner/${userId}`;
       }
       // Fetch task data
       const response = await axios.get(taskUrl);
@@ -440,15 +445,15 @@ const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal 
         (task) => task.TaskAssignTo === formData.project_task_assignto
       );
 
-      if (isTitleExists) {
-        toast.error("Task title already exists!");
-        return;
-      }
+      // if (isTitleExists) {
+      //   toast.error("Task title already exists!");
+      //   return;
+      // }
 
-      if (isProjectExists && isEmployeeAssigned) {
-        toast.error("This employee is already assigned to this project!");
-        return;
-      }
+      // if (isProjectExists && isEmployeeAssigned) {
+      //   toast.error("This employee is already assigned to this project!");
+      //   return;
+      // }
     }
 
     try {
@@ -535,34 +540,35 @@ const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal 
     }
   };
 
-  //Handle Progress for showing a progress data in modal  
+  //Handle Progress for showing a progress data in modal
   const handleProgress = async (project_task_id) => {
     console.log("Fetching progress for TaskId:", project_task_id);
     setLoading(true);
-    
+
     try {
-        const response = await fetch(`https://aligndesk.dropyourbusiness.com/api/subtasks/projecttask/${project_task_id.TaskId}`);
-        
-        if (!response.ok) {
-            throw new Error("Failed to fetch progress data");
-        }
+      const response = await fetch(
+        `https://aligndesk.dropyourbusiness.com/api/subtasks/projecttask/${project_task_id.TaskId}`
+      );
 
-        const data = await response.json();
-        
-        if (response.status === 200 || response.status === 201) {
-            setSubtaskData(data);  // Store the fetched data in state
-            setIsProgressModalOpen(true); // Open the modal
-        } else {
-            toast.error("No progress data available for this task.");
-        }
+      if (!response.ok) {
+        throw new Error("Failed to fetch progress data");
+      }
+
+      const data = await response.json();
+
+      if (response.status === 200 || response.status === 201) {
+        setSubtaskData(data); // Store the fetched data in state
+        setIsProgressModalOpen(true); // Open the modal
+      } else {
+        toast.error("No progress data available for this task.");
+      }
     } catch (err) {
-        toast.warn("No progress data available for this task.");
-        console.error(err);
+      toast.warn("No progress data available for this task.");
+      console.error(err);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-};
-
+  };
 
   //Table columns
   const columns = [
@@ -580,111 +586,174 @@ const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal 
     },
     { Header: "Status", accessor: "TaskStatus" },
 
-    // File Upload Column
-    {
-      Header: "Upload File",
-      accessor: "TaskFileUpload", // Renamed accessor to avoid duplication
-      Cell: ({ row }) => (
-        <div>
-          <label
-            htmlFor={`file-upload-${row.original.TaskId}`}
-            style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
-          >
-            <FaFileUpload style={{ width: "25px", height: "25px" }} />
-          </label>
-          <input
-            type="file"
-            id={`file-upload-${row.original.TaskId}`}
-            style={{ display: "none" }}
-            onChange={(e) =>
-              handleFileUpload(row.original.TaskId, e.target.files[0])
-            }
-          />
-        </div>
-      ),
-    },
+    // // File Upload Column
+    // {
+    //   Header: "Upload File",
+    //   accessor: "TaskFileUpload", // Renamed accessor to avoid duplication
+    //   Cell: ({ row }) => (
+    //     <div>
+    //       <label
+    //         htmlFor={`file-upload-${row.original.TaskId}`}
+    //         style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
+    //       >
+    //         <FaFileUpload style={{ width: "25px", height: "25px" }} />
+    //       </label>
+    //       <input
+    //         type="file"
+    //         id={`file-upload-${row.original.TaskId}`}
+    //         style={{ display: "none" }}
+    //         onChange={(e) =>
+    //           handleFileUpload(row.original.TaskId, e.target.files[0])
+    //         }
+    //       />
+    //     </div>
+    //   ),
+    // },
 
-    // File Preview Column (Fixed Duplicate Accessor Issue)
+    // // File Preview Column (Fixed Duplicate Accessor Issue)
+    // {
+    //   Header: "File Preview",
+    //   accessor: "TaskFilePreview",
+    //   Cell: ({ row }) => {
+    //     const [isHovered, setIsHovered] = useState(false);
+
+    //     return row.original.TaskFile ? (
+    //       <div
+    //         style={{ display: "inline-block", position: "relative" }}
+    //         onMouseEnter={() => setIsHovered(true)}
+    //         onMouseLeave={() => setIsHovered(false)}
+    //       >
+    //         {/* Default Preview Icon */}
+    //         <MdPreview style={{ width: "25px", height: "25px", color: "gray", cursor: "pointer" }} />
+
+    //         {/* Show Options on Hover */}
+    //         {isHovered && (
+    //           <div
+    //             style={{
+    //               position: "absolute",
+    //               top: "-22px",
+    //               left: "80px",
+    //               transform: "translateX(-60%)",
+    //               background: "#fff",
+    //               boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
+    //               borderRadius: "5px",
+    //               padding: "5px",
+    //               display: "flex",
+    //               flexDirection: "column",
+    //               zIndex: 10,
+    //             }}
+    //           >
+    //             {/* Preview Button */}
+    //             <a
+    //               href={row.original.TaskFile}
+    //               target="_blank"
+    //               rel="noopener noreferrer"
+    //               style={{
+    //                 textDecoration: "none",
+    //                 color: "black",
+    //                 padding: "5px",
+    //                 display: "flex",
+    //                 alignItems: "center",
+    //                 gap: "5px",
+    //                 cursor: "pointer",
+    //                 borderBottom: "1px solid #ddd",
+    //               }}
+    //             >
+    //               <MdPreview style={{ width: "20px", height: "20px" }} />
+    //               Preview
+    //             </a>
+
+    //             {/* Delete Button */}
+    //             <button
+    //               onClick={() => handleFileDelete(row.original)}
+    //               style={{
+    //                 background: "none",
+    //                 border: "none",
+    //                 color: "red",
+    //                 padding: "5px",
+    //                 display: "flex",
+    //                 alignItems: "center",
+    //                 gap: "5px",
+    //                 cursor: "pointer",
+    //               }}
+    //             >
+    //               <MdDelete style={{ width: "20px", height: "20px" }} />
+    //               Delete
+    //             </button>
+    //           </div>
+    //         )}
+    //       </div>
+    //     ) : (
+    //       "No File"
+    //     );
+    //   },
+    // },
+
     {
-      Header: "File Preview",
-      accessor: "TaskFilePreview",
+      Header: "File",
+      accessor: "TaskFile",
       Cell: ({ row }) => {
         const [isHovered, setIsHovered] = useState(false);
+        const hasFile = !!row.original.TaskFile; // Check if file exists
 
-        return row.original.TaskFile ? (
+        return (
           <div
-            style={{ display: "inline-block", position: "relative" }}
+            className="file-cell"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
           >
-            {/* Default Preview Icon */}
-            <MdPreview style={{ width: "25px", height: "25px", color: "gray", cursor: "pointer" }} />
-
-            {/* Show Options on Hover */}
-            {isHovered && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: "-22px",
-                  left: "80px",
-                  transform: "translateX(-60%)",
-                  background: "#fff",
-                  boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
-                  borderRadius: "5px",
-                  padding: "5px",
-                  display: "flex",
-                  flexDirection: "column",
-                  zIndex: 10,
-                }}
-              >
-                {/* Preview Button */}
-                <a
-                  href={row.original.TaskFile}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    textDecoration: "none",
-                    color: "black",
-                    padding: "5px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    cursor: "pointer",
-                    borderBottom: "1px solid #ddd",
-                  }}
+            {/* If no file, show upload option */}
+            {!hasFile ? (
+              <>
+                <label
+                  htmlFor={`file-upload-${row.original.TaskId}`}
+                  className="file-upload-label"
                 >
-                  <MdPreview style={{ width: "20px", height: "20px" }} />
-                  Preview
-                </a>
+                  <FaFileUpload className="file-icon" />
+                </label>
+                <input
+                  type="file"
+                  id={`file-upload-${row.original.TaskId}`}
+                  style={{ display: "none" }}
+                  onChange={(e) =>
+                    handleFileUpload(row.original.TaskId, e.target.files[0])
+                  }
+                />
+              </>
+            ) : (
+              <>
+                {/* Show Preview Icon */}
+                <MdPreview className="file-icon" />
 
-                {/* Delete Button */}
-                <button
-                  onClick={() => handleFileDelete(row.original)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "red",
-                    padding: "5px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <MdDelete style={{ width: "20px", height: "20px" }} />
-                  Delete
-                </button>
-              </div>
+                {/* Show options on hover */}
+                {isHovered && (
+                  <div className="file-hover-options">
+                    <a
+                      href={row.original.TaskFile}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="file-option"
+                    >
+                      <MdPreview className="file-icon" />
+                      Preview
+                    </a>
+
+                    <button
+                      onClick={() => handleFileDelete(row.original)}
+                      className="file-delete-button"
+                    >
+                      <MdDelete className="file-icon" />
+                      Delete
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
-        ) : (
-          "No File"
         );
       },
     },
-
   ];
-
 
   return (
     <div>
@@ -709,14 +778,14 @@ const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal 
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" >
-        <TextField 
+      <div className="search-bar">
+        <TextField
           label="Search"
           variant="outlined"
           value={searchTerm}
           onChange={handleSearchChange}
           // fullWidth
-          style={{ height: "10vh",marginLeft:"-300px" }}
+          style={{ height: "10vh", marginLeft: "-300px" }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start" style={{ color: "black" }}>
@@ -727,58 +796,61 @@ const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal 
         />
       </div>
 
-      
       {/* //For modal show  */}
       <Modal
-    isOpen={isProgressModalOpen}
-    onRequestClose={() => setIsProgressModalOpen(false)}
-    contentLabel="Task Progress"
-    className="progress-modal"
-    shouldCloseOnOverlayClick={true}
->
-            <div className="progress-modal-content">
-                <h2 className="progress-modal-title">Task Progress</h2>
+        isOpen={isProgressModalOpen}
+        onRequestClose={() => setIsProgressModalOpen(false)}
+        contentLabel="Task Progress"
+        className="progress-modal"
+        shouldCloseOnOverlayClick={true}
+      >
+        <div className="progress-modal-content">
+          <h2 className="progress-modal-title">Task Progress</h2>
 
-                {subtaskData ? (
-                    <div className="progress-modal-data">
-                        <table className="progress-table" style={{ border:"none" }}>
-                            <thead>
-                                <tr>
-                                    <th>Updated By</th>
-                                    <th>Progress</th>
-                                    <th>Comment</th>
-                                    <th>File</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {subtaskData.subtasks.map((subtask, index) => (
-                                    <tr key={index}>
-                                        <td>{subtask.task_Updateby}</td>
-                                        <td>{subtask.task_progress}%</td>
-                                        <td>{subtask.task_comment}</td>
-                                        {subtask.task_attach_file && (
-                                        <button
-                                          className="open-file-btn"
-                                          onClick={() => window.open(subtask.task_attach_file, "_blank")}
-                                        >
-                                          <MdFilePresent style={{fontSize:"35px"}}/>
-                                        </button>
-                                      )}
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                ) : (
-                    <p className="loading-text">Loading task progress...</p>
-                )}
-
-                <button className="close-modal-btn" onClick={() => setIsProgressModalOpen(false)}>
-                    Close
-                </button>
+          {subtaskData ? (
+            <div className="progress-modal-data">
+              <table className="progress-table" style={{ border: "none" }}>
+                <thead>
+                  <tr>
+                    <th>Updated By</th>
+                    <th>Progress</th>
+                    <th>Comment</th>
+                    <th>File</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {subtaskData.subtasks.map((subtask, index) => (
+                    <tr key={index}>
+                      <td>{subtask.task_Updateby}</td>
+                      <td>{subtask.task_progress}%</td>
+                      <td>{subtask.task_comment}</td>
+                      {subtask.task_attach_file && (
+                        <button
+                          className="open-file-btn"
+                          onClick={() =>
+                            window.open(subtask.task_attach_file, "_blank")
+                          }
+                        >
+                          <MdFilePresent style={{ fontSize: "35px" }} />
+                        </button>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-        </Modal>
+          ) : (
+            <p className="loading-text">Loading task progress...</p>
+          )}
 
+          <button
+            className="close-modal-btn"
+            onClick={() => setIsProgressModalOpen(false)}
+          >
+            Close
+          </button>
+        </div>
+      </Modal>
 
       {loading ? (
         <div className="loader-container">
@@ -899,22 +971,6 @@ const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal 
 
             {/* Row 2 */}
             <div className="form-row">
-              {/* <div className="form-field">/ */}
-              {/* <label>Company Name</label> */}
-              {/* <Multiselect
-                  options={employee || []} // Options for the dropdown
-                  selectedValues={employee.filter((item) =>
-                    formData.project_task_assignto.includes(item.Employee_id)
-                  )} // The selected values based on the `team_employee_id` array
-                  displayValue="EmployeeName" // Value to display in the dropdown
-                  onSelect={handleMultiselectChange} // When the user selects an item
-                  onRemove={handleMultiselectChange} // When the user removes an item
-                  showCheckbox={true} // Show checkboxes
-                  placeholder="Select Employee"
-                  avoidHighlightFirstOption={true}
-                /> */}
-              {/* </div> */}
-
               <div className="form-field">
                 <TextField
                   select
@@ -1041,33 +1097,6 @@ const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal 
                 />
               </div>
             </div>
-
-            {/* Row 5 */}
-            {/* <div className="form-row">
-              <Upload.Dragger
-                name="project_task_attach_file"
-                fileList={fileList.map((file, index) => ({
-                  uid: file.uid || index.toString(),
-                  name: file.name,
-                  status: "done",
-                  url: file.originFileObj
-                    ? URL.createObjectURL(file.originFileObj)
-                    : null,
-                }))}
-                onPreview={handlePreview}
-                beforeUpload={(file) => {
-                  setFileList((prevFiles) => [...prevFiles, file]);
-                  return false; // Prevent automatic upload
-                }}
-                onChange={handleFileChange}
-                multiple={true} //Allows multiple file selection
-              >
-                <p className="ant-upload-drag-icon">
-                  <InboxOutlined />
-                </p>
-                <p className="ant-upload-text">Click or drag file to upload</p>
-              </Upload.Dragger>
-            </div> */}
           </div>
           <div className="all-button-form">
             <button type="submit">{editMode ? "Save" : "Add"}</button>

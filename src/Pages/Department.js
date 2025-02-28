@@ -28,6 +28,28 @@ const Department = () => {
 
   const [departments, setDepartments] = useState([]);
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const recordsPerPage = 5; // Show only 5 records per page
+
+  // Calculate index range for records
+  const indexOfLastRecord = currentPage * recordsPerPage;
+  const indexOfFirstRecord = indexOfLastRecord - recordsPerPage;
+  const currentRecords = filteredDepartments.slice(
+    indexOfFirstRecord,
+    indexOfLastRecord
+  );
+
+  // Calculate total pages
+  const totalPages = Math.ceil(filteredDepartments.length / recordsPerPage);
+
+  // Handle page change
+  const handlePageChange = (newPage) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+    }
+  };
+
   // State for delete confirmation
   const [deleteDepartmentId, setDeleteDepartmentId] = useState(null);
   const [deleteDepartmentName, setDeleteDepartmentName] = useState("");
@@ -41,6 +63,7 @@ const Department = () => {
       dept.DepartmentName.toLowerCase().includes(value)
     );
     setFilteredDepartments(filtered);
+    setCurrentPage(1); // Reset to first page after search
   };
 
   //code for delete department
@@ -156,7 +179,8 @@ const Department = () => {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
-    // 🔍 Check if department with the same name already exists
+
+    //Check if department with the same name already exists
     const duplicateDepartment = department.find(
       (d) =>
         d.DepartmentName.toLowerCase() ===
@@ -164,8 +188,11 @@ const Department = () => {
     );
 
     if (duplicateDepartment) {
-      toast.error("Department with this name already exists!");
-      return; // Stop form submission
+      toast.error("Department with this name already exists!", {
+        position: "top-right",
+        autoClose: 3000,
+      });
+      return; // Stop form submission if duplicate found
     }
 
     try {
@@ -197,7 +224,11 @@ const Department = () => {
 
   // Table columns
   const columns = [
-    { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
+    {
+      Header: "Sr.No",
+      accessor: (row, index) => index + 1 + (currentPage - 1) * recordsPerPage,
+      id: "index",
+    },
     // { Header: "Department Id", accessor: "DepartmentId" },
     { Header: "Department", accessor: "DepartmentName" },
     {
@@ -230,14 +261,14 @@ const Department = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" >
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
           value={searchTerm}
           onChange={handleSearchChange}
           // fullWidth
-          style={{ height: "10vh",marginLeft:"-300px"  }}
+          style={{ height: "10vh", marginLeft: "-300px" }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start" style={{ color: "black" }}>
@@ -247,7 +278,7 @@ const Department = () => {
           }}
         />
       </div>
-
+      {/* Table with Pagination */}
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
@@ -256,11 +287,29 @@ const Department = () => {
       ) : (
         <TableOne
           columns={columns}
-          data={filteredDepartments.slice().reverse()}
-          handleEdit={handleEdit}
-          handleDelete={handleDelete}
+          data={currentRecords} // Only show paginated data
+          handleEdit={handleEdit} // Ensure edit function is passed
+          handleDelete={handleDelete} // Ensure delete function is passed
         />
       )}
+      <div className="pagination">
+        <button
+          onClick={() => handlePageChange(currentPage - 1)}
+          disabled={currentPage === 1}
+        >
+          Prev
+        </button>
+        <span>
+          {" "}
+          Page {currentPage} of {totalPages}{" "}
+        </span>
+        <button
+          onClick={() => handlePageChange(currentPage + 1)}
+          disabled={currentPage === totalPages}
+        >
+          Next
+        </button>
+      </div>
 
       {/* Delete Confirmation Modal */}
       {showDeleteDepartmentBox && (

@@ -477,16 +477,16 @@ const Manager = () => {
         return; // Stop form submission
       }
 
-      if (!formData.employee_password) {
+      if (!editMode && !formData.employee_password) {
         newErrors.employee_password = "Password is required.";
-      } else if (formData.employee_password.length < 6) {
+      } else if (!editMode && formData.employee_password.length < 6) {
         newErrors.employee_password = "Password must be at least 6 characters.";
       }
+   
 
-      if (!formData.employee_confirm_password) {
+      if (!editMode &&!formData.employee_confirm_password) {
         newErrors.employee_confirm_password = "Confirm Password is required.";
-      } else if (
-        formData.employee_confirm_password !== formData.employee_password
+      } else if (!editMode && formData.employee_confirm_password !== formData.employee_password
       ) {
         newErrors.employee_confirm_password =
           "Confirm Password must be same as Password";
@@ -705,14 +705,14 @@ const Manager = () => {
         </button>
       </div>
       {/* Search Bar */}
-      <div className="search-bar" >
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
           value={searchTerm}
           onChange={handleSearchChange}
           // fullWidth
-          style={{ height: "10vh",marginLeft:"-300px" }}
+          style={{ height: "10vh", marginLeft: "-300px" }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start" style={{ color: "black" }}>
@@ -878,39 +878,48 @@ const Manager = () => {
                 }}
               />
 
-              <TextField
-                label="Password"
-                name="employee_password"
-                value={formData.employee_password}
-                error={!!errors.employee_password}
-                helperText={errors.employee_password}
-                onChange={handleInputChange}
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <RiLockPasswordFill />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+            
+                <TextField
+                  label="Password"
+                  name="employee_password"
+                  value={formData.employee_password}
+                  error={!!errors.employee_password}
+                  helperText={errors.employee_password}
+                  onChange={handleInputChange}
+                  fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <RiLockPasswordFill />
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+          
 
-              <TextField
-                label="Confirm Password"
-                name="employee_confirm_password"
-                // value={formData.employee_password}
-                error={!!errors.employee_confirm_password}
-                helperText={errors.employee_confirm_password}
-                onChange={handleInputChange}
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <RiLockPasswordFill />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+              
+                <TextField
+                  label="Confirm Password"
+                  name="employee_confirm_password"
+                  error={!!errors.employee_confirm_password}
+                  helperText={errors.employee_confirm_password}
+                  onChange={handleInputChange}
+                  fullWidth
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <RiLockPasswordFill />
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+           
             </div>
 
             <div className="form-row" style={{ gap: "145px" }}>

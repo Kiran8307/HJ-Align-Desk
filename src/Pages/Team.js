@@ -332,7 +332,8 @@ const Team = () => {
   return (
     <div>
       <ToastContainer />
-      <div v  
+      <div
+        v
         className="page-head"
         style={{
           display: "flex",
@@ -352,14 +353,14 @@ const Team = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" >
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
           value={searchTerm}
           onChange={handleSearchChange}
           // fullWidth
-          style={{ height: "10vh",marginLeft:"-300px" }}
+          style={{ height: "10vh", marginLeft: "-300px" }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start" style={{ color: "black" }}>

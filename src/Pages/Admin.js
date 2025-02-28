@@ -206,17 +206,17 @@ const Admin = () => {
 
       // Mapping for countries, states, and cities
       const countryMap = country.reduce((map, c) => {
-        map[c.CountryId] = c.CountryName;
+        map[c.CountryId] = c.name;
         return map;
       }, {});
 
       const stateMap = state.reduce((map, s) => {
-        map[s.StateId] = s.StateName;
+        map[s.StateId] = s.name;
         return map;
       }, {});
 
       const cityMap = city.reduce((map, c) => {
-        map[c.CityId] = c.CityName;
+        map[c.CityId] = c.name;
         return map;
       }, {});
 
@@ -365,14 +365,14 @@ const Admin = () => {
         newErrors.admin_email = "Please enter a valid email address.";
       }
 
-      if (!formData.admin_password) {
+      if (!editMode && !formData.admin_password) {
         newErrors.admin_password = "Password is required.";
-      } else if (formData.admin_password.length < 6) {
+      } else if (!editMode && formData.admin_password.length < 6) {
         newErrors.admin_password = "Password must be at least 6 characters.";
       }
-      if (!formData.admin_confirm_password) {
+      if (!editMode && !formData.admin_confirm_password) {
         newErrors.admin_confirm_password = "Confirm Password is required.";
-      } else if (formData.admin_confirm_password !== formData.admin_password) {
+      } else if (!editMode && formData.admin_confirm_password !== formData.admin_password) {
         newErrors.admin_confirm_password =
           "Confirm Password must be same as Password";
       }
@@ -502,17 +502,17 @@ const Admin = () => {
     { Header: "Contact", accessor: "Contact", className: "table-cell" },
     {
       Header: "Country",
-      accessor: "Country",
+      accessor: "CountryName",
       className: "table-cell capitalize-text",
     },
     {
       Header: "State",
-      accessor: "State",
+      accessor: "StateName",
       className: "table-cell capitalize-text",
     },
     {
       Header: "City",
-      accessor: "City",
+      accessor: "CityName",
       className: "table-cell capitalize-text",
     },
     {
@@ -599,13 +599,13 @@ const Admin = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" >
+      <div className="search-bar">
         <TextField
           label="Search"
           variant="outlined"
           value={searchTerm}
           onChange={handleSearchChange}
-          style={{ height: "10vh",marginLeft:"-300px" }}
+          style={{ height: "10vh", marginLeft: "-300px" }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start" style={{ color: "black" }}>
@@ -762,6 +762,7 @@ const Admin = () => {
                 value={formData.admin_password}
                 error={!!errors.admin_password}
                 helperText={errors.admin_password}
+                disabled={editMode} // Disable when editing
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -778,6 +779,7 @@ const Admin = () => {
                 error={!!errors.admin_confirm_password}
                 helperText={errors.admin_confirm_password}
                 onChange={handleInputChange}
+                disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (

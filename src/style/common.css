@@ -291,3 +291,77 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   /* background: #0092e8; */
   left: 15%;
 }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.pagination button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  margin: 0 5px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.pagination button:disabled {
+  background-color: gray;
+  cursor: not-allowed;
+}
+
+.file-cell {
+  display: inline-block;
+  position: relative;
+}
+
+.file-upload-label {
+  cursor: pointer;
+  color: gray;
+  text-decoration: none;
+}
+
+.file-icon {
+  width: 25px;
+  height: 25px;
+}
+
+.file-hover-options {
+  position: absolute;
+  top: -22px;
+  left: 80px;
+  transform: translateX(-60%);
+  background: #fff;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+  border-radius: 5px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.file-option {
+  text-decoration: none;
+  color: black;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  border-bottom: 1px solid #ddd;
+}
+
+.file-delete-button {
+  background: none;
+  border: none;
+  color: red;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}

@@ -73,10 +73,6 @@
   outline: none;
   transition: border-color 0.2s ease-in-out;
 }
-
-
-
-
 .ReactModal__Content select {
   height: 40px;
   padding: 12px 0px;
@@ -87,14 +83,10 @@
   outline: none;
   transition: border-color 0.2s ease-in-out;
 }
-
-
 .ReactModal__Content input:focus,
 .ReactModal__Content select:focus {
   border-color: #0092E8;
 }
-
-
 /* Buttons */
 .ReactModal__Content button {
   height: 40px;
@@ -105,81 +97,51 @@
   cursor: pointer;
   transition: background-color 0.3s ease-in-out;
 }
-
-
 .ReactModal__Content button[type="submit"] {
   background-color: #0092E8;
   color: #fff;
 }
-
-
 .ReactModal__Content button[type="submit"]:hover {
   background-color: #6aa5f3;
 }
-
-
 .ReactModal__Content button[type="button"] {
   /* background-color: #c92424; */
   /* background-color: #c92424; */
   color: #ffffff;
 }
-
-
 .close-button {
   /* background-color: #c92424 !important; */
-
-
   background-color: #C70039 !important;
   color: #fff;
 }
-
-
 /* .ReactModal__Content button[type="button"]:hover {
   background-color: #dd5353;
 } */
-
-
 /* Responsive Design */
 @media (max-width: 500px) {
   .ReactModal__Content {
     width: 90%;
   }
 }
-
-
 /* Fade-in Animation */
 @keyframes fadeIn {
   from {
     opacity: 0;
     transform: scale(0.9);
   }
-
-
   to {
     opacity: 1;
     transform: scale(1);
   }
 }
-
-
 .all-button-form {
   display: flex;
   justify-content: space-between;
   align-items: center;
-
-
-
-
 }
-
-
 input[type="file"] {
   height: 20px;
 }
-
-
-
-
 label#demo-row-radio-buttons-group-label {
   text-align: center;
   display: flex;

@@ -24,7 +24,7 @@ import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 
 const TaskUpdate = () => {
   const [open, setOpen] = useState(false);
-  const [progress, setProgress] = useState(20);
+  const [progress, setProgress] = useState(0);
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(true);
   // const [tasks, setTasks] = useState([]);
@@ -185,7 +185,7 @@ const TaskUpdate = () => {
       );
 
       if (response.status === 200) {
-        toast.success("New subtask created successfully!");
+        toast.success("Your Progress Updated!");
         fetchSubTasks(TaskId); // Fetch again to update state
       } else {
         toast.error("Failed to create subtask.");
@@ -237,7 +237,7 @@ const TaskUpdate = () => {
         );
 
         if (addResponse.status === 201 || addResponse.status === 200) {
-          toast.success("New subtask created successfully!");
+          toast.success("Update Progress successfully!");
           fetchTasks();
           setOpen(false);
         } else {
@@ -430,7 +430,7 @@ const TaskUpdate = () => {
                               sx={{ borderRadius: 2 }}
                               onClick={() => handleViewSubTasks(task.TaskId)}
                             >
-                              View
+                              Current Progress
                             </Button>
                             <Box sx={{ display: "flex", alignItems: "center" }}>
                               <Typography variant="body2">
@@ -551,9 +551,19 @@ const TaskUpdate = () => {
                       href={subtask[0].TUM_Attach_File}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ textDecoration: "none", color: "black" }}
+                      style={{
+                        textDecoration: "none",
+                        color: "black",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "5px",
+                      }}
                     >
-                      View Attached File
+                      <img
+                        src="../images/file.png"
+                        alt="Preview"
+                        style={{ width: "20px", height: "20px" }}
+                      />
                     </a>
                   </Typography>
                 )}
