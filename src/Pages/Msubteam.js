@@ -312,8 +312,7 @@ useEffect(() => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-
+  
     const validateForm = () => {
       const newErrors = {};
       if (!formData.subteam_teammaster_id) {
@@ -327,64 +326,56 @@ useEffect(() => {
       }
       return newErrors;
     };
-
-
+  
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setErrors(errors);
       return;
     }
-
-
+  
     try {
       let url, method, requestData;
-
-
+  
       if (editMode) {
         url = "https://aligndesk.dropyourbusiness.com/api/change-employee-team";
         method = "PUT";
-        requestData = {
-          subteam_id: formData.subteam_id,
-          subteam_teammaster_id: formData.subteam_teammaster_id,
-          subteam_employee_ids: Array.isArray(formData.subteam_employee_ids)
-            ? formData.subteam_employee_ids
-            : [],
-        };
-
-
-        if (!requestData.subteam_id) {
-          toast.error("SubTeam ID is missing!");
-          return;
-        }
-
-
-        if (requestData.subteam_employee_ids.length === 0) {
+  
+        // Extract the first employee ID if available
+        const employeeId =
+          Array.isArray(formData.subteam_employee_ids) &&
+          formData.subteam_employee_ids.length > 0
+            ? Number(formData.subteam_employee_ids[0])
+            : null;
+  
+        // Ensure requestData contains the correct numeric values
+        if (employeeId) {
+          requestData = {
+            subteam_employee_id: employeeId,
+            new_subteam_teammaster_id: Number(formData.subteam_teammaster_id),
+          };
+        } else {
           toast.error("At least one employee must be selected!");
           return;
         }
       } else {
-        url =
-          "https://aligndesk.dropyourbusiness.com/api/add-multiple-subteams";
+        url = "https://aligndesk.dropyourbusiness.com/api/add-multiple-subteams";
         method = "POST";
         requestData = {
-          subteam_teammaster_id: formData.subteam_teammaster_id,
-          subteam_employee_ids: formData.subteam_employee_ids || [],
+          subteam_teammaster_id: Number(formData.subteam_teammaster_id),
+          subteam_employee_ids: formData.subteam_employee_ids.map(Number), // Ensure array of numbers
         };
       }
-
-
+  
       const response = await axios({
         method,
         url,
         data: requestData,
       });
-
-
+  
       toast.success(
-        editMode
-          ? "SubTeam updated successfully!"
-          : "SubTeam added successfully!"
+        editMode ? "SubTeam updated successfully!" : "SubTeam added successfully!"
       );
+  
       fetchSubTeams(); // Refresh data
       closeModal();
       setErrors({});
@@ -396,6 +387,7 @@ useEffect(() => {
       );
     }
   };
+  
 
 return (
     <div>
@@ -421,7 +413,7 @@ return (
 
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ marginLeft: "1%", width: "20%" }}>
+      <div className="search-bar" style={{ height: "10vh",marginLeft:"-150px" }}>
         <TextField
           label="Search"
           variant="outlined"

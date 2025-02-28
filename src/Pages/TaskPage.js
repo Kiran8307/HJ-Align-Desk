@@ -573,11 +573,6 @@ const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal 
     { Header: "Priority", accessor: "Priority" },
     { Header: "Duration", accessor: "TaskDuration" },
     { Header: "Description", accessor: "TaskDescription" },
-    {
-      Header: "Active",
-      accessor: "TaskIsActive",
-      Cell: ({ value }) => (value ? "Active" : "Inactive"),
-    },
     { Header: "Status", accessor: "TaskStatus" },
 
     // File Upload Column
@@ -970,8 +965,8 @@ const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal 
                     ),
                   }}
                 >
-                  <MenuItem value="">Select Priority</MenuItem>
-                  <MenuItem value="Heigh">Heigh</MenuItem>
+                  <MenuItem>Select Priority</MenuItem>
+                  <MenuItem value="High">High</MenuItem>
                   <MenuItem value="Medium">Medium</MenuItem>
                   <MenuItem value="Low">Low</MenuItem>
                 </TextField>

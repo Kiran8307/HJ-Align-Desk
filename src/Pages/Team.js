@@ -323,11 +323,7 @@ const Team = () => {
       accessor: "EmployeeName",
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A"),
     },
-    {
-      Header: "Active",
-      accessor: "TeamIsActive",
-      Cell: ({ value }) => (value ? "Active" : "Inactive"),
-    },
+    
   ];
   return (
     <div>

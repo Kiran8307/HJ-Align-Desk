@@ -618,11 +618,6 @@ const Manager = () => {
     { Header: "DOJ", accessor: "DateofJoin", className: "table-cell" },
     // { Header: "DOL", accessor: "DateofLeave" },
     {
-      Header: "Is Active",
-      accessor: "IsActive",
-      Cell: ({ value }) => (value ? "Active" : "Inactive"),
-    },
-    {
       Header: "Gender",
       accessor: "Gender",
       className: "table-cell capitalize-text",
