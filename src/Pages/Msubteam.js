@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import React from "react";
 import axios from "axios";
-import TableOne from "../Table/TableOne"; // Import your table component
 import { FaSearch } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
@@ -34,6 +33,7 @@ const Msubteam = () => {
 
   // State to manage delete subteam details
   const [deleteSubTeamName, setDeleteSubTeamName] = useState("");
+  const [deleteSubTeamEmp, setDeleteSubTeamEmp] = useState("");
   const [deleteSubTeamId, setDeleteSubTeamId] = useState(null);
   const [showDeleteSubTeamBox, setShowDeleteSubTeamBox] = useState(false);
 
@@ -212,6 +212,7 @@ const Msubteam = () => {
   const handleDelete = async (subteamData) => {
     console.log("Opening Delete Confirmation for:", subteamData); // Debugging log
     setDeleteSubTeamName(subteamData.TeamName);
+    setDeleteSubTeamEmp(subteamData.EmployeeName);
     setDeleteSubTeamId(subteamData.SubTeamId);
     setShowDeleteSubTeamBox(true);
   };
@@ -282,15 +283,16 @@ const Msubteam = () => {
 
   //multiselectField
   const handleMultiselectChange = (selectedList) => {
-    setFormData({
-      ...formData,
-      subteam_employee_ids: selectedList.map((item) => item.Employee_id), // Store array of employee IDs
-    });
+    setFormData((prevData) => ({
+      ...prevData,
+      subteam_employee_ids: selectedList.map((emp) => emp.Employee_id),
+    }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-  
+
+    // Validation function
     const validateForm = () => {
       const newErrors = {};
       if (!formData.subteam_teammaster_id) {
@@ -304,56 +306,58 @@ const Msubteam = () => {
       }
       return newErrors;
     };
-  
+
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setErrors(errors);
       return;
     }
-  
+
+    // Proceed with API request if no errors
     try {
       let url, method, requestData;
-  
+
       if (editMode) {
         url = "https://aligndesk.dropyourbusiness.com/api/change-employee-team";
         method = "PUT";
-  
-        // Extract the first employee ID if available
+
         const employeeId =
           Array.isArray(formData.subteam_employee_ids) &&
           formData.subteam_employee_ids.length > 0
             ? Number(formData.subteam_employee_ids[0])
             : null;
-  
-        // Ensure requestData contains the correct numeric values
-        if (employeeId) {
-          requestData = {
-            subteam_employee_id: employeeId,
-            new_subteam_teammaster_id: Number(formData.subteam_teammaster_id),
-          };
-        } else {
+
+        if (!employeeId) {
           toast.error("At least one employee must be selected!");
           return;
         }
+
+        requestData = {
+          subteam_employee_id: employeeId,
+          new_subteam_teammaster_id: Number(formData.subteam_teammaster_id),
+        };
       } else {
-        url = "https://aligndesk.dropyourbusiness.com/api/add-multiple-subteams";
+        url =
+          "https://aligndesk.dropyourbusiness.com/api/add-multiple-subteams";
         method = "POST";
         requestData = {
           subteam_teammaster_id: Number(formData.subteam_teammaster_id),
-          subteam_employee_ids: formData.subteam_employee_ids.map(Number), // Ensure array of numbers
+          subteam_employee_ids: formData.subteam_employee_ids.map(Number),
         };
       }
-  
+
       const response = await axios({
         method,
         url,
         data: requestData,
       });
-  
+
       toast.success(
-        editMode ? "SubTeam updated successfully!" : "SubTeam added successfully!"
+        editMode
+          ? "SubTeam updated successfully!"
+          : "SubTeam added successfully!"
       );
-  
+
       fetchSubTeams(); // Refresh data
       closeModal();
       setErrors({});
@@ -365,7 +369,6 @@ const Msubteam = () => {
       );
     }
   };
-  
 
   return (
     <div>
@@ -390,7 +393,10 @@ const Msubteam = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="search-bar" style={{ height: "10vh",marginLeft:"-150px" }}>
+      <div
+        className="search-bar"
+        style={{ height: "10vh", marginLeft: "-150px" }}
+      >
         <TextField
           label="Search"
           variant="outlined"
@@ -410,7 +416,10 @@ const Msubteam = () => {
 
       {/* Display Trello-Style Cards */}
       {loading ? (
-        <p>Loading...</p>
+        <div className="loader-container">
+          <div className="loader"></div>
+          <p>Loading...</p>
+        </div>
       ) : (
         <div className="subteam-board">
           {Object.keys(groupedTeams).map((teamName) => (
@@ -431,19 +440,25 @@ const Msubteam = () => {
                         alt={subteam.EmployeeName}
                         className="subteam-employee-image"
                         style={{
-                          width: "50px",
-                          height: "50px",
+                          width: "40px",
+                          height: "40px",
                           borderRadius: "50%",
+                          objectFit: "cover",
                         }}
                       />
 
-                      {/* Employee Name */}
-                      <p className="subteam-employee">{subteam.EmployeeName}</p>
+                      <div>
+                        {/* Employee Name */}
+                        <p className="subteam-employee">
+                          {subteam.EmployeeName}
+                        </p>
 
-                      {/* Employee Designation */}
-                      <p className="subteam-designation">
-                        {employeeDetails?.EmployeeDesignation || "Not Assigned"}
-                      </p>
+                        {/* Employee Designation */}
+                        <p className="subteam-designation">
+                          {employeeDetails?.EmployeeDesignation ||
+                            "Not Assigned"}
+                        </p>
+                      </div>
 
                       {/* Actions */}
                       <div className="subteam-actions">
@@ -472,9 +487,11 @@ const Msubteam = () => {
               <CiWarning /> Confirm Delete
             </div>
             <div className="popup-message">
-              Are you sure you want to delete the subteam{" "}
-              <span className="subteam-name">{deleteSubTeamName}</span> from the
-              system?
+              Are you sure you want to delete the{" "}
+              <span className="subteam-name">
+                <strong>{deleteSubTeamEmp}</strong>
+              </span>{" "}
+              from the subteam <strong>{deleteSubTeamName}</strong>?
             </div>
             <div className="popup-buttons">
               <button className="confirm-button" onClick={confirmDeleteSubTeam}>
@@ -543,22 +560,41 @@ const Msubteam = () => {
             {/* Row 2 */}
             <div className="form-row">
               <div className="form-field">
-                {/* Select Multiple Employee */}
+                {/* Select Multiple Employees */}
                 <Multiselect
                   options={employee || []} // Employee list
-                  selectedValues={employee.filter((emp) =>
-                    formData.subteam_employee_ids.includes(emp.Employee_id)
-                  )} // Show selected employees
+                  selectedValues={
+                    employee?.filter((emp) =>
+                      formData?.subteam_employee_ids?.includes(emp?.Employee_id)
+                    ) || []
+                  } // Show selected employees
                   displayValue="EmployeeName"
-                  onSelect={handleMultiselectChange} // When the user selects an item
-                  onRemove={handleMultiselectChange} // When the user removes an item
-                  showCheckbox={true}
+                  onSelect={handleMultiselectChange} // When user selects an item
+                  onRemove={handleMultiselectChange} // When user removes an item
+                  showCheckbox={true} // Show checkboxes properly
                   placeholder="Select Employee"
                   avoidHighlightFirstOption={true}
                   disabled={editMode} // Disable when in edit mode
+                  style={{
+                    multiselectContainer: { width: "100%" }, // Full width container
+                    chips: { background: "#007bff", color: "#fff" }, // Styling for selected items
+                    searchBox: { minHeight: "40px", fontSize: "14px" }, // Input box styling
+                    optionContainer: { fontSize: "14px" }, // Dropdown styling
+                    option: { backgroundColor: "transparent", color: "#000" }, // Remove blue hover
+                    highlightOption: { backgroundColor: "transparent" }, // Prevent blue highlight
+                  }}
                 />
+                {/* Display validation error below the Multiselect */}
+                {errors.subteam_employee_ids && (
+                  <p
+                    style={{ color: "red", fontSize: "12px", marginTop: "5px" }}
+                  >
+                    {errors.subteam_employee_ids}
+                  </p>
+                )}
               </div>
             </div>
+
             <div className="form-actions">
               <button variant="contained" color="primary" type="submit">
                 {editMode ? "Save" : "Add"}

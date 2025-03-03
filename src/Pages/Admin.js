@@ -280,7 +280,6 @@ const Admin = () => {
     setErrors({});
     setIsModalOpen(true);
   };
-
   const closeModal = () => {
     setIsModalOpen(false);
   };
@@ -295,23 +294,23 @@ const Admin = () => {
   // Confirm deletion
   const confirmDeleteAdmin = async () => {
     if (!deleteAdminId) return;
+
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/admin/delete/${deleteAdminId}`
       );
+
       if (response.status === 200) {
         toast.success("Admin deleted successfully!");
-        const updatedAdmins = admins.filter(
-          (item) => item.Admin_id !== deleteAdminId
-        );
-        setAdmins(updatedAdmins);
-        setFilteredAdmins(updatedAdmins);
+
+        setShowDeleteAdminBox(false); // Close delete confirmation popup
+
+        // Fetch updated admin list instead of reloading the page
+        fetchAdmin();
       }
     } catch (error) {
       console.error("Error deleting admin:", error);
       toast.error("An error occurred while deleting the Admin.");
-    } finally {
-      setShowDeleteAdminBox(false);
     }
   };
 
@@ -357,7 +356,6 @@ const Admin = () => {
       } else if (!/\S+@\S+\.\S+/.test(formData.admin_email)) {
         newErrors.admin_email = "Please enter a valid email address.";
       }
-
       if (!editMode && !formData.admin_password) {
         newErrors.admin_password = "Password is required.";
       } else if (!editMode && formData.admin_password.length < 6) {
@@ -365,7 +363,10 @@ const Admin = () => {
       }
       if (!editMode && !formData.admin_confirm_password) {
         newErrors.admin_confirm_password = "Confirm Password is required.";
-      } else if (!editMode && formData.admin_confirm_password !== formData.admin_password) {
+      } else if (
+        !editMode &&
+        formData.admin_confirm_password !== formData.admin_password
+      ) {
         newErrors.admin_confirm_password =
           "Confirm Password must be same as Password";
       }
@@ -403,7 +404,6 @@ const Admin = () => {
       setErrors(errors);
       return;
     }
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/admin/update/${formData.admin_id}`
@@ -414,7 +414,6 @@ const Admin = () => {
         url,
         data: formData,
       });
-
       toast.success(
         editMode ? "Admin Updated Successfully!" : "Admin Added Successfully!"
       );
@@ -441,7 +440,12 @@ const Admin = () => {
             <img
               src={row.original.Profile}
               alt="Profile"
-              style={{ width: "50px", height: "50px", borderRadius: "50%" }}
+              style={{
+                width: "40px",
+                height: "40px",
+                borderRadius: "50%",
+                objectFit: "cover",
+              }}
             />
           </label>
           <input
@@ -459,15 +463,14 @@ const Admin = () => {
         </div>
       ),
     },
-
-    {
-      Header: "Company",
-      accessor: "CompanyName",
-      className: "table-cell capitalize-text",
-    },
     {
       Header: "Name",
       accessor: "FullName",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Gender",
+      accessor: "Gender",
       className: "table-cell capitalize-text",
     },
     {
@@ -478,15 +481,16 @@ const Admin = () => {
         <span className="email-cell">{row.original.Email.toLowerCase()}</span>
       ),
     },
-    {
-      Header: "Gender",
-      accessor: "Gender",
-      className: "table-cell capitalize-text",
-    },
     { Header: "Contact", accessor: "Contact", className: "table-cell" },
     {
-      Header: "Country",
-      accessor: "CountryName",
+      Header: "Address",
+      accessor: "Address",
+      className: "table-cell capitalize-text",
+      Cell: ({ row }) => `${row.original.Address}, ${row.original.Pincode}`,
+    },
+    {
+      Header: "City",
+      accessor: "CityName",
       className: "table-cell capitalize-text",
     },
     {
@@ -495,29 +499,21 @@ const Admin = () => {
       className: "table-cell capitalize-text",
     },
     {
-      Header: "City",
-      accessor: "CityName",
+      Header: "Country",
+      accessor: "CountryName",
       className: "table-cell capitalize-text",
     },
     {
-      Header: "Address",
-      accessor: "Address",
+      Header: "Company",
+      accessor: "CompanyName",
       className: "table-cell capitalize-text",
     },
-    { Header: "Pincode", accessor: "Pincode", className: "table-cell" },
     { Header: "DOJ", accessor: "DateofJoin", className: "table-cell" },
-    // // { Header: "DOL", accessor: "DateofLeave" },
-    // {
-    //   Header: "Is Active",
-    //   accessor: "IsActive",
-    //   Cell: ({ value }) => (value ? "Active" : "Inactive"),
-    // },
   ];
 
   //for upload image attachment in admin
   const handleImageUpload = (Admin_id, img, AdminName) => {
     setShowUploadConfirm(true);
-
     setUploadAdminName(AdminName);
     setPendingFile(img); // Store file temporarily
     setPendingAdminId(Admin_id);
@@ -525,17 +521,16 @@ const Admin = () => {
   };
   const confirmUpload = async () => {
     if (!pendingFile || !pendingAdminId) return;
-
     const formData = new FormData();
     formData.append("admin_image", pendingFile);
-
+    setShowUploadConfirm(false);
+    setLoading(true);
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/admin/add-image/${pendingAdminId}`,
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
-
       if (response.status === 200 || response.status === 201) {
         toast.success("Image uploaded successfully!");
         fetchAdmin(); // Refresh admin data
@@ -546,6 +541,7 @@ const Admin = () => {
       console.error("Image upload error:", error);
       toast.error("Image must be a jpg, jpeg, or png file.");
     } finally {
+      setLoading(false);
       setShowUploadConfirm(false);
       setPendingFile(null);
       setPendingAdminId(null);
@@ -562,6 +558,7 @@ const Admin = () => {
   return (
     <div>
       <ToastContainer />
+      {loading}
       <div
         className="page-head"
         style={{
@@ -623,8 +620,10 @@ const Admin = () => {
             </div>
             <div className="popup-message">
               Are you sure you want to delete Admin{" "}
-              <span className="admin-name">{deleteAdminName}</span> from the
-              system?
+              <span className="admin-name">
+                <strong>{deleteAdminName}</strong>
+              </span>{" "}
+              from the system?
             </div>
             <div className="popup-buttons">
               <button className="confirm-button" onClick={confirmDeleteAdmin}>

@@ -1,5 +1,5 @@
 .table-container {
-  margin: 15px ;
+  margin: 15px;
   padding: 0px;
   border-radius: 12px;
   background-color: #ffffff;
@@ -7,7 +7,6 @@
   overflow-x: auto;
   width: 100%;
   margin-left: 0px;
-  /* max-width: 1200px; */
 }
 
 /* Table Styling */
@@ -47,6 +46,7 @@
   font-size: 14px;
   color: #333;
   text-align: center;
+  text-transform: capitalize;
 }
 
 /* Action Buttons */
@@ -92,11 +92,6 @@
     font-size: 12px;
     padding: 10px;
   }
-}
-
-/* Capitalize first letter of non-email fields */
-.table-cell {
-  text-transform: capitalize;
 }
 
 /* Ensure email text remains unchanged */

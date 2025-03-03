@@ -315,7 +315,9 @@ const Department = () => {
             </div>
             <div className="popup-message">
               Are you sure you want to delete the department{" "}
-              <span className="department-name">{deleteDepartmentName}</span>{" "}
+              <span className="department-name">
+                <strong>{deleteDepartmentName}</strong>
+              </span>{" "}
               from the system?
             </div>
             <div className="popup-buttons">

@@ -98,9 +98,6 @@ const TaskPage = () => {
     });
     setFilteredTasks(filtered); // Initialize filtered data
   };
-
-  // const userId = localStorage.getItem("id");
-
   // Fetch employees data from the API
   const fetchEmployees = async () => {
     setLoading(true);
@@ -122,7 +119,6 @@ const TaskPage = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchEmployees();
   }, []);
@@ -220,7 +216,6 @@ const TaskPage = () => {
             `No employee found for TaskAssignTo: ${task.TaskAssignTo}`
           );
         }
-
         // Return enriched task data
         return {
           ...task,
@@ -346,7 +341,6 @@ const TaskPage = () => {
       project_task_status: t.TaskStatus || "",
       project_task_attach_file: t.TaskFile || "",
     });
-
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
@@ -361,7 +355,6 @@ const TaskPage = () => {
       toast.error("Invalid task ID. Please try again.");
       return;
     }
-
     // Set task name and ID to state before showing the pop-up
     setDeleteServiceName(task_name); // Dynamically sets the task name
     setDeleteServiceId(task_id); // Dynamically sets the task ID
@@ -444,16 +437,6 @@ const TaskPage = () => {
       const isEmployeeAssigned = tasks.some(
         (task) => task.TaskAssignTo === formData.project_task_assignto
       );
-
-      // if (isTitleExists) {
-      //   toast.error("Task title already exists!");
-      //   return;
-      // }
-
-      // if (isProjectExists && isEmployeeAssigned) {
-      //   toast.error("This employee is already assigned to this project!");
-      //   return;
-      // }
     }
 
     try {
@@ -489,6 +472,8 @@ const TaskPage = () => {
 
     const formData = new FormData();
     formData.append("project_task_attach_file", file);
+
+    setLoading(true);
 
     try {
       const response = await axios.post(
@@ -574,116 +559,12 @@ const TaskPage = () => {
   const columns = [
     { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     { Header: "Title", accessor: "TaskTitle" },
+    { Header: "Description", accessor: "TaskDescription" },
     { Header: "Project", accessor: "ProjectName" },
     { Header: "Employee", accessor: "EmployeeName" },
-    { Header: "Priority", accessor: "Priority" },
     { Header: "Duration", accessor: "TaskDuration" },
-    { Header: "Description", accessor: "TaskDescription" },
+    { Header: "Priority", accessor: "Priority" },
     { Header: "Status", accessor: "TaskStatus" },
-
-    // // File Upload Column
-    // {
-    //   Header: "Upload File",
-    //   accessor: "TaskFileUpload", // Renamed accessor to avoid duplication
-    //   Cell: ({ row }) => (
-    //     <div>
-    //       <label
-    //         htmlFor={`file-upload-${row.original.TaskId}`}
-    //         style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
-    //       >
-    //         <FaFileUpload style={{ width: "25px", height: "25px" }} />
-    //       </label>
-    //       <input
-    //         type="file"
-    //         id={`file-upload-${row.original.TaskId}`}
-    //         style={{ display: "none" }}
-    //         onChange={(e) =>
-    //           handleFileUpload(row.original.TaskId, e.target.files[0])
-    //         }
-    //       />
-    //     </div>
-    //   ),
-    // },
-
-    // // File Preview Column (Fixed Duplicate Accessor Issue)
-    // {
-    //   Header: "File Preview",
-    //   accessor: "TaskFilePreview",
-    //   Cell: ({ row }) => {
-    //     const [isHovered, setIsHovered] = useState(false);
-
-    //     return row.original.TaskFile ? (
-    //       <div
-    //         style={{ display: "inline-block", position: "relative" }}
-    //         onMouseEnter={() => setIsHovered(true)}
-    //         onMouseLeave={() => setIsHovered(false)}
-    //       >
-    //         {/* Default Preview Icon */}
-    //         <MdPreview style={{ width: "25px", height: "25px", color: "gray", cursor: "pointer" }} />
-
-    //         {/* Show Options on Hover */}
-    //         {isHovered && (
-    //           <div
-    //             style={{
-    //               position: "absolute",
-    //               top: "-22px",
-    //               left: "80px",
-    //               transform: "translateX(-60%)",
-    //               background: "#fff",
-    //               boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
-    //               borderRadius: "5px",
-    //               padding: "5px",
-    //               display: "flex",
-    //               flexDirection: "column",
-    //               zIndex: 10,
-    //             }}
-    //           >
-    //             {/* Preview Button */}
-    //             <a
-    //               href={row.original.TaskFile}
-    //               target="_blank"
-    //               rel="noopener noreferrer"
-    //               style={{
-    //                 textDecoration: "none",
-    //                 color: "black",
-    //                 padding: "5px",
-    //                 display: "flex",
-    //                 alignItems: "center",
-    //                 gap: "5px",
-    //                 cursor: "pointer",
-    //                 borderBottom: "1px solid #ddd",
-    //               }}
-    //             >
-    //               <MdPreview style={{ width: "20px", height: "20px" }} />
-    //               Preview
-    //             </a>
-
-    //             {/* Delete Button */}
-    //             <button
-    //               onClick={() => handleFileDelete(row.original)}
-    //               style={{
-    //                 background: "none",
-    //                 border: "none",
-    //                 color: "red",
-    //                 padding: "5px",
-    //                 display: "flex",
-    //                 alignItems: "center",
-    //                 gap: "5px",
-    //                 cursor: "pointer",
-    //               }}
-    //             >
-    //               <MdDelete style={{ width: "20px", height: "20px" }} />
-    //               Delete
-    //             </button>
-    //           </div>
-    //         )}
-    //       </div>
-    //     ) : (
-    //       "No File"
-    //     );
-    //   },
-    // },
-
     {
       Header: "File",
       accessor: "TaskFile",
@@ -706,6 +587,7 @@ const TaskPage = () => {
                 >
                   <FaFileUpload className="file-icon" />
                 </label>
+
                 <input
                   type="file"
                   id={`file-upload-${row.original.TaskId}`}
@@ -753,6 +635,7 @@ const TaskPage = () => {
   return (
     <div>
       <ToastContainer />
+      {loading}
       <div
         className="page-head"
         style={{
@@ -807,7 +690,7 @@ const TaskPage = () => {
               <table className="progress-table" style={{ border: "none" }}>
                 <thead>
                   <tr>
-                    <th>Updated By</th>
+                    {/* <th>Updated By</th> */}
                     <th>Progress</th>
                     <th>Comment</th>
                     <th>File</th>
@@ -816,19 +699,21 @@ const TaskPage = () => {
                 <tbody>
                   {subtaskData.subtasks.map((subtask, index) => (
                     <tr key={index}>
-                      <td>{subtask.task_Updateby}</td>
+                      {/* <td>{subtask.task_Updateby}</td> */}
                       <td>{subtask.task_progress}%</td>
                       <td>{subtask.task_comment}</td>
-                      {subtask.task_attach_file && (
-                        <button
-                          className="open-file-btn"
-                          onClick={() =>
-                            window.open(subtask.task_attach_file, "_blank")
-                          }
-                        >
-                          <MdFilePresent style={{ fontSize: "35px" }} />
-                        </button>
-                      )}
+                      <td>
+                        {subtask.task_attach_file && (
+                          <img
+                            src="../images/file.png" // Replace with your image path
+                            alt="Open File"
+                            className="open-file-icon"
+                            onClick={() =>
+                              window.open(subtask.task_attach_file, "_blank")
+                            }
+                          />
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -871,8 +756,10 @@ const TaskPage = () => {
             </div>
             <div className="popup-message">
               Are you sure you want to delete the task{" "}
-              <span className="task-name">{deleteServiceName}</span> from the
-              system?
+              <span className="task-name">
+                <strong>{deleteServiceName}</strong>
+              </span>{" "}
+              from the system?
             </div>
             <div className="popup-buttons">
               <button

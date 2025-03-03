@@ -323,7 +323,6 @@ const Team = () => {
       accessor: "EmployeeName",
       Cell: ({ value }) => (value ? value.toLocaleString() : "N/A"),
     },
-    
   ];
   return (
     <div>
@@ -389,8 +388,10 @@ const Team = () => {
             </div>
             <div className="popup-message">
               Are you sure you want to delete the team{" "}
-              <span className="team-name">{deleteTeamName}</span> from the
-              system?
+              <span className="team-name">
+                <strong>{deleteTeamName}</strong>
+              </span>{" "}
+              from the system?
             </div>
             <div className="popup-buttons">
               <button className="confirm-button" onClick={confirmDeleteTeam}>

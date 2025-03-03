@@ -7,6 +7,7 @@
   width: calc(100% - 230px);
 }
 
+
 .add-button {
   width: 100px;
   padding: 10px;
@@ -20,9 +21,12 @@
 }
 
 
+
+
 .page-head {
   margin-left: 50px;
 }
+
 
 .form-main-project {
   display: flex;
@@ -32,9 +36,12 @@
   gap: 20px;
 }
 
+
 /* td.table-cell {
   text-transform: capitalize;
 } */
+
+
 
 
 .form-company-name {
@@ -45,12 +52,14 @@
   gap: 20px;
 }
 
+
 .form-project {
   display: flex;
   justify-content: space-between !important;
   flex-direction: row;
   gap: 20px;
 }
+
 
 /* .form-project-start{
 display: flex;
@@ -94,7 +103,13 @@ width: 350px;
 input.project_isstart{
 
 
+
+
 } */
+
+
+
+
 
 
 
@@ -109,11 +124,13 @@ background-color: #fff;
 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); */
 }
 
+
 .form-container {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
+
 
 .form-row {
   display: flex;
@@ -121,9 +138,11 @@ box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); */
   padding: 8px;
 }
 
+
 .form-field {
   flex: 1;
 }
+
 
 .form-actions {
   display: flex;
@@ -131,9 +150,11 @@ box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); */
   gap: 10px;
 }
 
+
 p.ant-upload-text {
   font-size: 10px !important;
 }
+
 
 span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   display: flex !important;
@@ -145,9 +166,14 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 
 
 
+
+
+
+
 .ant-modal-content {
   width: 250px;
 }
+
 
 .ant-modal.css-dev-only-do-not-override-7ny38l {
   width: 520px;
@@ -159,6 +185,8 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 
 
+
+
 .form-row-team {
   display: flex;
   justify-content: center;
@@ -166,17 +194,21 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   gap: 15px;
 }
 
+
 .rdrStaticRanges {
   display: none;
 }
+
 
 .rdrDefinedRangesWrapper {
   display: none;
 }
 
+
 .btn-cancel {
   background-color: #c92424;
 }
+
 
 /* .task-container {
   display: flex;
@@ -184,6 +216,8 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   gap: 20px;
   justify-content: center;
 }
+
+
 
 
 /* .task-card {
@@ -196,9 +230,13 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 } */
 
 
+
+
 /* .task-card:hover {
   transform: scale(1.05);
 }
+
+
 
 
 .task-card-header {
@@ -208,11 +246,15 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 
 
+
+
 .task-card-header h3 {
   margin: 0;
   font-size: 18px;
   color: #333;
 }
+
+
 
 
 .status {
@@ -224,11 +266,15 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 
 
+
+
 .task-description {
   font-size: 14px;
   color: #555;
   margin-top: 10px;
 }
+
+
 
 
 .task-details {
@@ -238,12 +284,16 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 
 
+
+
 .task-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: 15px;
 } */
+
+
 
 
 .mark-complete-btn {
@@ -256,9 +306,13 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 
 
+
+
 .mark-complete-btn:hover {
   background-color: #4cae4c;
 }
+
+
 
 
 .attachment-link {
@@ -269,9 +323,12 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 
 
+
+
 .attachment-link:hover {
   text-decoration: underline;
 }
+
 
 .css-72ha5p {
   -webkit-box-flex: 1;
@@ -283,6 +340,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   margin-left: 173px;
 }
 
+
 .search-bar {
   width: 20%;
   position: relative;
@@ -292,12 +350,14 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   left: 15%;
 }
 
+
 .pagination {
   display: flex;
   justify-content: center;
   align-items: center;
   margin-top: 10px;
 }
+
 
 .pagination button {
   background-color: #007bff;
@@ -309,15 +369,18 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   border-radius: 5px;
 }
 
+
 .pagination button:disabled {
   background-color: gray;
   cursor: not-allowed;
 }
 
+
 .file-cell {
   display: inline-block;
   position: relative;
 }
+
 
 .file-upload-label {
   cursor: pointer;
@@ -325,10 +388,12 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   text-decoration: none;
 }
 
+
 .file-icon {
   width: 25px;
   height: 25px;
 }
+
 
 .file-hover-options {
   position: absolute;
@@ -344,6 +409,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   z-index: 10;
 }
 
+
 .file-option {
   text-decoration: none;
   color: black;
@@ -355,6 +421,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   border-bottom: 1px solid #ddd;
 }
 
+
 .file-delete-button {
   background: none;
   border: none;
@@ -365,3 +432,58 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   gap: 5px;
   cursor: pointer;
 }
+
+
+.open-file-icon {
+  width: 30px;
+  /* Adjust as needed */
+  height: 30px;
+  cursor: pointer;
+}
+
+
+.css-1hb7zxy-IndicatorsContainer {
+  display: none !important;
+  /* Hide default dropdown arrow */
+}
+
+
+.multiselect-container {
+  width: 100%;
+}
+
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+}
+
+
+.option:hover {
+  background-color: transparent !important;
+  /* No blue background on hover */
+  color: #000 !important;
+  /* Keep text color black */
+}
+
+
+.highlighted {
+  background-color: transparent !important;
+  /* Remove blue highlight */
+}
+
+
+.option input[type="checkbox"] {
+  margin-right: 8px;
+}
+
+
+.option label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+

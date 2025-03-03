@@ -155,6 +155,9 @@ const Manager = () => {
     }
     setLoading(false);
   };
+  useEffect(() => {
+    fetchCountry();
+  }, []);
 
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
@@ -197,19 +200,14 @@ const Manager = () => {
   };
 
   useEffect(() => {
-    fetchDepartment();
-    fetchCountry();
-  }, []);
-
-  useEffect(() => {
     if (formData.employee_country) {
-      fetchState(formData.employee_country); // Fetch states when a country is selected
+      fetchState(formData.employee_country);
     }
   }, [formData.employee_country]);
 
   useEffect(() => {
     if (formData.employee_state) {
-      fetchCity(formData.employee_state); // Fetch cities when a state is selected
+      fetchCity(formData.employee_state);
     }
   }, [formData.employee_state]);
 
@@ -334,7 +332,7 @@ const Manager = () => {
         `https://aligndesk.dropyourbusiness.com/api/emp/delete/${deleteEmployeeId}`
       );
       if (response.status === 200) {
-        toast.success("Employee deleted successfully!");
+        toast.success("Manager deleted successfully!");
         const updatedEmployees = employees.filter(
           (item) => item.Employee_id !== deleteEmployeeId
         );
@@ -378,7 +376,8 @@ const Manager = () => {
 
     const formData = new FormData();
     formData.append("employee_image", selectedImage);
-
+    setIsUploadModalOpen(false);
+    setLoading(true);
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/emp/add-image/${selectedEmployeeId}`,
@@ -482,11 +481,12 @@ const Manager = () => {
       } else if (!editMode && formData.employee_password.length < 6) {
         newErrors.employee_password = "Password must be at least 6 characters.";
       }
-   
 
-      if (!editMode &&!formData.employee_confirm_password) {
+      if (!editMode && !formData.employee_confirm_password) {
         newErrors.employee_confirm_password = "Confirm Password is required.";
-      } else if (!editMode && formData.employee_confirm_password !== formData.employee_password
+      } else if (
+        !editMode &&
+        formData.employee_confirm_password !== formData.employee_password
       ) {
         newErrors.employee_confirm_password =
           "Confirm Password must be same as Password";
@@ -566,7 +566,12 @@ const Manager = () => {
             <img
               src={row.original.Profile}
               alt="Profile"
-              style={{ width: "50px", height: "50px", borderRadius: "50%" }}
+              style={{
+                width: "40px",
+                height: "40px",
+                borderRadius: "50%",
+                objectFit: "cover",
+              }}
             />
           </label>
           <input
@@ -596,35 +601,28 @@ const Manager = () => {
       className: "table-cell capitalize-text",
     },
     {
-      Header: "E-mail",
+      Header: "Gender",
+      accessor: "Gender",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Email",
       accessor: "Email",
       className: "table-cell email-cell",
       Cell: ({ row }) => (
         <span className="email-cell">{row.original.Email.toLowerCase()}</span>
       ),
     },
-    {
-      Header: "Department",
-      accessor: "DeptName",
-      className: "table-cell capitalize-text",
-    },
     { Header: "Contact", accessor: "Contact", className: "table-cell" },
     {
       Header: "Address",
       accessor: "Address",
       className: "table-cell capitalize-text",
-    },
-    { Header: "Pincode", accessor: "Pincode", className: "table-cell" },
-    { Header: "DOJ", accessor: "DateofJoin", className: "table-cell" },
-    // { Header: "DOL", accessor: "DateofLeave" },
-    {
-      Header: "Gender",
-      accessor: "Gender",
-      className: "table-cell capitalize-text",
+      Cell: ({ row }) => `${row.original.Address}, ${row.original.Pincode}`,
     },
     {
-      Header: "Country",
-      accessor: "Country",
+      Header: "City",
+      accessor: "City",
       className: "table-cell capitalize-text",
     },
     {
@@ -633,18 +631,21 @@ const Manager = () => {
       className: "table-cell capitalize-text",
     },
     {
-      Header: "City",
-      accessor: "City",
+      Header: "Country",
+      accessor: "Country",
       className: "table-cell capitalize-text",
     },
-
-    // { Header: "File", accessor: "File" },
-    // { Header: "Role", accessor: "Role" },
     {
       Header: "Designation",
       accessor: "EmpType",
       className: "table-cell capitalize-text",
     },
+    {
+      Header: "Department",
+      accessor: "DeptName",
+      className: "table-cell capitalize-text",
+    },
+    { Header: "DOJ", accessor: "DateofJoin", className: "table-cell" },
   ];
 
   //for upload image attachment in emp
@@ -681,6 +682,7 @@ const Manager = () => {
   return (
     <div>
       <ToastContainer />
+      {loading}
       <div
         className="page-head"
         style={{
@@ -739,8 +741,10 @@ const Manager = () => {
             </div>
             <div className="popup-message">
               Are you sure you want to remove the manager{" "}
-              <span className="employee-name">{deleteEmployeeName}</span> from
-              the system?
+              <span className="employee-name">
+                <strong>{deleteEmployeeName}</strong>
+              </span>{" "}
+              from the system?
             </div>
             <div className="popup-buttons">
               <button
@@ -873,48 +877,38 @@ const Manager = () => {
                 }}
               />
 
-            
-                <TextField
-                  label="Password"
-                  name="employee_password"
-                  value={formData.employee_password}
-                  error={!!errors.employee_password}
-                  helperText={errors.employee_password}
-                  onChange={handleInputChange}
-                  fullWidth
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment
-                        position="start"
-                        style={{ color: "black" }}
-                      >
-                        <RiLockPasswordFill />
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-          
+              <TextField
+                label="Password"
+                name="employee_password"
+                value={formData.employee_password}
+                error={!!errors.employee_password}
+                helperText={errors.employee_password}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <RiLockPasswordFill />
+                    </InputAdornment>
+                  ),
+                }}
+              />
 
-              
-                <TextField
-                  label="Confirm Password"
-                  name="employee_confirm_password"
-                  error={!!errors.employee_confirm_password}
-                  helperText={errors.employee_confirm_password}
-                  onChange={handleInputChange}
-                  fullWidth
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment
-                        position="start"
-                        style={{ color: "black" }}
-                      >
-                        <RiLockPasswordFill />
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-           
+              <TextField
+                label="Confirm Password"
+                name="employee_confirm_password"
+                error={!!errors.employee_confirm_password}
+                helperText={errors.employee_confirm_password}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <RiLockPasswordFill />
+                    </InputAdornment>
+                  ),
+                }}
+              />
             </div>
 
             <div className="form-row" style={{ gap: "145px" }}>

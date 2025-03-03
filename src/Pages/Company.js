@@ -9,14 +9,11 @@ import "./../Table/table.css";
 import "./../style/pop-up.css";
 // import "font-awesome/css/font-awesome.min.css";
 import { CiWarning } from "react-icons/ci";
-
 import { ToastContainer, toast } from "react-toastify"; // Notifications
-
 // UI Components from Material UI & Ant Design
 import { TextField, MenuItem, InputAdornment, styled } from "@mui/material";
 import { Upload, Modal as AntdModal } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
-
 // Icons for UI elements
 import { AiOutlineProject } from "react-icons/ai";
 import { GiWorld } from "react-icons/gi";
@@ -216,6 +213,9 @@ const Company = () => {
     const formData = new FormData();
     formData.append("company_logo", selectedImage);
 
+    setIsUploadModalOpen(false);
+    setLoading(true);
+
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/companylogo/add-image/${selectedCompanyId}`,
@@ -405,23 +405,19 @@ const Company = () => {
       if (!formData.company_name) {
         newErrors.company_name = "Company name is required.";
       }
-
       if (!formData.company_email) {
         newErrors.company_email = "Email is required.";
       } else if (!/\S+@\S+\.\S+/.test(formData.company_email)) {
         newErrors.company_email = "Please enter a valid email address.";
       }
-
       if (!formData.company_contact) {
         newErrors.company_contact = "Contact number is required.";
       } else if (!/^\d{10}$/.test(formData.company_contact)) {
         newErrors.company_contact = "Contact number must be 10 digits.";
       }
-
       if (!/^\d{6}$/.test(formData.company_pincode)) {
         newErrors.company_pincode = "Pincode must be 6 digits.";
       }
-
       return newErrors;
     };
 
@@ -492,7 +488,7 @@ const Company = () => {
     }
   };
 
-  //for upload file attachment in task
+  //for upload file attachment
   const handleFileUpload = async (CompanyId, file) => {
     console.log("file uplpoad", file);
     if (!file) {
@@ -502,6 +498,7 @@ const Company = () => {
 
     const formData = new FormData();
     formData.append("company_attachfile", file);
+    setLoading(true);
 
     try {
       const response = await axios.post(
@@ -599,7 +596,12 @@ const Company = () => {
             <img
               src={row.original.CompanyLogo}
               alt="Profile"
-              style={{ width: "50px", height: "50px", borderRadius: "50%" }}
+              style={{
+                width: "40px",
+                height: "40px",
+                borderRadius: "50%",
+                objectFit: "cover",
+              }}
             />
           </label>
           <input
@@ -623,7 +625,12 @@ const Company = () => {
       className: "table-cell capitalize-text",
     },
     {
-      Header: "E-mail",
+      Header: "Type",
+      accessor: "CompanyType",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Email",
       accessor: "CompanyEmail",
       className: "table-cell email-cell",
       Cell: ({ row }) => (
@@ -637,12 +644,8 @@ const Company = () => {
       Header: "Address",
       accessor: "CompanyAddress",
       className: "table-cell capitalize-text",
-    },
-    { Header: "Pincode", accessor: "CompanyPincode", className: "table-cell" },
-    {
-      Header: "Type",
-      accessor: "CompanyType",
-      className: "table-cell capitalize-text",
+      Cell: ({ row }) =>
+        `${row.original.CompanyAddress}, ${row.original.CompanyPincode}`,
     },
     {
       Header: "Country",
@@ -659,115 +662,7 @@ const Company = () => {
       accessor: "City",
       className: "table-cell capitalize-text",
     },
-    // // File Upload Column
-    // {
-    //   Header: "Upload File",
-    //   accessor: "CompanyFileUpload", // Renamed accessor to avoid duplication
-    //   Cell: ({ row }) => (
-    //     <div>
-    //       <label
-    //         htmlFor={`file-upload-${row.original.CompanyId}`}
-    //         style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
-    //       >
-    //         <FaFileUpload style={{ width: "20px", height: "20px" }} />
-    //       </label>
-    //       <input
-    //         type="file"
-    //         id={`file-upload-${row.original.CompanyId}`}
-    //         style={{ display: "none" }}
-    //         onChange={(e) =>
-    //           handleFileUpload(row.original.CompanyId, e.target.files[0])
-    //         }
-    //       />
-    //     </div>
-    //   ),
-    // },
-
-    // // File Preview Column (Fixed Duplicate Accessor Issue)
-    // {
-    //   Header: "File Preview",
-    //   accessor: "CompanyFilePreview",
-    //   Cell: ({ row }) => {
-    //     const [isHovered, setIsHovered] = useState(false);
-
-    //     return row.original.CompanyAttach ? (
-    //       <div
-    //         style={{ display: "inline-block", position: "relative" }}
-    //         onMouseEnter={() => setIsHovered(true)}
-    //         onMouseLeave={() => setIsHovered(false)}
-    //       >
-    //         {/* Default Preview Icon */}
-    //         <MdPreview
-    //           style={{
-    //             width: "25px",
-    //             height: "25px",
-    //             color: "gray",
-    //             cursor: "pointer",
-    //           }}
-    //         />
-
-    //         {/* Show Options on Hover */}
-    //         {isHovered && (
-    //           <div
-    //             style={{
-    //               position: "absolute",
-    //               top: "-22px",
-    //               left: "80px",
-    //               transform: "translateX(-60%)",
-    //               background: "#fff",
-    //               boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
-    //               borderRadius: "5px",
-    //               padding: "5px",
-    //               display: "flex",
-    //               flexDirection: "column",
-    //               zIndex: 10,
-    //             }}
-    //           >
-    //             {/* Preview Button */}
-    //             <a
-    //               href={row.original.CompanyAttach}
-    //               target="_blank"
-    //               rel="noopener noreferrer"
-    //               style={{
-    //                 textDecoration: "none",
-    //                 color: "black",
-    //                 padding: "5px",
-    //                 display: "flex",
-    //                 alignItems: "center",
-    //                 gap: "5px",
-    //                 cursor: "pointer",
-    //                 borderBottom: "1px solid #ddd",
-    //               }}
-    //             >
-    //               <MdPreview style={{ width: "20px", height: "20px" }} />
-    //               Preview
-    //             </a>
-
-    //             {/* Delete Button */}
-    //             <button
-    //               onClick={() => handleFileDelete(row.original)}
-    //               style={{
-    //                 background: "none",
-    //                 border: "none",
-    //                 color: "red",
-    //                 padding: "5px",
-    //                 display: "flex",
-    //                 alignItems: "center",
-    //                 gap: "5px",
-    //                 cursor: "pointer",
-    //               }}
-    //             >
-    //               <MdDelete style={{ width: "20px", height: "20px" }} />
-    //               Delete
-    //             </button>
-    //           </div>
-    //         )}
-    //       </div>
-    //     ) : (
-    //       "No File"
-    //     );
-    //   },
-    // },
+    // Single File Upload & Preview
     {
       Header: "File",
       accessor: "CompanyAttach",
@@ -837,6 +732,7 @@ const Company = () => {
   return (
     <div>
       <ToastContainer />
+      {loading}
       <div
         className="page-head"
         style={{
@@ -898,8 +794,10 @@ const Company = () => {
 
             <div className="popup-message">
               Are you sure you want to remove the company{" "}
-              <span className="company-name">{deleteCompanyName}</span> from the
-              system?
+              <span className="company-name">
+                <strong>{deleteCompanyName}</strong>
+              </span>{" "}
+              from the system?
             </div>
             <div className="popup-buttons">
               <button
@@ -1032,7 +930,6 @@ const Company = () => {
                   ),
                 }}
               />
-
               <TextField
                 label="Pincode"
                 name="company_pincode"

@@ -14,6 +14,7 @@ import {
   Slider,
   IconButton,
   TextField,
+  autocompleteClasses,
 } from "@mui/material";
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
@@ -92,7 +93,8 @@ const TaskUpdate = () => {
 
     const interval = setInterval(() => {
       fetchTasks();
-    }, 60 * 60 * 1000); // 1 hour = 60 min * 60 sec * 1000 ms
+    }, 60 * 60 * 1000); // 1 hour = 60 min * 60 sec * 1000 ms   
+
 
     return () => clearInterval(interval); // Cleanup on unmount
   }, []);
@@ -412,14 +414,14 @@ const TaskUpdate = () => {
                             </Typography>
 
                             {task.TaskFile && (
-                              <button
-                                className="open-file-btn"
+                              <img
+                                src="../images/file.png" // Replace with your image path
+                                alt="Open File"
+                                className="open-file-icon"
                                 onClick={() =>
                                   window.open(task.TaskFile, "_blank")
                                 }
-                              >
-                                Open File
-                              </button>
+                              />
                             )}
                           </CardContent>
                           <CardActions>

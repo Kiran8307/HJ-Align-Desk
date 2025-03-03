@@ -378,8 +378,10 @@ const SubTeam = () => {
             </div>
             <div className="popup-message">
               Are you sure you want to delete the subteam{" "}
-              <span className="subteam-name">{deleteSubTeamName}</span> from the
-              system?
+              <span className="subteam-name">
+                <strong>{deleteSubTeamName}</strong>
+              </span>{" "}
+              from the system?
             </div>
             <div className="popup-buttons">
               <button className="confirm-button" onClick={confirmDeleteSubTeam}>

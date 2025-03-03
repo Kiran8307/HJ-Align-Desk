@@ -176,13 +176,15 @@ const Header = () => {
             <p className="p">
               Are you sure you want to log out{" "}
               {/* Dynamically display the full name based on the role */}
-              {role === "admin" && userData?.admin_fullname}
-              {(role === "manager" || role === "employee") &&
-                userData?.employee_first_name && (
-                  <>
-                    {`${userData.employee_first_name} ${userData.employee_middle_name} ${userData.employee_last_name}`}
-                  </>
-                )}
+              <strong>
+                {role === "admin" && userData?.admin_fullname}
+                {(role === "manager" || role === "employee") &&
+                  userData?.employee_first_name && (
+                    <>
+                      {`${userData.employee_first_name} ${userData.employee_middle_name} ${userData.employee_last_name}`}
+                    </>
+                  )}
+              </strong>
               ?
             </p>
             <div className="modal-buttons">
@@ -245,29 +247,35 @@ const Header = () => {
 
               {(role === "manager" || role === "employee") && (
                 <>
-                  <div className="detail-item">
-                    <strong>Full Name:</strong>{" "}
-                    <span>{`${userData.employee_first_name} ${userData.employee_middle_name} ${userData.employee_last_name}`}</span>
-                  </div>
-                  <div className="detail-item">
-                    <strong>Email:</strong>{" "}
-                    <span>{userData.employee_email}</span>
+                  <div className="form-row">
+                    <div className="detail-item">
+                      <strong>Full Name:</strong>{" "}
+                      <span>{`${userData.employee_first_name} ${userData.employee_middle_name} ${userData.employee_last_name}`}</span>
+                    </div>
+                    <div className="detail-item">
+                      <strong>Email:</strong>{" "}
+                      <span>{userData.employee_email}</span>
+                    </div>
                   </div>
                   <div className="detail-item">
                     <strong>Address:</strong>{" "}
                     <span>{`${userData.employee_address}, ${userData.employee_city}, ${userData.employee_state}, ${userData.employee_pincode}`}</span>
                   </div>
-                  <div className="detail-item">
-                    <strong>Contact:</strong>{" "}
-                    <span>{userData.employee_contact}</span>
-                  </div>
-                  <div className="detail-item">
-                    <strong>Gender:</strong>{" "}
-                    <span>{userData.employee_gender}</span>
-                  </div>
-                  <div className="detail-item">
-                    <strong>Department:</strong>{" "}
-                    <span>{userData.department?.department_name || "N/A"}</span>
+                  <div className="form-row">
+                    <div className="detail-item">
+                      <strong>Contact:</strong>{" "}
+                      <span>{userData.employee_contact}</span>
+                    </div>
+                    <div className="detail-item">
+                      <strong>Gender:</strong>{" "}
+                      <span>{userData.employee_gender}</span>
+                    </div>
+                    <div className="detail-item">
+                      <strong>Department:</strong>{" "}
+                      <span>
+                        {userData.department?.department_name || "N/A"}
+                      </span>
+                    </div>
                   </div>
                 </>
               )}

@@ -30,7 +30,18 @@ const Sidebar = () => {
       label: "Admin",
       roles: ["admin"],
     },
-
+    {
+      path: "/department",
+      icon: <IoBusinessOutline />,
+      label: "Department",
+      roles: ["admin", "manager"],
+    },
+    {
+      path: "/project",
+      icon: <AiOutlineProject />,
+      label: "Project",
+      roles: ["admin", "manager"],
+    },
     {
       path: "/manager",
       icon: <FaUserTie />,
@@ -41,12 +52,6 @@ const Sidebar = () => {
       path: "/employee",
       icon: <HiUserGroup />,
       label: "Employee",
-      roles: ["admin", "manager"],
-    },
-    {
-      path: "/project",
-      icon: <AiOutlineProject />,
-      label: "Project",
       roles: ["admin", "manager"],
     },
     {
@@ -72,12 +77,6 @@ const Sidebar = () => {
       icon: <MdGroups />,
       label: "Sub Team",
       roles: ["manager"],
-    },
-    {
-      path: "/department",
-      icon: <IoBusinessOutline />,
-      label: "Department",
-      roles: ["admin", "manager"],
     },
     {
       path: "/taskupdate",
