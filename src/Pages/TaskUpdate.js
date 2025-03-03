@@ -39,10 +39,8 @@ const TaskUpdate = () => {
   const [selectedDescription, setSelectedDescription] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const fileInputRef = useRef(null); // Reference for file input
-
   const userData = JSON.parse(localStorage.getItem("user"));
   const userId = userData?.id;
-
   //fetch tasks from API
   const fetchTasks = async () => {
     setLoading(true);
@@ -76,7 +74,6 @@ const TaskUpdate = () => {
         Completed: taskData.filter((t) => t.TaskStatus === "Completed"),
       };
       console.log("taskData-->", taskData);
-
       setTasks(categorizedTasks); // Fix: Now setting categorized tasks correctly
     } catch (error) {
       console.error("Error fetching tasks:", error);
@@ -84,16 +81,11 @@ const TaskUpdate = () => {
     setLoading(false);
   };
 
-  // useEffect(() => {
-  //   fetchTasks();
-  // }, []);
-  useEffect(() => {
+   useEffect(() => {
     fetchTasks(); // Initial fetch
-
     const interval = setInterval(() => {
       fetchTasks();
     }, 60 * 60 * 1000); // 1 hour = 60 min * 60 sec * 1000 ms
-
     return () => clearInterval(interval); // Cleanup on unmount
   }, []);
 
@@ -131,30 +123,23 @@ const TaskUpdate = () => {
   // Handle drag event
   const handleDragEnd = async (result) => {
     if (!result.destination) return; // If dropped outside, do nothing
-
     const { source, destination } = result;
     const sourceColumn = source.droppableId;
     const destinationColumn = destination.droppableId;
-
-    if (sourceColumn === destinationColumn) return; // If same column, do nothing
-
+   if (sourceColumn === destinationColumn) return; // If same column, do nothing
     const movedTask = tasks[sourceColumn][source.index];
-
     // Remove the task from the source column
     const updatedSourceTasks = [...tasks[sourceColumn]];
     updatedSourceTasks.splice(source.index, 1);
-
     // Add the task to the destination column
     const updatedDestinationTasks = [...tasks[destinationColumn], movedTask];
-
     // Update the state immediately to reflect UI change
     setTasks((prevTasks) => ({
       ...prevTasks,
       [sourceColumn]: updatedSourceTasks,
       [destinationColumn]: updatedDestinationTasks,
     }));
-
-    // Update the backend status
+   // Update the backend status
     try {
       await axios.put(
         `https://aligndesk.dropyourbusiness.com/api/task/${movedTask.TaskId}/status`,
@@ -176,14 +161,12 @@ const TaskUpdate = () => {
       task_isactive: true,
       task_attach_file: selectedFile ? selectedFile : "",
     };
-
     try {
       const response = await axios.post(
         "https://aligndesk.dropyourbusiness.com/api/subtask/add",
         payload,
         { headers: { "Content-Type": "application/json" } }
       );
-
       if (response.status === 200) {
         toast.success("Your Progress Updated!");
         fetchSubTasks(TaskId); // Fetch again to update state
@@ -202,7 +185,6 @@ const TaskUpdate = () => {
       toast.error("No task selected!");
       return;
     }
-
     const payload = {
       task_ptm_id: selectedTaskId,
       task_Updateby: userId,
@@ -211,7 +193,6 @@ const TaskUpdate = () => {
       task_isactive: true,
       task_attach_file: "",
     };
-
     try {
       if (subtask.length > 0) {
         // Update the existing subtask
@@ -220,7 +201,6 @@ const TaskUpdate = () => {
           payload,
           { headers: { "Content-Type": "application/json" } }
         );
-
         if (updateResponse.status === 200) {
           toast.success("Task updated successfully!");
           fetchTasks();
@@ -235,7 +215,6 @@ const TaskUpdate = () => {
           payload,
           { headers: { "Content-Type": "application/json" } }
         );
-
         if (addResponse.status === 201 || addResponse.status === 200) {
           toast.success("Update Progress successfully!");
           fetchTasks();
@@ -254,22 +233,18 @@ const TaskUpdate = () => {
     setSelectedDescription(fullDescription);
     setDescriptionDialogOpen(true);
   };
-
   // Open dialog & fetch subtasks
   const handleViewSubTasks = async (taskId) => {
     setSelectedTaskId(taskId);
     setOpen(true);
     fetchSubTasks(taskId);
   };
-
   // Handle File Upload
   const handleFileUpload = async (event, TUM_Id) => {
     const file = event.target.files[0];
     if (!file) return;
-
     setSelectedFile(file);
     setSelectedTaskId(TUM_Id);
-
     const formData = new FormData();
     formData.append("task_update_id", TUM_Id);
     // formData.append("task_ptm_id", taskId);
@@ -278,7 +253,6 @@ const TaskUpdate = () => {
     formData.append("task_comment", comment);
     formData.append("task_isactive", true);
     formData.append("task_attach_file", file);
-
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/subtask/add-attachment/${TUM_Id}`,
@@ -301,19 +275,16 @@ const TaskUpdate = () => {
   // Function to handle status update
   const handleStatusChange = async (taskId, newStatus) => {
     console.log("status-->", newStatus);
-
     if (!newStatus) {
       toast.error("Invalid status update");
       return;
     }
-
-    try {
+   try {
       const response = await axios.put(
         `https://aligndesk.dropyourbusiness.com/api/task/${taskId}/status`,
         { project_task_status: newStatus },
         { headers: { "Content-Type": "application/json" } }
       );
-
       if (response.status === 200) {
         toast.success("Task status updated successfully!");
         fetchTasks(); // Refresh task list after update
@@ -426,13 +397,12 @@ const TaskUpdate = () => {
                             <Button
                               variant="contained"
                               color="primary"
-                              size="small"
-                              sx={{ borderRadius: 2 }}
+                              className="progressbtn"              
                               onClick={() => handleViewSubTasks(task.TaskId)}
                             >
                               Current Progress
                             </Button>
-                            <Box sx={{ display: "flex", alignItems: "center" }}>
+                            <Box sx={{ display: "flex" }}>
                               <Typography variant="body2">
                                 <label>Upload File:</label>
                               </Typography>
@@ -454,7 +424,6 @@ const TaskUpdate = () => {
                     </Draggable>
                   ) : null
                 )}
-
                 {provided.placeholder}
               </div>
             )}
@@ -492,7 +461,6 @@ const TaskUpdate = () => {
             valueLabelDisplay="auto"
           />
           <Typography>Progress: {progress}%</Typography>
-
           <br />
           <TextField
             label="Task Comment"
@@ -579,5 +547,4 @@ const TaskUpdate = () => {
     </DragDropContext>
   );
 };
-
 export default TaskUpdate;

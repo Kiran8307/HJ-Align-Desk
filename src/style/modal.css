@@ -1,14 +1,9 @@
 /* Modal Overlay */
 .add-employee-modal {
-
-
   display: flex;
   justify-content: center !important;
   align-items: center;
 }
-
-
-
 
 .ReactModal__Overlay.ReactModal__Overlay--after-open {
   display: flex;
@@ -16,7 +11,6 @@
   justify-content: center;
   align-items: center;
 }
-
 
 /* Modal Content */
 .ReactModal__Content {
@@ -32,7 +26,6 @@
   flex-direction: column;
 }
 
-
 /* Modal Heading */
 .ReactModal__Content h2 {
   margin: 0 0 15px;
@@ -42,7 +35,6 @@
   text-align: center;
 }
 
-
 /* Form */
 .ReactModal__Content form {
   display: flex;
@@ -50,7 +42,6 @@
   gap: 15px;
   padding: 0px;
 }
-
 
 /* Form Labels */
 .ReactModal__Content label {
@@ -60,13 +51,11 @@
   /* flex-direction: column; */
 }
 
-
 /* Input Fields */
 .ReactModal__Content input {
   height: 20px;
   padding: 12px 0px;
   width: 100%;
-  /* border: 1px solid #ccc; */
   border-radius: 5px;
   font-size: 14px;
   color: #333;

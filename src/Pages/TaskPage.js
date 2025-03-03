@@ -900,7 +900,7 @@ const TaskPage = () => {
         shouldCloseOnOverlayClick={false}
         style={{
           content: {
-            width: "315px",
+            width: "380px",
           },
         }}
       >
@@ -919,7 +919,8 @@ const TaskPage = () => {
                   helperText={errors.project_task_title}
                   onChange={handleInputChange}
                   disabled={editMode} //Disable when editing
-                  fullWidth
+                  // fullWidth
+                  style={{width:"170px"}}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment
@@ -943,6 +944,7 @@ const TaskPage = () => {
                   onChange={handleInputChange}
                   disabled={editMode} //Disable when editing
                   fullWidth
+                  style={{width:"170px"}}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment
@@ -1057,7 +1059,7 @@ const TaskPage = () => {
 
               {/* Conditional Rendering of DateRangePicker */}
               {showDatePicker && (
-                <div style={{ position: "absolute", zIndex: 1000 }}>
+                <div style={{ position: "absolute", marginLeft:"380px",marginTop:"-300px"}}>
                   <DateRangePicker
                     ranges={dateRange}
                     onChange={handleDateRangeChange}

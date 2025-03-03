@@ -659,115 +659,6 @@ const Company = () => {
       accessor: "City",
       className: "table-cell capitalize-text",
     },
-    // // File Upload Column
-    // {
-    //   Header: "Upload File",
-    //   accessor: "CompanyFileUpload", // Renamed accessor to avoid duplication
-    //   Cell: ({ row }) => (
-    //     <div>
-    //       <label
-    //         htmlFor={`file-upload-${row.original.CompanyId}`}
-    //         style={{ cursor: "pointer", color: "gray", textDecoration: "none" }}
-    //       >
-    //         <FaFileUpload style={{ width: "20px", height: "20px" }} />
-    //       </label>
-    //       <input
-    //         type="file"
-    //         id={`file-upload-${row.original.CompanyId}`}
-    //         style={{ display: "none" }}
-    //         onChange={(e) =>
-    //           handleFileUpload(row.original.CompanyId, e.target.files[0])
-    //         }
-    //       />
-    //     </div>
-    //   ),
-    // },
-
-    // // File Preview Column (Fixed Duplicate Accessor Issue)
-    // {
-    //   Header: "File Preview",
-    //   accessor: "CompanyFilePreview",
-    //   Cell: ({ row }) => {
-    //     const [isHovered, setIsHovered] = useState(false);
-
-    //     return row.original.CompanyAttach ? (
-    //       <div
-    //         style={{ display: "inline-block", position: "relative" }}
-    //         onMouseEnter={() => setIsHovered(true)}
-    //         onMouseLeave={() => setIsHovered(false)}
-    //       >
-    //         {/* Default Preview Icon */}
-    //         <MdPreview
-    //           style={{
-    //             width: "25px",
-    //             height: "25px",
-    //             color: "gray",
-    //             cursor: "pointer",
-    //           }}
-    //         />
-
-    //         {/* Show Options on Hover */}
-    //         {isHovered && (
-    //           <div
-    //             style={{
-    //               position: "absolute",
-    //               top: "-22px",
-    //               left: "80px",
-    //               transform: "translateX(-60%)",
-    //               background: "#fff",
-    //               boxShadow: "0px 4px 8px rgba(0,0,0,0.2)",
-    //               borderRadius: "5px",
-    //               padding: "5px",
-    //               display: "flex",
-    //               flexDirection: "column",
-    //               zIndex: 10,
-    //             }}
-    //           >
-    //             {/* Preview Button */}
-    //             <a
-    //               href={row.original.CompanyAttach}
-    //               target="_blank"
-    //               rel="noopener noreferrer"
-    //               style={{
-    //                 textDecoration: "none",
-    //                 color: "black",
-    //                 padding: "5px",
-    //                 display: "flex",
-    //                 alignItems: "center",
-    //                 gap: "5px",
-    //                 cursor: "pointer",
-    //                 borderBottom: "1px solid #ddd",
-    //               }}
-    //             >
-    //               <MdPreview style={{ width: "20px", height: "20px" }} />
-    //               Preview
-    //             </a>
-
-    //             {/* Delete Button */}
-    //             <button
-    //               onClick={() => handleFileDelete(row.original)}
-    //               style={{
-    //                 background: "none",
-    //                 border: "none",
-    //                 color: "red",
-    //                 padding: "5px",
-    //                 display: "flex",
-    //                 alignItems: "center",
-    //                 gap: "5px",
-    //                 cursor: "pointer",
-    //               }}
-    //             >
-    //               <MdDelete style={{ width: "20px", height: "20px" }} />
-    //               Delete
-    //             </button>
-    //           </div>
-    //         )}
-    //       </div>
-    //     ) : (
-    //       "No File"
-    //     );
-    //   },
-    // },
     {
       Header: "File",
       accessor: "CompanyAttach",
@@ -996,22 +887,7 @@ const Company = () => {
                   ),
                 }}
               />
-              <TextField
-                label="Contact"
-                name="company_contact"
-                value={formData.company_contact}
-                error={!!errors.company_contact}
-                helperText={errors.company_contact}
-                onChange={handleInputChange}
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <FaMobileRetro />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+              
             </div>
             {/* Row-2 */}
             <div className="form-row">
@@ -1023,7 +899,7 @@ const Company = () => {
                 helperText={errors.company_type}
                 onChange={handleInputChange}
                 fullWidth
-                style={{ width: "195px" }}
+           
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start" style={{ color: "black" }}>
@@ -1031,24 +907,24 @@ const Company = () => {
                     </InputAdornment>
                   ),
                 }}
-              />
+              /><TextField
+              label="Contact"
+              name="company_contact"
+              value={formData.company_contact}
+              error={!!errors.company_contact}
+              helperText={errors.company_contact}
+              onChange={handleInputChange}
+              fullWidth
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start" style={{ color: "black" }}>
+                    <FaMobileRetro />
+                  </InputAdornment>
+                ),
+              }}
+            />
 
-              <TextField
-                label="Pincode"
-                name="company_pincode"
-                value={formData.company_pincode}
-                error={!!errors.company_pincode}
-                helperText={errors.company_pincode}
-                onChange={handleInputChange}
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <TbMapPinCode />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+              
             </div>
             {/* Row-3 */}
             <div className="form-row">
@@ -1145,7 +1021,7 @@ const Company = () => {
               helperText={errors.company_address}
               onChange={handleInputChange}
               fullWidth
-              style={{ width: "100%" }}
+              style={{ width: "400px", marginLeft:"10px" }}
               multiline
               rows={1} // You can adjust the number of rows as needed
               InputProps={{
@@ -1155,7 +1031,24 @@ const Company = () => {
                   </InputAdornment>
                 ),
               }}
-            />
+            /><TextField
+            label="Pincode"
+            name="company_pincode"
+            className="pincode"
+            value={formData.company_pincode}
+            error={!!errors.company_pincode}
+            helperText={errors.company_pincode}
+            onChange={handleInputChange}
+            style={{width:"190px",marginLeft:"20px"}}
+            fullWidth
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start" style={{ color: "black" }}>
+                  <TbMapPinCode />
+                </InputAdornment>
+              ),
+            }}
+          />
           </div>
           {/* Actions */}
           <div className="form-actions">

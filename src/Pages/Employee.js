@@ -164,7 +164,6 @@ const Employee = () => {
         StateName: state.name,
       }));
       console.log("stateData-->", stateData);
-
       setState(stateData);
       setCity([]); // Clear cities when country or state changes
     } catch (error) {
@@ -416,15 +415,10 @@ const Employee = () => {
       employee_address: employee.Address || "",
       employee_pincode: employee.Pincode || "",
       employee_gender: employee.Gender || "",
-      employee_country:
-        country.find((c) => c.CountryName === employee.Country)?.CountryId ||
-        "",
-      employee_state:
-        state.find((s) => s.StateName === employee.State)?.StateId || "",
-      employee_city:
-        city.find((ct) => ct.CityName === employee.City)?.CityId || "",
-      employee_dept_id:
-        department.find((d) => d.DepartmentName === employee.DeptName)
+      employee_country: country.find((c) => c.CountryName === employee.Country)?.CountryId || "",
+      employee_state: state.find((s) => s.StateName === employee.State)?.StateId || "",
+      employee_city: city.find((ct) => ct.CityName === employee.City)?.CityId || "",
+      employee_dept_id: department.find((d) => d.DepartmentName === employee.DeptName)
           ?.DepartmentId || "",
       employee_dateofjoin: employee.DateofJoin || "",
       employee_dateofleave: employee.DateofLeave || "",
@@ -1148,7 +1142,7 @@ const Employee = () => {
                 helperText={errors.employee_address}
                 onChange={handleInputChange}
                 fullWidth
-                style={{ width: "385px" }}
+                style={{ width: "400px" }}
                 multiline
                 rows={1} // You can adjust the number of rows as needed
                 InputProps={{
@@ -1167,7 +1161,7 @@ const Employee = () => {
                 helperText={errors.employee_pincode}
                 onChange={handleInputChange}
                 // fullWidth
-                style={{ width: "190px", marginLeft: "5px" }}
+                style={{ width: "185px", marginLeft: "5px" }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start" style={{ color: "black" }}>

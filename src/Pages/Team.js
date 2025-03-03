@@ -476,7 +476,7 @@ const Team = () => {
                   helperText={errors.team_employee_id}
                   onChange={handleInputChange}
                   fullWidth
-                  style={{ width: "190px" }}
+                  style={{ width: "195px" }}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment
