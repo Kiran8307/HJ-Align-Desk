@@ -712,7 +712,7 @@ const Project = () => {
 
               {/* Conditional Rendering of DateRangePicker */}
               {showDatePicker && (
-                <div style={{ position: "absolute", zIndex: 1000 }}>
+                <div style={{ position: "absolute",marginLeft:"400px",marginTop:"-250px" }}>
                   <DateRangePicker
                     ranges={dateRange}
                     onChange={handleDateRangeChange}

@@ -126,6 +126,7 @@ const Admin = () => {
         CountryId: country.id,
         CountryName: country.name,
       }));
+      console.log("countryData-->", country);
       setCountry(countryData);
     } catch (error) {
       console.error("Error fetching country data:", error);
@@ -140,6 +141,7 @@ const Admin = () => {
       const response = await axios.get(
         `https://aligndesk.dropyourbusiness.com/api/states/${countryId}`
       );
+      console.log("stateData-->", response.data);
       const stateData = response.data.data.map((state) => ({
         StateId: state.id,
         StateName: state.name,
@@ -201,20 +203,6 @@ const Admin = () => {
         map[company.company_id] = company.company_name;
         return map;
       }, {});
-      // Mapping for countries, states, and cities
-      const countryMap = country.reduce((map, c) => {
-        map[c.CountryId] = c.name;
-        return map;
-      }, {});
-      const stateMap = state.reduce((map, s) => {
-        map[s.StateId] = s.name;
-        return map;
-      }, {});
-      const cityMap = city.reduce((map, c) => {
-        map[c.CityId] = c.name;
-        return map;
-      }, {});
-
       const adminData = adminResponse.data.admin.map((a) => ({
         company_id: a.admin_company_id,
         CompanyName: companyMap[a.admin_company_id] || "Unknown",
@@ -223,9 +211,9 @@ const Admin = () => {
         Email: a.admin_email,
         Gender: a.admin_gender,
         Contact: a.admin_contact,
-        Country: countryMap[a.admin_country] || "Unknown", // Convert ID to name
-        State: stateMap[a.admin_state] || "Unknown", // Convert ID to name
-        City: cityMap[a.admin_city] || "Unknown", // Convert ID to name
+        Country: a.admin_country ,
+        State: a.admin_state, 
+        City: a.admin_city ,
         Address: a.admin_address,
         Pincode: a.admin_pincode,
         DateofJoin: a.admin_dateofjoin,
@@ -327,9 +315,9 @@ const Admin = () => {
       admin_email: admin.Email || "",
       admin_gender: admin.Gender || "male",
       admin_contact: admin.Contact || "",
-      admin_country: admin.Country || "",
-      admin_state: admin.State || "",
-      admin_city: admin.City || "",
+      admin_country: country.find((c) => c.CountryName === admin.Country)?.CountryId || "",
+      admin_state: state.find((c) => c.StateName === admin.State)?.StateId || "",
+      admin_city:  city.find((ct) => ct.CityName === admin.City)?.CityId || "",
       admin_address: admin.Address || "",
       admin_pincode: admin.Pincode || "",
       admin_dateofjoin: admin.DateofJoin || "",
@@ -339,6 +327,7 @@ const Admin = () => {
     });
     setEditMode(true);
     setIsModalOpen(true);
+    // console.log("edit-->",admin);
   };
 
   const handleSubmit = async (e) => {
@@ -495,8 +484,8 @@ const Admin = () => {
     },
     {
       Header: "State",
-      accessor: "StateName",
-      className: "table-cell capitalize-text",
+      accessor: "State",
+   
     },
     {
       Header: "Country",

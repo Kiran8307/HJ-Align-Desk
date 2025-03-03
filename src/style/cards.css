@@ -32,7 +32,7 @@
 }
 
 .task-card {
-    margin-left: auto;
+    /* margin-left: auto; */
     border-radius: 20px;
     text-align: left;
     padding: 10px;
@@ -96,6 +96,13 @@
     border-left-color: #32cd32;
     /* Lime Green */
 }
-.task-column Pending{
+.task-column-Pending {
     background: #ffa500;
+}
+.progressbtn{
+    padding:0px;
+    border-radius: 10px;
+    width: 80px;
+    font-size: 0.60em;
+    line-height: none;
 }

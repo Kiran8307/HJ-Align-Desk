@@ -894,22 +894,7 @@ const Company = () => {
                   ),
                 }}
               />
-              <TextField
-                label="Contact"
-                name="company_contact"
-                value={formData.company_contact}
-                error={!!errors.company_contact}
-                helperText={errors.company_contact}
-                onChange={handleInputChange}
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <FaMobileRetro />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+              
             </div>
             {/* Row-2 */}
             <div className="form-row">
@@ -921,7 +906,7 @@ const Company = () => {
                 helperText={errors.company_type}
                 onChange={handleInputChange}
                 fullWidth
-                style={{ width: "195px" }}
+           
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start" style={{ color: "black" }}>
@@ -929,23 +914,24 @@ const Company = () => {
                     </InputAdornment>
                   ),
                 }}
-              />
-              <TextField
-                label="Pincode"
-                name="company_pincode"
-                value={formData.company_pincode}
-                error={!!errors.company_pincode}
-                helperText={errors.company_pincode}
-                onChange={handleInputChange}
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <TbMapPinCode />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+              /><TextField
+              label="Contact"
+              name="company_contact"
+              value={formData.company_contact}
+              error={!!errors.company_contact}
+              helperText={errors.company_contact}
+              onChange={handleInputChange}
+              fullWidth
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start" style={{ color: "black" }}>
+                    <FaMobileRetro />
+                  </InputAdornment>
+                ),
+              }}
+            />
+
+              
             </div>
             {/* Row-3 */}
             <div className="form-row">
@@ -1042,7 +1028,7 @@ const Company = () => {
               helperText={errors.company_address}
               onChange={handleInputChange}
               fullWidth
-              style={{ width: "100%" }}
+              style={{ width: "400px", marginLeft:"10px" }}
               multiline
               rows={1} // You can adjust the number of rows as needed
               InputProps={{
@@ -1052,7 +1038,24 @@ const Company = () => {
                   </InputAdornment>
                 ),
               }}
-            />
+            /><TextField
+            label="Pincode"
+            name="company_pincode"
+            className="pincode"
+            value={formData.company_pincode}
+            error={!!errors.company_pincode}
+            helperText={errors.company_pincode}
+            onChange={handleInputChange}
+            style={{width:"190px",marginLeft:"20px"}}
+            fullWidth
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start" style={{ color: "black" }}>
+                  <TbMapPinCode />
+                </InputAdornment>
+              ),
+            }}
+          />
           </div>
           {/* Actions */}
           <div className="form-actions">
