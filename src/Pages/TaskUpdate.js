@@ -110,13 +110,13 @@ const TaskUpdate = () => {
           TUM_IsActive: t.task_isactive,
           TUM_Attach_File: t.task_attach_file,
         }));
-        setSubTasks(subTaskData);
+        setSubTasks(subTaskData.reverse());
+        // console.log("subtask",sub)
       } else if (
         response.status === 404 &&
         response.data.message === "No Subtasks found for the given employee."
       ) {
         console.log("No sub-tasks found. Adding a new task...");
-        await handleAddSubTask(TaskId);
       }
     } catch (error) {
       console.error("Error fetching subtasks:", error);
@@ -198,20 +198,20 @@ const TaskUpdate = () => {
     };
     try {
       if (subtask.length > 0) {
-        // Update the existing subtask
-        const updateResponse = await axios.put(
-          `https://aligndesk.dropyourbusiness.com/api/subtask/update/${subtask[0].TUM_Id}`,
-          payload,
-          { headers: { "Content-Type": "application/json" } }
-        );
-        if (updateResponse.status === 200) {
-          toast.success("Task updated successfully!");
-          fetchTasks();
-          setOpen(false);
-        } else {
-          toast.error("Failed to update task.");
-        }
-      } else {
+      //   // Update the existing subtask
+      //   const updateResponse = await axios.put(
+      //     `https://aligndesk.dropyourbusiness.com/api/subtask/update/${subtask[0].TUM_Id}`,
+      //     payload,
+      //     { headers: { "Content-Type": "application/json" } }
+      //   );
+      //   if (updateResponse.status === 200) {
+      //     toast.success("Task updated successfully!");
+      //     fetchTasks();
+      //     setOpen(false);
+      //   } else {
+      //     toast.error("Failed to update task.");
+      //   }
+      // } else {
         // If no subtasks exist, create a new one
         const addResponse = await axios.post(
           "https://aligndesk.dropyourbusiness.com/api/subtask/add",
@@ -238,6 +238,7 @@ const TaskUpdate = () => {
   };
   // Open dialog & fetch subtasks
   const handleViewSubTasks = async (taskId) => {
+    setSubTasks([]);
     setSelectedTaskId(taskId);
     setOpen(true);
     fetchSubTasks(taskId);
@@ -246,6 +247,7 @@ const TaskUpdate = () => {
   const handleFileUpload = async (event, TUM_Id) => {
     const file = event.target.files[0];
     if (!file) return;
+    console.log("File upload-->",TUM_Id);
     setSelectedFile(file);
     setSelectedTaskId(TUM_Id);
     const formData = new FormData();
@@ -473,54 +475,40 @@ const TaskUpdate = () => {
             onChange={(e) => setComment(e.target.value)}
             // disabled={editMode} //Disable when editing
             fullWidth
-          />
-
+            />
           <br />
-          {/* Subtasks Section */}
-          {/* Subtasks Section - Display only the latest update */}
-          {subtask.length > 0 && (
+           {subtask.length > 0 && (
             <Box>
-              <Typography variant="subtitle1">Latest Update:</Typography>
-              <Box
-                sx={{
-                  marginBottom: "10px",
-                  padding: "10px",
-                  border: "1px solid #ccc",
-                  borderRadius: "5px",
-                  background: "#f9f9f9",
-                }}
-              >
-                <Typography variant="body2">
-                  <strong>Progress:</strong> {subtask[0].TUM_Progress}%
-                </Typography>
-                <Typography variant="body2">
-                  <strong>Comment:</strong> {subtask[0].TUM_Comment}
-                </Typography>
-
-                {/* Show the attached file if available */}
-                {subtask[0].TUM_Attach_File && (
-                  <Typography variant="body2">
-                    <a
-                      href={subtask[0].TUM_Attach_File}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        textDecoration: "none",
-                        color: "black",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "5px",
-                      }}
-                    >
-                      <img
-                        src="../images/file.png"
-                        alt="Preview"
-                        style={{ width: "20px", height: "20px" }}
-                      />
-                    </a>
-                  </Typography>
-                )}
-              </Box>
+              <Typography variant="subtitle1">Previous Updates:</Typography>
+              {subtask.map((st) => (
+                <Box key={st.TUM_Id} sx={{ marginBottom: "10px", padding: "5px", border: "1px solid #ccc" }}>
+                  <Typography>Progress: {st.TUM_Progress}%</Typography>
+                  <Typography>Comment: {st.TUM_Comment}</Typography>
+                  {/* Show the attached file if available */}
+                  {st.TUM_Attach_File && (
+                    <Typography variant="body2">
+                      <a
+                        href={st.TUM_Attach_File}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          textDecoration: "none",
+                          color: "black",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "5px",
+                        }}
+                      >
+                        <img
+                          src="../images/file.png"
+                          alt="Preview"
+                          style={{ width: "20px", height: "20px" }}
+                        />
+                      </a>
+                    </Typography>
+                  )}
+                </Box>
+              ))}
             </Box>
           )}
         </DialogContent>

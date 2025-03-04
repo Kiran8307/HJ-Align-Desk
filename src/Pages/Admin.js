@@ -965,7 +965,7 @@ const Admin = () => {
                 onClick={handleSubmit}
                 className="add-button"
               >
-                {editMode ? "Save" : "Add"}
+                {editMode ? "Edit" : "+ Add"}
               </button>
               <button type="button" onClick={closeModal} className="btn-cancel">
                 Cancel

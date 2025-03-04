@@ -1196,7 +1196,7 @@ const Employee = () => {
           <div>
             <div className="all-button-form">
               <button type="submit" className="add-button">
-                {editMode ? "Save" : "Add"}
+                {editMode ? "Edit" : "+ Add"}
               </button>
               <button type="button" onClick={closeModal} className="btn-cancel">
                 Cancel

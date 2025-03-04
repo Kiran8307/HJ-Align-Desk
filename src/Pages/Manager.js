@@ -624,7 +624,7 @@ const Manager = () => {
       Header: "City",
       accessor: "City",
       className: "table-cell capitalize-text",
-    },
+    }, 
     {
       Header: "State",
       accessor: "State",
