@@ -29,7 +29,7 @@ function App() {
             exact
             path="/dashboard"
             element={
-              <ProtectedRoute allowedRoles={["admin", "manager", "employee"]}>
+              <ProtectedRoute allowedRoles={["admin", "manager", "employee","Team Leader"]}>
                 <Layout>
                   <Admindashboard />
                 </Layout>
@@ -150,7 +150,7 @@ function App() {
             exact
             path="/taskupdate"
             element={
-              <ProtectedRoute allowedRoles={["manager", "employee"]}>
+              <ProtectedRoute allowedRoles={["manager", "employee","Team Leader"]}>
                 <Layout>
                   <TaskUpdate />
                 </Layout>

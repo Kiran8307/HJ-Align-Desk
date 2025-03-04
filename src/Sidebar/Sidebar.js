@@ -16,7 +16,7 @@ const Sidebar = () => {
       path: "/dashboard",
       icon: <MdDashboard />,
       label: "Dashboard",
-      roles: ["admin", "manager", "employee"],
+      roles: ["admin", "manager", "employee","Team Leader"],
     },
     {
       path: "/company",
@@ -82,7 +82,7 @@ const Sidebar = () => {
       path: "/taskupdate",
       icon: <IoBusinessOutline />,
       label: "Task Update",
-      roles: ["employee"],
+      roles: ["employee","Team Leader"],
     },
   ];
 

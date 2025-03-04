@@ -55,7 +55,7 @@ const Header = () => {
 
       if (user.role === "admin") {
         apiUrl = `https://aligndesk.dropyourbusiness.com/api/admin/${user.id}`;
-      } else if (user.role === "employee" || user.role === "manager") {
+      } else if (user.role === "employee" || user.role === "manager" || user.role === "Team Leader") {
         apiUrl = `https://aligndesk.dropyourbusiness.com/api/emp/${user.id}`;
       } else {
         throw new Error("Invalid role.");
@@ -128,11 +128,11 @@ const Header = () => {
           {userData ? (
             <img
               src={
-                role === "admin"
-                  ? userData.admin_profile || "../images/adminicon.jpg"
+                role === "admin" ? userData.admin_profile || "../images/adminicon.jpg"
                   : role === "manager"
                   ? userData.employee_profile || "../images/managericon.png"
-                  : userData.employee_profile || "../images/employeeicon.png"
+                  : role === "employee"? userData.employee_profile || "../images/employeeicon.png" 
+                  :role==="Team Leader"?userData.employee_profile || "../images/employeeicon.png" :"user not found"
               }
               alt="Profile"
               className="header-profile-img"
@@ -245,9 +245,9 @@ const Header = () => {
                 </>
               )}
 
-              {(role === "manager" || role === "employee") && (
+              {(role === "manager" || role === "employee" || role === "Team Leader") && (
                 <>
-                  <div className="form-row">
+                 
                     <div className="detail-item">
                       <strong>Full Name:</strong>{" "}
                       <span>{`${userData.employee_first_name} ${userData.employee_middle_name} ${userData.employee_last_name}`}</span>
@@ -256,14 +256,14 @@ const Header = () => {
                       <strong>Email:</strong>{" "}
                       <span>{userData.employee_email}</span>
                     </div>
-                  </div>
+               
                   <div className="detail-item">
                     <strong>Address:</strong>{" "}
                     <span>{`${userData.employee_address}, ${userData.employee_city}, ${userData.employee_state}, ${userData.employee_pincode}`}</span>
                   </div>
-                  <div className="form-row">
+                  
                     <div className="detail-item">
-                      <strong>Contact:</strong>{" "}
+                      <strong>Contact:</strong>{"  "}
                       <span>{userData.employee_contact}</span>
                     </div>
                     <div className="detail-item">
@@ -276,7 +276,7 @@ const Header = () => {
                         {userData.department?.department_name || "N/A"}
                       </span>
                     </div>
-                  </div>
+               
                 </>
               )}
             </div>
