@@ -82,7 +82,7 @@ const Sidebar = () => {
       path: "/taskupdate",
       icon: <IoBusinessOutline />,
       label: "Task Update",
-      roles: ["employee","Team Leader"],
+      roles: ["employee","Team Leader","manager"],
     },
   ];
 
