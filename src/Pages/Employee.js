@@ -102,7 +102,8 @@ const Employee = () => {
     const filtered = employees.filter((emp) => {
       return (
         emp.FirstName.toLowerCase().includes(value) ||
-        emp.DeptName.toLowerCase().includes(value)
+        emp.DeptName.toLowerCase().includes(value) ||
+        emp.Role.toLowerCase().includes(value)
       );
     });
     setFilteredEmployee(filtered);
@@ -214,7 +215,12 @@ const Employee = () => {
       );
       console.log(response);
       const employeeData = response.data.employees
-        .filter((emp) => emp.employee_role === "E" || emp.employee_role === "T") // Filter only employees with role "E"
+        .filter(
+          (emp) =>
+            emp.employee_role === "E" ||
+            emp.employee_role === "T" ||
+            emp.employee_role == "M"
+        )
         .map((emp) => ({
           Employee_id: emp.employee_id,
           DeptName: emp.department?.department_name || "N/A", // Extract department name
@@ -272,7 +278,7 @@ const Employee = () => {
         employee_contact: "",
         employee_address: "",
         employee_pincode: "",
-        employee_gender: "",
+        employee_gender: "male",
         employee_country: "",
         employee_state: "",
         employee_city: "",
@@ -416,10 +422,15 @@ const Employee = () => {
       employee_address: employee.Address || "",
       employee_pincode: employee.Pincode || "",
       employee_gender: employee.Gender || "",
-      employee_country: country.find((c) => c.CountryName === employee.Country)?.CountryId || "",
-      employee_state: state.find((s) => s.StateName === employee.State)?.StateId || "",
-      employee_city: city.find((ct) => ct.CityName === employee.City)?.CityId || "",
-      employee_dept_id: department.find((d) => d.DepartmentName === employee.DeptName)
+      employee_country:
+        country.find((c) => c.CountryName === employee.Country)?.CountryId ||
+        "",
+      employee_state:
+        state.find((s) => s.StateName === employee.State)?.StateId || "",
+      employee_city:
+        city.find((ct) => ct.CityName === employee.City)?.CityId || "",
+      employee_dept_id:
+        department.find((d) => d.DepartmentName === employee.DeptName)
           ?.DepartmentId || "",
       employee_dateofjoin: employee.DateofJoin || "",
       employee_dateofleave: employee.DateofLeave || "",
@@ -632,6 +643,7 @@ const Employee = () => {
         const roleMapping = {
           T: "Team Leader",
           E: "Employee",
+          M: "Manager",
         };
         return roleMapping[value] || value; // Default to the value if not found in mapping
       },
@@ -808,7 +820,7 @@ const Employee = () => {
                 error={!!errors.employee_first_name}
                 helperText={errors.employee_first_name}
                 onChange={handleInputChange}
-                disabled={editMode} // Disable when editing
+                // disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -826,7 +838,7 @@ const Employee = () => {
                 error={!!errors.employee_middle_name}
                 helperText={errors.employee_middle_name}
                 onChange={handleInputChange}
-                disabled={editMode} // Disable when editing
+                // disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -843,7 +855,7 @@ const Employee = () => {
                 error={!!errors.employee_last_name}
                 helperText={errors.employee_last_name}
                 onChange={handleInputChange}
-                disabled={editMode} // Disable when editing
+                // disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -863,7 +875,7 @@ const Employee = () => {
                 error={!!errors.employee_email}
                 helperText={errors.employee_email}
                 onChange={handleInputChange}
-                disabled={editMode} // Disable when editing
+                // disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -881,7 +893,7 @@ const Employee = () => {
                 error={!!errors.employee_password}
                 helperText={errors.employee_password}
                 onChange={handleInputChange}
-                disabled={editMode} //Disable when editing
+                // disabled={editMode} //Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -898,7 +910,7 @@ const Employee = () => {
                 error={!!errors.employee_confirm_password}
                 helperText={errors.employee_confirm_password}
                 onChange={handleInputChange}
-                disabled={editMode} //Disable when editing
+                // disabled={editMode} //Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -944,11 +956,11 @@ const Employee = () => {
                       control={<Radio />}
                       label="Female"
                     />
-                    <FormControlLabel
+                    {/* <FormControlLabel
                       value="other"
                       control={<Radio />}
                       label="Other"
-                    />
+                    /> */}
                   </RadioGroup>
                 </FormControl>
               </div>
@@ -1041,8 +1053,9 @@ const Employee = () => {
                   ),
                 }}
               >
-                <MenuItem value="E">Employee</MenuItem>
+                <MenuItem value="M">Manager</MenuItem>
                 <MenuItem value="T">Team Leader</MenuItem>
+                <MenuItem value="E">Employee</MenuItem>
               </TextField>
 
               <TextField

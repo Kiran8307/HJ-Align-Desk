@@ -404,12 +404,35 @@ const Company = () => {
 
       if (!formData.company_name) {
         newErrors.company_name = "Company name is required.";
+      } else if (!editMode) {
+        // Only check for duplicates in add mode
+        const duplicateCompany = company.find(
+          (c) =>
+            c.CompanyName.toLowerCase() === formData.company_name.toLowerCase()
+        );
+
+        if (duplicateCompany) {
+          newErrors.company_name = "Company name already exists!";
+        }
       }
+
       if (!formData.company_email) {
         newErrors.company_email = "Email is required.";
       } else if (!/\S+@\S+\.\S+/.test(formData.company_email)) {
         newErrors.company_email = "Please enter a valid email address.";
+      } else if (!editMode) {
+        // Only check for duplicates in add mode
+        const duplicateEmail = company.find(
+          (c) =>
+            c.CompanyEmail.toLowerCase() ===
+            formData.company_email.toLowerCase()
+        );
+
+        if (duplicateEmail) {
+          newErrors.company_email = "Email already exists!";
+        }
       }
+
       if (!formData.company_contact) {
         newErrors.company_contact = "Contact number is required.";
       } else if (!/^\d{10}$/.test(formData.company_contact)) {
@@ -434,7 +457,6 @@ const Company = () => {
         (c) => c.CompanyId === formData.company_id
       );
       console.log("existingCompany-->", existingCompany);
-
       if (existingCompany) {
         // Prevent updating company_name and company_email
         formData.company_name = existingCompany.CompanyName;
@@ -447,7 +469,6 @@ const Company = () => {
           c.CompanyName.toLowerCase() === formData.company_name.toLowerCase() &&
           c.CompanyEmail.toLowerCase() === formData.company_email.toLowerCase()
       );
-
       if (duplicateCompany) {
         toast.error("Company with this name and email already exists!");
         return; // Stop form submission
@@ -867,7 +888,7 @@ const Company = () => {
                 error={!!errors.company_name}
                 helperText={errors.company_name}
                 onChange={handleInputChange}
-                disabled={editMode} //Disable when editing
+                // disabled={editMode} //Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -884,7 +905,7 @@ const Company = () => {
                 error={!!errors.company_email}
                 helperText={errors.company_email}
                 onChange={handleInputChange}
-                disabled={editMode} // Disable when editing
+                // disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -894,11 +915,50 @@ const Company = () => {
                   ),
                 }}
               />
-              
             </div>
             {/* Row-2 */}
             <div className="form-row">
-              <TextField
+              <div className="form-field">
+                <TextField
+                  select
+                  label="company_type"
+                  name="company_type"
+                  value={formData.company_type}
+                  error={!!errors.company_type}
+                  helperText={errors.company_type}
+                  onChange={handleInputChange}
+                  fullWidth
+                  style={{ width: "295px" }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <MdBadge />
+                      </InputAdornment>
+                    ),
+                  }}
+                >
+                  <MenuItem value="">Select Priority</MenuItem>
+                  <MenuItem value="Private Limited Company (Pvt. Ltd.)">
+                    Private Limited Company (Pvt. Ltd.)
+                  </MenuItem>
+                  <MenuItem value="Public Limited Company">
+                    Public Limited Company
+                  </MenuItem>
+                  <MenuItem value="Limited Liability Partnership (LLP)">
+                    Limited Liability Partnership (LLP)
+                  </MenuItem>
+                  <MenuItem value="One-Person Company (OPC)">
+                    One-Person Company (OPC)
+                  </MenuItem>
+                  <MenuItem value="Sole Proprietorship or Partnership">
+                    Sole Proprietorship or Partnership
+                  </MenuItem>
+                </TextField>
+              </div>
+              {/* <TextField
                 label="Company Type"
                 name="company_type"
                 value={formData.company_type}
@@ -906,7 +966,6 @@ const Company = () => {
                 helperText={errors.company_type}
                 onChange={handleInputChange}
                 fullWidth
-           
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start" style={{ color: "black" }}>
@@ -914,24 +973,23 @@ const Company = () => {
                     </InputAdornment>
                   ),
                 }}
-              /><TextField
-              label="Contact"
-              name="company_contact"
-              value={formData.company_contact}
-              error={!!errors.company_contact}
-              helperText={errors.company_contact}
-              onChange={handleInputChange}
-              fullWidth
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start" style={{ color: "black" }}>
-                    <FaMobileRetro />
-                  </InputAdornment>
-                ),
-              }}
-            />
-
-              
+              /> */}
+              <TextField
+                label="Contact"
+                name="company_contact"
+                value={formData.company_contact}
+                error={!!errors.company_contact}
+                helperText={errors.company_contact}
+                onChange={handleInputChange}
+                fullWidth
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" style={{ color: "black" }}>
+                      <FaMobileRetro />
+                    </InputAdornment>
+                  ),
+                }}
+              />
             </div>
             {/* Row-3 */}
             <div className="form-row">
@@ -1028,7 +1086,7 @@ const Company = () => {
               helperText={errors.company_address}
               onChange={handleInputChange}
               fullWidth
-              style={{ width: "400px", marginLeft:"10px" }}
+              style={{ width: "400px", marginLeft: "10px" }}
               multiline
               rows={1} // You can adjust the number of rows as needed
               InputProps={{
@@ -1038,24 +1096,25 @@ const Company = () => {
                   </InputAdornment>
                 ),
               }}
-            /><TextField
-            label="Pincode"
-            name="company_pincode"
-            className="pincode"
-            value={formData.company_pincode}
-            error={!!errors.company_pincode}
-            helperText={errors.company_pincode}
-            onChange={handleInputChange}
-            style={{width:"190px",marginLeft:"20px"}}
-            fullWidth
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start" style={{ color: "black" }}>
-                  <TbMapPinCode />
-                </InputAdornment>
-              ),
-            }}
-          />
+            />
+            <TextField
+              label="Pincode"
+              name="company_pincode"
+              className="pincode"
+              value={formData.company_pincode}
+              error={!!errors.company_pincode}
+              helperText={errors.company_pincode}
+              onChange={handleInputChange}
+              style={{ width: "190px", marginLeft: "20px" }}
+              fullWidth
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start" style={{ color: "black" }}>
+                    <TbMapPinCode />
+                  </InputAdornment>
+                ),
+              }}
+            />
           </div>
           {/* Actions */}
           <div className="form-actions">

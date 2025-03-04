@@ -36,6 +36,30 @@ const Login = () => {
     event.preventDefault();
     setLoading(true);
 
+    // Email validation function
+    const validateEmail = (email) => {
+      return /\S+@\S+\.\S+/.test(email);
+    };
+
+    // Check if email is valid
+    if (!email) {
+      toast.error("Email is required.");
+      setLoading(false);
+      return;
+    }
+    if (!validateEmail(email)) {
+      toast.error("Please enter a valid email address.");
+      setLoading(false);
+      return;
+    }
+
+    // Check if password is entered
+    if (!password) {
+      toast.error("Password is required.");
+      setLoading(false);
+      return;
+    }
+
     const payload = {
       Email: email,
       Password: password,
@@ -58,7 +82,7 @@ const Login = () => {
       }
     } catch (error) {
       console.error(error);
-      toast.error("Login failed");
+      toast.error("Invalid password");
     } finally {
       setLoading(false);
     }

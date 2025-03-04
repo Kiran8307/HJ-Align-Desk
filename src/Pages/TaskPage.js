@@ -98,7 +98,8 @@ const TaskPage = () => {
     });
     setFilteredTasks(filtered); // Initialize filtered data
   };
-  // Fetch employees data from the API
+
+  // Fetch employees, managers, team leader data from the API
   const fetchEmployees = async () => {
     setLoading(true);
     try {
@@ -106,19 +107,29 @@ const TaskPage = () => {
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
       console.log(response);
+
+      // Filter both employees and managers
       const employeeData = response.data.employees
-        .filter((emp) => emp.employee_role === "E") // Filter only employees with role "E"
+        .filter(
+          (emp) =>
+            emp.employee_role === "E" ||
+            emp.employee_role === "M" ||
+            emp.employee_role === "T"
+        ) // Include both roles
         .map((emp) => ({
           Employee_id: emp.employee_id,
           EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
+          Role: emp.employee_role, // Include role for reference
         }));
-      console.log("Filtered employees:", employeeData);
+
+      console.log("Filtered employees & managers:", employeeData);
       setEmployees(employeeData);
     } catch (error) {
       console.error("Error fetching employee data:", error);
     }
     setLoading(false);
   };
+
   useEffect(() => {
     fetchEmployees();
   }, []);
@@ -555,6 +566,31 @@ const TaskPage = () => {
     }
   };
 
+  // Function to handle status update
+  const handleStatusChange = async (taskId, newStatus) => {
+    console.log("status-->", newStatus);
+    if (!newStatus) {
+      toast.error("Invalid status update");
+      return;
+    }
+    try {
+      const response = await axios.put(
+        `https://aligndesk.dropyourbusiness.com/api/task/${taskId}/status`,
+        { project_task_status: newStatus },
+        { headers: { "Content-Type": "application/json" } }
+      );
+      if (response.status === 200) {
+        toast.success("Task status updated successfully!");
+        fetchTasks(); // Refresh task list after update
+      } else {
+        toast.error("Failed to update task status.");
+      }
+    } catch (error) {
+      console.error("Error updating task status:", error);
+      toast.error("Error updating task status.");
+    }
+  };
+
   //Table columns
   const columns = [
     { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
@@ -564,7 +600,18 @@ const TaskPage = () => {
     { Header: "Employee", accessor: "EmployeeName" },
     { Header: "Duration", accessor: "TaskDuration" },
     { Header: "Priority", accessor: "Priority" },
-    { Header: "Status", accessor: "TaskStatus" },
+    {
+      Header: "Status",
+      accessor: "TaskStatus",
+      // Cell: {
+      //   Pending: taskData.filter(
+      //     (t) => t.TaskStatus === "Pending" || t.TaskStatus === "On Hold"
+      //   ),
+      //   Ongoing: taskData.filter((t) => t.TaskStatus === "Ongoing"),
+      //   Complete: taskData.filter((t) => t.TaskStatus === "Completed"),
+      //   Approved: taskData.filter((t) => t.TaskStatus === "Approved"),
+      // },
+    },
     {
       Header: "File",
       accessor: "TaskFile",
@@ -805,9 +852,9 @@ const TaskPage = () => {
                   error={!!errors.project_task_title}
                   helperText={errors.project_task_title}
                   onChange={handleInputChange}
-                  disabled={editMode} //Disable when editing
+                  // disabled={editMode} //Disable when editing
                   // fullWidth
-                  style={{width:"170px"}}
+                  style={{ width: "170px" }}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment
@@ -829,9 +876,9 @@ const TaskPage = () => {
                   error={!!errors.project_task_project_id}
                   helperText={errors.project_task_project_id}
                   onChange={handleInputChange}
-                  disabled={editMode} //Disable when editing
+                  // disabled={editMode} //Disable when editing
                   fullWidth
-                  style={{width:"170px"}}
+                  style={{ width: "170px" }}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment
@@ -864,7 +911,7 @@ const TaskPage = () => {
                   error={!!errors.project_task_assignto}
                   helperText={errors.project_task_assignto}
                   onChange={handleInputChange}
-                  disabled={editMode} //Disable when editing
+                  // disabled={editMode} //Disable when editing
                   fullWidth
                   InputProps={{
                     startAdornment: (
@@ -883,7 +930,7 @@ const TaskPage = () => {
                       key={employees.Employee_id}
                       value={employees.Employee_id}
                     >
-                      {employees.EmployeeName}
+                      {employees.EmployeeName} - {employees.Role}
                       {/* {employees.LastName} */}
                     </MenuItem>
                   ))}
@@ -946,7 +993,13 @@ const TaskPage = () => {
 
               {/* Conditional Rendering of DateRangePicker */}
               {showDatePicker && (
-                <div style={{ position: "absolute", marginLeft:"380px",marginTop:"-300px"}}>
+                <div
+                  style={{
+                    position: "absolute",
+                    marginLeft: "380px",
+                    marginTop: "-300px",
+                  }}
+                >
                   <DateRangePicker
                     ranges={dateRange}
                     onChange={handleDateRangeChange}

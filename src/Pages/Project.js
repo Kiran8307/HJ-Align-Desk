@@ -263,6 +263,16 @@ const Project = () => {
 
       if (!formData.project_name) {
         newErrors.project_name = "Project name is required.";
+      } else if (!editMode) {
+        // Only check for duplicates in add mode
+        const duplicateProject = projects.find(
+          (p) =>
+            p.ProjectName.toLowerCase() === formData.project_name.toLowerCase()
+        );
+
+        if (duplicateProject) {
+          newErrors.project_name = "Project name already exists!";
+        }
       }
 
       if (!formData.project_duration) {
@@ -281,19 +291,19 @@ const Project = () => {
       return; // Stop the submission
     }
 
-    // Check if the project name already exists under the selected company
-    if (
-      projects.some(
-        (pro) =>
-          pro.ProjectName.toLowerCase() ===
-            formData.project_name.toLowerCase() &&
-          pro.company_id === formData.project_company_id &&
-          pro.id !== formData.project_id // Exclude the current project being edited
-      )
-    ) {
-      toast.error("Project name already exists for the selected company!");
-      return;
-    }
+    // // Check if the project name already exists under the selected company
+    // if (
+    //   projects.some(
+    //     (pro) =>
+    //       pro.ProjectName.toLowerCase() ===
+    //         formData.project_name.toLowerCase() &&
+    //       pro.company_id === formData.project_company_id &&
+    //       pro.id !== formData.project_id // Exclude the current project being edited
+    //   )
+    // ) {
+    //   toast.error("Project name already exists for the selected company!");
+    //   return;
+    // }
 
     try {
       const url = editMode
@@ -645,7 +655,7 @@ const Project = () => {
                   error={!!errors.project_company_id}
                   helperText={errors.project_company_id}
                   onChange={handleInputChange}
-                  disabled={editMode} // Disable when editing
+                  // disabled={editMode} // Disable when editing
                   fullWidth
                   style={{ width: "190px" }}
                 >
@@ -664,7 +674,7 @@ const Project = () => {
                 <TextField
                   label="Project Name"
                   name="project_name"
-                  disabled={editMode} // Disable when editing
+                  // disabled={editMode} // Disable when editing
                   value={formData.project_name}
                   error={!!errors.project_name}
                   helperText={errors.project_name}
@@ -712,7 +722,13 @@ const Project = () => {
 
               {/* Conditional Rendering of DateRangePicker */}
               {showDatePicker && (
-                <div style={{ position: "absolute",marginLeft:"400px",marginTop:"-250px" }}>
+                <div
+                  style={{
+                    position: "absolute",
+                    marginLeft: "400px",
+                    marginTop: "-250px",
+                  }}
+                >
                   <DateRangePicker
                     ranges={dateRange}
                     onChange={handleDateRangeChange}

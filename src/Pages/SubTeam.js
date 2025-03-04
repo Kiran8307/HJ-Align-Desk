@@ -262,7 +262,22 @@ const SubTeam = () => {
         formData.subteam_employee_ids.length === 0
       ) {
         newErrors.subteam_employee_ids = "At least one employee is required.";
+      } else if (!editMode) {
+        // Check for duplicate team assignment
+        const duplicateSubteam = subteam.find(
+          (s) =>
+            s.TeamMasterId === formData.subteam_teammaster_id &&
+            s.EmployeeIds.some((id) =>
+              formData.subteam_employee_ids.includes(id)
+            ) // Checks if any employee is already assigned to this team
+        );
+
+        if (duplicateSubteam) {
+          newErrors.subteam_employee_ids =
+            "One or more selected employees are already assigned to this team.";
+        }
       }
+
       return newErrors;
     };
     const errors = validateForm();
@@ -464,6 +479,14 @@ const SubTeam = () => {
                   placeholder="Select Employee"
                   avoidHighlightFirstOption={true}
                   fullWidth
+                  style={{
+                    multiselectContainer: { width: "100%" }, // Full width container
+                    chips: { background: "#007bff", color: "#fff" }, // Styling for selected items
+                    searchBox: { minHeight: "40px", fontSize: "14px" }, // Input box styling
+                    optionContainer: { fontSize: "14px" }, // Dropdown styling
+                    option: { backgroundColor: "transparent", color: "#000" }, // Remove blue hover
+                    highlightOption: { backgroundColor: "transparent" }, // Prevent blue highlight
+                  }}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment
@@ -475,6 +498,14 @@ const SubTeam = () => {
                     ),
                   }}
                 />
+                {/* Display validation error below the Multiselect */}
+                {errors.subteam_employee_ids && (
+                  <p
+                    style={{ color: "red", fontSize: "12px", marginTop: "5px" }}
+                  >
+                    {errors.subteam_employee_ids}
+                  </p>
+                )}
               </div>
             </div>
             <div className="form-actions">

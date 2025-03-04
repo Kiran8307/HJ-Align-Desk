@@ -171,7 +171,19 @@ const Department = () => {
       const newErrors = {};
       if (!formData.department_name) {
         newErrors.department_name = "Department name is required.";
+      } else if (!editMode) {
+        // Only check for duplicates in add mode
+        const duplicateDepartment = department.find(
+          (d) =>
+            d.DepartmentName.toLowerCase() ===
+            formData.department_name.toLowerCase()
+        );
+
+        if (duplicateDepartment) {
+          newErrors.department_name = "Department name already exists!";
+        }
       }
+
       return newErrors;
     };
     const errors = validateForm();
@@ -181,19 +193,19 @@ const Department = () => {
     }
 
     //Check if department with the same name already exists
-    const duplicateDepartment = department.find(
-      (d) =>
-        d.DepartmentName.toLowerCase() ===
-        formData.department_name.toLowerCase()
-    );
+    // const duplicateDepartment = department.find(
+    //   (d) =>
+    //     d.DepartmentName.toLowerCase() ===
+    //     formData.department_name.toLowerCase()
+    // );
 
-    if (duplicateDepartment) {
-      toast.error("Department with this name already exists!", {
-        position: "top-right",
-        autoClose: 3000,
-      });
-      return; // Stop form submission if duplicate found
-    }
+    // if (duplicateDepartment) {
+    //   toast.error("Department with this name already exists!", {
+    //     position: "top-right",
+    //     autoClose: 3000,
+    //   });
+    //   return; // Stop form submission if duplicate found
+    // }
 
     try {
       const url = editMode
@@ -224,6 +236,7 @@ const Department = () => {
 
   // Table columns
   const columns = [
+    // { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     {
       Header: "Sr.No",
       accessor: (row, index) => index + 1 + (currentPage - 1) * recordsPerPage,

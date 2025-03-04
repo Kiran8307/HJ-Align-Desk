@@ -220,7 +220,7 @@ const Manager = () => {
       );
       console.log(response);
       const employeeData = response.data.employees
-        .filter((emp) => emp.employee_role === "M") // Filter only employees with role "Mz"
+        .filter((emp) => emp.employee_role === "M") // Filter only employees with role "M"
         .map((emp) => ({
           Employee_id: emp.employee_id,
           DeptName: emp.department?.department_name || "N/A", // Extract department name
@@ -811,7 +811,7 @@ const Manager = () => {
                 error={!!errors.employee_first_name}
                 helperText={errors.employee_first_name}
                 onChange={handleInputChange}
-                disabled={editMode} // Disable when editing
+                // disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -829,7 +829,7 @@ const Manager = () => {
                 error={!!errors.employee_middle_name}
                 helperText={errors.employee_middle_name}
                 onChange={handleInputChange}
-                disabled={editMode} // Disable when editing
+                // disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -846,7 +846,7 @@ const Manager = () => {
                 error={!!errors.employee_last_name}
                 helperText={errors.employee_last_name}
                 onChange={handleInputChange}
-                disabled={editMode} // Disable when editing
+                // disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -865,7 +865,7 @@ const Manager = () => {
                 value={formData.employee_email}
                 error={!!errors.employee_email}
                 helperText={errors.employee_email}
-                disabled={editMode} // Disable when editing
+                // disabled={editMode} // Disable when editing
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{

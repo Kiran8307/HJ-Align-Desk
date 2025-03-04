@@ -253,6 +253,15 @@ const Team = () => {
       const newErrors = {};
       if (!formData.team_name) {
         newErrors.team_name = "Team name is required.";
+      } else if (!editMode) {
+        // Only check for duplicates in add mode
+        const duplicateTeam = teams.find(
+          (t) => t.TeamName.toLowerCase() === formData.team_name.toLowerCase()
+        );
+
+        if (duplicateTeam) {
+          newErrors.team_name = "Team name already exists!";
+        }
       }
 
       if (!formData.team_project_id) {
@@ -273,17 +282,17 @@ const Team = () => {
     }
 
     // Check for duplicate team name only when adding a new team
-    if (!editMode) {
-      const isDuplicate = teams.some(
-        (team) =>
-          team.TeamName.toLowerCase() === formData.team_name.toLowerCase()
-      );
+    // if (!editMode) {
+    //   const isDuplicate = teams.some(
+    //     (team) =>
+    //       team.TeamName.toLowerCase() === formData.team_name.toLowerCase()
+    //   );
 
-      if (isDuplicate) {
-        toast.error("Team name already exists!");
-        return; // Stop the submission
-      }
-    }
+    //   if (isDuplicate) {
+    //     toast.error("Team name already exists!");
+    //     return; // Stop the submission
+    //   }
+    // }
 
     try {
       const url = editMode
@@ -430,7 +439,7 @@ const Team = () => {
                 error={!!errors.team_name}
                 helperText={errors.team_name}
                 onChange={handleInputChange}
-                disabled={editMode} //Disable when editing
+                // disabled={editMode} //Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (

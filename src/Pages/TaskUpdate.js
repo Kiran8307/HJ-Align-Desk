@@ -33,6 +33,7 @@ const TaskUpdate = () => {
     pending: [],
     ongoing: [],
     completed: [],
+    approve: [],
   });
   const [subtask, setSubTasks] = useState([]);
   const [selectedTaskId, setSelectedTaskId] = useState(null);
@@ -72,7 +73,8 @@ const TaskUpdate = () => {
           (t) => t.TaskStatus === "Pending" || t.TaskStatus === "on hold"
         ),
         Ongoing: taskData.filter((t) => t.TaskStatus === "Ongoing"),
-        Completed: taskData.filter((t) => t.TaskStatus === "Completed"),
+        Complete: taskData.filter((t) => t.TaskStatus === "Completed"),
+        Approved: taskData.filter((t) => t.TaskStatus === "Approved"),
       };
       console.log("taskData-->", taskData);
       setTasks(categorizedTasks); // Fix: Now setting categorized tasks correctly
@@ -82,7 +84,7 @@ const TaskUpdate = () => {
     setLoading(false);
   };
 
-   useEffect(() => {
+  useEffect(() => {
     fetchTasks(); // Initial fetch
     const interval = setInterval(() => {
       fetchTasks();
@@ -127,7 +129,7 @@ const TaskUpdate = () => {
     const { source, destination } = result;
     const sourceColumn = source.droppableId;
     const destinationColumn = destination.droppableId;
-   if (sourceColumn === destinationColumn) return; // If same column, do nothing
+    if (sourceColumn === destinationColumn) return; // If same column, do nothing
     const movedTask = tasks[sourceColumn][source.index];
     // Remove the task from the source column
     const updatedSourceTasks = [...tasks[sourceColumn]];
@@ -140,7 +142,7 @@ const TaskUpdate = () => {
       [sourceColumn]: updatedSourceTasks,
       [destinationColumn]: updatedDestinationTasks,
     }));
-   // Update the backend status
+    // Update the backend status
     try {
       await axios.put(
         `https://aligndesk.dropyourbusiness.com/api/task/${movedTask.TaskId}/status`,
@@ -280,7 +282,7 @@ const TaskUpdate = () => {
       toast.error("Invalid status update");
       return;
     }
-   try {
+    try {
       const response = await axios.put(
         `https://aligndesk.dropyourbusiness.com/api/task/${taskId}/status`,
         { project_task_status: newStatus },
@@ -301,6 +303,7 @@ const TaskUpdate = () => {
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <ToastContainer />
+      {loading}
       <div className="task-container">
         {Object.entries(tasks).map(([status, taskList]) => (
           <Droppable key={status} droppableId={status}>
@@ -398,7 +401,7 @@ const TaskUpdate = () => {
                             <Button
                               variant="contained"
                               color="primary"
-                              className="progressbtn"              
+                              className="progressbtn"
                               onClick={() => handleViewSubTasks(task.TaskId)}
                             >
                               Current Progress
@@ -470,24 +473,8 @@ const TaskUpdate = () => {
             onChange={(e) => setComment(e.target.value)}
             // disabled={editMode} //Disable when editing
             fullWidth
-            // InputProps={{
-            //   startAdornment: (
-            //     <InputAdornment
-            //       position="start"
-            //       style={{ color: "black" }}
-            //     >
-            //       <BiTask />
-            //     </InputAdornment>
-            //   ),
-            // }}
           />
 
-          {/* <input
-            type="text"
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            placeholder="Enter comment"
-          /> */}
           <br />
           {/* Subtasks Section */}
           {/* Subtasks Section - Display only the latest update */}
@@ -509,9 +496,6 @@ const TaskUpdate = () => {
                 <Typography variant="body2">
                   <strong>Comment:</strong> {subtask[0].TUM_Comment}
                 </Typography>
-                {/* <Typography variant="body2">
-                  <strong>Updated On:</strong> {subtask[0].TUM_UpdateDate}
-                </Typography> */}
 
                 {/* Show the attached file if available */}
                 {subtask[0].TUM_Attach_File && (
