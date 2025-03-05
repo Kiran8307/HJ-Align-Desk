@@ -259,32 +259,32 @@ const Company = () => {
         CountryId: country.id,
         CountryName: country.name,
       }));
-      console.log("countryData-->", country);
+      console.log("Fetched Countries:", countryData);
       setCountry(countryData);
     } catch (error) {
       console.error("Error fetching country data:", error);
     }
     setLoading(false);
   };
+
   useEffect(() => {
     fetchCountry();
   }, []);
 
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
+    if (!countryId) return; // Prevent API call if country is not selected
     setLoading(true);
     try {
       const response = await axios.get(
         `https://aligndesk.dropyourbusiness.com/api/states/${countryId}`
       );
-      console.log("stateData-->", response.data);
       const stateData = response.data.data.map((state) => ({
         StateId: state.id,
         StateName: state.name,
       }));
-      console.log("stateData-->", stateData);
+      console.log("stateName-->", stateData.StateName);
       setState(stateData);
-      setCity([]); // Clear cities when country or state changes
     } catch (error) {
       console.error("Error fetching state data:", error);
     }
@@ -329,9 +329,9 @@ const Company = () => {
       );
       const companyData = response.data.company.map((c) => ({
         CompanyId: c.company_id,
-        Country: c.company_country,
-        State: c.company_state,
-        City: c.company_city,
+        Country: c.country.id,
+        State: c.state.id,
+        City: c.city.id,
         CompanyName: c.company_name,
         CompanyEmail: c.company_email,
         CompanyContact: c.company_contact,
@@ -344,7 +344,7 @@ const Company = () => {
       if (companyData.length > 0) {
         setCompanyProfile(companyData[0].Profile); // Set first admin's profile as default
       }
-      console.log("Company Data main->>", companyData);
+      console.log("Company Data main->>", companyData.state);
       // Update tasks state with the enriched data
       setCompany(companyData);
       setFilteredCompanys(companyData); //Initialize search data
@@ -672,7 +672,14 @@ const Company = () => {
       Header: "Country",
       accessor: "Country",
       className: "table-cell capitalize-text",
+      Cell: ({ row }) => {
+        const countryName =
+          country.find((c) => c.CountryId === row.original.Country)
+            ?.CountryName || "N/A";
+        return <span>{countryName}</span>;
+      },
     },
+
     {
       Header: "State",
       accessor: "State",
