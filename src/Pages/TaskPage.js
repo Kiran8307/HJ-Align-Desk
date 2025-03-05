@@ -607,14 +607,16 @@ const TaskPage = () => {
             {showDropdown && (
               <div
                 className="dropdown-menu"
-                style={{
+                style={{  
                   position: "absolute",
                   background: "#fff",
                   border: "1px solid #ddd",
                   padding: "5px",
+                  marginLeft:"65px",
+                  marginTop:"-85px",
                   borderRadius: "5px",
                   boxShadow: "0px 4px 6px rgba(0,0,0,0.1)",
-                  zIndex: 10,
+                  zIndex: 100,
                 }}
               >
                 {["Pending", "Ongoing", "Completed", "Approved"].map(

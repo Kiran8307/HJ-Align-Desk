@@ -19,12 +19,11 @@
   align-items: center;
   padding: -7px;
 }
-
-.profile-image {
+.mprofile-image {
   margin-bottom: 20px;
-}
+} 
 
-.profile-img {
+.mprofile-img {
   width: 150px;
   height: 150px;
   border-radius: 50%;

@@ -34,6 +34,7 @@ const TaskUpdate = () => {
     pending: [],
     ongoing: [],
     completed: [],
+    approve: [],
   });
   const [subtask, setSubTasks] = useState([]);
   const [selectedTaskId, setSelectedTaskId] = useState(null);
@@ -43,6 +44,7 @@ const TaskUpdate = () => {
   const fileInputRef = useRef(null); // Reference for file input
   const userData = JSON.parse(localStorage.getItem("user"));
   const userId = userData?.id;
+
 
   //fetch tasks from API
   const fetchTasks = async () => {
@@ -75,7 +77,8 @@ const TaskUpdate = () => {
           (t) => t.TaskStatus === "Pending" || t.TaskStatus === "on hold"
         ),
         Ongoing: taskData.filter((t) => t.TaskStatus === "Ongoing"),
-        Completed: taskData.filter((t) => t.TaskStatus === "Completed"),
+        Complete: taskData.filter((t) => t.TaskStatus === "Completed"),
+        Approved: taskData.filter((t) => t.TaskStatus === "Approved"),
       };
       console.log("taskData-->", taskData);
       setTasks(categorizedTasks); // Fix: Now setting categorized tasks correctly
@@ -86,7 +89,7 @@ const TaskUpdate = () => {
   };
 
 
-   useEffect(() => {
+  useEffect(() => {
     fetchTasks(); // Initial fetch
     const interval = setInterval(() => {
       fetchTasks();
@@ -134,25 +137,32 @@ const TaskUpdate = () => {
     const sourceColumn = source.droppableId;
     const destinationColumn = destination.droppableId;
 
+
     if (sourceColumn === "Approved" || destinationColumn === "Approved") return; // Do not drag tasks into Approved
+
 
     // Prevent dragging tasks in Approved column
     if (sourceColumn === "Approved") return;
 
+
     const movedTask = tasks[sourceColumn][source.index];
+
 
     // Remove from source column
     const updatedSourceTasks = [...tasks[sourceColumn]];
     updatedSourceTasks.splice(source.index, 1);
 
+
     // Add to destination column
     const updatedDestinationTasks = [...tasks[destinationColumn], movedTask];
+
 
     setTasks((prevTasks) => ({
       ...prevTasks,
       [sourceColumn]: updatedSourceTasks,
       [destinationColumn]: updatedDestinationTasks,
     }));
+
 
     // If moved to "Completed", notify admin for approval
     if (destinationColumn === "Complete") {
@@ -208,9 +218,11 @@ const TaskUpdate = () => {
     }
   };
 
+
   // const handleProgressChange = (e, val) => {
   //   setProgress((prevProgress) => Math.max(prevProgress, val)); // Prevent decreasing progress
   // };
+
 
   // Handle Submit Button Click
   const handleSubmit = async () => {
@@ -315,7 +327,7 @@ const TaskUpdate = () => {
       toast.error("Invalid status update");
       return;
     }
-   try {
+    try {
       const response = await axios.put(
         `https://aligndesk.dropyourbusiness.com/api/task/${taskId}/status`,
         { project_task_status: newStatus },
@@ -337,6 +349,7 @@ const TaskUpdate = () => {
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <ToastContainer />
+      {loading}
       <div className="task-container">
         {Object.entries(tasks).map(([status, taskList]) => (
           <Droppable key={status} droppableId={status}>
@@ -452,6 +465,7 @@ const TaskUpdate = () => {
                                   Current Progress
                                 </Button>
 
+
                                 <Box
                                   sx={{
                                     display: "flex",
@@ -536,6 +550,7 @@ const TaskUpdate = () => {
             fullWidth
           />
 
+
           <br />
           {/* Subtasks Section */}
           {/* Subtasks Section - Display only the latest update */}
@@ -590,4 +605,3 @@ const TaskUpdate = () => {
   );
 };
 export default TaskUpdate;
-
