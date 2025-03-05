@@ -7,7 +7,6 @@
   width: calc(100% - 230px);
 }
 
-
 .add-button {
   width: 100px;
   padding: 10px;
@@ -20,13 +19,9 @@
   transition: background-color 0.3s ease-in-out;
 }
 
-
-
-
 .page-head {
   margin-left: 50px;
 }
-
 
 .form-main-project {
   display: flex;
@@ -36,13 +31,9 @@
   gap: 20px;
 }
 
-
 /* td.table-cell {
   text-transform: capitalize;
 } */
-
-
-
 
 .form-company-name {
   display: flex;
@@ -52,14 +43,12 @@
   gap: 20px;
 }
 
-
 .form-project {
   display: flex;
   justify-content: space-between !important;
   flex-direction: row;
   gap: 20px;
 }
-
 
 /* .form-project-start{
 display: flex;
@@ -101,18 +90,7 @@ input.project-duration {
 width: 350px;
 }
 input.project_isstart{
-
-
-
-
 } */
-
-
-
-
-
-
-
 
 .project-form {
   width: 400px !important;
@@ -124,13 +102,11 @@ background-color: #fff;
 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); */
 }
 
-
 .form-container {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
-
 
 .form-row {
   display: flex;
@@ -138,11 +114,9 @@ box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); */
   padding: 8px;
 }
 
-
 .form-field {
   flex: 1;
 }
-
 
 .form-actions {
   display: flex;
@@ -150,11 +124,9 @@ box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); */
   gap: 10px;
 }
 
-
 p.ant-upload-text {
   font-size: 10px !important;
 }
-
 
 span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   display: flex !important;
@@ -163,17 +135,9 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   /* gap: 25px;  */
 }
 
-
-
-
-
-
-
-
 .ant-modal-content {
   width: 250px;
 }
-
 
 .ant-modal.css-dev-only-do-not-override-7ny38l {
   width: 520px;
@@ -184,9 +148,6 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   height: 78%;
 }
 
-
-
-
 .form-row-team {
   display: flex;
   justify-content: center;
@@ -194,21 +155,17 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   gap: 15px;
 }
 
-
 .rdrStaticRanges {
   display: none;
 }
-
 
 .rdrDefinedRangesWrapper {
   display: none;
 }
 
-
 .btn-cancel {
   background-color: #c92424;
 }
-
 
 /* .task-container {
   display: flex;
@@ -216,10 +173,6 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   gap: 20px;
   justify-content: center;
 }
-
-
-
-
 /* .task-card {
   background: #fff;
   border-radius: 8px;
@@ -228,35 +181,20 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   padding: 20px;
   transition: transform 0.3s ease;
 } */
-
-
-
-
 /* .task-card:hover {
   transform: scale(1.05);
 }
-
-
-
 
 .task-card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-
-
-
-
 .task-card-header h3 {
   margin: 0;
   font-size: 18px;
   color: #333;
 }
-
-
-
-
 .status {
   padding: 5px 10px;
   background-color: #f0ad4e;
@@ -264,38 +202,22 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   color: white;
   font-size: 14px;
 }
-
-
-
-
 .task-description {
   font-size: 14px;
   color: #555;
   margin-top: 10px;
 }
-
-
-
-
 .task-details {
   margin-top: 15px;
   font-size: 14px;
   color: #777;
 }
-
-
-
-
 .task-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: 15px;
 } */
-
-
-
-
 .mark-complete-btn {
   background-color: #5cb85c;
   color: white;
@@ -304,32 +226,18 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   border-radius: 5px;
   cursor: pointer;
 }
-
-
-
-
 .mark-complete-btn:hover {
   background-color: #4cae4c;
 }
-
-
-
-
 .attachment-link {
   color: #004A78;
   text-decoration: none;
   display: flex;
   align-items: center;
 }
-
-
-
-
 .attachment-link:hover {
   text-decoration: underline;
 }
-
-
 .css-72ha5p {
   -webkit-box-flex: 1;
   -webkit-flex-grow: 1;
@@ -339,8 +247,6 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   padding: 24px;
   margin-left: 173px;
 }
-
-
 .search-bar {
   width: 20%;
   position: relative;
@@ -349,16 +255,12 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   /* background: #0092e8; */
   left: 15%;
 }
-
-
 .pagination {
   display: flex;
   justify-content: center;
   align-items: center;
   margin-top: 10px;
 }
-
-
 .pagination button {
   background-color: #007bff;
   color: white;
@@ -368,33 +270,23 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   cursor: pointer;
   border-radius: 5px;
 }
-
-
 .pagination button:disabled {
   background-color: gray;
   cursor: not-allowed;
 }
-
-
 .file-cell {
   display: inline-block;
   position: relative;
 }
-
-
 .file-upload-label {
   cursor: pointer;
   color: gray;
   text-decoration: none;
 }
-
-
 .file-icon {
   width: 25px;
   height: 25px;
 }
-
-
 .file-hover-options {
   position: absolute;
   top: -22px;
@@ -408,8 +300,6 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   flex-direction: column;
   z-index: 10;
 }
-
-
 .file-option {
   text-decoration: none;
   color: black;
@@ -420,8 +310,6 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   cursor: pointer;
   border-bottom: 1px solid #ddd;
 }
-
-
 .file-delete-button {
   background: none;
   border: none;
@@ -432,54 +320,38 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   gap: 5px;
   cursor: pointer;
 }
-
-
 .open-file-icon {
   width: 30px;
   /* Adjust as needed */
   height: 30px;
   cursor: pointer;
 }
-
-
 .css-1hb7zxy-IndicatorsContainer {
   display: none !important;
   /* Hide default dropdown arrow */
 }
-
-
 .multiselect-container {
   width: 100%;
 }
-
-
 .option {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 5px 10px;
 }
-
-
 .option:hover {
   background-color: transparent !important;
   /* No blue background on hover */
   color: #000 !important;
   /* Keep text color black */
 }
-
-
 .highlighted {
   background-color: transparent !important;
   /* Remove blue highlight */
 }
-
-
 .option input[type="checkbox"] {
   margin-right: 8px;
 }
-
-
 .option label {
   white-space: nowrap;
   overflow: hidden;

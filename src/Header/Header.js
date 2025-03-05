@@ -258,11 +258,6 @@ const Header = () => {
                     </div>
                
                   <div className="detail-item">
-                    <strong>Email:</strong>{" "}
-                    <span>{userData.employee_email}</span>
-                  </div>
-
-                  <div className="detail-item">
                     <strong>Address:</strong>{" "}
                     <span>{`${userData.employee_address}, ${userData.employee_city}, ${userData.employee_state}, ${userData.employee_pincode}`}</span>
                   </div>

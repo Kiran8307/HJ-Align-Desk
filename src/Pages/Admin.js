@@ -42,7 +42,6 @@ const Admin = () => {
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({});
   const [filteredAdmin, setFilteredAdmin] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const [company, setCompany] = useState([]);
   const [selectedFile, setSelectedFile] = useState([]);
   const [adminProfile, setAdminProfile] = useState("../images/imageicon.png"); // State to store profile image
@@ -79,19 +78,6 @@ const Admin = () => {
   const [editMode, setEditMode] = useState(false);
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files[0]);
-  };
-
-  // Search filter function
-  const handleSearchChange = (e) => {
-    const value = e.target.value.toLowerCase();
-    setSearchTerm(value);
-    const filtered = admin.filter((a) => {
-      return (
-        a.FullName.toLowerCase().includes(value) ||
-        a.CompanyName.toLowerCase().includes(value)
-      );
-    });
-    setFilteredAdmin(filtered);
   };
 
   // Fetch Company data from the API
@@ -566,24 +552,6 @@ const Admin = () => {
         <button className="add-button" onClick={() => openModal()}>
           + Add
         </button>
-      </div>
-
-      {/* Search Bar */}
-      <div className="search-bar">
-        <TextField
-          label="Search"
-          variant="outlined"
-          value={searchTerm}
-          onChange={handleSearchChange}
-          style={{ height: "10vh", marginLeft: "-300px" }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start" style={{ color: "black" }}>
-                <FaSearch />
-              </InputAdornment>
-            ),
-          }}
-        />
       </div>
 
       {loading ? (

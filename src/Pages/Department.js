@@ -17,7 +17,6 @@ const Department = () => {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [filteredDepartments, setFilteredDepartments] = useState([]); // For search functionality
-  const [searchTerm, setSearchTerm] = useState(""); // State for search input
   const [errors, setErrors] = useState({}); //error show state
   const [formData, setFormData] = useState({
     department_id: "",
@@ -55,18 +54,6 @@ const Department = () => {
   const [deleteDepartmentName, setDeleteDepartmentName] = useState("");
   const [showDeleteDepartmentBox, setShowDeleteDepartmentBox] = useState(false);
 
-  // Search filter function
-  const handleSearchChange = (e) => {
-    const value = e.target.value.toLowerCase();
-    setSearchTerm(value);
-    const filtered = department.filter((dept) =>
-      dept.DepartmentName.toLowerCase().includes(value)
-    );
-    setFilteredDepartments(filtered);
-    setCurrentPage(1); // Reset to first page after search
-  };
-
-  //code for delete department
   // Open delete confirmation pop-up
   const handleDelete = (dept) => {
     setDeleteDepartmentId(dept.DepartmentId);
@@ -268,24 +255,6 @@ const Department = () => {
         </button>
       </div>
 
-      {/* Search Bar */}
-      <div className="search-bar">
-        <TextField
-          label="Search"
-          variant="outlined"
-          value={searchTerm}
-          onChange={handleSearchChange}
-          // fullWidth
-          style={{ height: "10vh", marginLeft: "-300px" }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start" style={{ color: "black" }}>
-                <FaSearch />
-              </InputAdornment>
-            ),
-          }}
-        />
-      </div>
       {/* Table with Pagination */}
       {loading ? (
         <div className="loader-container">
