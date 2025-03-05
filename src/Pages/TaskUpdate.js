@@ -23,6 +23,7 @@ import { AttachFile, Pending } from "@mui/icons-material";
 import { BsListCheck } from "react-icons/bs";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 
+
 const TaskUpdate = () => {
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -33,7 +34,6 @@ const TaskUpdate = () => {
     pending: [],
     ongoing: [],
     completed: [],
-    approve: [],
   });
   const [subtask, setSubTasks] = useState([]);
   const [selectedTaskId, setSelectedTaskId] = useState(null);
@@ -68,14 +68,14 @@ const TaskUpdate = () => {
         TaskFile: t.project_task_attach_file,
       }));
 
+
       // Fix: Categorize tasks correctly
       const categorizedTasks = {
         Pending: taskData.filter(
           (t) => t.TaskStatus === "Pending" || t.TaskStatus === "on hold"
         ),
         Ongoing: taskData.filter((t) => t.TaskStatus === "Ongoing"),
-        Complete: taskData.filter((t) => t.TaskStatus === "Completed"),
-        Approved: taskData.filter((t) => t.TaskStatus === "Approved"),
+        Completed: taskData.filter((t) => t.TaskStatus === "Completed"),
       };
       console.log("taskData-->", taskData);
       setTasks(categorizedTasks); // Fix: Now setting categorized tasks correctly
@@ -85,7 +85,8 @@ const TaskUpdate = () => {
     setLoading(false);
   };
 
-  useEffect(() => {
+
+   useEffect(() => {
     fetchTasks(); // Initial fetch
     const interval = setInterval(() => {
       fetchTasks();
@@ -93,12 +94,14 @@ const TaskUpdate = () => {
     return () => clearInterval(interval); // Cleanup on unmount
   }, []);
 
+
   const fetchSubTasks = async (TaskId) => {
     setLoading(true);
     try {
       const response = await axios.get(
         `https://aligndesk.dropyourbusiness.com/api/subtasks/projecttask/${TaskId}`
       );
+
 
       if (response.status === 200) {
         // If tasks are found, update the subtask list
@@ -176,6 +179,7 @@ const TaskUpdate = () => {
       }
     }
   };
+
 
   const handleAddSubTask = async (TaskId) => {
     const payload = {
@@ -290,6 +294,7 @@ const TaskUpdate = () => {
         { headers: { "Content-Type": "multipart/form-data" } }
       );
 
+
       if (response.status === 200 || response.status === 201) {
         toast.success("File uploaded successfully!");
         fetchTasks();
@@ -302,6 +307,7 @@ const TaskUpdate = () => {
     }
   };
 
+
   // Function to handle status update
   const handleStatusChange = async (taskId, newStatus) => {
     console.log("status-->", newStatus);
@@ -309,7 +315,7 @@ const TaskUpdate = () => {
       toast.error("Invalid status update");
       return;
     }
-    try {
+   try {
       const response = await axios.put(
         `https://aligndesk.dropyourbusiness.com/api/task/${taskId}/status`,
         { project_task_status: newStatus },
@@ -327,10 +333,10 @@ const TaskUpdate = () => {
     }
   };
 
+
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <ToastContainer />
-      {loading}
       <div className="task-container">
         {Object.entries(tasks).map(([status, taskList]) => (
           <Droppable key={status} droppableId={status}>
@@ -418,6 +424,7 @@ const TaskUpdate = () => {
                               Duration: {task.TaskDuration}
                             </Typography>
 
+
                             {task.TaskFile && (
                               <img
                                 src="../images/file.png" // Replace with your image path
@@ -486,6 +493,7 @@ const TaskUpdate = () => {
             )}
           </Droppable>
         ))}
+
 
         <Box>
           {/* Dialog for Full Description */}
@@ -582,3 +590,4 @@ const TaskUpdate = () => {
   );
 };
 export default TaskUpdate;
+

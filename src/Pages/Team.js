@@ -23,7 +23,6 @@ const Team = () => {
   const [employees, setEmployees] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredTeams, setFilteredTeams] = useState([]);
-  const [searchTerm, setSearchTerm] = useState(""); // State for search input
   // State to manage delete team details
   const [deleteTeamName, setDeleteTeamName] = useState("");
   const [deleteTeamId, setDeleteTeamId] = useState(null);
@@ -201,20 +200,6 @@ const Team = () => {
     setShowDeleteTeamBox(false); // Close the confirmation box
   };
 
-  // Search filter function
-  const handleSearchChange = (e) => {
-    const value = e.target.value.toLowerCase();
-    setSearchTerm(value);
-    const filtered = teams.filter((t) => {
-      return (
-        t.TeamName.toLowerCase().includes(value) ||
-        t.EmployeeName.toLowerCase().includes(value) ||
-        t.ProjectName.toLowerCase().includes(value)
-      );
-    });
-    setFilteredTeams(filtered);
-  };
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -341,25 +326,6 @@ const Team = () => {
         <button className="add-button" onClick={() => openModal()}>
           + Add
         </button>
-      </div>
-
-      {/* Search Bar */}
-      <div className="search-bar">
-        <TextField
-          label="Search"
-          variant="outlined"
-          value={searchTerm}
-          onChange={handleSearchChange}
-          // fullWidth
-          style={{ height: "10vh", marginLeft: "-300px" }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start" style={{ color: "black" }}>
-                <FaSearch />
-              </InputAdornment>
-            ),
-          }}
-        />
       </div>
 
       {loading ? (

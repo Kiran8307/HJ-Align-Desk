@@ -81,7 +81,7 @@ const Login = () => {
       }
     } catch (error) {
       console.error(error);
-      toast.error("Invalid password");
+      toast.error("Failed to login");
     } finally {
       setLoading(false);
     }

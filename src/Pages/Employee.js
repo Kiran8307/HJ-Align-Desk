@@ -43,7 +43,8 @@ const Employee = () => {
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredEmployee, setFilteredEmployee] = useState([]); // For search functionality
-  const [searchTerm, setSearchTerm] = useState(""); // State for search input
+  // const [file,s etFile]=useState(null);  // for profile upload
+  // const [preview,setPreview]=useState(null);// for profile upload
 
   const [showDeleteEmployeeBox, setShowDeleteEmployeeBox] = useState(false);
   const [deleteEmployeeName, setDeleteEmployeeName] = useState("");
@@ -91,20 +92,6 @@ const Employee = () => {
   const userId = userData.id;
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files[0]);
-  };
-
-  // Search filter function
-  const handleSearchChange = (e) => {
-    const value = e.target.value.toLowerCase();
-    setSearchTerm(value);
-    const filtered = employees.filter((emp) => {
-      return (
-        emp.FirstName.toLowerCase().includes(value) ||
-        emp.DeptName.toLowerCase().includes(value) ||
-        emp.Role.toLowerCase().includes(value)
-      );
-    });
-    setFilteredEmployee(filtered);
   };
 
   // Fetch Department data from the API
@@ -586,31 +573,36 @@ const Employee = () => {
         `${row.FirstName || ""} ${row.MiddleName || ""} ${
           row.LastName || ""
         }`.trim(),
-      id: "FullName", // Provide a unique ID for the column
-      className: "table-cell capitalize-text",
-    },
-    {
-      Header: "Gender",
+        id: "FullName", // Provide a unique ID for the column
+        className: "table-cell capitalize-text",
+      },
+      {
+        Header: "Designation",
+        accessor: "EmpType",
+        className: "table-cell capitalize-text",
+      },
+      {
+        Header: "Email",
+        accessor: "Email",
+        className: "table-cell email-cell",
+        Cell: ({ row }) => (
+          <span className="email-cell">{row.original.Email.toLowerCase()}</span>
+        ),
+      },
+      {
+        Header: "Gender",
       accessor: "Gender",
       className: "table-cell capitalize-text",
     },
-    {
-      Header: "Email",
-      accessor: "Email",
-      className: "table-cell email-cell",
-      Cell: ({ row }) => (
-        <span className="email-cell">{row.original.Email.toLowerCase()}</span>
-      ),
-    },
-    { Header: "Contact", accessor: "Contact", className: "table-cell" },
-    {
-      Header: "Address",
-      accessor: "Address",
-      className: "table-cell capitalize-text",
-      Cell: ({ row }) => `${row.original.Address}, ${row.original.Pincode}`,
-    },
-    {
-      Header: "City",
+      { Header: "Contact", accessor: "Contact", className: "table-cell" },
+      {
+        Header: "Address",
+        accessor: "Address",
+        className: "table-cell capitalize-text",
+        Cell: ({ row }) => `${row.original.Address}, ${row.original.Pincode}`,
+      },
+      {
+        Header: "City",
       accessor: "City",
       className: "table-cell capitalize-text",
     },
@@ -641,11 +633,6 @@ const Employee = () => {
         };
         return roleMapping[value] || value; // Default to the value if not found in mapping
       },
-      className: "table-cell capitalize-text",
-    },
-    {
-      Header: "Designation",
-      accessor: "EmpType",
       className: "table-cell capitalize-text",
     },
     { Header: "DOJ", accessor: "DateofJoin", className: "table-cell" },
@@ -702,24 +689,6 @@ const Employee = () => {
         <button className="add-button" onClick={() => openModal()}>
           + Add
         </button>
-      </div>
-      {/* Search Bar */}
-      <div className="search-bar">
-        <TextField
-          label="Search"
-          variant="outlined"
-          value={searchTerm}
-          onChange={handleSearchChange}
-          // fullWidth
-          style={{ height: "10vh", marginLeft: "-300px" }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start" style={{ color: "black" }}>
-                <FaSearch />
-              </InputAdornment>
-            ),
-          }}
-        />
       </div>
 
       {loading ? (

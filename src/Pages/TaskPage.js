@@ -39,7 +39,6 @@ const TaskPage = () => {
   const [deleteServiceId, setDeleteServiceId] = useState(null);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredTask, setFilteredTasks] = useState([]); // For search functionality
-  const [searchTerm, setSearchTerm] = useState(""); // State for search input
   const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
   const [subtask, setSubTasks] = useState([]);
   const [dateRange, setDateRange] = useState([
@@ -84,20 +83,6 @@ const TaskPage = () => {
   });
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-
-  // Search filter function
-  const handleSearchChange = (e) => {
-    const value = e.target.value.toLowerCase();
-    setSearchTerm(value);
-    const filtered = tasks.filter((t) => {
-      return (
-        t.TaskTitle.toLowerCase().includes(value) ||
-        t.EmployeeName.toLowerCase().includes(value) ||
-        t.ProjectName.toLowerCase().includes(value)
-      );
-    });
-    setFilteredTasks(filtered); // Initialize filtered data
-  };
 
   // Fetch employees, managers, team leader data from the API
   const fetchEmployees = async () => {
@@ -742,25 +727,6 @@ const TaskPage = () => {
         <button className="add-button" onClick={() => openModal()}>
           + Add
         </button>
-      </div>
-
-      {/* Search Bar */}
-      <div className="search-bar">
-        <TextField
-          label="Search"
-          variant="outlined"
-          value={searchTerm}
-          onChange={handleSearchChange}
-          // fullWidth
-          style={{ height: "10vh", marginLeft: "-300px" }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start" style={{ color: "black" }}>
-                <FaSearch />
-              </InputAdornment>
-            ),
-          }}
-        />
       </div>
 
       {/* //For modal show  */}

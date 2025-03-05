@@ -45,7 +45,6 @@ const Manager = () => {
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredManager, setFilteredManager] = useState([]); // For search functionality
-  const [searchTerm, setSearchTerm] = useState("");
   // const [file,s etFile]=useState(null);  // for profile upload
   // const [preview,setPreview]=useState(null);// for profile upload
   const [managerProfile, setManagerProfile] = useState(
@@ -101,18 +100,6 @@ const Manager = () => {
     }
   };
 
-  // Search filter function
-  const handleSearchChange = (e) => {
-    const value = e.target.value.toLowerCase();
-    setSearchTerm(value);
-    const filtered = employees.filter((emp) => {
-      return (
-        emp.FirstName.toLowerCase().includes(value) ||
-        emp.DeptName.toLowerCase().includes(value)
-      );
-    });
-    setFilteredManager(filtered);
-  };
   // Fetch Department data from the API
   const fetchDepartment = async () => {
     setLoading(true);
@@ -701,24 +688,7 @@ const Manager = () => {
           + Add
         </button>
       </div>
-      {/* Search Bar */}
-      <div className="search-bar">
-        <TextField
-          label="Search"
-          variant="outlined"
-          value={searchTerm}
-          onChange={handleSearchChange}
-          // fullWidth
-          style={{ height: "10vh", marginLeft: "-300px" }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start" style={{ color: "black" }}>
-                <FaSearch />
-              </InputAdornment>
-            ),
-          }}
-        />
-      </div>
+
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>

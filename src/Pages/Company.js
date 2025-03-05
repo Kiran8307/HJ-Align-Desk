@@ -42,7 +42,6 @@ const Company = () => {
 
   // State for filtered companies (search functionality)
   const [filteredCompany, setFilteredCompanys] = useState([]); // For search functionality store
-  const [searchTerm, setSearchTerm] = useState(""); // State for search input store
 
   //This is for File uploading
   const [fileList, setFileList] = useState([]);
@@ -113,17 +112,6 @@ const Company = () => {
     } else {
       console.error("Invalid file for preview:", file);
     }
-  };
-
-  // Search filter function
-  const handleSearchChange = (e) => {
-    const value = e.target.value.toLowerCase();
-    setSearchTerm(value);
-
-    const filtered = company.filter((c) => {
-      return c.CompanyName.toLowerCase().includes(value);
-    });
-    setFilteredCompanys(filtered);
   };
 
   //edit
@@ -772,24 +760,7 @@ const Company = () => {
           + Add
         </button>
       </div>
-      {/* Search Bar */}
-      <div className="search-bar">
-        <TextField
-          label="Search"
-          variant="outlined"
-          value={searchTerm}
-          onChange={handleSearchChange}
-          // fullWidth
-          style={{ height: "10vh", marginLeft: "-300px" }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start" style={{ color: "black" }}>
-                <FaSearch />
-              </InputAdornment>
-            ),
-          }}
-        />
-      </div>
+    
 
       {loading ? (
         <div className="loader-container">
