@@ -10,7 +10,6 @@ const images = [
   "./images/login1.png",
   "./images/login2.png",
   "./images/login3.png",
-  // "./images/login-1.png",
 ];
 
 const Login = () => {
@@ -38,7 +37,7 @@ const Login = () => {
 
     // Email validation function
     const validateEmail = (email) => {
-      return /\S+@\S+\.\S+/.test(email);
+      return /^\S+@\S+\.\S+$/.test(email);
     };
 
     // Check if email is valid

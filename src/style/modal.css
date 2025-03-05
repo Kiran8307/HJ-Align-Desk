@@ -106,14 +106,10 @@
 }
 
 .close-button {
-  /* background-color: #c92424 !important; */
   background-color: #C70039 !important;
   color: #fff;
 }
 
-/* .ReactModal__Content button[type="button"]:hover {
-  background-color: #dd5353;
-} */
 /* Responsive Design */
 @media (max-width: 500px) {
   .ReactModal__Content {
@@ -147,8 +143,6 @@ input[type="file"] {
 label#demo-row-radio-buttons-group-label {
   text-align: center;
   display: flex;
-  /* justify-content: center;
-align-items: center; */
   margin-right: 15px;
   font-size: 17px;
 }

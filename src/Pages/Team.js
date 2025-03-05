@@ -281,19 +281,6 @@ const Team = () => {
       return; // Stop the submission
     }
 
-    // Check for duplicate team name only when adding a new team
-    // if (!editMode) {
-    //   const isDuplicate = teams.some(
-    //     (team) =>
-    //       team.TeamName.toLowerCase() === formData.team_name.toLowerCase()
-    //   );
-
-    //   if (isDuplicate) {
-    //     toast.error("Team name already exists!");
-    //     return; // Stop the submission
-    //   }
-    // }
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/team/update/${formData.team_id}`
@@ -388,7 +375,6 @@ const Team = () => {
           handleDelete={handleDelete}
         />
       )}
-
       {showDeleteTeamBox && (
         <div className="popup-overlay">
           <div className="popup-box">
@@ -513,7 +499,7 @@ const Team = () => {
           </div>
 
           <div className="all-button-form">
-            <button type="submit">{editMode ? "Save" : "Add"}</button>
+            <button type="submit">{editMode ? "Save" : "+Add"}</button>
             <button type="button" onClick={closeModal} className="close-button">
               Cancel
             </button>

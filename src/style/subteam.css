@@ -100,14 +100,8 @@
   border-radius: 8px;
   padding: 10px;
   display: flex;
-  /* flex-direction: column; */
   justify-content: space-between;
-  /* box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); */
-  /* width: 95%; */
   min-height: 26px;
-  /* Ensure small cards don’t collapse */
-  /* height: auto; */
-  /* Allow height to adjust naturally */
   overflow: hidden;
   word-wrap: break-word;
   align-items: center;
@@ -146,13 +140,13 @@
 
 .subteam-employee {
   /* font-weight: bold; */
-  margin-bottom: 4px; 
+  margin-bottom: 4px;
   /* Adds space between name and designation */
 }
 
-.subteam-designation { 
+.subteam-designation {
   font-size: 10px;
-  margin-top: 0px;  
+  margin-top: 0px;
   color: gray;
   /* Optional: Makes designation look subtle */
 }

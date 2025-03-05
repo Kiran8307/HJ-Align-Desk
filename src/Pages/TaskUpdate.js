@@ -43,6 +43,7 @@ const TaskUpdate = () => {
   const fileInputRef = useRef(null); // Reference for file input
   const userData = JSON.parse(localStorage.getItem("user"));
   const userId = userData?.id;
+
   //fetch tasks from API
   const fetchTasks = async () => {
     setLoading(true);
@@ -111,12 +112,12 @@ const TaskUpdate = () => {
           TUM_Attach_File: t.task_attach_file,
         }));
         setSubTasks(subTaskData.reverse());
-        // console.log("subtask",sub)
       } else if (
         response.status === 404 &&
         response.data.message === "No Subtasks found for the given employee."
       ) {
         console.log("No sub-tasks found. Adding a new task...");
+        await handleAddSubTask(TaskId);
       }
     } catch (error) {
       console.error("Error fetching subtasks:", error);
@@ -125,33 +126,54 @@ const TaskUpdate = () => {
   };
   // Handle drag event
   const handleDragEnd = async (result) => {
-    if (!result.destination) return; // If dropped outside, do nothing
+    if (!result.destination) return;
     const { source, destination } = result;
     const sourceColumn = source.droppableId;
     const destinationColumn = destination.droppableId;
-    if (sourceColumn === destinationColumn) return; // If same column, do nothing
+
+    if (sourceColumn === "Approved" || destinationColumn === "Approved") return; // Do not drag tasks into Approved
+
+    // Prevent dragging tasks in Approved column
+    if (sourceColumn === "Approved") return;
+
     const movedTask = tasks[sourceColumn][source.index];
-    // Remove the task from the source column
+
+    // Remove from source column
     const updatedSourceTasks = [...tasks[sourceColumn]];
     updatedSourceTasks.splice(source.index, 1);
-    // Add the task to the destination column
+
+    // Add to destination column
     const updatedDestinationTasks = [...tasks[destinationColumn], movedTask];
-    // Update the state immediately to reflect UI change
+
     setTasks((prevTasks) => ({
       ...prevTasks,
       [sourceColumn]: updatedSourceTasks,
       [destinationColumn]: updatedDestinationTasks,
     }));
-    // Update the backend status
-    try {
-      await axios.put(
-        `https://aligndesk.dropyourbusiness.com/api/task/${movedTask.TaskId}/status`,
-        { project_task_status: destinationColumn }
-      );
-      toast.success("Task status updated!");
-    } catch (error) {
-      console.error("Error updating task status:", error);
-      toast.error("Failed to update task status.");
+
+    // If moved to "Completed", notify admin for approval
+    if (destinationColumn === "Complete") {
+      try {
+        await axios.put(
+          `https://aligndesk.dropyourbusiness.com/api/task/${movedTask.TaskId}/status`,
+          { project_task_status: "Completed" }
+        );
+        toast.success("Task marked as Completed. Waiting for admin approval.");
+      } catch (error) {
+        console.error("Error updating task status:", error);
+        toast.error("Failed to update task status.");
+      }
+    } else {
+      try {
+        await axios.put(
+          `https://aligndesk.dropyourbusiness.com/api/task/${movedTask.TaskId}/status`,
+          { project_task_status: destinationColumn }
+        );
+        toast.success("Task Status Updated!");
+      } catch (error) {
+        console.error("Error updating task status:", error);
+        toast.error("Failed to update task status.");
+      }
     }
   };
 
@@ -182,6 +204,10 @@ const TaskUpdate = () => {
     }
   };
 
+  // const handleProgressChange = (e, val) => {
+  //   setProgress((prevProgress) => Math.max(prevProgress, val)); // Prevent decreasing progress
+  // };
+
   // Handle Submit Button Click
   const handleSubmit = async () => {
     if (!selectedTaskId) {
@@ -198,20 +224,20 @@ const TaskUpdate = () => {
     };
     try {
       if (subtask.length > 0) {
-      //   // Update the existing subtask
-      //   const updateResponse = await axios.put(
-      //     `https://aligndesk.dropyourbusiness.com/api/subtask/update/${subtask[0].TUM_Id}`,
-      //     payload,
-      //     { headers: { "Content-Type": "application/json" } }
-      //   );
-      //   if (updateResponse.status === 200) {
-      //     toast.success("Task updated successfully!");
-      //     fetchTasks();
-      //     setOpen(false);
-      //   } else {
-      //     toast.error("Failed to update task.");
-      //   }
-      // } else {
+        //   // Update the existing subtask
+        //   const updateResponse = await axios.put(
+        //     `https://aligndesk.dropyourbusiness.com/api/subtask/update/${subtask[0].TUM_Id}`,
+        //     payload,
+        //     { headers: { "Content-Type": "application/json" } }
+        //   );
+        //   if (updateResponse.status === 200) {
+        //     toast.success("Task updated successfully!");
+        //     fetchTasks();
+        //     setOpen(false);
+        //   } else {
+        //     toast.error("Failed to update task.");
+        //   }
+        // } else {
         // If no subtasks exist, create a new one
         const addResponse = await axios.post(
           "https://aligndesk.dropyourbusiness.com/api/subtask/add",
@@ -247,7 +273,6 @@ const TaskUpdate = () => {
   const handleFileUpload = async (event, TUM_Id) => {
     const file = event.target.files[0];
     if (!file) return;
-    console.log("File upload-->",TUM_Id);
     setSelectedFile(file);
     setSelectedTaskId(TUM_Id);
     const formData = new FormData();
@@ -322,12 +347,17 @@ const TaskUpdate = () => {
                       key={task.TaskId}
                       draggableId={task.TaskId.toString()}
                       index={index}
+                      isDragDisabled={status === "Approved"}
                     >
                       {(provided) => (
                         <Card
                           ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          {...provided.dragHandleProps}
+                          {...(status !== "Approved"
+                            ? provided.draggableProps
+                            : {})}
+                          {...(status !== "Approved"
+                            ? provided.dragHandleProps
+                            : {})}
                           className={`task-card task-status-${
                             task.TaskStatus?.toLowerCase() || "default"
                           }`}
@@ -400,30 +430,51 @@ const TaskUpdate = () => {
                             )}
                           </CardContent>
                           <CardActions>
-                            <Button
-                              variant="contained"
-                              color="primary"
-                              className="progressbtn"
-                              onClick={() => handleViewSubTasks(task.TaskId)}
-                            >
-                              Current Progress
-                            </Button>
-                            <Box sx={{ display: "flex" }}>
-                              <Typography variant="body2">
-                                <label>Upload File:</label>
-                              </Typography>
-                              <IconButton component="label">
-                                <AttachFile />
-                                <input
-                                  type="file"
-                                  hidden
-                                  ref={fileInputRef}
-                                  onChange={(event) =>
-                                    handleFileUpload(event, subtask[0]?.TUM_Id)
+                            {!["Pending", "Complete", "Approved"].includes(
+                              task.Status
+                            ) && (
+                              <>
+                                <Button
+                                  variant="contained"
+                                  color="primary"
+                                  className="progressbtn"
+                                  onClick={() =>
+                                    handleViewSubTasks(task.TaskId)
                                   }
-                                />
-                              </IconButton>
-                            </Box>
+                                >
+                                  Current Progress
+                                </Button>
+
+                                <Box
+                                  sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    mt: 1,
+                                  }}
+                                >
+                                  <Typography variant="body2">
+                                    <label htmlFor="file-upload">
+                                      Upload File:
+                                    </label>
+                                  </Typography>
+                                  <IconButton component="label">
+                                    <AttachFile />
+                                    <input
+                                      type="file"
+                                      hidden
+                                      id="file-upload"
+                                      ref={fileInputRef}
+                                      onChange={(event) =>
+                                        handleFileUpload(
+                                          event,
+                                          subtask[0]?.TUM_Id
+                                        )
+                                      }
+                                    />
+                                  </IconButton>
+                                </Box>
+                              </>
+                            )}
                           </CardActions>
                         </Card>
                       )}
@@ -475,13 +526,23 @@ const TaskUpdate = () => {
             onChange={(e) => setComment(e.target.value)}
             // disabled={editMode} //Disable when editing
             fullWidth
-            />
+          />
+
           <br />
-           {subtask.length > 0 && (
+          {/* Subtasks Section */}
+          {/* Subtasks Section - Display only the latest update */}
+          {subtask.length > 0 && (
             <Box>
               <Typography variant="subtitle1">Previous Updates:</Typography>
               {subtask.map((st) => (
-                <Box key={st.TUM_Id} sx={{ marginBottom: "10px", padding: "5px", border: "1px solid #ccc" }}>
+                <Box
+                  key={st.TUM_Id}
+                  sx={{
+                    marginBottom: "10px",
+                    padding: "5px",
+                    border: "1px solid #ccc",
+                  }}
+                >
                   <Typography>Progress: {st.TUM_Progress}%</Typography>
                   <Typography>Comment: {st.TUM_Comment}</Typography>
                   {/* Show the attached file if available */}

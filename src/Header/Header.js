@@ -55,7 +55,11 @@ const Header = () => {
 
       if (user.role === "admin") {
         apiUrl = `https://aligndesk.dropyourbusiness.com/api/admin/${user.id}`;
-      } else if (user.role === "employee" || user.role === "manager" || user.role === "Team Leader") {
+      } else if (
+        user.role === "employee" ||
+        user.role === "manager" ||
+        user.role === "Team Leader"
+      ) {
         apiUrl = `https://aligndesk.dropyourbusiness.com/api/emp/${user.id}`;
       } else {
         throw new Error("Invalid role.");
@@ -122,20 +126,36 @@ const Header = () => {
         className="header-right"
         onClick={() => setDropdownOpen((prev) => !prev)}
       >
-        <span className="greeting">Hello {role},</span>
+        <div className="greeting-container">
+          {/* Display Name */}
+          <span className="user-name">
+            {role === "admin"
+              ? userData?.admin_fullname
+              : `${userData?.employee_first_name} ${userData?.employee_middle_name} ${userData?.employee_last_name}`}
+          </span>
+
+          {/* Display Designation Only for Employee, Manager, Team Leader */}
+          {role !== "admin" && (
+            <span className="designation">
+              {userData?.employee_type || "No Designation"}
+            </span>
+          )}
+        </div>
 
         <div className="profile-icon">
           {userData ? (
             <img
               src={
-                role === "admin" ? userData.admin_profile || "../images/adminicon.jpg"
+                role === "admin"
+                  ? userData.admin_profile || "../images/adminicon.jpg"
+                  : role === "team_leader"
+                  ? userData.employee_profile || "../images/teamleadericon.png"
                   : role === "manager"
                   ? userData.employee_profile || "../images/managericon.png"
-                  : role === "employee"? userData.employee_profile || "../images/employeeicon.png" 
-                  :role==="Team Leader"?userData.employee_profile || "../images/employeeicon.png" :"user not found"
+                  : userData.employee_profile || "../images/employeeicon.png"
               }
               alt="Profile"
-              className="header-profile-img"
+              className="profile-img"
             />
           ) : (
             <img
@@ -178,7 +198,9 @@ const Header = () => {
               {/* Dynamically display the full name based on the role */}
               <strong>
                 {role === "admin" && userData?.admin_fullname}
-                {(role === "manager" || role === "employee") &&
+                {(role === "manager" ||
+                  role === "employee" ||
+                  role === "Team Leader") &&
                   userData?.employee_first_name && (
                     <>
                       {`${userData.employee_first_name} ${userData.employee_middle_name} ${userData.employee_last_name}`}
@@ -210,6 +232,9 @@ const Header = () => {
                   src={
                     role === "admin"
                       ? userData.admin_profile || "../images/adminicon.jpg"
+                      : role === "team_leader"
+                      ? userData.employee_profile ||
+                        "../images/teamleadericon.png"
                       : role === "manager"
                       ? userData.employee_profile || "../images/managericon.png"
                       : userData.employee_profile ||
@@ -245,18 +270,14 @@ const Header = () => {
                 </>
               )}
 
-              {(role === "manager" || role === "employee" || role === "Team Leader") && (
+              {(role === "manager" ||
+                role === "employee" ||
+                role === "Team Leader") && (
                 <>
-                 
-                    <div className="detail-item">
-                      <strong>Full Name:</strong>{" "}
-                      <span>{`${userData.employee_first_name} ${userData.employee_middle_name} ${userData.employee_last_name}`}</span>
-                    </div>
-                    <div className="detail-item">
-                      <strong>Email:</strong>{" "}
-                      <span>{userData.employee_email}</span>
-                    </div>
-               
+                  <div className="detail-item">
+                    <strong>Full Name:</strong>{" "}
+                    <span>{`${userData.employee_first_name} ${userData.employee_middle_name} ${userData.employee_last_name}`}</span>
+                  </div>
                   <div className="detail-item">
                     <strong>Email:</strong>{" "}
                     <span>{userData.employee_email}</span>
@@ -266,22 +287,19 @@ const Header = () => {
                     <strong>Address:</strong>{" "}
                     <span>{`${userData.employee_address}, ${userData.employee_city}, ${userData.employee_state}, ${userData.employee_pincode}`}</span>
                   </div>
-                  
-                    <div className="detail-item">
-                      <strong>Contact:</strong>{"  "}
-                      <span>{userData.employee_contact}</span>
-                    </div>
-                    <div className="detail-item">
-                      <strong>Gender:</strong>{" "}
-                      <span>{userData.employee_gender}</span>
-                    </div>
-                    <div className="detail-item">
-                      <strong>Department:</strong>{" "}
-                      <span>
-                        {userData.department?.department_name || "N/A"}
-                      </span>
-                    </div>
-               
+
+                  <div className="detail-item">
+                    <strong>Contact:</strong>{" "}
+                    <span>{userData.employee_contact}</span>
+                  </div>
+                  <div className="detail-item">
+                    <strong>Gender:</strong>{" "}
+                    <span>{userData.employee_gender}</span>
+                  </div>
+                  <div className="detail-item">
+                    <strong>Department:</strong>{" "}
+                    <span>{userData.department?.department_name || "N/A"}</span>
+                  </div>
                 </>
               )}
             </div>

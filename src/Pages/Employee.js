@@ -44,8 +44,6 @@ const Employee = () => {
   const [errors, setErrors] = useState({}); //error show state
   const [filteredEmployee, setFilteredEmployee] = useState([]); // For search functionality
   const [searchTerm, setSearchTerm] = useState(""); // State for search input
-  // const [file,s etFile]=useState(null);  // for profile upload
-  // const [preview,setPreview]=useState(null);// for profile upload
 
   const [showDeleteEmployeeBox, setShowDeleteEmployeeBox] = useState(false);
   const [deleteEmployeeName, setDeleteEmployeeName] = useState("");
@@ -493,10 +491,6 @@ const Employee = () => {
         newErrors.employee_contact = "Contact number must be 10 digits.";
       }
 
-      // if (!formData.employee_gender) {
-      //   newErrors.employee_gender = "Please select a Gender.";
-      // }
-
       if (!formData.employee_dept_id) {
         newErrors.employee_dept_id = "Please select a department.";
       }
@@ -741,7 +735,6 @@ const Employee = () => {
           handleDelete={handleDelete}
         />
       )}
-
       {showDeleteEmployeeBox && (
         <div className="popup-overlay">
           <div className="popup-box">

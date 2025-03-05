@@ -42,6 +42,7 @@ const Project = () => {
   const [filteredProject, setFilteredProjects] = useState([]); // For search functionality
   const [searchTerm, setSearchTerm] = useState(""); // State for search input
   const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
+
   const [dateRange, setDateRange] = useState([
     //daterange
     {
@@ -291,20 +292,6 @@ const Project = () => {
       return; // Stop the submission
     }
 
-    // // Check if the project name already exists under the selected company
-    // if (
-    //   projects.some(
-    //     (pro) =>
-    //       pro.ProjectName.toLowerCase() ===
-    //         formData.project_name.toLowerCase() &&
-    //       pro.company_id === formData.project_company_id &&
-    //       pro.id !== formData.project_id // Exclude the current project being edited
-    //   )
-    // ) {
-    //   toast.error("Project name already exists for the selected company!");
-    //   return;
-    // }
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/project/update/${formData.project_id}`
@@ -464,7 +451,7 @@ const Project = () => {
 
   // Table columns
   const columns = [
-    { Header: "ID", accessor: (row, index) => index + 1, id: "index" },
+    { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     { Header: "Company", accessor: "CompanyName" }, // Display company name
     { Header: "Project", accessor: "ProjectName" },
     { Header: "Description", accessor: "ProjectDescription" },
@@ -792,7 +779,7 @@ const Project = () => {
             {/* Actions */}
             <div className="form-actions">
               <button variant="contained" color="primary" type="submit">
-                {editMode ? "Edit" : "Add"}
+                {editMode ? "Edit" : "+Add"}
               </button>
               <button
                 variant="outlined"

@@ -198,7 +198,7 @@ const TaskPage = () => {
         TaskStatus: t.project_task_status,
         TaskFile: t.project_task_attach_file,
       }));
-
+      console.log("taskDatas--->", taskData);
       // Fetch project data
       const projectResponse = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/projects"
@@ -568,7 +568,6 @@ const TaskPage = () => {
 
   // Function to handle status update
   const handleStatusChange = async (taskId, newStatus) => {
-    console.log("status-->", newStatus);
     if (!newStatus) {
       toast.error("Invalid status update");
       return;
@@ -579,6 +578,7 @@ const TaskPage = () => {
         { project_task_status: newStatus },
         { headers: { "Content-Type": "application/json" } }
       );
+
       if (response.status === 200) {
         toast.success("Task status updated successfully!");
         fetchTasks(); // Refresh task list after update
@@ -603,15 +603,57 @@ const TaskPage = () => {
     {
       Header: "Status",
       accessor: "TaskStatus",
-      // Cell: {
-      //   Pending: taskData.filter(
-      //     (t) => t.TaskStatus === "Pending" || t.TaskStatus === "On Hold"
-      //   ),
-      //   Ongoing: taskData.filter((t) => t.TaskStatus === "Ongoing"),
-      //   Complete: taskData.filter((t) => t.TaskStatus === "Completed"),
-      //   Approved: taskData.filter((t) => t.TaskStatus === "Approved"),
-      // },
+      Cell: ({ row }) => {
+        const [status, setStatus] = useState(row.original.TaskStatus);
+        const [showDropdown, setShowDropdown] = useState(false);
+
+        const handleDropdownChange = (newStatus) => {
+          setStatus(newStatus);
+          handleStatusChange(row.original.TaskId, newStatus);
+          setShowDropdown(false); // Close dropdown after selection
+        };
+
+        return (
+          <div
+            style={{ position: "relative", cursor: "pointer" }}
+            onClick={() => setShowDropdown(!showDropdown)}
+          >
+            <span className="status-badge">{status}</span>
+            {showDropdown && (
+              <div
+                className="dropdown-menu"
+                style={{
+                  position: "absolute",
+                  background: "#fff",
+                  border: "1px solid #ddd",
+                  padding: "5px",
+                  borderRadius: "5px",
+                  boxShadow: "0px 4px 6px rgba(0,0,0,0.1)",
+                  zIndex: 10,
+                }}
+              >
+                {["Pending", "Ongoing", "Completed", "Approved"].map(
+                  (option) => (
+                    <div
+                      key={option}
+                      style={{
+                        padding: "5px",
+                        cursor: "pointer",
+                        background: option === status ? "#f0f0f0" : "white",
+                      }}
+                      onClick={() => handleDropdownChange(option)}
+                    >
+                      {option}
+                    </div>
+                  )
+                )}
+              </div>
+            )}
+          </div>
+        );
+      },
     },
+
     {
       Header: "File",
       accessor: "TaskFile",
@@ -794,6 +836,7 @@ const TaskPage = () => {
           isTaskProgress={true}
         />
       )}
+
       {/* Custom Delete Confirmation Box */}
       {showDeleteBox && (
         <div className="popup-overlay">
@@ -1036,7 +1079,7 @@ const TaskPage = () => {
             </div>
           </div>
           <div className="all-button-form">
-            <button type="submit">{editMode ? "Save" : "Add"}</button>
+            <button type="submit">{editMode ? "Save" : "+Add"}</button>
             <button type="button" onClick={closeModal} className="close-button">
               Cancel
             </button>

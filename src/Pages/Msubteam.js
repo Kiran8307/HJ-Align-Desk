@@ -385,7 +385,7 @@ const Msubteam = () => {
         }}
       >
         <h1>
-          <MdGroups /> SubTeam
+          <MdGroups /> Team Member
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
@@ -517,7 +517,7 @@ const Msubteam = () => {
           },
         }}
       >
-        <h2>{editMode ? "Edit SubTeam" : "Add SubTeam"}</h2>
+        <h2>{editMode ? "Edit Team Member" : "Add Team Member"}</h2>
 
         <form className="team-form" onSubmit={handleSubmit}>
           <div className="form-container">

@@ -34,6 +34,7 @@ const SubTeam = () => {
   const [deleteSubTeamId, setDeleteSubTeamId] = useState(null);
   const [showDeleteSubTeamBox, setShowDeleteSubTeamBox] = useState(false);
   const [editMode, setEditMode] = useState(false); // Edit mode flag
+
   // Search filter function
   const handleSearchChange = (e) => {
     const value = e.target.value.toLowerCase();
@@ -345,7 +346,7 @@ const SubTeam = () => {
         }}
       >
         <h1>
-          <MdGroups /> SubTeam
+          <MdGroups /> Team Member
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
@@ -422,7 +423,7 @@ const SubTeam = () => {
           },
         }}
       >
-        <h2>{editMode ? "Edit SubTeam" : "Add SubTeam"}</h2>
+        <h2>{editMode ? "Edit Team Member" : "Add Team Member"}</h2>
         <form className="team-form" onSubmit={handleSubmit}>
           <div className="form-container">
             {/* Row 1 */}
@@ -510,7 +511,7 @@ const SubTeam = () => {
             </div>
             <div className="form-actions">
               <button variant="contained" color="primary" type="submit">
-                {editMode ? "Save" : "Add"}
+                {editMode ? "Save" : "+Add"}
               </button>
               <button
                 variant="outlined"

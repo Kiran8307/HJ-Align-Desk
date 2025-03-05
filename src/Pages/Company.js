@@ -940,7 +940,7 @@ const Company = () => {
                     ),
                   }}
                 >
-                  <MenuItem value="">Select Priority</MenuItem>
+                  <MenuItem value="">Select Type</MenuItem>
                   <MenuItem value="Private Limited Company (Pvt. Ltd.)">
                     Private Limited Company (Pvt. Ltd.)
                   </MenuItem>
@@ -958,22 +958,6 @@ const Company = () => {
                   </MenuItem>
                 </TextField>
               </div>
-              {/* <TextField
-                label="Company Type"
-                name="company_type"
-                value={formData.company_type}
-                error={!!errors.company_type}
-                helperText={errors.company_type}
-                onChange={handleInputChange}
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <MdBadge />
-                    </InputAdornment>
-                  ),
-                }}
-              /> */}
               <TextField
                 label="Contact"
                 name="company_contact"

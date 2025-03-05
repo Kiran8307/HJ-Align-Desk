@@ -1,110 +1,209 @@
-// Import necessary dependencies
-import React from "react"; // React library for building UI components
-import { useTable } from "react-table"; // Hook from react-table to manage table logic
-import { FaEdit, FaTrashAlt } from "react-icons/fa"; // Import edit and delete icons
-import "./../Table/table.css"; // Import external CSS for styling
+import React from "react";
+import {
+  useTable,
+  useSortBy,
+  usePagination,
+  useGlobalFilter,
+} from "react-table";
+import { FaEdit, FaTrashAlt, FaWpforms } from "react-icons/fa";
+import "./table.css";
+import { TextField, InputAdornment } from "@mui/material";
+import { FaSearch } from "react-icons/fa";
+import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import { TiArrowUnsorted } from "react-icons/ti";
+import { FaSortDown, FaSortUp } from "react-icons/fa6";
 import { GiProgression } from "react-icons/gi";
 
-// TableOne Component - A reusable table component with edit and delete functionality
+const GlobalFilter = ({ globalFilter, setGlobalFilter }) => {
+  return (
+    <TextField
+      variant="outlined"
+      placeholder="Filter..."
+      value={globalFilter || ""}
+      onChange={(e) => setGlobalFilter(e.target.value || undefined)}
+      InputProps={{
+        startAdornment: (
+          <InputAdornment position="start">
+            <FaSearch />
+          </InputAdornment>
+        ),
+      }}
+      style={{ marginBottom: "1rem", width: "200px" }}
+    />
+  );
+};
+
 const TableOne = ({
   columns,
-  data = [],
+  data,
   handleDelete,
   handleEdit,
   handleProgress,
   isTaskProgress,
 }) => {
-  // Destructure functions from useTable hook to manage table behavior
-  const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
-    useTable({
-      columns, // Table column structure
-      data, // Table data
-    });
+  const {
+    getTableProps,
+    getTableBodyProps,
+    headerGroups,
+    page,
+    prepareRow,
+    canPreviousPage,
+    canNextPage,
+    pageOptions,
+    state: { pageIndex, pageSize, globalFilter },
+    nextPage,
+    previousPage,
+    setPageSize,
+    setGlobalFilter,
+  } = useTable(
+    {
+      columns,
+      data,
+      initialState: { pageIndex: 0, pageSize: 10 },
+    },
+    useGlobalFilter, // Enable global filtering
+    useSortBy, // Enable sorting
+    usePagination // Enable pagination
+  );
 
   return (
-    <div className="table-container">
-      {" "}
-      {/* Wrapper div for styling */}
-      <table {...getTableProps()} className="table">
-        {" "}
-        {/* Apply table props */}
-        <thead>
-          {headerGroups.map(
-            (
-              headerGroup // Loop through header groups
-            ) => (
+    <div>
+      {/* Global Filter */}
+      <div className="global-filter-container">
+        <GlobalFilter
+          globalFilter={globalFilter}
+          setGlobalFilter={setGlobalFilter}
+        />
+      </div>
+
+      <div className="table-container">
+        <table {...getTableProps()} className="table">
+          <thead>
+            {headerGroups.map((headerGroup) => (
               <tr
                 {...headerGroup.getHeaderGroupProps()}
                 className="table-header-row"
               >
-                {headerGroup.headers.map(
-                  (
-                    column // Loop through each column header
-                  ) => (
-                    <th {...column.getHeaderProps()} className="table-header">
-                      {column.render("Header")} {/* Render column title */}
-                    </th>
-                  )
-                )}
-                <th className="table-header">Actions</th>{" "}
-                {/* Extra column for action buttons */}
+                {headerGroup.headers.map((column) => (
+                  <th
+                    {...column.getHeaderProps(column.getSortByToggleProps())}
+                    className="table-header"
+                  >
+                    {column.render("Header")}
+                    <span
+                      style={{ position: "relative", left: "3px", top: "2px" }}
+                    >
+                      {column.isSorted ? (
+                        column.isSortedDesc ? (
+                          <FaSortDown />
+                        ) : (
+                          <FaSortUp />
+                        )
+                      ) : (
+                        <TiArrowUnsorted />
+                      )}
+                    </span>
+                  </th>
+                ))}
+                <th className="table-header">Actions</th>
               </tr>
-            )
-          )}
-        </thead>
-        <tbody {...getTableBodyProps()}>
-          {" "}
-          {/* Apply tbody props */}
-          {rows.map((row) => {
-            // Loop through each row
-            prepareRow(row); // Prepare the row before rendering
-            return (
-              <tr {...row.getRowProps()} className="table-row">
-                {row.cells.map(
-                  (
-                    cell // Loop through each cell in the row
-                  ) => (
+            ))}
+          </thead>
+          <tbody {...getTableBodyProps()}>
+            {page.map((row) => {
+              prepareRow(row);
+              return (
+                <tr {...row.getRowProps()} className="table-row">
+                  {row.cells.map((cell) => (
                     <td {...cell.getCellProps()} className="table-cell">
-                      {cell.render("Cell")} {/* Render cell data */}
+                      {cell.render("Cell")}
                     </td>
-                  )
-                )}
-                <td className="table-cell">
-                  {" "}
-                  {/* Action buttons column */}
-                  <div className="tablebutton">
-                    {isTaskProgress && (
+                  ))}
+                  <td className="table-cell">
+                    {/* Action buttons column */}
+                    <div className="tablebutton">
+                      {isTaskProgress && (
+                        <button
+                          className="btn-progress"
+                          onClick={() => handleProgress(row.original)} // Call handleProgress with row data
+                        >
+                          <GiProgression /> {/* Progress Icon */}
+                        </button>
+                      )}
                       <button
-                        className="btn-progress"
-                        onClick={() => handleProgress(row.original)} // Call handleProgress with row data
+                        className="btn-edit"
+                        onClick={() => handleEdit(row.original)}
                       >
-                        <GiProgression /> {/* Progress Icon */}
+                        <FaEdit />
                       </button>
-                    )}
+                      <button
+                        className="btn-delete"
+                        onClick={() => handleDelete(row.original)}
+                      >
+                        <FaTrashAlt />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
-                    {/* Edit Button */}
-                    <button
-                      className="btn-edit"
-                      onClick={() => handleEdit(row.original)} // Call handleEdit with row data
-                    >
-                      <FaEdit /> {/* Edit Icon */}
-                    </button>
-                    {/* Delete Button */}
-                    <button
-                      className="btn-delete"
-                      onClick={() => handleDelete(row.original)} // Call handleDelete with row data
-                    >
-                      <FaTrashAlt /> {/* Delete Icon */}
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      {/* Pagination Controls */}
+      <div className="pagination-main">
+        <div className="pagination">
+          <button
+            onClick={() => previousPage()}
+            disabled={!canPreviousPage}
+            style={{
+              border: "1px solid #ccc",
+              padding: "5px 10px",
+              borderRadius: "4px",
+              marginRight: "10px",
+              background: "rgb(126 126 126)",
+              cursor: !canPreviousPage ? "not-allowed" : "pointer",
+            }}
+          >
+            <FaArrowLeft />
+          </button>
+          <span>
+            Page{" "}
+            <strong>
+              {pageIndex + 1} of {pageOptions.length}
+            </strong>
+          </span>
+          <button
+            onClick={() => nextPage()}
+            disabled={!canNextPage}
+            style={{
+              border: "1px solid #ccc",
+              padding: "5px 10px",
+              borderRadius: "4px",
+              marginLeft: "10px",
+              background: "rgb(126 126 126)",
+              cursor: !canNextPage ? "not-allowed" : "pointer",
+            }}
+          >
+            <FaArrowRight />
+          </button>
+        </div>
+        <div className="pagination-show-page">
+          <select
+            value={pageSize}
+            onChange={(e) => setPageSize(Number(e.target.value))}
+          >
+            {[10, 20, 30, 40, 50].map((size) => (
+              <option key={size} value={size}>
+                Show {size}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
     </div>
   );
 };
 
-export default TableOne; // Export the TableOne component for use in other files
+export default TableOne;
