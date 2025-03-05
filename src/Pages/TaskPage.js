@@ -603,7 +603,26 @@ const TaskPage = () => {
             style={{ position: "relative", cursor: "pointer" }}
             onClick={() => setShowDropdown(!showDropdown)}
           >
-            <span className="status-badge">{status}</span>
+            <span
+              className="status-badge"
+              style={{
+                color:
+                  status === "Pending"
+                    ? "orange"
+                    : status === "Ongoing"
+                    ? "blue"
+                    : status === "Completed"
+                    ? "green"
+                    : status === "Approved"
+                    ? "purple"
+                    : "gray",
+                fontWeight: "bold",
+                cursor: "pointer",
+              }}
+            >
+              {status}
+            </span>
+
             {showDropdown && (
               <div
                 className="dropdown-menu"
