@@ -28,7 +28,7 @@ const GlobalFilter = ({ globalFilter, setGlobalFilter }) => {
           </InputAdornment>
         ),
       }}
-      style={{ marginBottom: "1rem", width: "200px" }}
+      style={{ marginLeft:"-80%",marginBottom: "1vh", width: "200px" }}
     />
   );
 };
@@ -59,7 +59,7 @@ const TableOne = ({
     {
       columns,
       data,
-      initialState: { pageIndex: 0, pageSize: 10 },
+      initialState: { pageIndex: 0, pageSize: 5 },
     },
     useGlobalFilter, // Enable global filtering
     useSortBy, // Enable sorting
@@ -194,7 +194,7 @@ const TableOne = ({
             value={pageSize}
             onChange={(e) => setPageSize(Number(e.target.value))}
           >
-            {[10, 20, 30, 40, 50].map((size) => (
+            {[5,10,15,20,25,30,35,40,45,50].map((size) => (
               <option key={size} value={size}>
                 Show {size}
               </option>
