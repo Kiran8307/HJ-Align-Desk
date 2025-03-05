@@ -145,10 +145,10 @@ const Header = () => {
       >
         <div className="greeting-container">
           {/* Display Name */}
-          <span className="user-name">
+          <span className="user-name">Hello{" "}
             {role === "admin"
               ? userData?.admin_fullname
-              : `${userData?.employee_first_name} ${userData?.employee_middle_name} ${userData?.employee_last_name}`}
+              : `${userData?.employee_first_name}`},
           </span>
 
 
