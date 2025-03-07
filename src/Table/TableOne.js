@@ -13,6 +13,7 @@ import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { TiArrowUnsorted } from "react-icons/ti";
 import { FaSortDown, FaSortUp } from "react-icons/fa6";
 import { GiProgression } from "react-icons/gi";
+import { MdOutlineLockReset } from "react-icons/md";
 
 const GlobalFilter = ({ globalFilter, setGlobalFilter }) => {
   return (
@@ -28,7 +29,7 @@ const GlobalFilter = ({ globalFilter, setGlobalFilter }) => {
           </InputAdornment>
         ),
       }}
-      style={{ marginLeft:"-80%",marginBottom: "1vh", width: "200px" }}
+      style={{ marginLeft: "-80%", marginBottom: "1vh", width: "200px" }}
     />
   );
 };
@@ -40,6 +41,8 @@ const TableOne = ({
   handleEdit,
   handleProgress,
   isTaskProgress,
+  isResetPassword,
+  handleResetPassword,
 }) => {
   const {
     getTableProps,
@@ -130,6 +133,14 @@ const TableOne = ({
                           <GiProgression /> {/* Progress Icon */}
                         </button>
                       )}
+                      {isResetPassword && (
+                        <button
+                          className="btn-resetpassword"
+                          onClick={() => handleResetPassword(row.original)} // Call handleProgress with row data
+                        >
+                          <MdOutlineLockReset /> {/* ResetPassword Icon */}
+                        </button>
+                      )}
                       <button
                         className="btn-edit"
                         onClick={() => handleEdit(row.original)}
@@ -194,7 +205,7 @@ const TableOne = ({
             value={pageSize}
             onChange={(e) => setPageSize(Number(e.target.value))}
           >
-            {[5,10,15,20,25,30,35,40,45,50].map((size) => (
+            {[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map((size) => (
               <option key={size} value={size}>
                 Show {size}
               </option>

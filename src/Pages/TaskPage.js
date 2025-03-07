@@ -114,7 +114,6 @@ const TaskPage = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchEmployees();
   }, []);
@@ -524,7 +523,7 @@ const TaskPage = () => {
   //Handle Progress for showing a progress data in modal
   const handleProgress = async (project_task_id) => {
     console.log("Fetching progress for TaskId:", project_task_id);
-    setLoading(true);
+    // setLoading(true);
 
     try {
       const response = await fetch(
@@ -582,7 +581,11 @@ const TaskPage = () => {
     { Header: "Title", accessor: "TaskTitle" },
     { Header: "Description", accessor: "TaskDescription" },
     { Header: "Project", accessor: "ProjectName" },
-    { Header: "Employee", accessor: "EmployeeName" },
+    {
+      Header: "Employee",
+      accessor: "EmployeeName",
+      Cell: ({ row }) => `${row.original.EmployeeName}, ${row.original.Role}`,
+    },
     { Header: "Duration", accessor: "TaskDuration" },
     { Header: "Priority", accessor: "Priority" },
     {
@@ -626,13 +629,13 @@ const TaskPage = () => {
             {showDropdown && (
               <div
                 className="dropdown-menu"
-                style={{  
+                style={{
                   position: "absolute",
                   background: "#fff",
                   border: "1px solid #ddd",
                   padding: "5px",
-                  marginLeft:"65px",
-                  marginTop:"-85px",
+                  marginLeft: "65px",
+                  marginTop: "-85px",
                   borderRadius: "5px",
                   boxShadow: "0px 4px 6px rgba(0,0,0,0.1)",
                   zIndex: 100,

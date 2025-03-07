@@ -58,7 +58,8 @@
 
 .btn-progress,
 .btn-edit,
-.btn-delete {
+.btn-delete,
+.btn-resetpassword {
   border: none;
   background: none;
   cursor: pointer;
@@ -66,6 +67,10 @@
   transition: transform 0.2s ease-in-out;
 }
 
+/* .btn-resetpassword{
+  height: 25px;
+  width: 25px;
+} */
 .btn-edit {
   color: #28a745;
 }

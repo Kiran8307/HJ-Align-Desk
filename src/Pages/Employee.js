@@ -34,6 +34,8 @@ import "react-toastify/dist/ReactToastify.css";
 import { CiWarning } from "react-icons/ci";
 
 const Employee = () => {
+  const [password, setPassword] = useState("");
+
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -43,8 +45,11 @@ const Employee = () => {
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredEmployee, setFilteredEmployee] = useState([]); // For search functionality
-  // const [file,s etFile]=useState(null);  // for profile upload
-  // const [preview,setPreview]=useState(null);// for profile upload
+
+  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] =
+    useState(false);
+  const [resetPasswordData, setResetPasswordData] = useState(null);
+  const [newPassword, setNewPassword] = useState("");
 
   const [showDeleteEmployeeBox, setShowDeleteEmployeeBox] = useState(false);
   const [deleteEmployeeName, setDeleteEmployeeName] = useState("");
@@ -58,7 +63,7 @@ const Employee = () => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
   const [selectedEmployeeName, setSelectedEmployeeName] = useState("");
-
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     employee_first_name: "",
     employee_middle_name: "",
@@ -573,36 +578,36 @@ const Employee = () => {
         `${row.FirstName || ""} ${row.MiddleName || ""} ${
           row.LastName || ""
         }`.trim(),
-        id: "FullName", // Provide a unique ID for the column
-        className: "table-cell capitalize-text",
-      },
-      {
-        Header: "Designation",
-        accessor: "EmpType",
-        className: "table-cell capitalize-text",
-      },
-      {
-        Header: "Email",
-        accessor: "Email",
-        className: "table-cell email-cell",
-        Cell: ({ row }) => (
-          <span className="email-cell">{row.original.Email.toLowerCase()}</span>
-        ),
-      },
-      {
-        Header: "Gender",
+      id: "FullName", // Provide a unique ID for the column
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Designation",
+      accessor: "EmpType",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Email",
+      accessor: "Email",
+      className: "table-cell email-cell",
+      Cell: ({ row }) => (
+        <span className="email-cell">{row.original.Email.toLowerCase()}</span>
+      ),
+    },
+    {
+      Header: "Gender",
       accessor: "Gender",
       className: "table-cell capitalize-text",
     },
-      { Header: "Contact", accessor: "Contact", className: "table-cell" },
-      {
-        Header: "Address",
-        accessor: "Address",
-        className: "table-cell capitalize-text",
-        Cell: ({ row }) => `${row.original.Address}, ${row.original.Pincode}`,
-      },
-      {
-        Header: "City",
+    { Header: "Contact", accessor: "Contact", className: "table-cell" },
+    {
+      Header: "Address",
+      accessor: "Address",
+      className: "table-cell capitalize-text",
+      Cell: ({ row }) => `${row.original.Address}, ${row.original.Pincode}`,
+    },
+    {
+      Header: "City",
       accessor: "City",
       className: "table-cell capitalize-text",
     },
@@ -668,6 +673,45 @@ const Employee = () => {
     }
   };
 
+  // Open Reset Password Modal
+  const openResetPasswordModal = (employee) => {
+    setResetPasswordData(employee);
+    setNewPassword("");
+    setIsResetPasswordModalOpen(true);
+  };
+
+  // Close Reset Password Modal
+  const closeResetPasswordModal = () => {
+    setIsResetPasswordModalOpen(false);
+    setResetPasswordData(null);
+    setNewPassword("");
+  };
+
+  // Reset Password API Call
+  const handleResetPassword = async () => {
+    if (!newPassword || newPassword.length < 6) {
+      toast.error("Password must be at least 6 characters.");
+      return;
+    }
+
+    try {
+      const response = await axios.put(
+        `https://aligndesk.dropyourbusiness.com/api/employee/reset-password/${resetPasswordData.Employee_id}`,
+        { new_password: newPassword }
+      );
+
+      if (response.status === 200) {
+        toast.success("Password reset successfully!");
+        closeResetPasswordModal();
+      } else {
+        toast.error("Failed to reset password. Try again.");
+      }
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      toast.error("An error occurred while resetting the password.");
+    }
+  };
+
   return (
     <div>
       <ToastContainer />
@@ -702,8 +746,38 @@ const Employee = () => {
           data={filteredEmployee.slice().reverse()}
           handleEdit={handleEdit}
           handleDelete={handleDelete}
+          handleResetPassword={openResetPasswordModal}
+          isResetPassword={true}
         />
       )}
+      {/* Reset Password Modal */}
+      <Modal
+        isOpen={isResetPasswordModalOpen}
+        onRequestClose={closeResetPasswordModal}
+        contentLabel="Reset Password"
+        className="reset-password-modal"
+      >
+        <h2>Reset Password</h2>
+        {resetPasswordData && (
+          <p>
+            Reset password for{" "}
+            <strong>
+              {resetPasswordData.FirstName} {resetPasswordData.LastName}
+            </strong>
+          </p>
+        )}
+        <input
+          type="password"
+          placeholder="Enter new password"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+        />
+        <div className="modal-actions">
+          <button onClick={handleResetPassword}>Reset Password</button>
+          <button onClick={closeResetPasswordModal}>Cancel</button>
+        </div>
+      </Modal>
+
       {showDeleteEmployeeBox && (
         <div className="popup-overlay">
           <div className="popup-box">
@@ -732,7 +806,7 @@ const Employee = () => {
         </div>
       )}
 
-      {/* // Upload Confirmation Modal for Employees */}
+      {/*Upload Confirmation Modal for Employees */}
       <Modal
         isOpen={isUploadModalOpen}
         onRequestClose={cancelImageUpload}
@@ -848,40 +922,47 @@ const Employee = () => {
                 }}
               />
 
-              <TextField
-                label="Password"
-                name="employee_password"
-                value={formData.employee_password}
-                error={!!errors.employee_password}
-                helperText={errors.employee_password}
-                onChange={handleInputChange}
-                // disabled={editMode} //Disable when editing
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <RiLockPasswordFill />
-                    </InputAdornment>
-                  ),
-                }}
-              />
-
-              <TextField
-                label="Confirm Password"
-                name="employee_confirm_password"
-                error={!!errors.employee_confirm_password}
-                helperText={errors.employee_confirm_password}
-                onChange={handleInputChange}
-                // disabled={editMode} //Disable when editing
-                fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <RiLockPasswordFill />
-                    </InputAdornment>
-                  ),
-                }}
-              />
+              {!editMode && (
+                <>
+                  <TextField
+                    label="Password"
+                    name="employee_password"
+                    value={formData.employee_password}
+                    error={!!errors.employee_password}
+                    helperText={errors.employee_password}
+                    onChange={handleInputChange}
+                    fullWidth
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment
+                          position="start"
+                          style={{ color: "black" }}
+                        >
+                          <RiLockPasswordFill />
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+                  <TextField
+                    label="Confirm Password"
+                    name="employee_confirm_password"
+                    error={!!errors.employee_confirm_password}
+                    helperText={errors.employee_confirm_password}
+                    onChange={handleInputChange}
+                    fullWidth
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment
+                          position="start"
+                          style={{ color: "black" }}
+                        >
+                          <RiLockPasswordFill />
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+                </>
+              )}
             </div>
 
             <div className="form-row" style={{ gap: "8px" }}>

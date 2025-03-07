@@ -163,18 +163,21 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   color: #555;
   margin-top: 10px;
 }
+
 .task-details {
   margin-top: 15px;
   font-size: 14px;
   color: #777;
 }
+
 .task-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: 15px;
-} */
-.mark-complete-btn {
+}
+
+*/ .mark-complete-btn {
   background-color: #5cb85c;
   color: white;
   border: none;
@@ -182,18 +185,22 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   border-radius: 5px;
   cursor: pointer;
 }
+
 .mark-complete-btn:hover {
   background-color: #4cae4c;
 }
+
 .attachment-link {
   color: #004A78;
   text-decoration: none;
   display: flex;
   align-items: center;
 }
+
 .attachment-link:hover {
   text-decoration: underline;
 }
+
 .css-72ha5p {
   -webkit-box-flex: 1;
   -webkit-flex-grow: 1;
@@ -203,18 +210,21 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   padding: 24px;
   margin-left: 173px;
 }
+
 .search-bar {
   width: 20%;
   position: relative;
   top: 10px;
   left: 15%;
 }
+
 .pagination {
   display: flex;
   justify-content: center;
   align-items: center;
   margin-top: 10px;
 }
+
 .pagination button {
   background-color: #007bff;
   color: white;
@@ -224,22 +234,27 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   cursor: pointer;
   border-radius: 5px;
 }
+
 .pagination button:disabled {
   background-color: gray;
 }
+
 .file-cell {
   display: inline-block;
   position: relative;
 }
+
 .file-upload-label {
   cursor: pointer;
   color: gray;
   text-decoration: none;
 }
+
 .file-icon {
   width: 25px;
   height: 25px;
 }
+
 .file-hover-options {
   position: absolute;
   top: -22px;
@@ -253,6 +268,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   flex-direction: column;
   z-index: 10;
 }
+
 .file-option {
   text-decoration: none;
   color: black;
@@ -263,6 +279,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   cursor: pointer;
   border-bottom: 1px solid #ddd;
 }
+
 .file-delete-button {
   background: none;
   border: none;
@@ -273,40 +290,112 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   gap: 5px;
   cursor: pointer;
 }
+
 .open-file-icon {
   width: 30px;
   height: 30px;
   cursor: pointer;
 }
+
 .css-1hb7zxy-IndicatorsContainer {
   display: none !important;
   /* Hide default dropdown arrow */
 }
+
 .multiselect-container {
   width: 100%;
 }
+
 .option {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 5px 10px;
 }
+
 .option:hover {
   background-color: transparent !important;
   /* No blue background on hover */
   color: #000 !important;
   /* Keep text color black */
 }
+
 .highlighted {
   background-color: transparent !important;
   /* Remove blue highlight */
 }
+
 .option input[type="checkbox"] {
   margin-right: 8px;
 }
+
 .option label {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
+}
+
+.reset-password-modal {
+  width: 300px;
+}
+
+.reset-password-modal h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #333;
+}
+
+.reset-password-modal p {
+  font-size: 1rem;
+  color: #555;
+  text-align: center;
+}
+
+.reset-password-modal input {
+  width: 300px;
+  padding: 10px;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  outline: none;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 15px;
+}
+
+.modal-actions button {
+
+  font-size: 1rem;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.modal-actions button:first-child {
+  background: #007bff;
+  color: white;
+}
+
+.modal-actions button:last-child {
+  background: red;
+  color: white;
+}
+
+/* .modal-actions button:first-child:hover {
+  background: #0056b3;
+}
+
+.modal-actions button:last-child:hover {
+  background: #0056b3;
+} */
+
+/* Modal Overlay */
+.ReactModal__Overlay {
+  background: rgba(0, 0, 0, 0.5) !important;
 }

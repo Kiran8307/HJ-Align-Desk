@@ -197,9 +197,9 @@ const Admin = () => {
         Email: a.admin_email,
         Gender: a.admin_gender,
         Contact: a.admin_contact,
-        Country: a.admin_country ,
-        State: a.admin_state, 
-        City: a.admin_city ,
+        Country: a.admin_country,
+        State: a.admin_state,
+        City: a.admin_city,
         Address: a.admin_address,
         Pincode: a.admin_pincode,
         DateofJoin: a.admin_dateofjoin,
@@ -301,9 +301,11 @@ const Admin = () => {
       admin_email: admin.Email || "",
       admin_gender: admin.Gender || "male",
       admin_contact: admin.Contact || "",
-      admin_country: country.find((c) => c.CountryName === admin.Country)?.CountryId || "",
-      admin_state: state.find((c) => c.StateName === admin.State)?.StateId || "",
-      admin_city:  city.find((ct) => ct.CityName === admin.City)?.CityId || "",
+      admin_country:
+        country.find((c) => c.CountryName === admin.Country)?.CountryId || "",
+      admin_state:
+        state.find((c) => c.StateName === admin.State)?.StateId || "",
+      admin_city: city.find((ct) => ct.CityName === admin.City)?.CityId || "",
       admin_address: admin.Address || "",
       admin_pincode: admin.Pincode || "",
       admin_dateofjoin: admin.DateofJoin || "",
@@ -471,7 +473,6 @@ const Admin = () => {
     {
       Header: "State",
       accessor: "State",
-   
     },
     {
       Header: "Country",

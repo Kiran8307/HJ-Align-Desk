@@ -23,7 +23,6 @@ import { AttachFile, Pending } from "@mui/icons-material";
 import { BsListCheck } from "react-icons/bs";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 
-
 const TaskUpdate = () => {
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -36,6 +35,8 @@ const TaskUpdate = () => {
     completed: [],
     approve: [],
   });
+  const [project, setProject] = useState([]);
+  const [employee, setEmployees] = useState([]);
   const [subtask, setSubTasks] = useState([]);
   const [selectedTaskId, setSelectedTaskId] = useState(null);
   const [descriptionDialogOpen, setDescriptionDialogOpen] = useState(false);
@@ -44,7 +45,6 @@ const TaskUpdate = () => {
   const fileInputRef = useRef(null); // Reference for file input
   const userData = JSON.parse(localStorage.getItem("user"));
   const userId = userData?.id;
-
 
   //fetch tasks from API
   const fetchTasks = async () => {
@@ -70,7 +70,6 @@ const TaskUpdate = () => {
         TaskFile: t.project_task_attach_file,
       }));
 
-
       // Fix: Categorize tasks correctly
       const categorizedTasks = {
         Pending: taskData.filter(
@@ -88,7 +87,6 @@ const TaskUpdate = () => {
     setLoading(false);
   };
 
-
   useEffect(() => {
     fetchTasks(); // Initial fetch
     const interval = setInterval(() => {
@@ -97,14 +95,12 @@ const TaskUpdate = () => {
     return () => clearInterval(interval); // Cleanup on unmount
   }, []);
 
-
   const fetchSubTasks = async (TaskId) => {
     setLoading(true);
     try {
       const response = await axios.get(
         `https://aligndesk.dropyourbusiness.com/api/subtasks/projecttask/${TaskId}`
       );
-
 
       if (response.status === 200) {
         // If tasks are found, update the subtask list
@@ -130,6 +126,63 @@ const TaskUpdate = () => {
     }
     setLoading(false);
   };
+
+  // Fetch Project data from the API
+  const fetchProject = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/projects"
+      );
+      const projectData = response.data.project.map((project) => ({
+        ProjectId: project.project_id,
+        ProjectName: project.project_name,
+      }));
+      console.log("project-->", projectData.ProjectName);
+      setProject(projectData);
+    } catch (error) {
+      console.error("Error fetching project data:", error);
+      //   toast.error("Error fetching employee data.");
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchProject();
+  }, []);
+
+  const fetchEmployees = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/emp"
+      );
+      console.log(response);
+
+      // Filter both employees and managers
+      const employeeData = response.data.employees
+        .filter(
+          (emp) =>
+            emp.employee_role === "E" ||
+            emp.employee_role === "M" ||
+            emp.employee_role === "T"
+        ) // Include both roles
+        .map((emp) => ({
+          Employee_id: emp.employee_id,
+          EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
+          Role: emp.employee_role, // Include role for reference
+        }));
+
+      console.log("Filtered employees & managers:", employeeData);
+      setEmployees(employeeData);
+    } catch (error) {
+      console.error("Error fetching employee data:", error);
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchEmployees();
+  }, []);
+
   // Handle drag event
   const handleDragEnd = async (result) => {
     if (!result.destination) return;
@@ -137,32 +190,25 @@ const TaskUpdate = () => {
     const sourceColumn = source.droppableId;
     const destinationColumn = destination.droppableId;
 
-
     if (sourceColumn === "Approved" || destinationColumn === "Approved") return; // Do not drag tasks into Approved
-
 
     // Prevent dragging tasks in Approved column
     if (sourceColumn === "Approved") return;
 
-
     const movedTask = tasks[sourceColumn][source.index];
-
 
     // Remove from source column
     const updatedSourceTasks = [...tasks[sourceColumn]];
     updatedSourceTasks.splice(source.index, 1);
 
-
     // Add to destination column
     const updatedDestinationTasks = [...tasks[destinationColumn], movedTask];
-
 
     setTasks((prevTasks) => ({
       ...prevTasks,
       [sourceColumn]: updatedSourceTasks,
       [destinationColumn]: updatedDestinationTasks,
     }));
-
 
     // If moved to "Completed", notify admin for approval
     if (destinationColumn === "Complete") {
@@ -189,7 +235,6 @@ const TaskUpdate = () => {
       }
     }
   };
-
 
   const handleAddSubTask = async (TaskId) => {
     const payload = {
@@ -218,11 +263,9 @@ const TaskUpdate = () => {
     }
   };
 
-
   // const handleProgressChange = (e, val) => {
   //   setProgress((prevProgress) => Math.max(prevProgress, val)); // Prevent decreasing progress
   // };
-
 
   // Handle Submit Button Click
   const handleSubmit = async () => {
@@ -306,7 +349,6 @@ const TaskUpdate = () => {
         { headers: { "Content-Type": "multipart/form-data" } }
       );
 
-
       if (response.status === 200 || response.status === 201) {
         toast.success("File uploaded successfully!");
         fetchTasks();
@@ -318,7 +360,6 @@ const TaskUpdate = () => {
       toast.error("Error uploading file.");
     }
   };
-
 
   // Function to handle status update
   const handleStatusChange = async (taskId, newStatus) => {
@@ -344,7 +385,6 @@ const TaskUpdate = () => {
       toast.error("Error updating task status.");
     }
   };
-
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
@@ -386,13 +426,24 @@ const TaskUpdate = () => {
                               {task.TaskTitle}
                             </Typography>
                             <Typography variant="body2" color="textSecondary">
-                              Project: <strong>{task.ProjectId}</strong>
+                              Project:{" "}
+                              <strong>
+                                {project.find(
+                                  (p) => p.ProjectId === task.ProjectId
+                                )?.ProjectName || "Unknown Project"}
+                              </strong>
                             </Typography>
                             <Typography
                               variant="subtitle2"
                               color="textSecondary"
                             >
-                              Assigned By: <strong>{task.TaskAssignBy}</strong>
+                              Assigned By:{" "}
+                              <strong>
+                                {" "}
+                                {employee.find(
+                                  (emp) => emp.Employee_id === task.TaskAssignBy
+                                )?.EmployeeName || "Unknown"}
+                              </strong>
                             </Typography>
                             <Typography
                               variant="subtitle2"
@@ -437,7 +488,6 @@ const TaskUpdate = () => {
                               Duration: {task.TaskDuration}
                             </Typography>
 
-
                             {task.TaskFile && (
                               <img
                                 src="../images/file.png" // Replace with your image path
@@ -464,8 +514,6 @@ const TaskUpdate = () => {
                                 >
                                   Current Progress
                                 </Button>
-
-
                                 <Box
                                   sx={{
                                     display: "flex",
@@ -508,7 +556,6 @@ const TaskUpdate = () => {
           </Droppable>
         ))}
 
-
         <Box>
           {/* Dialog for Full Description */}
           <Dialog
@@ -549,7 +596,6 @@ const TaskUpdate = () => {
             // disabled={editMode} //Disable when editing
             fullWidth
           />
-
 
           <br />
           {/* Subtasks Section */}
