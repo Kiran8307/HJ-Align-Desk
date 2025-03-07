@@ -23,9 +23,12 @@ import { AttachFile, Pending } from "@mui/icons-material";
 import { BsListCheck } from "react-icons/bs";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 
-
 const TaskUpdate = () => {
   const [open, setOpen] = useState(false);
+
+
+
+  
   const [progress, setProgress] = useState(0);
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(true);
@@ -44,7 +47,6 @@ const TaskUpdate = () => {
   const fileInputRef = useRef(null); // Reference for file input
   const userData = JSON.parse(localStorage.getItem("user"));
   const userId = userData?.id;
-
 
   //fetch tasks from API
   const fetchTasks = async () => {
@@ -70,7 +72,6 @@ const TaskUpdate = () => {
         TaskFile: t.project_task_attach_file,
       }));
 
-
       // Fix: Categorize tasks correctly
       const categorizedTasks = {
         Pending: taskData.filter(
@@ -88,7 +89,6 @@ const TaskUpdate = () => {
     setLoading(false);
   };
 
-
   useEffect(() => {
     fetchTasks(); // Initial fetch
     const interval = setInterval(() => {
@@ -97,14 +97,12 @@ const TaskUpdate = () => {
     return () => clearInterval(interval); // Cleanup on unmount
   }, []);
 
-
   const fetchSubTasks = async (TaskId) => {
     setLoading(true);
     try {
       const response = await axios.get(
         `https://aligndesk.dropyourbusiness.com/api/subtasks/projecttask/${TaskId}`
       );
-
 
       if (response.status === 200) {
         // If tasks are found, update the subtask list
@@ -137,32 +135,25 @@ const TaskUpdate = () => {
     const sourceColumn = source.droppableId;
     const destinationColumn = destination.droppableId;
 
-
     if (sourceColumn === "Approved" || destinationColumn === "Approved") return; // Do not drag tasks into Approved
-
 
     // Prevent dragging tasks in Approved column
     if (sourceColumn === "Approved") return;
 
-
     const movedTask = tasks[sourceColumn][source.index];
-
 
     // Remove from source column
     const updatedSourceTasks = [...tasks[sourceColumn]];
     updatedSourceTasks.splice(source.index, 1);
 
-
     // Add to destination column
     const updatedDestinationTasks = [...tasks[destinationColumn], movedTask];
-
 
     setTasks((prevTasks) => ({
       ...prevTasks,
       [sourceColumn]: updatedSourceTasks,
       [destinationColumn]: updatedDestinationTasks,
     }));
-
 
     // If moved to "Completed", notify admin for approval
     if (destinationColumn === "Complete") {
@@ -183,13 +174,13 @@ const TaskUpdate = () => {
           { project_task_status: destinationColumn }
         );
         toast.success("Task Status Updated!");
+        fetchTasks();
       } catch (error) {
         console.error("Error updating task status:", error);
         toast.error("Failed to update task status.");
       }
     }
   };
-
 
   const handleAddSubTask = async (TaskId) => {
     const payload = {
@@ -218,11 +209,9 @@ const TaskUpdate = () => {
     }
   };
 
-
   // const handleProgressChange = (e, val) => {
   //   setProgress((prevProgress) => Math.max(prevProgress, val)); // Prevent decreasing progress
   // };
-
 
   // Handle Submit Button Click
   const handleSubmit = async () => {
@@ -306,7 +295,6 @@ const TaskUpdate = () => {
         { headers: { "Content-Type": "multipart/form-data" } }
       );
 
-
       if (response.status === 200 || response.status === 201) {
         toast.success("File uploaded successfully!");
         fetchTasks();
@@ -318,7 +306,6 @@ const TaskUpdate = () => {
       toast.error("Error uploading file.");
     }
   };
-
 
   // Function to handle status update
   const handleStatusChange = async (taskId, newStatus) => {
@@ -344,7 +331,6 @@ const TaskUpdate = () => {
       toast.error("Error updating task status.");
     }
   };
-
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
@@ -437,7 +423,6 @@ const TaskUpdate = () => {
                               Duration: {task.TaskDuration}
                             </Typography>
 
-
                             {task.TaskFile && (
                               <img
                                 src="../images/file.png" // Replace with your image path
@@ -449,54 +434,46 @@ const TaskUpdate = () => {
                               />
                             )}
                           </CardContent>
-                          <CardActions>
-                            {!["Pending", "Complete", "Approved"].includes(
-                              task.Status
-                            ) && (
-                              <>
-                                <Button
-                                  variant="contained"
-                                  color="primary"
-                                  className="progressbtn"
-                                  onClick={() =>
-                                    handleViewSubTasks(task.TaskId)
-                                  }
-                                >
-                                  Current Progress
-                                </Button>
-
-
-                                <Box
-                                  sx={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    mt: 1,
-                                  }}
-                                >
-                                  <Typography variant="body2">
-                                    <label htmlFor="file-upload">
-                                      Upload File:
-                                    </label>
-                                  </Typography>
-                                  <IconButton component="label">
-                                    <AttachFile />
-                                    <input
-                                      type="file"
-                                      hidden
-                                      id="file-upload"
-                                      ref={fileInputRef}
-                                      onChange={(event) =>
-                                        handleFileUpload(
-                                          event,
-                                          subtask[0]?.TUM_Id
-                                        )
-                                      }
-                                    />
-                                  </IconButton>
-                                </Box>
-                              </>
-                            )}
-                          </CardActions>
+                          {task.TaskStatus === "Ongoing" && (
+                            <CardActions>
+                              <Button
+                                variant="contained"
+                                color="primary"
+                                className="progressbtn"
+                                onClick={() => handleViewSubTasks(task.TaskId)}
+                              >
+                                Current Progress
+                              </Button>
+                              <Box
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  mt: 1,
+                                }}
+                              >
+                                <Typography variant="body2">
+                                  <label htmlFor="file-upload">
+                                    Upload File:
+                                  </label>
+                                </Typography>
+                                <IconButton component="label">
+                                  <AttachFile />
+                                  <input
+                                    type="file"
+                                    hidden
+                                    id="file-upload"
+                                    ref={fileInputRef}
+                                    onChange={(event) =>
+                                      handleFileUpload(
+                                        event,
+                                        subtask[0]?.TUM_Id
+                                      )
+                                    }
+                                  />
+                                </IconButton>
+                              </Box>
+                            </CardActions>
+                          )}
                         </Card>
                       )}
                     </Draggable>
@@ -507,8 +484,6 @@ const TaskUpdate = () => {
             )}
           </Droppable>
         ))}
-
-
         <Box>
           {/* Dialog for Full Description */}
           <Dialog
@@ -549,7 +524,6 @@ const TaskUpdate = () => {
             // disabled={editMode} //Disable when editing
             fullWidth
           />
-
 
           <br />
           {/* Subtasks Section */}

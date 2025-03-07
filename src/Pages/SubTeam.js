@@ -146,15 +146,24 @@ const SubTeam = () => {
 
   //edit
   const handleEdit = (st) => {
+    console.log("Opening Edit Modal for:", st);
+
+    // Find the selected employees based on their IDs
+    const selectedEmployees = employee.filter((emp) =>
+      Array.isArray(st.SubTeamEmployeeId)
+        ? st.SubTeamEmployeeId.includes(emp.Employee_id)
+        : emp.Employee_id === st.SubTeamEmployeeId
+    );
+
     setFormData({
       subteam_id: st.SubTeamId,
       subteam_teammaster_id: st.SubTeamMasterId,
-      subteam_employee_ids: st.SubTeamEmployeeId,
+      subteam_employee_ids: selectedEmployees.map((emp) => emp.Employee_id), // Store only IDs
     });
-    setEditMode(true); // Enable edit mode
-    setIsModalOpen(true); // Open modal with pre-filled data
-  };
 
+    setEditMode(true);
+    setIsModalOpen(true);
+  };
   // Handle delete action
   const handleDelete = async (subteamData) => {
     const subteam_id = subteamData.SubTeamId;
@@ -238,65 +247,74 @@ const SubTeam = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // Validate form before submitting
+    // Validation function
     const validateForm = () => {
       const newErrors = {};
       if (!formData.subteam_teammaster_id) {
         newErrors.subteam_teammaster_id = "Team name is required.";
       }
-      if (
-        !formData.subteam_employee_ids ||
-        formData.subteam_employee_ids.length === 0
-      ) {
+      if (!formData.subteam_employee_ids ||
+        formData.subteam_employee_ids.length === 0)
+      {
         newErrors.subteam_employee_ids = "At least one employee is required.";
-      } else if (!editMode) {
-        // Check for duplicate team assignment
-        const duplicateSubteam = subteam.find(
-          (s) =>
-            s.TeamMasterId === formData.subteam_teammaster_id &&
-            s.EmployeeIds.some((id) =>
-              formData.subteam_employee_ids.includes(id)
-            ) // Checks if any employee is already assigned to this team
-        );
-
-        if (duplicateSubteam) {
-          newErrors.subteam_employee_ids =
-            "One or more selected employees are already assigned to this team.";
-        }
       }
-
       return newErrors;
     };
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
-      setErrors(errors); // Display validation errors
+      setErrors(errors);
       return;
     }
+    // Proceed with API request if no errors
     try {
-      const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/subteam/update/${formData.subteam_id}`
-        : "https://aligndesk.dropyourbusiness.com/api/add-multiple-subteams";
-      const method = editMode ? "put" : "post";
-      // Send data as array
-      await axios({
+      let url, method, requestData;
+      if (editMode) {
+        url = "https://aligndesk.dropyourbusiness.com/api/change-employee-team";
+        method = "PUT";
+        const employeeId =
+          Array.isArray(formData.subteam_employee_ids) &&
+          formData.subteam_employee_ids.length > 0
+            ? Number(formData.subteam_employee_ids[0])
+            : null;
+        if (!employeeId) {
+          toast.error("At least one employee must be selected!");
+          return;
+        }
+        requestData = {
+          subteam_employee_id: employeeId,
+          new_subteam_teammaster_id: Number(formData.subteam_teammaster_id),
+        };
+      } else {
+        url =
+          "https://aligndesk.dropyourbusiness.com/api/add-multiple-subteams";
+        method = "POST";
+        requestData = {
+          subteam_teammaster_id: Number(formData.subteam_teammaster_id),
+          subteam_employee_ids: formData.subteam_employee_ids.map(Number),
+        };
+      }
+
+      const response = await axios({
         method,
         url,
-        data: {
-          subteam_teammaster_id: formData.subteam_teammaster_id,
-          subteam_employee_ids: formData.subteam_employee_ids, // Ensure it's an array
-        },
+        data: requestData,
       });
+
       toast.success(
         editMode
           ? "SubTeam updated successfully!"
           : "SubTeam added successfully!"
       );
-      fetchSubTeams(); // Refresh the data
+
+      fetchSubTeams(); // Refresh data
       closeModal();
       setErrors({});
     } catch (error) {
-      console.error("Error submitting data:", error);
-      toast.error("An error occurred while submitting data.");
+      console.error("Error submitting data:", error.response?.data);
+      toast.error(
+        error.response?.data?.message ||
+          "An error occurred while submitting data."
+      );
     }
   };
 
