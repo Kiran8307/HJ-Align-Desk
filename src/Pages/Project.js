@@ -433,6 +433,31 @@ const Project = () => {
       toast.error("An error occurred while deleting the Project File.");
     }
   };
+  
+    // Function to handle status update
+    const handleStatusChange = async ( id, newStatus) => {
+      if (!newStatus) {
+        toast.error("Invalid status update");
+        return;
+      }
+      try {
+        const response = await axios.put(
+          `https://aligndesk.dropyourbusiness.com/api/projects/${id}/status`,
+          { project_status: newStatus },
+          { headers: { "Content-Type": "application/json" } }
+        );
+  
+        if (response.status === 200) {
+          toast.success("Task status updated successfully!");
+          fetchProjects(); // Refresh project list after update
+        } else {
+          toast.error("Failed to update task status.");
+        }
+      } catch (error) {
+        console.error("Error updating task status:", error);
+        toast.error("Error updating task status.");
+      }
+    };
 
   // Table columns
   const columns = [
@@ -442,7 +467,81 @@ const Project = () => {
     { Header: "Description", accessor: "ProjectDescription" },
     { Header: "Priority", accessor: "ProjectPriority" },
     { Header: "Duration", accessor: "ProjectDuration" },
-    { Header: "Status", accessor: "ProjectStatus" },
+    { Header: "Status", accessor: "ProjectStatus",
+      Cell: ({ row }) => {
+              const [status, setStatus] = useState(row.original.ProjectStatus);
+              const [showDropdown, setShowDropdown] = useState(false);
+      
+              const handleDropdownChange = (newStatus) => {
+                setStatus(newStatus);
+                handleStatusChange(row.original.id, newStatus);
+                setShowDropdown(false); // Close dropdown after selection
+              };
+      
+              return (
+                <div
+                  style={{ position: "relative", cursor: "pointer" }}
+                  onClick={() => setShowDropdown(!showDropdown)}
+                >
+                  <span
+                    className="status-badge"
+                    style={{
+                      color:"white",
+                      background:
+                        status === "Pending"
+                          ? "orange"
+                          : status === "Ongoing"
+                          ? "blue"
+                          : status === "Completed"
+                          ? "green"
+                          : status === "Approved"
+                          ? "purple"
+                          : "gray",
+                      fontWeight: "bold",
+                      borderRadius:"10px",
+                      padding:"5px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {status}
+                  </span>
+      
+                  {showDropdown && (
+                    <div
+                      className="dropdown-menu"
+                      style={{  
+                        position: "absolute",
+                        background: "#fff",
+                        border: "1px solid #ddd",
+                        padding: "5px",
+                        marginLeft:"65px",
+                        marginTop:"-85px",
+                        borderRadius: "5px",
+                        boxShadow: "0px 4px 6px rgba(0,0,0,0.1)",
+                        zIndex: 100,
+                      }}
+                    >
+                      {["Pending", "Ongoing", "Completed", "Approved"].map(
+                        (option) => (
+                          <div
+                            key={option}
+                            style={{
+                              padding: "5px",
+                              cursor: "pointer",
+                              background: option === status ? "#f0f0f0" : "white",
+                            }}
+                            onClick={() => handleDropdownChange(option)}
+                          >
+                            {option}
+                          </div>
+                        )
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            },
+     },
     {
       Header: "File",
       accessor: "ProjectAttachFile",

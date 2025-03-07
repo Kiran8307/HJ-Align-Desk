@@ -305,7 +305,7 @@ const Company = () => {
     if (formData.company_state) {
       fetchCity(formData.company_state); // Fetch cities when a state is selected
     }
-  }, [formData.company_state]);
+  }, [formData.company_state]); 
 
   //featch Company data from the API
   const fetchCompanys = async () => {
@@ -660,22 +660,34 @@ const Company = () => {
       Header: "Country",
       accessor: "Country",
       className: "table-cell capitalize-text",
-      Cell: ({ row }) => {
-        const countryName =
-          country.find((c) => c.CountryId === row.original.Country)
-            ?.CountryName || "N/A";
-        return <span>{countryName}</span>;
-      },
+      // Cell: ({ row }) => {
+      //   const countryName =
+      //     country.find((c) => c.CountryId === row.original.Country)
+      //       ?.CountryName || "N/A";
+      //   return <span>{countryName}</span>;
+      // },
     },
 
     {
       Header: "State",
       accessor: "State",
+      // Cell: ({ row }) => {
+      //   const stateName =
+      //     state.find((c) => c.StateId === row.original.State)
+      //       ?.StateName || "N/A";
+      //   return <span>{stateName}</span>;
+      // },
       className: "table-cell capitalize-text",
     },
     {
       Header: "City",
       accessor: "City",
+      // Cell: ({ row }) => {
+      //   const cityName =
+      //     city.find((c) => c.CityId === row.original.City)
+      //       ?.CityName || "N/A";
+      //   return <span>{cityName}</span>;
+      // },
       className: "table-cell capitalize-text",
     },
     // Single File Upload & Preview

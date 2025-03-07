@@ -103,9 +103,10 @@
 }
 
 .progressbtn {
-    padding: 0px;
+    padding: 0px !important;
     border-radius: 10px;
-    width: 80px;
-    font-size: 10PX;
-    line-height: none;
+    width: 80px!important;
+    font-size: 10PX!important;
+    line-height: none!important;
+    padding-bottom:0px !important;
 }

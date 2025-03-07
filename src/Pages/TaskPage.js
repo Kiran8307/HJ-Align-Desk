@@ -609,7 +609,8 @@ const TaskPage = () => {
             <span
               className="status-badge"
               style={{
-                color:
+                color:"white",
+                background:
                   status === "Pending"
                     ? "orange"
                     : status === "Ongoing"
@@ -620,6 +621,8 @@ const TaskPage = () => {
                     ? "purple"
                     : "gray",
                 fontWeight: "bold",
+                borderRadius:"10px",
+                padding:"5px",
                 cursor: "pointer",
               }}
             >

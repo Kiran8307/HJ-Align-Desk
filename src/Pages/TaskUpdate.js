@@ -25,6 +25,10 @@ import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 
 const TaskUpdate = () => {
   const [open, setOpen] = useState(false);
+
+
+
+  
   const [progress, setProgress] = useState(0);
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(true);
@@ -229,6 +233,7 @@ const TaskUpdate = () => {
           { project_task_status: destinationColumn }
         );
         toast.success("Task Status Updated!");
+        fetchTasks();
       } catch (error) {
         console.error("Error updating task status:", error);
         toast.error("Failed to update task status.");
@@ -499,52 +504,46 @@ const TaskUpdate = () => {
                               />
                             )}
                           </CardContent>
-                          <CardActions>
-                            {!["Pending", "Complete", "Approved"].includes(
-                              task.Status
-                            ) && (
-                              <>
-                                <Button
-                                  variant="contained"
-                                  color="primary"
-                                  className="progressbtn"
-                                  onClick={() =>
-                                    handleViewSubTasks(task.TaskId)
-                                  }
-                                >
-                                  Current Progress
-                                </Button>
-                                <Box
-                                  sx={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    mt: 1,
-                                  }}
-                                >
-                                  <Typography variant="body2">
-                                    <label htmlFor="file-upload">
-                                      Upload File:
-                                    </label>
-                                  </Typography>
-                                  <IconButton component="label">
-                                    <AttachFile />
-                                    <input
-                                      type="file"
-                                      hidden
-                                      id="file-upload"
-                                      ref={fileInputRef}
-                                      onChange={(event) =>
-                                        handleFileUpload(
-                                          event,
-                                          subtask[0]?.TUM_Id
-                                        )
-                                      }
-                                    />
-                                  </IconButton>
-                                </Box>
-                              </>
-                            )}
-                          </CardActions>
+                          {task.TaskStatus === "Ongoing" && (
+                            <CardActions>
+                              <Button
+                                variant="contained"
+                                color="primary"
+                                className="progressbtn"
+                                onClick={() => handleViewSubTasks(task.TaskId)}
+                              >
+                                Current Progress
+                              </Button>
+                              <Box
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  mt: 1,
+                                }}
+                              >
+                                <Typography variant="body2">
+                                  <label htmlFor="file-upload">
+                                    Upload File:
+                                  </label>
+                                </Typography>
+                                <IconButton component="label">
+                                  <AttachFile />
+                                  <input
+                                    type="file"
+                                    hidden
+                                    id="file-upload"
+                                    ref={fileInputRef}
+                                    onChange={(event) =>
+                                      handleFileUpload(
+                                        event,
+                                        subtask[0]?.TUM_Id
+                                      )
+                                    }
+                                  />
+                                </IconButton>
+                              </Box>
+                            </CardActions>
+                          )}
                         </Card>
                       )}
                     </Draggable>
@@ -555,7 +554,6 @@ const TaskUpdate = () => {
             )}
           </Droppable>
         ))}
-
         <Box>
           {/* Dialog for Full Description */}
           <Dialog
