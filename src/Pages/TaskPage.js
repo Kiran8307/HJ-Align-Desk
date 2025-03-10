@@ -565,7 +565,7 @@ const TaskPage = () => {
 
       if (response.status === 200) {
         toast.success("Task status updated successfully!");
-        fetchTasks(); // Refresh task list after update
+        // fetchTasks(); // Refresh task list after update
       } else {
         toast.error("Failed to update task status.");
       }

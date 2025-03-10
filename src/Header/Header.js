@@ -5,21 +5,36 @@ import { FaUserTie } from "react-icons/fa";
 import "./../Header/profile.css";
 import "./../Header/logout-popup.css";
 import { CiWarning } from "react-icons/ci";
+
+
 const Modal = ({ isOpen, onClose, children }) => {
   if (!isOpen) return null;
 
-
+  const user = JSON.parse(localStorage.getItem("user"));
   return (
     <div className="modal-overlay">
+    {user.role==="admin" ?
       <div className="modal-content">
+        {/* Close icon in the top-right corner */}
+        <span className="close-icon" onClick={onClose}>
+          ✖
+        </span>
         {children}
-        <button onClick={onClose} className="close-btn">
-          Close
-        </button>
       </div>
+    :
+     <div className="employee-manager-teamleader-profile-container-modal-content ">
+        {/* Close icon in the top-right corner */}
+        <span className="close-icon" onClick={onClose}>
+          ✖
+        </span>
+        {children}
+      </div>
+    }
     </div>
   );
 };
+
+
 
 
 const Header = () => {
@@ -145,13 +160,13 @@ const Header = () => {
       >
         <div className="greeting-container">
           {/* Display Name */}
-          <span className="user-name">Hello{" "}
+          <span className="user-name">
+            Hello{" "}
             {role === "admin"
               ? userData?.admin_fullname
-              : `${userData?.employee_first_name}`},
+              : `${userData?.employee_first_name}`}
+            ,
           </span>
-
-
           {/* Display Designation Only for Employee, Manager, Team Leader */}
           {role !== "admin" && (
             <span className="designation">
@@ -159,8 +174,6 @@ const Header = () => {
             </span>
           )}
         </div>
-
-
         <div className="profile-icon">
           {userData ? (
             <img
@@ -304,14 +317,10 @@ const Header = () => {
                     <strong>Email:</strong>{" "}
                     <span>{userData.employee_email}</span>
                   </div>
-
-
                   <div className="detail-item">
                     <strong>Address:</strong>{" "}
                     <span>{`${userData.employee_address}, ${userData.employee_city}, ${userData.employee_state}, ${userData.employee_pincode}`}</span>
                   </div>
-
-
                   <div className="detail-item">
                     <strong>Contact:</strong>{" "}
                     <span>{userData.employee_contact}</span>

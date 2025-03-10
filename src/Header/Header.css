@@ -1,5 +1,4 @@
 /* General header styling */
-
 .header {
   display: flex;
   justify-content: space-between;
@@ -10,7 +9,6 @@
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
   /* margin-top: 10px; */
 }
-
 /* .header {
     height: 60px;
     width: 83%;
@@ -23,28 +21,23 @@
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     color: #ecf0f1;
     /* position: fixed; */
-/* } */
-
-
+/* } 
 /* Left section of the header (logo, optional) */
 .header-left {
   flex: 1;
 }
-
 /* Right section of the header */
 .header-right {
   display: flex;
   align-items: center;
   cursor: pointer;
 }
-
 /* Greeting text */
 .greeting {
   margin-right: 10px;
   font-size: 25px;
   text-transform: capitalize;
 }
-
 /* Profile icon container */
 .profile-icon {
   width: 40px;
@@ -56,15 +49,11 @@
   justify-content: center;
   align-items: center;
 }
-
 /* Profile image */
 .profile-image {
   width: 100%;
-
   object-fit: cover;
 }
-
-
 /* Dropdown Container */
 .dropdown {
   background: #004A78;
@@ -78,7 +67,6 @@
   right: 10px;
   border: 1px solid #ccc;
 }
-
 /* Dropdown Items */
 .dropdown li {
   padding: 12px;
@@ -93,9 +81,7 @@
   /* margin: 0px; */
   margin-left: -30px;
   width: 100px;
-
 }
-
 /* Dropdown Hover Effect */
 /* .dropdown li:hover {
   background: #75B7FF;
@@ -111,35 +97,28 @@
   /* Small slide effect */
   width: 80px;
 }
-
 /* Active/Selected Dropdown Item */
 /* .dropdown li.active {
   background: #003B5C;
   color: white;
   font-weight: bold;
 } */
-
 /* Dropdown Divider */
 .dropdown .divider {
   height: 1px;
   background: rgba(255, 255, 255, 0.2);
   margin: 5px 0;
 }
-
 /* Mobile Adjustments */
 @media (max-width: 768px) {
   .dropdown {
     min-width: 160px;
   }
-
   .dropdown li {
     font-size: 14px;
     padding: 10px 15px;
   }
 }
-
-
-
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -151,18 +130,26 @@
   align-items: center;
   justify-content: center;
 }
-
-.modal-content {
-  background: white;
-  padding: 11px;
+.employee-manager-teamleader-profile-container-modal-content {
+  background: #fff;
   border-radius: 10px;
-  width: 300px;
-  text-align: center;
+  color: #000;
+  padding: 11px;
   position: relative;
-  color: black;
-  width: 39%;
+  text-align: center;
+  width:450px;
+  /* width: 25%; */
 }
-
+.modal-content {
+  background: #fff;
+  border-radius: 10px;
+  color: #000;
+  padding: 11px;
+  position: relative;
+  text-align: center;
+  width: 450px;
+  /* width: 50%; */
+}
 /* .close-button {
   position: absolute;
   top: 10px;
@@ -182,16 +169,13 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
+  margin-right: 10px;
 }
-
-
 .user-name {
   font-weight: bold;
   font-size: 16px;
 }
-
-
 .designation {
   font-size: 14px;
-  color: gray;
+  color: white;
 }

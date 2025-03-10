@@ -449,7 +449,7 @@ const Project = () => {
   
         if (response.status === 200) {
           toast.success("Task status updated successfully!");
-          fetchProjects(); // Refresh project list after update
+          //    fetchProjects(); // Refresh project list after update
         } else {
           toast.error("Failed to update task status.");
         }
