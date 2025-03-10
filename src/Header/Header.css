@@ -1,5 +1,4 @@
 /* General header styling */
-
 .header {
   display: flex;
   justify-content: space-between;
@@ -115,15 +114,11 @@
   .dropdown {
     min-width: 160px;
   }
-
   .dropdown li {
     font-size: 14px;
     padding: 10px 15px;
   }
 }
-
-
-
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -135,18 +130,26 @@
   align-items: center;
   justify-content: center;
 }
-
-.modal-content {
-  background: white;
-  padding: 11px;
+.employee-manager-teamleader-profile-container-modal-content {
+  background: #fff;
   border-radius: 10px;
-  width: 300px;
-  text-align: center;
+  color: #000;
+  padding: 11px;
   position: relative;
-  color: black;
-  width: 39%;
+  text-align: center;
+  width:450px;
+  /* width: 25%; */
 }
-
+.modal-content {
+  background: #fff;
+  border-radius: 10px;
+  color: #000;
+  padding: 11px;
+  position: relative;
+  text-align: center;
+  width: 450px;
+  /* width: 50%; */
+}
 /* .close-button {
   position: absolute;
   top: 10px;
@@ -166,16 +169,13 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
+  margin-right: 10px;
 }
-
-
 .user-name {
   font-weight: bold;
   font-size: 16px;
 }
-
-
 .designation {
   font-size: 14px;
-  color: gray;
+  color: white;
 }

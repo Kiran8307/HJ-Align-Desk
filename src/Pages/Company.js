@@ -132,8 +132,7 @@ const Company = () => {
     });
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
-  };
-
+  };  
   //delete
   // Handle delete action for company, set company name and ID
   const handleDelete = async (c) => {
@@ -271,7 +270,7 @@ const Company = () => {
         StateId: state.id,
         StateName: state.name,
       }));
-      console.log("stateName-->", stateData.StateName);
+      console.log("stateName-->", stateData.StateId);
       setState(stateData);
     } catch (error) {
       console.error("Error fetching state data:", error);

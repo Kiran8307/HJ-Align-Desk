@@ -40,6 +40,7 @@
   display: flex;
   align-items: center;
   font-size: 18px;
+  justify-content: center;
   margin-bottom: 15px;
 }
 .popup-header i {
