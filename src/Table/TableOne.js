@@ -43,6 +43,8 @@ const TableOne = ({
   isTaskProgress,
   isResetPassword,
   handleResetPassword,
+  isEditAction,
+  isDeleteAction
 }) => {
   const {
     getTableProps,
@@ -125,6 +127,22 @@ const TableOne = ({
                   <td className="table-cell">
                     {/* Action buttons column */}
                     <div className="tablebutton">
+                    {isEditAction && (
+                        <button
+                          className="btn-edit"
+                          onClick={() => handleEdit(row.original)} // Call handleEditAction with row data
+                        >
+                          <FaEdit /> {/* Edit Icon */}
+                        </button>
+                      )}
+                       {isDeleteAction && (
+                        <button
+                          className="btn-delete"
+                          onClick={() => handleDelete(row.original)} // Call handleDeleteAction with row data
+                        >
+                          <FaEdit /> {/* Edit Icon */}
+                        </button>
+                      )}
                       {isTaskProgress && (
                         <button
                           className="btn-progress"

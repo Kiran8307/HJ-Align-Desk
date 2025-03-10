@@ -305,7 +305,7 @@ const Company = () => {
     if (formData.company_state) {
       fetchCity(formData.company_state); // Fetch cities when a state is selected
     }
-  }, [formData.company_state]); 
+  }, [formData.company_state]);
 
   //featch Company data from the API
   const fetchCompanys = async () => {
@@ -390,6 +390,37 @@ const Company = () => {
     const validateForm = () => {
       const newErrors = {};
 
+      // if (!formData.company_name) {
+      //   newErrors.company_name = "Company name is required.";
+      // } else if (!editMode) {
+      //   // Only check for duplicates in add mode
+      //   const duplicateCompany = company.find(
+      //     (c) =>
+      //       c.CompanyName.toLowerCase() === formData.company_name.toLowerCase()
+      //   );
+
+      //   if (duplicateCompany) {
+      //     newErrors.company_name = "Company name already exists!";
+      //   }
+      // }
+
+      // if (!formData.company_email) {
+      //   newErrors.company_email = "Email is required.";
+      // } else if (!/\S+@\S+\.\S+/.test(formData.company_email)) {
+      //   newErrors.company_email = "Please enter a valid email address.";
+      // } else if (!editMode) {
+      //   // Only check for duplicates in add mode
+      //   const duplicateEmail = company.find(
+      //     (c) =>
+      //       c.CompanyEmail.toLowerCase() ===
+      //       formData.company_email.toLowerCase()
+      //   );
+
+      //   if (duplicateEmail) {
+      //     newErrors.company_email = "Email already exists!";
+      //   }
+      // }
+
       if (!formData.company_name) {
         newErrors.company_name = "Company name is required.";
       } else if (!editMode) {
@@ -397,6 +428,18 @@ const Company = () => {
         const duplicateCompany = company.find(
           (c) =>
             c.CompanyName.toLowerCase() === formData.company_name.toLowerCase()
+        );
+
+        if (duplicateCompany) {
+          newErrors.company_name = "Company name already exists!";
+        }
+      } else {
+        // Skip duplicate check if editing the same company
+        const duplicateCompany = company.find(
+          (c) =>
+            c.CompanyName.toLowerCase() ===
+              formData.company_name.toLowerCase() &&
+            c.CompanyId !== formData.company_id // Allow same company to keep its name
         );
 
         if (duplicateCompany) {
@@ -414,6 +457,18 @@ const Company = () => {
           (c) =>
             c.CompanyEmail.toLowerCase() ===
             formData.company_email.toLowerCase()
+        );
+
+        if (duplicateEmail) {
+          newErrors.company_email = "Email already exists!";
+        }
+      } else {
+        // Skip duplicate check if editing the same company
+        const duplicateEmail = company.find(
+          (c) =>
+            c.CompanyEmail.toLowerCase() ===
+              formData.company_email.toLowerCase() &&
+            c.CompanyId !== formData.company_id // Allow the same company to keep its email
         );
 
         if (duplicateEmail) {
@@ -657,17 +712,16 @@ const Company = () => {
         `${row.original.CompanyAddress}, ${row.original.CompanyPincode}`,
     },
     {
-      Header: "Country",
-      accessor: "Country",
-      className: "table-cell capitalize-text",
+      Header: "City",
+      accessor: "City",
       // Cell: ({ row }) => {
-      //   const countryName =
-      //     country.find((c) => c.CountryId === row.original.Country)
-      //       ?.CountryName || "N/A";
-      //   return <span>{countryName}</span>;
+      //   const cityName =
+      //     city.find((c) => c.CityId === row.original.City)
+      //       ?.CityName || "N/A";
+      //   return <span>{cityName}</span>;
       // },
+      className: "table-cell capitalize-text",
     },
-
     {
       Header: "State",
       accessor: "State",
@@ -680,16 +734,16 @@ const Company = () => {
       className: "table-cell capitalize-text",
     },
     {
-      Header: "City",
-      accessor: "City",
-      // Cell: ({ row }) => {
-      //   const cityName =
-      //     city.find((c) => c.CityId === row.original.City)
-      //       ?.CityName || "N/A";
-      //   return <span>{cityName}</span>;
-      // },
+      Header: "Country",
+      accessor: "Country",
       className: "table-cell capitalize-text",
-    },
+      // Cell: ({ row }) => {
+      //   const countryName =
+      //     country.find((c) => c.CountryId === row.original.Country)
+      //       ?.CountryName || "N/A";
+      //   return <span>{countryName}</span>;
+      // },
+    },      
     // Single File Upload & Preview
     {
       Header: "File",
@@ -779,7 +833,6 @@ const Company = () => {
           + Add
         </button>
       </div>
-    
 
       {loading ? (
         <div className="loader-container">

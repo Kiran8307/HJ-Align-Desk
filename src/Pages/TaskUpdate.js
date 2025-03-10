@@ -25,10 +25,6 @@ import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 
 const TaskUpdate = () => {
   const [open, setOpen] = useState(false);
-
-
-
-  
   const [progress, setProgress] = useState(0);
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(true);
@@ -39,6 +35,7 @@ const TaskUpdate = () => {
     completed: [],
     approve: [],
   });
+  const [admin, setAdmin] = useState([]);
   const [project, setProject] = useState([]);
   const [employee, setEmployees] = useState([]);
   const [subtask, setSubTasks] = useState([]);
@@ -90,7 +87,6 @@ const TaskUpdate = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchTasks(); // Initial fetch
     const interval = setInterval(() => {
@@ -99,13 +95,32 @@ const TaskUpdate = () => {
     return () => clearInterval(interval); // Cleanup on unmount
   }, []);
 
+  const fetchAdmin = async () => {
+    setLoading(true);
+    try {
+      const adminResponse = await axios.get(
+        "https://aligndesk.dropyourbusiness.com/api/admin"
+      );
+      const adminData = adminResponse.data.admin.map((a) => ({
+        Admin_id: a.admin_id,
+        FullName: a.admin_fullname,
+      }));
+      setAdmin(adminData);
+    } catch (error) {
+      console.error("Error fetching admin data:", error);
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    fetchAdmin();
+  }, []);
+
   const fetchSubTasks = async (TaskId) => {
     setLoading(true);
     try {
       const response = await axios.get(
         `https://aligndesk.dropyourbusiness.com/api/subtasks/projecttask/${TaskId}`
       );
-
       if (response.status === 200) {
         // If tasks are found, update the subtask list
         const subTaskData = response.data.subtasks.map((t) => ({
@@ -175,7 +190,6 @@ const TaskUpdate = () => {
           EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
           Role: emp.employee_role, // Include role for reference
         }));
-
       console.log("Filtered employees & managers:", employeeData);
       setEmployees(employeeData);
     } catch (error) {
@@ -222,6 +236,7 @@ const TaskUpdate = () => {
           { project_task_status: "Completed" }
         );
         toast.success("Task marked as Completed. Waiting for admin approval.");
+        fetchTasks();
       } catch (error) {
         console.error("Error updating task status:", error);
         toast.error("Failed to update task status.");
@@ -445,9 +460,18 @@ const TaskUpdate = () => {
                               Assigned By:{" "}
                               <strong>
                                 {" "}
-                                {employee.find(
+                                
+                                {employee.some(
                                   (emp) => emp.Employee_id === task.TaskAssignBy
-                                )?.EmployeeName || "Unknown"}
+                                )
+                                  ? employee.find(
+                                      (emp) =>
+                                        emp.Employee_id === task.TaskAssignBy
+                                    )?.EmployeeName
+                                  : admin.find(
+                                      (a) => a.Admin_id === task.TaskAssignBy
+                                    )?.FullName || "Unknown"}
+                                
                               </strong>
                             </Typography>
                             <Typography

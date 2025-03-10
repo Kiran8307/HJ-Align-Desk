@@ -223,7 +223,7 @@ const Department = () => {
           columns={columns}
           data={filteredDepartments.slice().reverse()}
           handleEdit={handleEdit}
-          handleDelete={handleDelete}
+          handleDelete={handleDelete}          
         />
       )}
 
@@ -267,13 +267,17 @@ const Department = () => {
         className="add-department-modal"
         style={{
           content: {
-            width: "250px",
+            width: "450px",
           },
         }}
       >
         <h2>{editMode ? "Edit Department" : "Add  Department"}</h2>
 
-        <form className="department-form" onSubmit={handleSubmit}>
+        <form
+          className="department-form"
+          onSubmit={handleSubmit}
+          style={{ width: "450px" }}
+        >
           <div className="form-container">
             {/* Row 1 */}
             <div className="form-row">

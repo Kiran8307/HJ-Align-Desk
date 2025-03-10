@@ -157,7 +157,6 @@ const Admin = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchCountry();
   }, []);
@@ -174,7 +173,7 @@ const Admin = () => {
     }
   }, [formData.admin_state]);
 
-  // Fetch employee data from the API
+  // Fetch admin data from the API
   const fetchAdmin = async () => {
     setLoading(true);
     try {
@@ -268,17 +267,13 @@ const Admin = () => {
   // Confirm deletion
   const confirmDeleteAdmin = async () => {
     if (!deleteAdminId) return;
-
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/admin/delete/${deleteAdminId}`
       );
-
       if (response.status === 200) {
         toast.success("Admin deleted successfully!");
-
         setShowDeleteAdminBox(false); // Close delete confirmation popup
-
         // Fetch updated admin list instead of reloading the page
         fetchAdmin();
       }

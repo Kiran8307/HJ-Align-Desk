@@ -104,7 +104,7 @@ input.project-duration {
 .form-row {
   display: flex;
   gap: 20px;
-  padding: 8px;
+  padding: 8px;     
 }
 
 .form-field {
@@ -325,7 +325,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 
 .option input[type="checkbox"] {
-  margin-right: 8px;
+  width:15px;
 }
 
 .option label {
@@ -336,7 +336,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 
 .reset-password-modal {
-  width: 300px;
+  width: 450px;
 }
 
 .reset-password-modal h2 {
@@ -382,7 +382,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 
 .modal-actions button:last-child {
-  background: red;
+  background: #c92424;
   color: white;
 }
 

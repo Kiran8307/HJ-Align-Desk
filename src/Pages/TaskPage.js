@@ -49,16 +49,13 @@ const TaskPage = () => {
       key: "selection",
     },
   ]);
-
   const [subtaskData, setSubtaskData] = useState(null); // State to store subtask data
   const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal open state
-
   //This is for File uploading
   const [fileList, setFileList] = useState([]);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
   const [previewTitle, setPreviewTitle] = useState("");
-
   const userData = JSON.parse(localStorage.getItem("user")); //get id from local storage
   const userId = userData.id;
   const userRole = userData.role;
@@ -106,7 +103,6 @@ const TaskPage = () => {
           EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
           Role: emp.employee_role, // Include role for reference
         }));
-
       console.log("Filtered employees & managers:", employeeData);
       setEmployees(employeeData);
     } catch (error) {
@@ -121,13 +117,11 @@ const TaskPage = () => {
   const handleSelect = (ranges) => {
     const selectedRange = ranges.selection;
     setDateRange([selectedRange]);
-
     // Create the taskDuration payload
     const taskDuration = {
       startDate: selectedRange.startDate.toISOString(), // Convert to ISO string
       endDate: selectedRange.endDate.toISOString(), // Convert to ISO string
     };
-
     console.log("Task Duration Payload:", taskDuration);
   };
 
@@ -229,7 +223,6 @@ const TaskPage = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchTasks();
   }, []);
@@ -448,7 +441,6 @@ const TaskPage = () => {
       toast.success(
         editMode ? "Task updated successfully!" : "Task added successfully!"
       );
-
       fetchTasks(); // Refresh task list
       closeModal();
       setErrors({});
@@ -464,12 +456,9 @@ const TaskPage = () => {
       toast.error("Please select a file.");
       return;
     }
-
     const formData = new FormData();
     formData.append("project_task_attach_file", file);
-
     setLoading(true);
-
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/task/add-attachment/${taskId}`,
@@ -478,7 +467,6 @@ const TaskPage = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }
       );
-
       if (response.status === 200 || response.status === 201) {
         toast.success("File uploaded successfully!");
         fetchTasks(); // Refresh tasks after upload
@@ -609,21 +597,24 @@ const TaskPage = () => {
             <span
               className="status-badge"
               style={{
-                color:"white",
+                color: "white",
                 background:
                   status === "Pending"
-                    ? "orange"
+                    ? "#FFA726" // Soft Orange
                     : status === "Ongoing"
-                    ? "blue"
+                    ? "#42A5F5" // Soft Blue
                     : status === "Completed"
-                    ? "green"
+                    ? "#66BB6A" // Soft Green
                     : status === "Approved"
-                    ? "purple"
-                    : "gray",
-                fontWeight: "bold",
-                borderRadius:"10px",
-                padding:"5px",
+                    ? "#8E24AA" // Soft Purple
+                    : "#BDBDBD", // Soft Gray
+                fontWeight: "600",
+                borderRadius: "8px",
+                padding: "6px 12px",
                 cursor: "pointer",
+                display: "inline-block",
+                // boxShadow: "0px 2px 5px rgba(0, 0, 0, 0.2)", // Subtle shadow
+                transition: "all 0.3s ease-in-out",
               }}
             >
               {status}
@@ -806,7 +797,7 @@ const TaskPage = () => {
           )}
 
           <button
-            className="close-modal-btn"
+            className="close-button"
             onClick={() => setIsProgressModalOpen(false)}
           >
             Close

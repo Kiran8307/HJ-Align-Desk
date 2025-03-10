@@ -253,9 +253,10 @@ const SubTeam = () => {
       if (!formData.subteam_teammaster_id) {
         newErrors.subteam_teammaster_id = "Team name is required.";
       }
-      if (!formData.subteam_employee_ids ||
-        formData.subteam_employee_ids.length === 0)
-      {
+      if (
+        !formData.subteam_employee_ids ||
+        formData.subteam_employee_ids.length === 0
+      ) {
         newErrors.subteam_employee_ids = "At least one employee is required.";
       }
       return newErrors;
@@ -404,7 +405,7 @@ const SubTeam = () => {
         shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
         style={{
           content: {
-            width: "205px",
+            width: "450px",
           },
         }}
       >
@@ -423,7 +424,7 @@ const SubTeam = () => {
                   helperText={errors.subteam_teammaster_id}
                   onChange={handleInputChange}
                   fullWidth
-                  style={{ width: "190px" }}
+                  style={{ width: "450px" }}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment
@@ -466,6 +467,7 @@ const SubTeam = () => {
                   avoidHighlightFirstOption={true}
                   fullWidth
                   style={{
+                    width: "450px",
                     multiselectContainer: { width: "100%" }, // Full width container
                     chips: { background: "#007bff", color: "#fff" }, // Styling for selected items
                     searchBox: { minHeight: "40px", fontSize: "14px" }, // Input box styling

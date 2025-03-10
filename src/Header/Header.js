@@ -5,10 +5,9 @@ import { FaUserTie } from "react-icons/fa";
 import "./../Header/profile.css";
 import "./../Header/logout-popup.css";
 import { CiWarning } from "react-icons/ci";
+
 const Modal = ({ isOpen, onClose, children }) => {
   if (!isOpen) return null;
-
-
   return (
     <div className="modal-overlay">
       <div className="modal-content">
@@ -21,7 +20,6 @@ const Modal = ({ isOpen, onClose, children }) => {
   );
 };
 
-
 const Header = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [role, setRole] = useState(null);
@@ -31,8 +29,6 @@ const Header = () => {
   const [error, setError] = useState(null);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false); // State to control the confirmation modal
   const navigate = useNavigate();
-
-
   // Fetch user profile immediately when the page loads
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user"));
@@ -44,22 +40,15 @@ const Header = () => {
     }
   }, []);
 
-
   const fetchUserProfile = async () => {
     setLoading(true);
     setError(null);
-
-
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       if (!user || !user.id || !user.role) {
         throw new Error("User not found in localStorage.");
       }
-
-
       let apiUrl = "";
-
-
       if (user.role === "admin") {
         apiUrl = `https://aligndesk.dropyourbusiness.com/api/admin/${user.id}`;
       } else if (
@@ -71,12 +60,8 @@ const Header = () => {
       } else {
         throw new Error("Invalid role.");
       }
-
-
       console.log("Fetching from:", apiUrl);
       const response = await fetch(apiUrl);
-
-
       if (!response.ok) {
         if (response.status === 404) {
           setError("Profile not found.");
@@ -85,12 +70,8 @@ const Header = () => {
         }
         return;
       }
-
-
       const data = await response.json();
       console.log("API Response Data:", data);
-
-
       setUserData(data.admin || data.employee || null);
     } catch (err) {
       setError(err.message);
@@ -99,19 +80,16 @@ const Header = () => {
     }
   };
 
-
   const openProfileModal = () => {
     setIsModalOpen(true);
     fetchUserProfile();
   };
-
 
   // Handle click on the logout button
   const handleLogoutClick = () => {
     console.log("Logout button clicked"); // Debugging line
     setShowLogoutConfirm(true); // Set the state to show the confirmation modal
   };
-
 
   // Actual logout function
   const handleLogout = () => {
@@ -120,7 +98,6 @@ const Header = () => {
     navigate("/");
   };
 
-
   // When the user confirms the logout action
   const handleConfirmLogout = () => {
     console.log("User confirmed logout"); // Debugging line
@@ -128,13 +105,11 @@ const Header = () => {
     setShowLogoutConfirm(false); // Hide the confirmation modal
   };
 
-
   // When the user cancels the logout action
   const handleCancelLogout = () => {
     console.log("User cancelled logout"); // Debugging line
     setShowLogoutConfirm(false); // Close the confirmation modal
   };
-
 
   return (
     <div className="header">
@@ -145,12 +120,13 @@ const Header = () => {
       >
         <div className="greeting-container">
           {/* Display Name */}
-          <span className="user-name">Hello{" "}
+          <span className="user-name">
+            Hello{" "}
             {role === "admin"
               ? userData?.admin_fullname
-              : `${userData?.employee_first_name}`},
+              : `${userData?.employee_first_name}`}
+            ,
           </span>
-
 
           {/* Display Designation Only for Employee, Manager, Team Leader */}
           {role !== "admin" && (
@@ -159,7 +135,6 @@ const Header = () => {
             </span>
           )}
         </div>
-
 
         <div className="profile-icon">
           {userData ? (
@@ -192,7 +167,6 @@ const Header = () => {
         </div>
       </div>
 
-
       {dropdownOpen && (
         <div className="dropdown">
           <ul>
@@ -201,7 +175,6 @@ const Header = () => {
           </ul>
         </div>
       )}
-
 
       {/* Confirmation Modal */}
       {showLogoutConfirm && (
@@ -291,7 +264,6 @@ const Header = () => {
                 </>
               )}
 
-
               {(role === "manager" ||
                 role === "employee" ||
                 role === "Team Leader") && (
@@ -305,12 +277,10 @@ const Header = () => {
                     <span>{userData.employee_email}</span>
                   </div>
 
-
                   <div className="detail-item">
                     <strong>Address:</strong>{" "}
                     <span>{`${userData.employee_address}, ${userData.employee_city}, ${userData.employee_state}, ${userData.employee_pincode}`}</span>
                   </div>
-
 
                   <div className="detail-item">
                     <strong>Contact:</strong>{" "}
@@ -333,6 +303,5 @@ const Header = () => {
     </div>
   );
 };
-
 
 export default Header;

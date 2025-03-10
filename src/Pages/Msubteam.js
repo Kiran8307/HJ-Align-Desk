@@ -474,13 +474,17 @@ const Msubteam = () => {
         shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
         style={{
           content: {
-            width: "205px",
+            width: "450px",
           },
         }}
       >
         <h2>{editMode ? "Edit Team Member" : "Add Team Member"}</h2>
 
-        <form className="team-form" onSubmit={handleSubmit}>
+        <form
+          className="team-form"
+          onSubmit={handleSubmit}
+          style={{ width: "450px" }}
+        >
           <div className="form-container">
             {/* Row 1 */}
             <div className="form-row-team">
@@ -494,7 +498,7 @@ const Msubteam = () => {
                   helperText={errors.subteam_teammaster_id}
                   onChange={handleInputChange}
                   fullWidth
-                  style={{ width: "190px" }}
+                  style={{ width: "450px" }}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment
@@ -537,6 +541,7 @@ const Msubteam = () => {
                   avoidHighlightFirstOption={true}
                   disabled={editMode} // Disable when in edit mode
                   style={{
+                    width: "450",
                     multiselectContainer: { width: "100%" }, // Full width container
                     chips: { background: "#007bff", color: "#fff" }, // Styling for selected items
                     searchBox: { minHeight: "40px", fontSize: "14px" }, // Input box styling

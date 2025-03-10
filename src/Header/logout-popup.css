@@ -9,7 +9,6 @@
   justify-content: center;
   align-items: center;
 }
-
 .modal {
   background: white;
   padding: 20px;
@@ -17,7 +16,6 @@
   text-align: center;
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
 }
-
 .modal-buttons button {
   margin: 10px;
   padding: 8px 16px;
@@ -25,22 +23,18 @@
   cursor: pointer;
   border-radius: 4px;
 }
-
 .modal-buttons button:first-child {
   background: red;
   color: white;
 }
-
 .modal-buttons button:last-child {
   background: gray;
   color: white;
 }
-
 .p {
   color: black;
   margin-bottom: 20px;
 }
-
 /* Styling for the header with icon in the modal */
 .popup-header {
   display: flex;
@@ -48,16 +42,15 @@
   font-size: 18px;
   margin-bottom: 15px;
 }
-
 .popup-header i {
   margin-right: 10px;
   font-size: 20px;
   /* Adjust icon size */
   color: #e74c3c;
 }
-
 .popup-header span {
   font-weight: bold;
-  color: #333;
+  color: #e74c3c;
   /* Dark text for better visibility */
+  align-content: center;
 }

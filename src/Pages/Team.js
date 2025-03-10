@@ -374,13 +374,17 @@ const Team = () => {
         shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
         style={{
           content: {
-            width: "215px",
+            width: "450px",
           },
         }}
       >
         <h2>{editMode ? "Edit Team" : "Add Team"}</h2>
 
-        <form className="team-form" onSubmit={handleSubmit}>
+        <form
+          className="team-form"
+          onSubmit={handleSubmit}
+          style={{ width: "450px" }}
+        >
           <div className="form-container">
             {/* Row 1 */}
             <div className="form-row-team">
@@ -438,7 +442,7 @@ const Team = () => {
                   helperText={errors.team_employee_id}
                   onChange={handleInputChange}
                   fullWidth
-                  style={{ width: "195px" }}
+                  style={{ width: "440px" }}
                   InputProps={{
                     startAdornment: (
                       <InputAdornment

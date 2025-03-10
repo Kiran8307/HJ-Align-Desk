@@ -11,7 +11,6 @@ const images = [
   "./images/login2.png",
   "./images/login3.png",
 ];
-
 const Login = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -19,11 +18,9 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showPassword, setShowPassword] = useState(false); // Password visibility state
-
   const togglePasswordVisibility = () => {
     setShowPassword((prev) => !prev);
   };
-
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
@@ -34,12 +31,10 @@ const Login = () => {
   const handleLogin = async (event) => {
     event.preventDefault();
     setLoading(true);
-
     // Email validation function
     const validateEmail = (email) => {
-      return /^\S+@\S+\.\S+$/.test(email);
+      return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email);
     };
-
     // Check if email is valid
     if (!email) {
       toast.error("Email is required.");
@@ -51,14 +46,12 @@ const Login = () => {
       setLoading(false);
       return;
     }
-
     // Check if password is entered
     if (!password) {
       toast.error("Password is required.");
       setLoading(false);
       return;
     }
-
     const payload = {
       Email: email,
       Password: password,
@@ -74,11 +67,10 @@ const Login = () => {
         const user = result.data.data;
         localStorage.setItem("user", JSON.stringify(user));
         localStorage.setItem("role", user.role);
-
         navigate("/dashboard");
       } else {
         toast.error("Invalid login credentials");
-      }
+      }      
     } catch (error) {
       console.error(error);
       toast.error("Failed to login");
@@ -121,7 +113,6 @@ const Login = () => {
                     {showPassword ? <FaEyeSlash /> : <FaEye />}
                   </span>
                 </div>
-
                 <button className="submit-button" onClick={handleLogin}>
                   Log in
                 </button>
@@ -135,3 +126,6 @@ const Login = () => {
 };
 
 export default Login;
+
+
+

@@ -35,7 +35,6 @@ import { CiWarning } from "react-icons/ci";
 
 const Employee = () => {
   const [password, setPassword] = useState("");
-
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -45,25 +44,21 @@ const Employee = () => {
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredEmployee, setFilteredEmployee] = useState([]); // For search functionality
-
-  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] =
-    useState(false);
+  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] =useState(false);
   const [resetPasswordData, setResetPasswordData] = useState(null);
   const [newPassword, setNewPassword] = useState("");
-
   const [showDeleteEmployeeBox, setShowDeleteEmployeeBox] = useState(false);
   const [deleteEmployeeName, setDeleteEmployeeName] = useState("");
   const [deleteEmployeeId, setDeleteEmployeeId] = useState(null);
-
   const [employeeProfile, setEmployeeProfile] = useState(
     "../images/imageicon.png"
   ); // State to store profile image
-
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
   const [selectedEmployeeName, setSelectedEmployeeName] = useState("");
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+
   const [formData, setFormData] = useState({
     employee_first_name: "",
     employee_middle_name: "",
