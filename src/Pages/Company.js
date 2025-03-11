@@ -132,7 +132,8 @@ const Company = () => {
     });
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
-  };  
+  };
+
   //delete
   // Handle delete action for company, set company name and ID
   const handleDelete = async (c) => {
@@ -220,7 +221,7 @@ const Company = () => {
       }
     } catch (error) {
       console.error("Image upload error:", error);
-      toast.error("An error occurred while uploading the image.");
+      toast.error("The Company logo must be a file of type : jpg,jpeg,png.");
     }
     setIsUploadModalOpen(false); // Close the confirmation modal
     setSelectedImage(null);
@@ -389,51 +390,9 @@ const Company = () => {
     const validateForm = () => {
       const newErrors = {};
 
-      // if (!formData.company_name) {
-      //   newErrors.company_name = "Company name is required.";
-      // } else if (!editMode) {
-      //   // Only check for duplicates in add mode
-      //   const duplicateCompany = company.find(
-      //     (c) =>
-      //       c.CompanyName.toLowerCase() === formData.company_name.toLowerCase()
-      //   );
-
-      //   if (duplicateCompany) {
-      //     newErrors.company_name = "Company name already exists!";
-      //   }
-      // }
-
-      // if (!formData.company_email) {
-      //   newErrors.company_email = "Email is required.";
-      // } else if (!/\S+@\S+\.\S+/.test(formData.company_email)) {
-      //   newErrors.company_email = "Please enter a valid email address.";
-      // } else if (!editMode) {
-      //   // Only check for duplicates in add mode
-      //   const duplicateEmail = company.find(
-      //     (c) =>
-      //       c.CompanyEmail.toLowerCase() ===
-      //       formData.company_email.toLowerCase()
-      //   );
-
-      //   if (duplicateEmail) {
-      //     newErrors.company_email = "Email already exists!";
-      //   }
-      // }
-
       if (!formData.company_name) {
         newErrors.company_name = "Company name is required.";
-      } else if (!editMode) {
-        // Only check for duplicates in add mode
-        const duplicateCompany = company.find(
-          (c) =>
-            c.CompanyName.toLowerCase() === formData.company_name.toLowerCase()
-        );
-
-        if (duplicateCompany) {
-          newErrors.company_name = "Company name already exists!";
-        }
       } else {
-        // Skip duplicate check if editing the same company
         const duplicateCompany = company.find(
           (c) =>
             c.CompanyName.toLowerCase() ===
@@ -450,24 +409,12 @@ const Company = () => {
         newErrors.company_email = "Email is required.";
       } else if (!/\S+@\S+\.\S+/.test(formData.company_email)) {
         newErrors.company_email = "Please enter a valid email address.";
-      } else if (!editMode) {
-        // Only check for duplicates in add mode
-        const duplicateEmail = company.find(
-          (c) =>
-            c.CompanyEmail.toLowerCase() ===
-            formData.company_email.toLowerCase()
-        );
-
-        if (duplicateEmail) {
-          newErrors.company_email = "Email already exists!";
-        }
       } else {
-        // Skip duplicate check if editing the same company
         const duplicateEmail = company.find(
           (c) =>
             c.CompanyEmail.toLowerCase() ===
               formData.company_email.toLowerCase() &&
-            c.CompanyId !== formData.company_id // Allow the same company to keep its email
+            c.CompanyId !== formData.company_id // Allow same company to keep its email
         );
 
         if (duplicateEmail) {
@@ -640,7 +587,7 @@ const Company = () => {
       }
     } catch (error) {
       console.error("Image upload error:", error);
-      toast.error("An error occurred while uploading the image.");
+      toast.error("The Company logo must be a file of type : jpg,jpeg,png.");
     }
   };
 
@@ -742,7 +689,7 @@ const Company = () => {
       //       ?.CountryName || "N/A";
       //   return <span>{countryName}</span>;
       // },
-    },      
+    },
     // Single File Upload & Preview
     {
       Header: "File",
@@ -844,6 +791,8 @@ const Company = () => {
           data={filteredCompany.slice().reverse()}
           handleEdit={handleEdit}
           handleDelete={handleDelete}
+          isDeleteAction={true}
+          isEditAction={true}
         />
       )}
 
@@ -930,7 +879,6 @@ const Company = () => {
                 error={!!errors.company_name}
                 helperText={errors.company_name}
                 onChange={handleInputChange}
-                // disabled={editMode} //Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -947,7 +895,6 @@ const Company = () => {
                 error={!!errors.company_email}
                 helperText={errors.company_email}
                 onChange={handleInputChange}
-                // disabled={editMode} // Disable when editing
                 fullWidth
                 InputProps={{
                   startAdornment: (

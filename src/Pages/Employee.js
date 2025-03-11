@@ -44,7 +44,8 @@ const Employee = () => {
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredEmployee, setFilteredEmployee] = useState([]); // For search functionality
-  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] =useState(false);
+  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] =
+    useState(false);
   const [resetPasswordData, setResetPasswordData] = useState(null);
   const [newPassword, setNewPassword] = useState("");
   const [showDeleteEmployeeBox, setShowDeleteEmployeeBox] = useState(false);
@@ -743,6 +744,8 @@ const Employee = () => {
           handleDelete={handleDelete}
           handleResetPassword={openResetPasswordModal}
           isResetPassword={true}
+          isDeleteAction={true}
+          isEditAction={true}
         />
       )}
       {/* Reset Password Modal */}

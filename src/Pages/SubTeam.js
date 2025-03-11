@@ -369,6 +369,8 @@ const SubTeam = () => {
           data={filteredSubteam.slice().reverse()}
           handleEdit={handleEdit}
           handleDelete={handleDelete}
+          isDeleteAction={true}
+          isEditAction={true}
         />
       )}
 

@@ -606,7 +606,7 @@ const TaskPage = () => {
                     : status === "Completed"
                     ? "#66BB6A" // Soft Green
                     : status === "Approved"
-                    ? "#8E24AA" // Soft Purple
+                    ? "#c78484" // Soft red
                     : "#BDBDBD", // Soft Gray
                 fontWeight: "600",
                 borderRadius: "8px",
@@ -818,6 +818,8 @@ const TaskPage = () => {
           handleDelete={handleDelete}
           handleProgress={handleProgress}
           isTaskProgress={true}
+          isDeleteAction={true}
+          isEditAction={true}
         />
       )}
 

@@ -7,9 +7,9 @@ import axios from "axios";
 import { FaEye, FaEyeSlash } from "react-icons/fa"; // Import eye icons
 
 const images = [
-  "./images/login1.png",
-  "./images/login2.png",
-  "./images/login3.png",
+  "./images/img1.avif",
+  "./images/img2.avif",
+  "./images/img3.avif",
 ];
 const Login = () => {
   const navigate = useNavigate();
@@ -70,7 +70,7 @@ const Login = () => {
         navigate("/dashboard");
       } else {
         toast.error("Invalid login credentials");
-      }      
+      }
     } catch (error) {
       console.error(error);
       toast.error("Failed to login");
@@ -126,6 +126,3 @@ const Login = () => {
 };
 
 export default Login;
-
-
-

@@ -44,7 +44,7 @@ const TableOne = ({
   isResetPassword,
   handleResetPassword,
   isEditAction,
-  isDeleteAction
+  isDeleteAction,
 }) => {
   const {
     getTableProps,
@@ -127,22 +127,6 @@ const TableOne = ({
                   <td className="table-cell">
                     {/* Action buttons column */}
                     <div className="tablebutton">
-                    {isEditAction && (
-                        <button
-                          className="btn-edit"
-                          onClick={() => handleEdit(row.original)} // Call handleEditAction with row data
-                        >
-                          <FaEdit /> {/* Edit Icon */}
-                        </button>
-                      )}
-                       {isDeleteAction && (
-                        <button
-                          className="btn-delete"
-                          onClick={() => handleDelete(row.original)} // Call handleDeleteAction with row data
-                        >
-                          <FaEdit /> {/* Edit Icon */}
-                        </button>
-                      )}
                       {isTaskProgress && (
                         <button
                           className="btn-progress"
@@ -159,18 +143,22 @@ const TableOne = ({
                           <MdOutlineLockReset /> {/* ResetPassword Icon */}
                         </button>
                       )}
-                      <button
-                        className="btn-edit"
-                        onClick={() => handleEdit(row.original)}
-                      >
-                        <FaEdit />
-                      </button>
-                      <button
-                        className="btn-delete"
-                        onClick={() => handleDelete(row.original)}
-                      >
-                        <FaTrashAlt />
-                      </button>
+                      {isEditAction && (
+                        <button
+                          className="btn-edit"
+                          onClick={() => handleEdit(row.original)}
+                        >
+                          <FaEdit />
+                        </button>
+                      )}
+                      {isDeleteAction && (
+                        <button
+                          className="btn-delete"
+                          onClick={() => handleDelete(row.original)}
+                        >
+                          <FaTrashAlt />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

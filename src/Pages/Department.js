@@ -223,7 +223,9 @@ const Department = () => {
           columns={columns}
           data={filteredDepartments.slice().reverse()}
           handleEdit={handleEdit}
-          handleDelete={handleDelete}          
+          handleDelete={handleDelete}
+          isDeleteAction={true === "admin"}
+          isEditAction={true === "admin"}
         />
       )}
 

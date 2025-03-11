@@ -339,6 +339,8 @@ const Team = () => {
           data={filteredTeams.slice().reverse()}
           handleEdit={handleEdit}
           handleDelete={handleDelete}
+          isDeleteAction={true}
+          isEditAction={true}
         />
       )}
       {showDeleteTeamBox && (
