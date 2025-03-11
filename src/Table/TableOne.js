@@ -191,7 +191,7 @@ const TableOne = ({
               padding: "5px 10px",
               borderRadius: "4px",
               marginRight: "10px",
-              background: "rgb(126 126 126)",
+              background: "white",
               cursor: !canPreviousPage ? "not-allowed" : "pointer",
             }}
           >
@@ -211,7 +211,7 @@ const TableOne = ({
               padding: "5px 10px",
               borderRadius: "4px",
               marginLeft: "10px",
-              background: "rgb(126 126 126)",
+              background: "white",
               cursor: !canNextPage ? "not-allowed" : "pointer",
             }}
           >
@@ -222,6 +222,7 @@ const TableOne = ({
           <select
             value={pageSize}
             onChange={(e) => setPageSize(Number(e.target.value))}
+            style={{justifySelf:"end"}}
           >
             {[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map((size) => (
               <option key={size} value={size}>

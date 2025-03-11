@@ -542,7 +542,7 @@ const TaskUpdate = () => {
                                 sx={{
                                   display: "flex",
                                   alignItems: "center",
-                                  mt: 1,
+                                  // mt: 1,
                                 }}
                               >
                                 <Typography variant="body2">
@@ -551,7 +551,7 @@ const TaskUpdate = () => {
                                   </label>
                                 </Typography>
                                 <IconButton component="label">
-                                  <AttachFile />
+                                  <AttachFile style={{padding:"0px"}}/>
                                   <input
                                     type="file"
                                     hidden

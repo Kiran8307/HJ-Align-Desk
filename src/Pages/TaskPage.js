@@ -88,22 +88,17 @@ const TaskPage = () => {
       const response = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
-      console.log(response);
+      console.log("response------->",response.data.employees.employee_role);
 
       // Filter both employees and managers
       const employeeData = response.data.employees
-        .filter(
-          (emp) =>
-            emp.employee_role === "E" ||
-            emp.employee_role === "M" ||
-            emp.employee_role === "T"
-        ) // Include both roles
+    // Include both roles
         .map((emp) => ({
           Employee_id: emp.employee_id,
           EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
           Role: emp.employee_role, // Include role for reference
         }));
-      console.log("Filtered employees & managers:", employeeData);
+      console.log("employeeData--->", employeeData);
       setEmployees(employeeData);
     } catch (error) {
       console.error("Error fetching employee data:", error);
@@ -199,6 +194,7 @@ const TaskPage = () => {
         const employee = employeeData.find(
           (emp) => emp.employee_id === task.TaskAssignTo
         );
+        console.log("employeeemployeeemployee-->",employee.employee_role)
 
         if (!employee) {
           console.error(
@@ -572,7 +568,7 @@ const TaskPage = () => {
     {
       Header: "Employee",
       accessor: "EmployeeName",
-      Cell: ({ row }) => `${row.original.EmployeeName}, ${row.original.Role}`,
+      Cell: ({ row }) => `${row.original.EmployeeName}`,
     },
     { Header: "Duration", accessor: "TaskDuration" },
     { Header: "Priority", accessor: "Priority" },

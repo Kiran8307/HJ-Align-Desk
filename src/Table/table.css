@@ -14,7 +14,6 @@
   width: 100%;
   border-collapse: collapse;
   border-radius: 8px;
-  /* overflow: hidden; */
 }
 
 .table-header-row {
@@ -91,7 +90,6 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
-
   .table-header,
   .table-cell {
     font-size: 12px;
@@ -102,4 +100,7 @@
 /* Ensure email text remains unchanged */
 .email-cell {
   text-transform: none !important;
+}
+.pagination-main{
+  justify-self: end;
 }

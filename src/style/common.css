@@ -219,21 +219,20 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 
 .pagination {
   display: flex;
-  justify-content: center;
+  justify-content: end;
   align-items: center;
   margin-top: 10px;
 }
 
 .pagination button {
-  background-color: #007bff;
-  color: white;
+background: none;
+  color: rgb(0, 0, 0);
   border: none;
   padding: 5px 10px;
   margin: 0 5px;
   cursor: pointer;
   border-radius: 5px;
 }
-
 .pagination button:disabled {
   background-color: gray;
 }

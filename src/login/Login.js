@@ -1,26 +1,28 @@
-import { React, useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import "../login/Login.css";
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
-import { FaEye, FaEyeSlash } from "react-icons/fa"; // Import eye icons
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const images = [
-  "./images/login1.png",
-  "./images/login2.png",
-  "./images/login3.png",
+
+  // "./images/img1.jpg",
+  "./images/img2.jpg",
+  "./images/img3.avif",
+  "./images/img4.jpg",
+ 
 ];
+
 const Login = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [showPassword, setShowPassword] = useState(false); // Password visibility state
-  const togglePasswordVisibility = () => {
-    setShowPassword((prev) => !prev);
-  };
+  const [showPassword, setShowPassword] = useState(false);
+
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
@@ -28,14 +30,18 @@ const Login = () => {
     return () => clearInterval(interval);
   }, []);
 
+  const togglePasswordVisibility = () => {
+    setShowPassword((prev) => !prev);
+  };
+
   const handleLogin = async (event) => {
     event.preventDefault();
     setLoading(true);
-    // Email validation function
+    
     const validateEmail = (email) => {
       return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email);
     };
-    // Check if email is valid
+
     if (!email) {
       toast.error("Email is required.");
       setLoading(false);
@@ -46,79 +52,77 @@ const Login = () => {
       setLoading(false);
       return;
     }
-    // Check if password is entered
     if (!password) {
       toast.error("Password is required.");
       setLoading(false);
       return;
     }
-    const payload = {
-      Email: email,
-      Password: password,
-    };
+    const payload = { Email: email, Password: password };
 
     try {
       const result = await axios.post(
         "https://aligndesk.dropyourbusiness.com/api/login",
         payload
       );
-      if (result.status === 200) {
+  
+      if (result.status === 200 && result.data.success) {
         toast.success("Login successful");
         const user = result.data.data;
         localStorage.setItem("user", JSON.stringify(user));
         localStorage.setItem("role", user.role);
         navigate("/dashboard");
       } else {
-        toast.error("Invalid login credentials");
-      }      
+        toast.error("Invalid email or password");
+      }
     } catch (error) {
       console.error(error);
-      toast.error("Failed to login");
+      if (error.response) {
+        if (error.response.status === 401) {
+          toast.error("Invalid password");
+        } else {
+          toast.error(error.response.data.message || "Failed to login");
+        }
+      } else {
+        toast.error("Network error. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="container">
+    <div className="login-container">
       <ToastContainer />
       <div className="image-section">
         <img src={images[currentImageIndex]} alt="Login Illustration" />
       </div>
       <div className="form-section">
-        <div className="loader-container">
-          {loading ? (
-            <div className="loader"></div>
-          ) : (
-            <div className="right-section-login">
-              <div className="logo">
-                <img src="./images/aligndesk.png" alt="Align Desk" />
-              </div>
-              <h2>Log in</h2>
-              <div className="input-field">
-                <input
-                  type="text"
-                  placeholder="Email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-                <div className="password-container">
-                  <input
-                    type={showPassword ? "text" : "password"} // Toggle between text & password
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  <span className="eye-icon" onClick={togglePasswordVisibility}>
-                    {showPassword ? <FaEyeSlash /> : <FaEye />}
-                  </span>
-                </div>
-                <button className="submit-button" onClick={handleLogin}>
-                  Log in
-                </button>
-              </div>
-            </div>
-          )}
+        <div className="logo">
+          <img src="./images/aligndesk.png" alt="Align Desk" />
+        </div>
+        <h2>Welcome Back</h2>
+        <p className="login-subtitle">Log in to access your account</p>
+        <div className="input-field">
+          <input
+            type="text"
+            placeholder="Email Address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <div className="password-container">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Enter Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <span className="eye-icon" onClick={togglePasswordVisibility}>
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </span>
+          </div>
+          <button className="login-button" onClick={handleLogin}>
+            {loading ? <div className="loader"></div> : "Log in"}
+          </button>
         </div>
       </div>
     </div>
@@ -126,6 +130,3 @@ const Login = () => {
 };
 
 export default Login;
-
-
-

@@ -1,6 +1,6 @@
 import React from "react";
 import "./Sidebar.css";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { MdDashboard, MdGroups } from "react-icons/md";
 import { FaUserShield, FaBuilding, FaUserTie } from "react-icons/fa";
 import { HiUserGroup } from "react-icons/hi";
@@ -96,10 +96,10 @@ const Sidebar = () => {
           .filter((item) => item.roles.includes(userRole))
           .map((item, index) => (
             <li key={index}>
-              <Link to={item.path}>
+              <NavLink to={item.path} className={({ isActive }) => (isActive ? "active" : "")}>
                 {item.icon}
                 {item.label}
-              </Link>
+              </NavLink>
             </li>
           ))}
       </ul>

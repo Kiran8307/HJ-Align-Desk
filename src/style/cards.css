@@ -12,7 +12,7 @@
 
 .task-column {
     flex: 1 1;
-    background: #ffffff85;
+    background: #94363685;
     padding: 20px;
     border-radius: 10px;
     min-height: 420px;
@@ -21,6 +21,22 @@
     flex-direction: column;
     gap: 8px;
     /* transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; */
+}
+
+.task-column:nth-child(1) {
+    background: #f0d35385; /* Adjust color */
+}
+
+.task-column:nth-child(2) {
+    background: #65acd385; /* Adjust color */
+}
+
+.task-column:nth-child(3) {
+    background: #64d66485; /* Adjust color */
+}
+
+.task-column:nth-child(4) {
+    background: #c78484; /* Adjust color */
 }
 
 .task-column h3 {
@@ -33,39 +49,13 @@
 
 .task-card {
     /* margin-left: auto; */
-    border-radius: 20px;
+    border-radius: 20px !important;
     text-align: left;
-    padding: 10px;
+    padding: 0px;
     background-color: #ffffff;
     /* box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); */
     /* transition: transform 0.2s ease-in-out; */
     border-left: 6px solid #ccc;
-}
-
-.task-card h4 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: bold;
-    color: #222;
-}
-
-.task-card p {
-    margin: 6px 0 0;
-    font-size: 15px;
-    color: #555;
-}
-
-.task-column h6 {
-    font-size: 0.95em;
-}
-
-.priority-badge {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 5px;
-    font-size: 13px;
-    font-weight: bold;
-    margin-left: 10px;
 }
 
 .priority-high {
@@ -89,18 +79,46 @@
 }
 
 .task-status-ongoing {
-    border-left-color: #1e90ff;
+    border-left-color: #0080ff;
     /* Dodger Blue */
 }
 
 .task-status-completed {
-    border-left-color: #32cd32;
+    border-left-color: #00ff00;
+    /* Lime Green */
+}
+.task-status-approved {
+    border-left-color: #ff0000;
     /* Lime Green */
 }
 
-.task-column-Pending {
-    background: #ffa500;
+.task-card h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: bold;
+    color: #222;
 }
+
+.task-card p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    color: #555;
+}
+
+.task-column h6 {
+    font-size: 0.95em;
+}
+
+.priority-badge {
+    display: inline-block;
+    padding: 0px 5px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-left: 10px;
+}
+
+
 
 .progressbtn {
     padding: 0px !important;
