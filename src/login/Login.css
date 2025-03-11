@@ -1,115 +1,77 @@
-/* Login.css */
-.container {
+/* Freepik-Style Login Page */
+
+/* Full Page Container */
+.login-container {
   display: flex;
-  justify-content: center;
-  align-items: center;
   height: 100vh;
-  background-color: #f4f4f4;
-  overflow: hidden;
-  /* flex-wrap: wrap; */
+  width: 100vw;
+  /* overflow: hidden; */
+  flex-direction: row;
 }
 
+/* Left Image Section - Covers 50% of Screen */
 .image-section {
-  flex: 1 1;
+  flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
-  height: -webkit-fill-available;
-  width: 70%;
+  height: 100%;
+  background: #f4f4f4;
 }
 
-.image-seaction img {
-  width: initial;
-  max-width: 500px;
-  height: auto;
-  border-radius: 10px;
-  transition: opacity 1s ease-in-out;
+.image-section img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
+/* Right Login Form Section - Covers 50% of Screen */
 .form-section {
-  flex: 1 1;
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
-  background: white;
-  /* padding: 20px; */
-  width: 30%;
-  height: -webkit-fill-available;
-  border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.loader-container {
-  display: flex;
   justify-content: center;
   align-items: center;
-  height: 100px;
-}
-
-.loader {
-  border: 5px solid #f3f3f3;
-  border-top: 5px solid #3498db;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-.right-section-login {
-  text-align: center;
+  padding: 100px;
+  background: white;
 }
 
 .logo img {
-  width: 150px;
-  margin-bottom: 20px;
+  width: 200px;
 }
 
 h2 {
-  margin-bottom: 20px;
+  font-size: 24px;
   color: #333;
+}
+
+.login-subtitle {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 20px;
 }
 
 .input-field {
   display: flex;
   flex-direction: column;
   gap: 15px;
+  width: 100%;
+  max-width: 350px;
 }
 
 .input-field input {
-  padding: 10px;
-  width: 90%;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+  padding: 12px;
+  border: 2px solid #ccc;
+  border-radius: 8px;
   font-size: 16px;
+  transition: 0.3s;
 }
 
-.submit-button {
-  background-color: #3498db;
-  color: white;
-  padding: 10px;
-  border: none;
-  border-radius: 5px;
-  font-size: 16px;
-  cursor: pointer;
-  transition: background-color 0.3s;
+.input-field input:focus {
+  border-color: #74ebd5;
+  outline: none;
 }
 
-.submit-button:hover {
-  background-color: #2980b9;
-}
-
+/* Password Visibility */
 .password-container {
   position: relative;
   display: flex;
@@ -119,22 +81,46 @@ h2 {
 .password-container input {
   width: 100%;
   padding-right: 40px;
-  /* Make space for the icon */
 }
 
 .eye-icon {
   position: absolute;
-  right: 10px;
+  right: 12px;
   cursor: pointer;
   color: gray;
 }
 
-.input-field .error-input {
-  border: 3px solid red;
+/* Login Button */
+.login-button {
+  background: linear-gradient(90deg, #74ebd5, #acb6e5);
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
 }
 
-.error-text {
-  color: red;
-  font-size: 12px;
-  margin-top: 4px;
+.login-button:hover {
+  background: linear-gradient(90deg, #56cfe1, #84aef5);
+  transform: translateY(-2px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .login-container {
+    flex-direction: column;
+  }
+  .image-section {
+    flex: 1;
+    width: 100%;
+    height: 50vh;
+  }
+  .form-section {
+    flex: 1;
+    width: 100%;
+    /* height: 50vh; */
+    padding: 20px;
+  }
 }

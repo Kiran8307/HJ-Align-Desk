@@ -116,6 +116,7 @@ const Company = () => {
 
   //edit
   const handleEdit = (c) => {
+    console.log("cccc---->",c)
     setFormData({
       company_id: c.CompanyId,
       company_country: c.Country || "",
@@ -421,7 +422,6 @@ const Company = () => {
           newErrors.company_email = "Email already exists!";
         }
       }
-
       if (!formData.company_contact) {
         newErrors.company_contact = "Contact number is required.";
       } else if (!/^\d{10}$/.test(formData.company_contact)) {
@@ -439,31 +439,7 @@ const Company = () => {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
-
-    if (editMode) {
-      // Find the existing company by ID
-      const existingCompany = company.find(
-        (c) => c.CompanyId === formData.company_id
-      );
-      console.log("existingCompany-->", existingCompany);
-      if (existingCompany) {
-        // Prevent updating company_name and company_email
-        formData.company_name = existingCompany.CompanyName;
-        formData.company_email = existingCompany.CompanyEmail;
-      }
-    } else {
-      // Check for duplicate company name and email when adding a new company
-      const duplicateCompany = company.find(
-        (c) =>
-          c.CompanyName.toLowerCase() === formData.company_name.toLowerCase() &&
-          c.CompanyEmail.toLowerCase() === formData.company_email.toLowerCase()
-      );
-      if (duplicateCompany) {
-        toast.error("Company with this name and email already exists!");
-        return; // Stop form submission
-      }
-    }
-
+    
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/company/update/${formData.company_id}`
