@@ -45,6 +45,7 @@ const TableOne = ({
   handleResetPassword,
   isEditAction,
   isDeleteAction,
+  userRole, // Prop to determine role
 }) => {
   const {
     getTableProps,
@@ -66,51 +67,34 @@ const TableOne = ({
       data,
       initialState: { pageIndex: 0, pageSize: 5 },
     },
-    useGlobalFilter, // Enable global filtering
-    useSortBy, // Enable sorting
-    usePagination // Enable pagination
+    useGlobalFilter,
+    useSortBy,
+    usePagination
   );
+
+  // Hide Actions column only if userRole is "Manager"
+  const hideActions = userRole?.toLowerCase() === "manager";
 
   return (
     <div>
-      {/* Global Filter */}
       <div className="global-filter-container">
-        <GlobalFilter
-          globalFilter={globalFilter}
-          setGlobalFilter={setGlobalFilter}
-        />
+        <GlobalFilter globalFilter={globalFilter} setGlobalFilter={setGlobalFilter} />
       </div>
 
       <div className="table-container">
         <table {...getTableProps()} className="table">
           <thead>
             {headerGroups.map((headerGroup) => (
-              <tr
-                {...headerGroup.getHeaderGroupProps()}
-                className="table-header-row"
-              >
+              <tr {...headerGroup.getHeaderGroupProps()} className="table-header-row">
                 {headerGroup.headers.map((column) => (
-                  <th
-                    {...column.getHeaderProps(column.getSortByToggleProps())}
-                    className="table-header"
-                  >
+                  <th {...column.getHeaderProps(column.getSortByToggleProps())} className="table-header">
                     {column.render("Header")}
-                    <span
-                      style={{ position: "relative", left: "3px", top: "2px" }}
-                    >
-                      {column.isSorted ? (
-                        column.isSortedDesc ? (
-                          <FaSortDown />
-                        ) : (
-                          <FaSortUp />
-                        )
-                      ) : (
-                        <TiArrowUnsorted />
-                      )}
+                    <span style={{ position: "relative", left: "3px", top: "2px" }}>
+                      {column.isSorted ? (column.isSortedDesc ? <FaSortDown /> : <FaSortUp />) : <TiArrowUnsorted />}
                     </span>
                   </th>
                 ))}
-                <th className="table-header">Actions</th>
+                {!hideActions && <th className="table-header">Actions</th>}
               </tr>
             ))}
           </thead>
@@ -124,43 +108,32 @@ const TableOne = ({
                       {cell.render("Cell")}
                     </td>
                   ))}
-                  <td className="table-cell">
-                    <div className="tablebutton">
-                      {isTaskProgress && (
-                        <button
-                          className="btn-progress"
-                          onClick={() => handleProgress(row.original)} // Call handleProgress with row data
-                        >
-                          <GiProgression /> {/* Progress Icon */}
-                        </button>
-                      )}
-                      {isResetPassword && (
-                        <button
-                          className="btn-resetpassword"
-                          onClick={() => handleResetPassword(row.original)} // Call handleProgress with row data
-                        >
-                          <MdOutlineLockReset /> {/* ResetPassword Icon */}
-                        </button>
-                      )}
-                      {/* Action buttons column */}
-                      {isEditAction && (
-                        <button
-                          className="btn-edit"
-                          onClick={() => handleEdit(row.original)}
-                        >
-                          <FaEdit />
-                        </button>
-                      )}
-                      {isDeleteAction && (
-                        <button
-                          className="btn-delete"
-                          onClick={() => handleDelete(row.original)}
-                        >
-                          <FaTrashAlt />
-                        </button>
-                      )}
-                    </div>
-                  </td>
+                  {!hideActions && (
+                    <td className="table-cell">
+                      <div className="tablebutton">
+                        {isTaskProgress && (
+                          <button className="btn-progress" onClick={() => handleProgress(row.original)}>
+                            <GiProgression />
+                          </button>
+                        )}
+                        {isResetPassword && (
+                          <button className="btn-resetpassword" onClick={() => handleResetPassword(row.original)}>
+                            <MdOutlineLockReset />
+                          </button>
+                        )}
+                        {isEditAction && (
+                          <button className="btn-edit" onClick={() => handleEdit(row.original)}>
+                            <FaEdit />
+                          </button>
+                        )}
+                        {isDeleteAction && (
+                          <button className="btn-delete" onClick={() => handleDelete(row.original)}>
+                            <FaTrashAlt />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               );
             })}
@@ -168,50 +141,20 @@ const TableOne = ({
         </table>
       </div>
 
-      {/* Pagination Controls */}
       <div className="pagination-main">
         <div className="pagination">
-          <button
-            onClick={() => previousPage()}
-            disabled={!canPreviousPage}
-            style={{
-              border: "1px solid #ccc",
-              padding: "5px 10px",
-              borderRadius: "4px",
-              marginRight: "10px",
-              background: "white",
-              cursor: !canPreviousPage ? "not-allowed" : "pointer",
-            }}
-          >
+          <button onClick={() => previousPage()} disabled={!canPreviousPage} className="pagination-button">
             <FaArrowLeft />
           </button>
           <span>
-            Page{" "}
-            <strong>
-              {pageIndex + 1} of {pageOptions.length}
-            </strong>
+            Page <strong>{pageIndex + 1} of {pageOptions.length}</strong>
           </span>
-          <button
-            onClick={() => nextPage()}
-            disabled={!canNextPage}
-            style={{
-              border: "1px solid #ccc",
-              padding: "5px 10px",
-              borderRadius: "4px",
-              marginLeft: "10px",
-              background: "white",
-              cursor: !canNextPage ? "not-allowed" : "pointer",
-            }}
-          >
+          <button onClick={() => nextPage()} disabled={!canNextPage} className="pagination-button">
             <FaArrowRight />
           </button>
         </div>
         <div className="pagination-show-page">
-          <select
-            value={pageSize}
-            onChange={(e) => setPageSize(Number(e.target.value))}
-            style={{ justifySelf: "end" }}
-          >
+          <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
             {[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map((size) => (
               <option key={size} value={size}>
                 Show {size}

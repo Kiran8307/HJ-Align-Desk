@@ -258,7 +258,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 .file-hover-options {
   position: absolute;
   top: -22px;
-  left: 80px;
+  left: -40px;
   transform: translateX(-60%);
   background: #fff;
   box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
