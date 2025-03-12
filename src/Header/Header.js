@@ -288,7 +288,7 @@ const Header = () => {
                     <span>{`${userData.employee_first_name} ${userData.employee_middle_name} ${userData.employee_last_name}`}</span>
                   </div>
                   <div className="detail-item">
-                    <strong>Email:</strong>{" "}
+                    <strong>Email:</strong>
                     <span>{userData.employee_email}</span>
                   </div>
                   <div className="detail-item">

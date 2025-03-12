@@ -31,6 +31,7 @@ const Department = () => {
   const [deleteDepartmentId, setDeleteDepartmentId] = useState(null);
   const [deleteDepartmentName, setDeleteDepartmentName] = useState("");
   const [showDeleteDepartmentBox, setShowDeleteDepartmentBox] = useState(false);
+  const userRole = localStorage.getItem("role");
 
   // Open delete confirmation pop-up
   const handleDelete = (dept) => {
@@ -189,7 +190,10 @@ const Department = () => {
     { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     { Header: "Department", accessor: "DepartmentName" },
   ];
-
+  const hasAccess = (allowedRoles) => {
+    const userRole = localStorage.getItem("role");
+    return allowedRoles.includes(userRole);
+  };
   return (
     <div>
       <ToastContainer />
@@ -207,9 +211,11 @@ const Department = () => {
         <h1>
           <IoBusinessOutline /> Department
         </h1>
-        <button className="add-button" onClick={() => openModal()}>
-          + Add
-        </button>
+        {hasAccess(["admin"]) && (
+          <button className="add-button" onClick={() => openModal()}>
+            + Add
+          </button>
+        )}
       </div>
 
       {/* Table with Pagination */}
@@ -224,8 +230,9 @@ const Department = () => {
           data={filteredDepartments.slice().reverse()}
           handleEdit={handleEdit}
           handleDelete={handleDelete}
-          isDeleteAction={true === "admin"}
-          isEditAction={true === "admin"}
+          isDeleteAction={true}
+          isEditAction={true}
+          userRole={userRole}
         />
       )}
 

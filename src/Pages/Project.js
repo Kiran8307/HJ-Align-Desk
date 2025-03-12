@@ -55,7 +55,7 @@ const Project = () => {
   const [deleteProjectName, setDeleteProjectName] = useState("");
   const [deleteProjectId, setDeleteProjectId] = useState(null);
   const [showDeleteProjectBox, setShowDeleteProjectBox] = useState(false);
-
+  const userRole = localStorage.getItem("role");
   //set Data
   const [formData, setFormData] = useState({
     project_company_id: "",
@@ -516,7 +516,7 @@ const Project = () => {
                   background: "#fff",
                   border: "1px solid #ddd",
                   padding: "5px",
-                  marginLeft: "65px",
+                  marginLeft: "-80px",
                   marginTop: "-85px",
                   borderRadius: "5px",
                   boxShadow: "0px 4px 6px rgba(0,0,0,0.1)",
@@ -656,6 +656,7 @@ const Project = () => {
           handleDelete={handleDelete}
           isDeleteAction={true}
           isEditAction={true}
+          userRole={userRole}
         />
       )}
       {showDeleteProjectBox && (

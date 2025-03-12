@@ -83,35 +83,28 @@
     border-left-color: #ff0000;
     /* Lime Green */
 }
-
 .task-card h4 {
     margin: 0;
     font-size: 18px;
     font-weight: bold;
     color: #222;
 }
-
 .task-card p {
     margin: 6px 0 0;
     font-size: 15px;
     color: #555;
 }
-
 .task-column h6 {
     font-size: 0.95em;
 }
-
 .priority-badge {
     display: inline-block;
     padding: 0px 5px;
     border-radius: 5px;
     font-size: 13px;
     font-weight: bold;
-    margin-left: 10px;
+    margin-left: 1px;
 }
-
-
-
 .progressbtn {
     padding: 0px !important;
     border-radius: 10px;

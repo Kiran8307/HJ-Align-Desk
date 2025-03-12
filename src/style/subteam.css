@@ -124,7 +124,7 @@
   display: flex;
   gap: 10px;
   align-items: center;
-  align-self: normal;
+  align-self: center;
   flex-direction: column;
   /* Keep actions aligned at the bottom */
 }

@@ -743,9 +743,9 @@ const Employee = () => {
           handleEdit={handleEdit}
           handleDelete={handleDelete}
           handleResetPassword={openResetPasswordModal}
-          isResetPassword={true}
-          isDeleteAction={true}
-          isEditAction={true}
+          isResetPassword={true==="manager"||"admin" }
+          isDeleteAction={true==="manager"||"admin"}
+          isEditAction={true==="manager"||"admin" }
         />
       )}
       {/* Reset Password Modal */}

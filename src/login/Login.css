@@ -92,19 +92,18 @@ h2 {
 
 /* Login Button */
 .login-button {
-  background: linear-gradient(90deg, #74ebd5, #acb6e5);
+  background: #0092E8;
   color: white;
   padding: 12px;
   border: none;
   border-radius: 8px;
   font-size: 16px;
   cursor: pointer;
-  transition: 0.3s;
 }
 
 .login-button:hover {
-  background: linear-gradient(90deg, #56cfe1, #84aef5);
-  transform: translateY(-2px);
+  background: #0092E8;
+ 
 }
 
 /* Responsive Design */
