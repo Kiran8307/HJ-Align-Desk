@@ -7,12 +7,10 @@ import axios from "axios";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const images = [
-
   // "./images/img1.jpg",
   "./images/img2.jpg",
   "./images/img3.avif",
   "./images/img4.jpg",
- 
 ];
 
 const Login = () => {
@@ -37,7 +35,8 @@ const Login = () => {
   const handleLogin = async (event) => {
     event.preventDefault();
     setLoading(true);
-    
+    const payload = { Email: email, Password: password };
+
     const validateEmail = (email) => {
       return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email);
     };
@@ -57,19 +56,20 @@ const Login = () => {
       setLoading(false);
       return;
     }
-    const payload = { Email: email, Password: password };
 
     try {
       const result = await axios.post(
         "https://aligndesk.dropyourbusiness.com/api/login",
         payload
       );
-  
+
       if (result.status === 200 && result.data.success) {
         toast.success("Login successful");
         const user = result.data.data;
         localStorage.setItem("user", JSON.stringify(user));
         localStorage.setItem("role", user.role);
+        // sessionStorage.setItem("user", JSON.stringify(user)); // Store user data in sessionStorage
+        // sessionStorage.setItem("role", user.role); // Store user role in sessionStorage
         navigate("/dashboard");
       } else {
         toast.error("Invalid email or password");

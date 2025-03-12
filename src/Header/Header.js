@@ -6,37 +6,32 @@ import "./../Header/profile.css";
 import "./../Header/logout-popup.css";
 import { CiWarning } from "react-icons/ci";
 
-
 const Modal = ({ isOpen, onClose, children }) => {
   if (!isOpen) return null;
 
   const user = JSON.parse(localStorage.getItem("user"));
   return (
     <div className="modal-overlay">
-    {user.role==="admin" ?
-      <div className="modal-content">
-        {/* Close icon in the top-right corner */}
-        <span className="close-icon" onClick={onClose}>
-          ✖
-        </span>
-        {children}
-      </div>
-    :
-     <div className="employee-manager-teamleader-profile-container-modal-content ">
-        {/* Close icon in the top-right corner */}
-        <span className="close-icon" onClick={onClose}>
-          ✖
-        </span>
-        {children}
-      </div>
-    }
+      {user.role === "admin" ? (
+        <div className="modal-content">
+          {/* Close icon in the top-right corner */}
+          <span className="close-icon" onClick={onClose}>
+            ✖
+          </span>
+          {children}
+        </div>
+      ) : (
+        <div className="employee-manager-teamleader-profile-container-modal-content ">
+          {/* Close icon in the top-right corner */}
+          <span className="close-icon" onClick={onClose}>
+            ✖
+          </span>
+          {children}
+        </div>
+      )}
     </div>
   );
 };
-
-
-
-
 const Header = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [role, setRole] = useState(null);
