@@ -563,7 +563,7 @@ const Msubteam = () => {
 
             <div className="form-actions">
               <button variant="contained" color="primary" type="submit">
-                {editMode ? "Save" : "Add"}
+                {editMode ? "Edit" : "Add"}
               </button>
               <button
                 variant="outlined"

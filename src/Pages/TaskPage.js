@@ -1073,7 +1073,7 @@ const TaskPage = () => {
             </div>
           </div>
           <div className="all-button-form">
-            <button type="submit">{editMode ? "Save" : "+Add"}</button>
+            <button type="submit">{editMode ? "Edit" : "+Add"}</button>
             <button type="button" onClick={closeModal} className="close-button">
               Cancel
             </button>
