@@ -474,6 +474,9 @@ const Project = () => {
         const [status, setStatus] = useState(row.original.ProjectStatus);
         const [showDropdown, setShowDropdown] = useState(false);
 
+        // Get user role from local storage
+        const userRole = localStorage.getItem("role");
+
         const handleDropdownChange = (newStatus) => {
           setStatus(newStatus);
           handleStatusChange(row.original.id, newStatus);
@@ -482,8 +485,15 @@ const Project = () => {
 
         return (
           <div
-            style={{ position: "relative", cursor: "pointer" }}
-            onClick={() => setShowDropdown(!showDropdown)}
+            style={{
+              position: "relative",
+              cursor: userRole === "manager" ? "not-allowed" : "pointer",
+            }}
+            onClick={() => {
+              if (userRole !== "manager") {
+                setShowDropdown(!showDropdown);
+              }
+            }}
           >
             <span
               className="status-badge"
@@ -502,13 +512,15 @@ const Project = () => {
                 fontWeight: "bold",
                 borderRadius: "10px",
                 padding: "5px",
-                cursor: "pointer",
+                cursor: userRole === "manager" ? "not-allowed" : "pointer",
+                opacity: userRole === "manager" ? 0.6 : 1, // Slightly faded for disabled
               }}
             >
               {status}
             </span>
 
-            {showDropdown && (
+            {/* Dropdown only opens if user is NOT a manager */}
+            {showDropdown && userRole !== "manager" && (
               <div
                 className="dropdown-menu"
                 style={{

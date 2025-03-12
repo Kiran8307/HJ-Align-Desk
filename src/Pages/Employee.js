@@ -59,6 +59,7 @@ const Employee = () => {
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
   const [selectedEmployeeName, setSelectedEmployeeName] = useState("");
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const userRole = localStorage.getItem("role"); // Get user role from local storage
 
   const [formData, setFormData] = useState({
     employee_first_name: "",
@@ -708,6 +709,11 @@ const Employee = () => {
     }
   };
 
+  const hasAccess = (allowedRoles) => {
+    const userRole = localStorage.getItem("role");
+    return allowedRoles.includes(userRole);
+  };
+
   return (
     <div>
       <ToastContainer />
@@ -1075,6 +1081,7 @@ const Employee = () => {
                   </MenuItem>
                 ))}
               </TextField>
+
               <TextField
                 select
                 label="Role"
@@ -1082,7 +1089,6 @@ const Employee = () => {
                 value={formData.employee_role}
                 error={!!errors.employee_role}
                 helperText={errors.employee_role}
-                // disabled={editMode} // Disable when editing
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "190px" }}
@@ -1094,11 +1100,28 @@ const Employee = () => {
                   ),
                 }}
               >
-                <MenuItem value="M">Manager</MenuItem>
-                <MenuItem value="T">Team Leader</MenuItem>
-                <MenuItem value="E">Employee</MenuItem>
-              </TextField>
+                {/* Admin can see all roles */}
+                {userRole === "admin" && (
+                  <>
+                    <MenuItem value="M">Manager</MenuItem>
+                    <MenuItem value="T">Team Leader</MenuItem>
+                    <MenuItem value="E">Employee</MenuItem>
+                  </>
+                )}
 
+                {/* Manager can assign only Team Leader and Employee */}
+                {userRole === "manager" && (
+                  <>
+                    <MenuItem value="T">Team Leader</MenuItem>
+                    <MenuItem value="E">Employee</MenuItem>
+                  </>
+                )}
+
+                {/* Team Leader and Employee can only assign Employees */}
+                {userRole !== "admin" && userRole !== "manager" && (
+                  <MenuItem value="E">Employee</MenuItem>
+                )}
+              </TextField>
               <TextField
                 type="date"
                 label="Date Of Join"

@@ -59,12 +59,13 @@
 
 /* Highlight active link */
 .sidebar-menu li a.active {
-  background: #007bff;
+  background: #006DAE;
   color: white;
   font-weight: bold;
 }
+
 /* Hover Effect - Smooth Background */
-.sidebar-menu li a:hover{
+.sidebar-menu li a:hover {
   background: rgba(255, 255, 255, 0.15);
   color: #fff;
   transform: translateX(5px);

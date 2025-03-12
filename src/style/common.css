@@ -12,7 +12,7 @@
   padding: 10px;
   border: none;
   border-radius: 5px;
-  background: #0092E8;
+  background: #006DAE;
   font-size: 16px;
   color: #fff;
   cursor: pointer;
@@ -104,7 +104,7 @@ input.project-duration {
 .form-row {
   display: flex;
   gap: 20px;
-  padding: 8px;     
+  padding: 8px;
 }
 
 .form-field {
@@ -175,7 +175,8 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   justify-content: space-between;
   align-items: center;
   margin-top: 15px;
-} 
+}
+
 .mark-complete-btn {
   background-color: #5cb85c;
   color: white;
@@ -225,7 +226,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 
 .pagination button {
-background: none;
+  background: none;
   color: rgb(0, 0, 0);
   border: none;
   padding: 5px 10px;
@@ -233,6 +234,7 @@ background: none;
   cursor: pointer;
   border-radius: 5px;
 }
+
 .pagination button:disabled {
   background-color: gray;
 }
@@ -324,7 +326,7 @@ background: none;
 }
 
 .option input[type="checkbox"] {
-  width:15px;
+  width: 15px;
 }
 
 .option label {

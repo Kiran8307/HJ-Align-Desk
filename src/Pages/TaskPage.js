@@ -88,11 +88,12 @@ const TaskPage = () => {
       const response = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
-      console.log("response------->",response.data.employees.employee_role);
+      console.log("response------->", response.data.employees.employee_role);
 
       // Filter both employees and managers
       const employeeData = response.data.employees
-    // Include both roles
+        // Include both roles
+
         .map((emp) => ({
           Employee_id: emp.employee_id,
           EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
@@ -194,7 +195,7 @@ const TaskPage = () => {
         const employee = employeeData.find(
           (emp) => emp.employee_id === task.TaskAssignTo
         );
-        console.log("employeeemployeeemployee-->",employee.employee_role)
+        console.log("employeeemployeeemployee-->", employee.employee_role);
 
         if (!employee) {
           console.error(
@@ -720,6 +721,11 @@ const TaskPage = () => {
     },
   ];
 
+  const hasAccess = (allowedRoles) => {
+    const userRole = localStorage.getItem("role");
+    return allowedRoles.includes(userRole);
+  };
+
   return (
     <div>
       <ToastContainer />
@@ -950,15 +956,21 @@ const TaskPage = () => {
                   }}
                 >
                   <MenuItem value="">Select Employee</MenuItem>
-                  {employee.map((employees) => (
-                    <MenuItem
-                      key={employees.Employee_id}
-                      value={employees.Employee_id}
-                    >
-                      {employees.EmployeeName} - {employees.Role}
-                      {/* {employees.LastName} */}
-                    </MenuItem>
-                  ))}
+                  {employee
+                    .filter((emp) => {
+                      if (userRole === "manager") {
+                        return emp.Role !== "M"; // Hide "Manager" role for managers
+                      }
+                      return true; // Show all roles for other users (admin)
+                    })
+                    .map((employees) => (
+                      <MenuItem
+                        key={employees.Employee_id}
+                        value={employees.Employee_id}
+                      >
+                        {employees.EmployeeName} - {employees.Role}
+                      </MenuItem>
+                    ))}
                 </TextField>
               </div>
               <div className="form-field">

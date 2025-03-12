@@ -125,7 +125,6 @@ const TableOne = ({
                     </td>
                   ))}
                   <td className="table-cell">
-                    {/* Action buttons column */}
                     <div className="tablebutton">
                       {isTaskProgress && (
                         <button
@@ -143,6 +142,7 @@ const TableOne = ({
                           <MdOutlineLockReset /> {/* ResetPassword Icon */}
                         </button>
                       )}
+                      {/* Action buttons column */}
                       {isEditAction && (
                         <button
                           className="btn-edit"
@@ -210,7 +210,7 @@ const TableOne = ({
           <select
             value={pageSize}
             onChange={(e) => setPageSize(Number(e.target.value))}
-            style={{justifySelf:"end"}}
+            style={{ justifySelf: "end" }}
           >
             {[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map((size) => (
               <option key={size} value={size}>
