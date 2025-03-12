@@ -286,56 +286,41 @@ const TaskUpdate = () => {
   // const handleProgressChange = (e, val) => {
   //   setProgress((prevProgress) => Math.max(prevProgress, val)); // Prevent decreasing progress
   // };
-
   // Handle Submit Button Click
   const handleSubmit = async () => {
-    if (!selectedTaskId) {
-      toast.error("No task selected!");
-      return;
-    }
     const payload = {
       task_ptm_id: selectedTaskId,
       task_Updateby: userId,
       task_progress: progress.toString(),
       task_comment: comment,
       task_isactive: true,
-      task_attach_file: "",
+      task_attach_file: "", // Keeping it empty as in your example
     };
+
     try {
-      if (subtask.length > 0) {
-        //   // Update the existing subtask
-        //   const updateResponse = await axios.put(
-        //     `https://aligndesk.dropyourbusiness.com/api/subtask/update/${subtask[0].TUM_Id}`,
-        //     payload,
-        //     { headers: { "Content-Type": "application/json" } }
-        //   );
-        //   if (updateResponse.status === 200) {
-        //     toast.success("Task updated successfully!");
-        //     fetchTasks();
-        //     setOpen(false);
-        //   } else {
-        //     toast.error("Failed to update task.");
-        //   }
-        // } else {
-        // If no subtasks exist, create a new one
-        const addResponse = await axios.post(
-          "https://aligndesk.dropyourbusiness.com/api/subtask/add",
-          payload,
-          { headers: { "Content-Type": "application/json" } }
-        );
-        if (addResponse.status === 201 || addResponse.status === 200) {
-          toast.success("Update Progress successfully!");
-          fetchTasks();
-          setOpen(false);
-        } else {
-          toast.error("Failed to create subtask.");
+      const response = await fetch(
+        "https://aligndesk.dropyourbusiness.com/api/subtask/add",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
         }
+      );
+
+      const result = await response.json();
+
+      if (response.ok) {
+        toast.success("Data submitted successfully!");
+        setOpen(false);
+        fetchTasks();
+      } else {
+        alert(`Failed to submit: ${result.message || "Unknown error"}`);
       }
     } catch (error) {
-      console.error("Error submitting task:", error);
-      toast.error("Error submitting task.");
+      alert("Error submitting data: " + error.message);
     }
   };
+
   // Open description dialog
   const handleSeeMore = (fullDescription) => {
     setSelectedDescription(fullDescription);
@@ -460,7 +445,6 @@ const TaskUpdate = () => {
                               Assigned By:{" "}
                               <strong>
                                 {" "}
-                                
                                 {employee.some(
                                   (emp) => emp.Employee_id === task.TaskAssignBy
                                 )
@@ -471,7 +455,6 @@ const TaskUpdate = () => {
                                   : admin.find(
                                       (a) => a.Admin_id === task.TaskAssignBy
                                     )?.FullName || "Unknown"}
-                                
                               </strong>
                             </Typography>
                             <Typography
@@ -551,7 +534,7 @@ const TaskUpdate = () => {
                                   </label>
                                 </Typography>
                                 <IconButton component="label">
-                                  <AttachFile style={{padding:"0px"}}/>
+                                  <AttachFile style={{ padding: "0px" }} />
                                   <input
                                     type="file"
                                     hidden
