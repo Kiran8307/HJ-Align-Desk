@@ -709,10 +709,10 @@ const Employee = () => {
     }
   };
 
-  const hasAccess = (allowedRoles) => {
-    const userRole = localStorage.getItem("role");
-    return allowedRoles.includes(userRole);
-  };
+  // const hasAccess = (allowedRoles) => {
+  //   const userRole = localStorage.getItem("role");
+  //   return allowedRoles.includes(userRole);
+  // };
 
   return (
     <div>
@@ -1082,46 +1082,63 @@ const Employee = () => {
                 ))}
               </TextField>
 
-              <TextField
-                select
-                label="Role"
-                name="employee_role"
-                value={formData.employee_role}
-                error={!!errors.employee_role}
-                helperText={errors.employee_role}
-                onChange={handleInputChange}
-                fullWidth
-                style={{ width: "190px" }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <SlOrganization />
-                    </InputAdornment>
-                  ),
-                }}
-              >
-                {/* Admin can see all roles */}
-                {userRole === "admin" && (
-                  <>
-                    <MenuItem value="M">Manager</MenuItem>
-                    <MenuItem value="T">Team Leader</MenuItem>
-                    <MenuItem value="E">Employee</MenuItem>
-                  </>
-                )}
-
-                {/* Manager can assign only Team Leader and Employee */}
-                {userRole === "manager" && (
-                  <>
-                    <MenuItem value="T">Team Leader</MenuItem>
-                    <MenuItem value="E">Employee</MenuItem>
-                  </>
-                )}
-
-                {/* Team Leader and Employee can only assign Employees */}
-                {userRole !== "admin" && userRole !== "manager" && (
+              {userRole === "admin" && (
+                <TextField
+                  select
+                  label="Role"
+                  name="employee_role"
+                  value={formData.employee_role} // Ensure value is bound to state
+                  error={!!errors.employee_role}
+                  helperText={errors.employee_role}
+                  onChange={handleInputChange} // Ensure selection updates formData
+                  fullWidth
+                  style={{ width: "190px" }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <SlOrganization />
+                      </InputAdornment>
+                    ),
+                  }}
+                >
+                  {/* Admin can assign all roles */}
+                  <MenuItem value="M">Manager</MenuItem>
+                  <MenuItem value="T">Team Leader</MenuItem>
                   <MenuItem value="E">Employee</MenuItem>
-                )}
-              </TextField>
+                </TextField>
+              )}
+              {userRole === "manager" && (
+                <TextField
+                  select
+                  label="Role"
+                  name="employee_role"
+                  value={formData.employee_role} // Ensure value is bound to state
+                  error={!!errors.employee_role}
+                  helperText={errors.employee_role}
+                  onChange={handleInputChange} // Ensure selection updates formData
+                  fullWidth
+                  style={{ width: "190px" }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment
+                        position="start"
+                        style={{ color: "black" }}
+                      >
+                        <SlOrganization />
+                      </InputAdornment>
+                    ),
+                  }}
+                >
+                  {/* Admin can assign all roles */}
+
+                  <MenuItem value="T">Team Leader</MenuItem>
+                  <MenuItem value="E">Employee</MenuItem>
+                </TextField>
+              )}
+
               <TextField
                 type="date"
                 label="Date Of Join"
