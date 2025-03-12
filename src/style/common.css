@@ -228,7 +228,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 .pagination button {
   background: none;
   color: rgb(0, 0, 0);
-  border: none;
+  border: 1px solid black;
   padding: 5px 10px;
   margin: 0 5px;
   cursor: pointer;
@@ -236,7 +236,8 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 
 .pagination button:disabled {
-  background-color: gray;
+  
+  cursor: not-allowed;
 }
 
 .file-cell {
