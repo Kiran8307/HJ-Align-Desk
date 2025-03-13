@@ -19,9 +19,9 @@ const Sidebar = () => {
       roles: ["admin", "manager", "employee","Team Leader"],
     },
     {
-      path: "/company",
+      path: "/clientcompany",
       icon: <FaBuilding />,
-      label: "Company",
+      label: "Client Company",
       roles: ["admin"],
     },
     // {
@@ -34,7 +34,7 @@ const Sidebar = () => {
       path: "/department",
       icon: <IoBusinessOutline />,
       label: "Department",
-      roles: ["admin", "manager"],
+      roles: ["admin"],
     },
     {
       path: "/project",
@@ -58,7 +58,7 @@ const Sidebar = () => {
       path: "/task",
       icon: <BsListCheck />,
       label: "Task",
-      roles: ["manager", "admin"],
+      roles: ["manager", "admin","Team Leader"],
     },
     {
       path: "/team",
@@ -79,9 +79,9 @@ const Sidebar = () => {
       roles: ["manager"],
     },
     {
-      path: "/taskupdate",
+      path: "/workflowupdate",
       icon: <IoBusinessOutline />,
-      label: "Task Update",
+      label: "Workflow Update",
       roles: ["employee","Team Leader","manager"],
     },
   ];

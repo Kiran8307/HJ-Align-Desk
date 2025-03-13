@@ -49,7 +49,7 @@ function App() {
           />
           <Route
             exact
-            path="/company"
+            path="/clientcompany"
             element={
               <ProtectedRoute allowedRoles={["admin", "employee"]}>
                 <Layout>
@@ -139,7 +139,7 @@ function App() {
             exact
             path="/task"
             element={
-              <ProtectedRoute allowedRoles={["manager", "employee", "admin"]}>
+              <ProtectedRoute allowedRoles={["manager", "Team Leader", "admin"]}>
                 <Layout>
                   <TaskPage />
                 </Layout>
@@ -148,7 +148,7 @@ function App() {
           />
           <Route
             exact
-            path="/taskupdate"
+            path="/workflowupdate"
             element={
               <ProtectedRoute allowedRoles={["manager", "employee","Team Leader"]}>
                 <Layout>

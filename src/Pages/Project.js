@@ -9,7 +9,7 @@ import { BsTextParagraph } from "react-icons/bs";
 import Modal from "react-modal";
 import "../style/modal.css";
 import "./../style/common.css";
-import "./../Table/table.css";
+// import "./../Table/table.css";
 import { CiWarning } from "react-icons/ci";
 //for modal textfield
 import { TextField, MenuItem } from "@mui/material";
@@ -508,7 +508,7 @@ const Project = () => {
                     ? "green"
                     : status === "Approved"
                     ? "purple"
-                    : "gray",
+                    : "orange",
                 fontWeight: "bold",
                 borderRadius: "10px",
                 padding: "5px",

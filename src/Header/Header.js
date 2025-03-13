@@ -299,7 +299,7 @@ const Header = () => {
                     <span>{userData.employee_gender}</span>
                   </div>
                   <div className="detail-item">
-                    <strong>Department:</strong>{" "}
+                    <strong>Department:</strong>
                     <span>{userData.department?.department_name || "N/A"}</span>
                   </div>
                 </>
