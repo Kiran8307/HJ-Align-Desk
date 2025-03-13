@@ -614,12 +614,12 @@ const Company = () => {
       ),
     },
     {
-      Header: "Company",
+      Header: "Client Company",
       accessor: "CompanyName",
       className: "table-cell capitalize-text",
     },
     {
-      Header: "Type",
+      Header: "Company Type",
       accessor: "CompanyType",
       className: "table-cell capitalize-text",
     },
@@ -781,7 +781,7 @@ const Company = () => {
         }}
       >
         <h1>
-          <FaBuilding /> Company
+          <FaBuilding /> Client Company
         </h1>
         <button className="add-button" onClick={() => openModal()}>
           + Add
@@ -888,14 +888,14 @@ const Company = () => {
         }}
         shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
       >
-        <h2>{editMode ? "Edit Company" : "Add Company"}</h2>
+        <h2>{editMode ? "Edit Client Company" : "Add Client Company"}</h2>
 
         <form className="company-form" onSubmit={handleSubmit}>
           {/* Row 1 */}
           <div className="form-main">
             <div className="form-row">
               <TextField
-                label="Comapny Name"
+                label="Client Comapny Name"
                 name="company_name"
                 value={formData.company_name}
                 error={!!errors.company_name}
@@ -932,7 +932,7 @@ const Company = () => {
               <div className="form-field">
                 <TextField
                   select
-                  label="company_type"
+                  label="Client Company Type"
                   name="company_type"
                   value={formData.company_type}
                   error={!!errors.company_type}
@@ -952,6 +952,9 @@ const Company = () => {
                   }}
                 >
                   <MenuItem value="">Select Type</MenuItem>
+                  <MenuItem value="Sole Proprietorship or Partnership">
+                    Proprietorship or Partnership
+                  </MenuItem>
                   <MenuItem value="Private Limited Company (Pvt. Ltd.)">
                     Private Limited Company (Pvt. Ltd.)
                   </MenuItem>
@@ -960,12 +963,6 @@ const Company = () => {
                   </MenuItem>
                   <MenuItem value="Limited Liability Partnership (LLP)">
                     Limited Liability Partnership (LLP)
-                  </MenuItem>
-                  <MenuItem value="One-Person Company (OPC)">
-                    One-Person Company (OPC)
-                  </MenuItem>
-                  <MenuItem value="Sole Proprietorship or Partnership">
-                    Sole Proprietorship or Partnership
                   </MenuItem>
                 </TextField>
               </div>

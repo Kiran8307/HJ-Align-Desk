@@ -661,7 +661,7 @@ const TaskPage = () => {
                     ? "#66BB6A" // Soft Green
                     : status === "Approved"
                     ? "#c78484" // Soft red
-                    : "#BDBDBD", // Soft Gray
+                    : "#FFA726", // Soft Gray
                 fontWeight: "600",
                 borderRadius: "8px",
                 padding: "6px 12px",
