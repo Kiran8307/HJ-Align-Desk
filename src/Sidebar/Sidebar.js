@@ -55,12 +55,6 @@ const Sidebar = () => {
       roles: ["admin", "manager"],
     },
     {
-      path: "/task",
-      icon: <BsListCheck />,
-      label: "Task",
-      roles: ["manager", "admin","Team Leader"],
-    },
-    {
       path: "/team",
       icon: <MdGroups />,
       label: "Team",
@@ -77,6 +71,12 @@ const Sidebar = () => {
       icon: <MdGroups />,
       label: "Team Member",
       roles: ["manager"],
+    },
+    {
+      path: "/task",
+      icon: <BsListCheck />,
+      label: "Task",
+      roles: ["manager", "admin","Team Leader"],
     },
     {
       path: "/workflowupdate",
