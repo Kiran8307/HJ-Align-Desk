@@ -32,6 +32,13 @@ import FormLabel from "@mui/material/FormLabel";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { CiWarning } from "react-icons/ci";
+import {
+  Dialog,
+  DialogContent,
+  DialogActions,
+  Button,
+  Typography,
+} from "@mui/material";
 
 const Employee = () => {
   const [password, setPassword] = useState("");
@@ -60,6 +67,8 @@ const Employee = () => {
   const [selectedEmployeeName, setSelectedEmployeeName] = useState("");
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const userRole = localStorage.getItem("role"); // Get user role from local storage
+  const [addressDialogOpen, setAddressDialogOpen] = useState(false);
+  const [selectedAddress, setSelectedAddress] = useState("");
 
   const [formData, setFormData] = useState({
     employee_first_name: "",
@@ -597,11 +606,36 @@ const Employee = () => {
       className: "table-cell capitalize-text",
     },
     { Header: "Contact", accessor: "Contact", className: "table-cell" },
+
     {
       Header: "Address",
       accessor: "Address",
       className: "table-cell capitalize-text",
-      Cell: ({ row }) => `${row.original.Address}, ${row.original.Pincode}`,
+      Cell: ({ row }) => {
+        const fullAddress = `${row.original.Address}, ${row.original.Pincode}`;
+        const truncatedAddress =
+          fullAddress.length > 15
+            ? `${fullAddress.substring(0, 15)}...`
+            : fullAddress;
+
+        return (
+          <>
+            <span>{truncatedAddress}</span>
+            {fullAddress.length > 15 && (
+              <Button
+                size="small"
+                color="primary"
+                onClick={() => {
+                  setSelectedAddress(fullAddress);
+                  setAddressDialogOpen(true);
+                }}
+              >
+                See More
+              </Button>
+            )}
+          </>
+        );
+      },
     },
     {
       Header: "City",
@@ -749,11 +783,26 @@ const Employee = () => {
           handleEdit={handleEdit}
           handleDelete={handleDelete}
           handleResetPassword={openResetPasswordModal}
-          isResetPassword={true==="manager"||"admin" }
-          isDeleteAction={true==="manager"||"admin"}
-          isEditAction={true==="manager"||"admin" }
+          isResetPassword={true === "manager" || "admin"}
+          isDeleteAction={true === "manager" || "admin"}
+          isEditAction={true === "manager" || "admin"}
         />
       )}
+
+      {/* Address */}
+      <Dialog
+        open={addressDialogOpen}
+        onClose={() => setAddressDialogOpen(false)}
+      >
+        <DialogContent>
+          <Typography variant="h6">Employee Address</Typography>
+          <Typography variant="body2">{selectedAddress}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setAddressDialogOpen(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
+
       {/* Reset Password Modal */}
       <Modal
         isOpen={isResetPasswordModalOpen}

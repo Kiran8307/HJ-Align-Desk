@@ -16,7 +16,7 @@ const Sidebar = () => {
       path: "/dashboard",
       icon: <MdDashboard />,
       label: "Dashboard",
-      roles: ["admin", "manager", "employee","Team Leader"],
+      roles: ["admin", "manager", "employee", "Team Leader"],
     },
     {
       path: "/company",
@@ -55,12 +55,6 @@ const Sidebar = () => {
       roles: ["admin", "manager"],
     },
     {
-      path: "/task",
-      icon: <BsListCheck />,
-      label: "Task",
-      roles: ["manager", "admin"],
-    },
-    {
       path: "/team",
       icon: <MdGroups />,
       label: "Team",
@@ -79,10 +73,16 @@ const Sidebar = () => {
       roles: ["manager"],
     },
     {
+      path: "/task",
+      icon: <BsListCheck />,
+      label: "Task",
+      roles: ["manager", "admin"],
+    },
+    {
       path: "/taskupdate",
       icon: <IoBusinessOutline />,
       label: "Task Update",
-      roles: ["employee","Team Leader","manager"],
+      roles: ["employee", "Team Leader", "manager"],
     },
   ];
 
@@ -96,7 +96,10 @@ const Sidebar = () => {
           .filter((item) => item.roles.includes(userRole))
           .map((item, index) => (
             <li key={index}>
-              <NavLink to={item.path} className={({ isActive }) => (isActive ? "active" : "")}>
+              <NavLink
+                to={item.path}
+                className={({ isActive }) => (isActive ? "active" : "")}
+              >
                 {item.icon}
                 {item.label}
               </NavLink>

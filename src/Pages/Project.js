@@ -26,6 +26,13 @@ import { FaCalendarAlt } from "react-icons/fa";
 import dayjs from "dayjs";
 import { ToastContainer, toast } from "react-toastify";
 import { BiSolidShow } from "react-icons/bi";
+import {
+  Dialog,
+  DialogContent,
+  DialogActions,
+  Button,
+  Typography,
+} from "@mui/material";
 
 const Project = () => {
   const [projects, setProjects] = useState([]);
@@ -56,6 +63,9 @@ const Project = () => {
   const [deleteProjectId, setDeleteProjectId] = useState(null);
   const [showDeleteProjectBox, setShowDeleteProjectBox] = useState(false);
   const userRole = localStorage.getItem("role");
+  const [DescriptionDialogOpen, setDescriptionDialogOpen] = useState(false);
+  const [selectedDescription, setSelectedDescription] = useState("");
+
   //set Data
   const [formData, setFormData] = useState({
     project_company_id: "",
@@ -401,9 +411,7 @@ const Project = () => {
       }
     } catch (error) {
       console.error("File upload error:", error);
-      toast.error(
-        "An error occurred: The Project attach file must be a file of type: pdf, doc, docx, xlsx, csv, txt"
-      );
+      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt");
     }
   };
 
@@ -464,8 +472,57 @@ const Project = () => {
     { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     { Header: "Company", accessor: "CompanyName" }, // Display company name
     { Header: "Project", accessor: "ProjectName" },
-    { Header: "Description", accessor: "ProjectDescription" },
-    { Header: "Priority", accessor: "ProjectPriority" },
+    {
+      Header: "Description",
+      accessor: "ProjectDescription",
+      className: "table-cell capitalize-text",
+      Cell: ({ row }) => {
+        const fullDescription = `${row.original.ProjectDescription}`;
+        const truncatedDescription =
+          fullDescription.length > 15
+            ? `${fullDescription.substring(0, 15)}...`
+            : fullDescription;
+
+        return (
+          <>
+            <span>{truncatedDescription}</span>
+            {fullDescription.length > 15 && (
+              <Button
+                size="small"
+                color="primary"
+                onClick={() => {
+                  setSelectedDescription(fullDescription);
+                  setDescriptionDialogOpen(true);
+                }}
+              >
+                See More
+              </Button>
+            )}
+          </>
+        );
+      },
+    },
+    {
+      Header: "Priority",
+      accessor: "ProjectPriority",
+      Cell: ({ value }) => (
+        <span
+          style={{
+            color:
+              value === "High"
+                ? "#e74c3c"
+                : value === "Medium"
+                ? "#f39c12"
+                : value === "Low"
+                ? "#27ae60"
+                : "black", // Default color
+            fontWeight: "bold",
+          }}
+        >
+          {value}
+        </span>
+      ),
+    },
     { Header: "Duration", accessor: "ProjectDuration" },
     {
       Header: "Status",
@@ -671,6 +728,21 @@ const Project = () => {
           userRole={userRole}
         />
       )}
+
+      {/* Address */}
+      <Dialog
+        open={DescriptionDialogOpen}
+        onClose={() => setDescriptionDialogOpen(false)}
+      >
+        <DialogContent>
+          <Typography variant="h6">Description</Typography>
+          <Typography variant="body2">{selectedDescription}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDescriptionDialogOpen(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
+
       {showDeleteProjectBox && (
         <div className="popup-overlay">
           <div className="popup-box">

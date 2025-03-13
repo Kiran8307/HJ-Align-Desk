@@ -77,7 +77,7 @@ const TaskUpdate = () => {
           (t) => t.TaskStatus === "Pending" || t.TaskStatus === "on hold"
         ),
         Ongoing: taskData.filter((t) => t.TaskStatus === "Ongoing"),
-        Complete: taskData.filter((t) => t.TaskStatus === "Completed"),
+        InReview: taskData.filter((t) => t.TaskStatus === "Completed"),
         Approved: taskData.filter((t) => t.TaskStatus === "Approved"),
       };
       console.log("taskData-->", taskData);
@@ -229,7 +229,7 @@ const TaskUpdate = () => {
     }));
 
     // If moved to "Completed", notify admin for approval
-    if (destinationColumn === "Complete") {
+    if (destinationColumn === "InReview") {
       try {
         await axios.put(
           `https://aligndesk.dropyourbusiness.com/api/task/${movedTask.TaskId}/status`,
@@ -362,7 +362,7 @@ const TaskUpdate = () => {
       }
     } catch (error) {
       console.error("Error uploading file:", error);
-      toast.error("Error uploading file.");
+      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt");
     }
   };
 

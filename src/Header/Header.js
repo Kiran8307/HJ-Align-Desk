@@ -133,16 +133,19 @@ const Header = () => {
         <div className="greeting-container">
           {/* Display Name */}
           <span className="user-name">
-            Hello{" "}
+            {" "}
             {role === "admin"
               ? userData?.admin_fullname
-              : `${userData?.employee_first_name}`}
+              : `${userData?.employee_first_name} ${userData?.employee_last_name}`}
             ,
           </span>
           {/* Display Designation Only for Employee, Manager, Team Leader */}
-          {role !== "admin" && (
+          {role === "admin" ? (
+            <span className="designation">{role || "No Role"}</span>
+          ) : (
             <span className="designation">
-              {userData?.employee_type || "No Designation"}
+              {userData?.employee_type || "No Designation"} |{" "}
+              {role || "No Role"}
             </span>
           )}
         </div>

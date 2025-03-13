@@ -27,6 +27,13 @@ import { ToastContainer, toast } from "react-toastify";
 import { BsListCheck } from "react-icons/bs";
 import dayjs from "dayjs";
 import { CiWarning } from "react-icons/ci";
+import {
+  Dialog,
+  DialogContent,
+  DialogActions,
+  Button,
+  Typography,
+} from "@mui/material";
 
 const TaskPage = () => {
   const [tasks, setTasks] = useState([]);
@@ -61,6 +68,8 @@ const TaskPage = () => {
   const userRole = userData.role;
   console.log("user Role-->", userRole);
   console.log("userId-->", userId);
+  const [DescriptionDialogOpen, setDescriptionDialogOpen] = useState(false);
+  const [selectedDescription, setSelectedDescription] = useState("");
 
   //set data
   const [formData, setFormData] = useState({
@@ -472,9 +481,7 @@ const TaskPage = () => {
       }
     } catch (error) {
       console.error("File upload error:", error);
-      toast.error(
-        "An error occurred: The Task Attach File must be a file of type: pdf, doc, docx, xlsx, csv, txt"
-      );
+      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt");
     }
   };
   //function for delete the file
@@ -564,7 +571,37 @@ const TaskPage = () => {
   const columns = [
     { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
     { Header: "Title", accessor: "TaskTitle" },
-    { Header: "Description", accessor: "TaskDescription" },
+    {
+      Header: "Description",
+      accessor: "TaskDescription",
+      className: "table-cell capitalize-text",
+      Cell: ({ row }) => {
+        const fullDescription = `${row.original.TaskDescription}`;
+        const truncatedDescription =
+          fullDescription.length > 15
+            ? `${fullDescription.substring(0, 15)}...`
+            : fullDescription;
+
+        return (
+          <>
+            <span>{truncatedDescription}</span>
+            {fullDescription.length > 15 && (
+              <Button
+                size="small"
+                color="primary"
+                onClick={() => {
+                  setSelectedDescription(fullDescription);
+                  setDescriptionDialogOpen(true);
+                }}
+              >
+                See More
+              </Button>
+            )}
+          </>
+        );
+      },
+    },
+
     { Header: "Project", accessor: "ProjectName" },
     {
       Header: "Employee",
@@ -572,7 +609,27 @@ const TaskPage = () => {
       Cell: ({ row }) => `${row.original.EmployeeName}`,
     },
     { Header: "Duration", accessor: "TaskDuration" },
-    { Header: "Priority", accessor: "Priority" },
+    {
+      Header: "Priority",
+      accessor: "Priority",
+      Cell: ({ value }) => (
+        <span
+          style={{
+            color:
+              value === "High"
+                ? "#e74c3c"
+                : value === "Medium"
+                ? "#f39c12"
+                : value === "Low"
+                ? "#27ae60"
+                : "black", // Default color
+            fontWeight: "bold",
+          }}
+        >
+          {value}
+        </span>
+      ),
+    },
     {
       Header: "Status",
       accessor: "TaskStatus",
@@ -824,7 +881,19 @@ const TaskPage = () => {
           isEditAction={true}
         />
       )}
-
+      {/* Address */}
+      <Dialog
+        open={DescriptionDialogOpen}
+        onClose={() => setDescriptionDialogOpen(false)}
+      >
+        <DialogContent>
+          <Typography variant="h6">Description</Typography>
+          <Typography variant="body2">{selectedDescription}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDescriptionDialogOpen(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
       {/* Custom Delete Confirmation Box */}
       {showDeleteBox && (
         <div className="popup-overlay">

@@ -28,6 +28,13 @@ import { TbMapPinCode } from "react-icons/tb";
 import { FaMobileRetro, FaTreeCity, FaCity } from "react-icons/fa6";
 import { BiSolidShow } from "react-icons/bi";
 import { Exception } from "sass";
+import {
+  Dialog,
+  DialogContent,
+  DialogActions,
+  Button,
+  Typography,
+} from "@mui/material";
 
 const Company = () => {
   // Store company, country, state, and city data
@@ -65,6 +72,9 @@ const Company = () => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedCompanyId, setSelectedCompanyId] = useState(null);
   const [selectedCompanyName, setSelectedCompanyName] = useState("");
+
+  const [addressDialogOpen, setAddressDialogOpen] = useState(false);
+  const [selectedAddress, setSelectedAddress] = useState("");
 
   // Form data for creating/updating a company
   const [formData, setFormData] = useState({
@@ -116,7 +126,7 @@ const Company = () => {
 
   //edit
   const handleEdit = (c) => {
-    console.log("cccc---->",c)
+    console.log("cccc---->", c);
     setFormData({
       company_id: c.CompanyId,
       company_country: c.Country || "",
@@ -439,7 +449,7 @@ const Company = () => {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
-    
+
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/company/update/${formData.company_id}`
@@ -503,9 +513,7 @@ const Company = () => {
       }
     } catch (error) {
       console.error("File upload error:", error);
-      toast.error(
-        "An error occurred: The company attach file must be a file of type: pdf, doc, docx, xlsx, csv, txt"
-      );
+      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt");
     }
   };
 
@@ -626,12 +634,36 @@ const Company = () => {
       ),
     },
     { Header: "Contact", accessor: "CompanyContact", className: "table-cell" },
+
     {
       Header: "Address",
       accessor: "CompanyAddress",
       className: "table-cell capitalize-text",
-      Cell: ({ row }) =>
-        `${row.original.CompanyAddress}, ${row.original.CompanyPincode}`,
+      Cell: ({ row }) => {
+        const fullAddress = `${row.original.CompanyAddress}, ${row.original.CompanyPincode}`;
+        const truncatedAddress =
+          fullAddress.length > 15
+            ? `${fullAddress.substring(0, 15)}...`
+            : fullAddress;
+
+        return (
+          <>
+            <span>{truncatedAddress}</span>
+            {fullAddress.length > 15 && (
+              <Button
+                size="small"
+                color="primary"
+                onClick={() => {
+                  setSelectedAddress(fullAddress);
+                  setAddressDialogOpen(true);
+                }}
+              >
+                See More
+              </Button>
+            )}
+          </>
+        );
+      },
     },
     {
       Header: "City",
@@ -736,7 +768,7 @@ const Company = () => {
   return (
     <div>
       <ToastContainer />
-      {loading}
+      {/* {loading} */}
       <div
         className="page-head"
         style={{
@@ -771,6 +803,20 @@ const Company = () => {
           isEditAction={true}
         />
       )}
+
+      {/* Address */}
+      <Dialog
+        open={addressDialogOpen}
+        onClose={() => setAddressDialogOpen(false)}
+      >
+        <DialogContent>
+          <Typography variant="h6">Company Address</Typography>
+          <Typography variant="body2">{selectedAddress}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setAddressDialogOpen(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
 
       {showDeleteCompanyBox && (
         <div className="popup-overlay">
