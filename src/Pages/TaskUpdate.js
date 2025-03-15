@@ -32,8 +32,8 @@ const TaskUpdate = () => {
   const [tasks, setTasks] = useState({
     pending: [],
     ongoing: [],
+    inreview: [],
     completed: [],
-    approve: [],
   });
   const [admin, setAdmin] = useState([]);
   const [project, setProject] = useState([]);
@@ -77,8 +77,8 @@ const TaskUpdate = () => {
           (t) => t.TaskStatus === "Pending" || t.TaskStatus === "on hold"
         ),
         Ongoing: taskData.filter((t) => t.TaskStatus === "Ongoing"),
-        InReview: taskData.filter((t) => t.TaskStatus === "Completed"),
-        Approved: taskData.filter((t) => t.TaskStatus === "Approved"),
+        InReview: taskData.filter((t) => t.TaskStatus === "InReview"),
+        Completed: taskData.filter((t) => t.TaskStatus === "Completed"),
       };
       console.log("taskData-->", taskData);
       setTasks(categorizedTasks); // Fix: Now setting categorized tasks correctly
@@ -208,10 +208,11 @@ const TaskUpdate = () => {
     const sourceColumn = source.droppableId;
     const destinationColumn = destination.droppableId;
 
-    if (sourceColumn === "Approved" || destinationColumn === "Approved") return; // Do not drag tasks into Approved
+    if (sourceColumn === "Completed" || destinationColumn === "Completed")
+      return; // Do not drag tasks into Completed
 
-    // Prevent dragging tasks in Approved column
-    if (sourceColumn === "Approved") return;
+    // Prevent dragging tasks in Completed column
+    if (sourceColumn === "Completed") return;
 
     const movedTask = tasks[sourceColumn][source.index];
 
@@ -233,9 +234,9 @@ const TaskUpdate = () => {
       try {
         await axios.put(
           `https://aligndesk.dropyourbusiness.com/api/task/${movedTask.TaskId}/status`,
-          { project_task_status: "Completed" }
+          { project_task_status: "InReview" }
         );
-        toast.success("Task marked as Completed. Waiting for admin approval.");
+        toast.success("Task marked as InReview. Waiting for admin approval.");
         fetchTasks();
       } catch (error) {
         console.error("Error updating task status:", error);
@@ -411,15 +412,15 @@ const TaskUpdate = () => {
                       key={task.TaskId}
                       draggableId={task.TaskId.toString()}
                       index={index}
-                      isDragDisabled={status === "Approved"}
+                      isDragDisabled={status === "Completed"}
                     >
                       {(provided) => (
                         <Card
                           ref={provided.innerRef}
-                          {...(status !== "Approved"
+                          {...(status !== "Completed"
                             ? provided.draggableProps
                             : {})}
-                          {...(status !== "Approved"
+                          {...(status !== "Completed"
                             ? provided.dragHandleProps
                             : {})}
                           className={`task-card task-status-${

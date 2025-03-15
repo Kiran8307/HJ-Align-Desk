@@ -9,6 +9,26 @@
   flex-direction: row;
 }
 
+.login-loader-container {
+  display: flex;
+  flex-direction: row;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  /* height: 100vh; */
+  /* background-color: rgba(247, 247, 247, 0.1); /* Light overlay */
+}
+
+.login-loader {
+  width: 20px;
+  height: 20px;
+  border: 5px solid #f3f3f3;
+  border-top: 5px solid #3498db;
+  /* Loader color */
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
 /* Left Image Section - Covers 50% of Screen */
 .image-section {
   flex: 1;
@@ -103,7 +123,7 @@ h2 {
 
 .login-button:hover {
   background: #0092E8;
- 
+
 }
 
 /* Responsive Design */
@@ -111,11 +131,13 @@ h2 {
   .login-container {
     flex-direction: column;
   }
+
   .image-section {
     flex: 1;
     width: 100%;
     height: 50vh;
   }
+
   .form-section {
     flex: 1;
     width: 100%;

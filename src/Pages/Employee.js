@@ -3,6 +3,7 @@ import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import Modal from "react-modal";
 import "./../style/common.css";
+import "../login/Login.css";
 import {
   TextField,
   MenuItem,
@@ -16,6 +17,8 @@ import {
   FaAddressCard,
   FaCity,
   FaSearch,
+  FaEyeSlash,
+  FaEye,
 } from "react-icons/fa";
 import { MdEmail, MdBadge } from "react-icons/md";
 import { TbMapPinCode } from "react-icons/tb";
@@ -65,10 +68,15 @@ const Employee = () => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
   const [selectedEmployeeName, setSelectedEmployeeName] = useState("");
-  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+
   const userRole = localStorage.getItem("role"); // Get user role from local storage
   const [addressDialogOpen, setAddressDialogOpen] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState("");
+
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
     employee_first_name: "",
@@ -720,10 +728,23 @@ const Employee = () => {
 
   // Reset Password API Call
   const handleResetPassword = async () => {
+    if (!newPassword.trim() || !confirmPassword.trim()) {
+      setError("Both fields are required.");
+      return;
+    }
     if (!newPassword || newPassword.length < 6) {
       toast.error("Password must be at least 6 characters.");
       return;
     }
+
+    if (newPassword !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setError(""); // Clear errors if validation passes
+    // Proceed with password reset logic
+    console.log("Password Reset successful!");
 
     try {
       const response = await axios.put(
@@ -742,11 +763,6 @@ const Employee = () => {
       toast.error("An error occurred while resetting the password.");
     }
   };
-
-  // const hasAccess = (allowedRoles) => {
-  //   const userRole = localStorage.getItem("role");
-  //   return allowedRoles.includes(userRole);
-  // };
 
   return (
     <div>
@@ -819,12 +835,40 @@ const Employee = () => {
             </strong>
           </p>
         )}
-        <input
-          type="password"
-          placeholder="Enter new password"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-        />
+
+        {/* New Password Input */}
+        <div className="password-container">
+          <input
+            type={showNewPassword ? "text" : "password"}
+            placeholder="Enter new password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+          />
+          {/* <span className="eye-icon" onClick={() => setShowNewPassword(!showNewPassword)}>
+      {showNewPassword ? <FaEyeSlash /> : <FaEye />}
+    </span> */}
+        </div>
+
+        {/* Confirm Password Input */}
+        <div className="password-container">
+          <input
+            type={showConfirmPassword ? "text" : "password"}
+            placeholder="Confirm new password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+          />
+          <span
+            className="eye-icon"
+            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+          >
+            {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+          </span>
+        </div>
+
+        {/* Error Message */}
+        {error && <p className="error-message">{error}</p>}
+
+        {/* Action Buttons */}
         <div className="modal-actions">
           <button onClick={handleResetPassword}>Reset Password</button>
           <button onClick={closeResetPasswordModal}>Cancel</button>
@@ -1052,11 +1096,6 @@ const Employee = () => {
                       control={<Radio />}
                       label="Female"
                     />
-                    {/* <FormControlLabel
-                      value="other"
-                      control={<Radio />}
-                      label="Other"
-                    /> */}
                   </RadioGroup>
                 </FormControl>
               </div>

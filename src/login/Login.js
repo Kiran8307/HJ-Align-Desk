@@ -121,7 +121,14 @@ const Login = () => {
             </span>
           </div>
           <button className="login-button" onClick={handleLogin}>
-            {loading ? <div className="loader"></div> : "Log in"}
+            {loading ? (
+              <div className="login-loader-container">
+                <div className="login-loader"></div>
+                Loading...
+              </div>
+            ) : (
+              <>Log In</>
+            )}
           </button>
         </div>
       </div>

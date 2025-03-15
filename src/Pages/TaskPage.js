@@ -75,7 +75,6 @@ const TaskPage = () => {
   const [formData, setFormData] = useState({
     project_task_project_id: "",
     project_task_assignto: [],
-    // project_task_assignto: null,
     project_task_assignby: userId,
     project_task_priority: "",
     project_task_title: "",
@@ -145,7 +144,6 @@ const TaskPage = () => {
       setProject(projectData);
     } catch (error) {
       console.error("Error fetching project data:", error);
-      //   toast.error("Error fetching employee data.");
     }
     setLoading(false);
   };
@@ -654,20 +652,19 @@ const TaskPage = () => {
                 color: "white",
                 background:
                   status === "Pending"
-                    ? "#FFA726" // Soft Orange
+                    ? "#fd9696" // Soft red
                     : status === "Ongoing"
+                    ? "#FFA726" // Soft Orange
+                    : status === "InReview"
                     ? "#42A5F5" // Soft Blue
                     : status === "Completed"
                     ? "#66BB6A" // Soft Green
-                    : status === "Approved"
-                    ? "#c78484" // Soft red
                     : "#FFA726", // Soft Gray
-                fontWeight: "600",
-                borderRadius: "8px",
-                padding: "6px 12px",
+                fontWeight: "bold",
+                borderRadius: "10px",
+                padding: "5px",
                 cursor: "pointer",
                 display: "inline-block",
-                // boxShadow: "0px 2px 5px rgba(0, 0, 0, 0.2)", // Subtle shadow
                 transition: "all 0.3s ease-in-out",
               }}
             >
@@ -689,21 +686,19 @@ const TaskPage = () => {
                   zIndex: 100,
                 }}
               >
-                {["Pending", "Ongoing", "Completed", "Approved"].map(
-                  (option) => (
-                    <div
-                      key={option}
-                      style={{
-                        padding: "5px",
-                        cursor: "pointer",
-                        background: option === status ? "#f0f0f0" : "white",
-                      }}
-                      onClick={() => handleDropdownChange(option)}
-                    >
-                      {option}
-                    </div>
-                  )
-                )}
+                {["Ongoing", "InReview", "Completed"].map((option) => (
+                  <div
+                    key={option}
+                    style={{
+                      padding: "5px",
+                      cursor: "pointer",
+                      background: option === status ? "#f0f0f0" : "white",
+                    }}
+                    onClick={() => handleDropdownChange(option)}
+                  >
+                    {option}
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -877,7 +872,7 @@ const TaskPage = () => {
           handleDelete={handleDelete}
           handleProgress={handleProgress}
           isTaskProgress={true}
-          isDeleteAction={true}
+          isDeleteAction={userRole === "admin"} // Only show delete action for admin
           isEditAction={true}
         />
       )}
@@ -952,8 +947,6 @@ const TaskPage = () => {
                   error={!!errors.project_task_title}
                   helperText={errors.project_task_title}
                   onChange={handleInputChange}
-                  // disabled={editMode} //Disable when editing
-                  // fullWidth
                   style={{ width: "170px" }}
                   InputProps={{
                     startAdornment: (
@@ -1029,6 +1022,8 @@ const TaskPage = () => {
                     .filter((emp) => {
                       if (userRole === "manager") {
                         return emp.Role !== "M"; // Hide "Manager" role for managers
+                      } else if (userRole === "Team Leader") {
+                        return emp.Role !== "T" && emp.Role !== "M";
                       }
                       return true; // Show all roles for other users (admin)
                     })

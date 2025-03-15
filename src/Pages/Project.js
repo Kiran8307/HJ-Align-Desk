@@ -558,14 +558,14 @@ const Project = () => {
                 color: "white",
                 background:
                   status === "Pending"
-                    ? "orange"
+                    ? "#fd9696" // Soft red
                     : status === "Ongoing"
-                    ? "blue"
+                    ? "#FFA726" // Soft Orange
+                    : status === "InReview"
+                    ? "#42A5F5" // Soft Blue
                     : status === "Completed"
-                    ? "green"
-                    : status === "Approved"
-                    ? "purple"
-                    : "orange",
+                    ? "#66BB6A" // Soft Green
+                    : "#FFA726", // Soft Gray
                 fontWeight: "bold",
                 borderRadius: "10px",
                 padding: "5px",
@@ -592,7 +592,7 @@ const Project = () => {
                   zIndex: 100,
                 }}
               >
-                {["Pending", "Ongoing", "Completed", "Approved"].map(
+                {["Pending", "Ongoing", "InReview", "Completed"].map(
                   (option) => (
                     <div
                       key={option}

@@ -6,36 +6,34 @@
     align-items: flex-start;
     overflow-x: auto;
     background: linear-gradient(to right, #f4f4f4, #eaeaea);
-    border-radius: 12px;
-    /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); */
+    border-radius: 12px;  
 }
+
 .task-column {
     flex: 1 1;
     background: #94363685;
     padding: 20px;
     border-radius: 10px;
-    min-height: 420px;
-    /* box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1); */
+    min-height: 420px;   
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    /* transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; */
+    gap: 8px;   
 }
 
 .task-column:nth-child(1) {
-    background: #f0d35385; /* Adjust color */
+    background: #fd9696;
 }
 
 .task-column:nth-child(2) {
-    background: #65acd385; /* Adjust color */
+    background: #f0d35385;
 }
 
 .task-column:nth-child(3) {
-    background: #64d66485; /* Adjust color */
+    background: #65acd385;
 }
 
 .task-column:nth-child(4) {
-    background: #c78484; /* Adjust color */
+    background: #64d66485;
 }
 
 .task-column h3 {
@@ -45,58 +43,60 @@
     margin-bottom: 18px;
     color: #333;
 }
-.task-card {
-    /* margin-left: auto; */
+
+.task-card {   
     border-radius: 20px !important;
     text-align: left;
     padding: 0px;
-    background-color: #ffffff;
-    /* box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); */
-    /* transition: transform 0.2s ease-in-out; */
+    background-color: #ffffff;   
     border-left: 6px solid #ccc;
 }
-.priority-high {
-    /* background: #e74c3c; */
+
+.priority-high {   
     color: #e74c3c;
 }
-.priority-medium {
-    /* background: #f39c12; */
+
+.priority-medium {  
     color: #f39c12;
 }
-.priority-low {
-    /* background: #27ae60; */
+
+.priority-low {    
     color: #27ae60;
 }
+
 .task-status-pending {
-    border-left-color: #ffa500;
-    /* Orange */
+    border-left-color: #ff0000;
 }
+
 .task-status-ongoing {
-    border-left-color: #0080ff;
-    /* Dodger Blue */
+    border-left-color: #ffa500;
 }
+
+.task-status-inreview {
+    border-left-color: #0080ff;
+}
+
 .task-status-completed {
     border-left-color: #00ff00;
-    /* Lime Green */
 }
-.task-status-approved {
-    border-left-color: #ff0000;
-    /* Lime Green */
-}
+
 .task-card h4 {
     margin: 0;
     font-size: 18px;
     font-weight: bold;
     color: #222;
 }
+
 .task-card p {
     margin: 6px 0 0;
     font-size: 15px;
     color: #555;
 }
+
 .task-column h6 {
     font-size: 0.95em;
 }
+
 .priority-badge {
     display: inline-block;
     padding: 0px 5px;
@@ -105,6 +105,7 @@
     font-weight: bold;
     margin-left: 1px;
 }
+
 .progressbtn {
     padding: 0px !important;
     border-radius: 10px;
