@@ -1,13 +1,15 @@
 .task-container {
     display: flex;
-    gap: 24px;
-    padding: 24px;
+    gap: 7px;
+    /* padding: 24px; */
+    padding-top: 15px;
+    padding-left: 10px;
     justify-content: center;
     align-items: flex-start;
     overflow-x: auto;
-    background: linear-gradient(to right, #f4f4f4, #eaeaea);
+    /* background: linear-gradient(to right, #f4f4f4, #eaeaea); */
     border-radius: 12px;
-    /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); */
+    /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
 }
 .task-column {
     flex: 1 1;
@@ -106,10 +108,10 @@
     margin-left: 1px;
 }
 .progressbtn {
-    padding: 0px !important;
-    border-radius: 10px;
-    width: 80px !important;
+    padding: 5px !important;
+    border-radius: 30px!important;
+    width: 100% !important;
     font-size: 10PX !important;
     line-height: none !important;
-    padding-bottom: 0px !important;
+    /* padding-bottom: 0px !important; */
 }

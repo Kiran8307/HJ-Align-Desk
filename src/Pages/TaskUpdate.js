@@ -131,6 +131,8 @@ const TaskUpdate = () => {
           TUM_Comment: t.task_comment,
           TUM_IsActive: t.task_isactive,
           TUM_Attach_File: t.task_attach_file,
+          created_at: t.task_created_at,
+          updated_at: t.task_updated_at,
         }));
         setSubTasks(subTaskData.reverse());
       } else if (
@@ -264,6 +266,7 @@ const TaskUpdate = () => {
       task_comment: "",
       task_isactive: true,
       task_attach_file: selectedFile ? selectedFile : "",
+      task_updated_at: "",
     };
     try {
       const response = await axios.post(
@@ -295,6 +298,7 @@ const TaskUpdate = () => {
       task_comment: comment,
       task_isactive: true,
       task_attach_file: "", // Keeping it empty as in your example
+      task_updated_at: "",
     };
 
     try {
@@ -347,6 +351,7 @@ const TaskUpdate = () => {
     formData.append("task_comment", comment);
     formData.append("task_isactive", true);
     formData.append("task_attach_file", file);
+    formData.append("task_updated_at", TUM_Id);
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/subtask/add-attachment/${TUM_Id}`,
@@ -422,9 +427,8 @@ const TaskUpdate = () => {
                           {...(status !== "Approved"
                             ? provided.dragHandleProps
                             : {})}
-                          className={`task-card task-status-${
-                            task.TaskStatus?.toLowerCase() || "default"
-                          }`}
+                          className={`task-card task-status-${task.TaskStatus?.toLowerCase() || "default"
+                            }`}
                         >
                           <CardContent>
                             <Typography variant="h6" fontWeight="bold">
@@ -449,12 +453,12 @@ const TaskUpdate = () => {
                                   (emp) => emp.Employee_id === task.TaskAssignBy
                                 )
                                   ? employee.find(
-                                      (emp) =>
-                                        emp.Employee_id === task.TaskAssignBy
-                                    )?.EmployeeName
+                                    (emp) =>
+                                      emp.Employee_id === task.TaskAssignBy
+                                  )?.EmployeeName
                                   : admin.find(
-                                      (a) => a.Admin_id === task.TaskAssignBy
-                                    )?.FullName || "Unknown"}
+                                    (a) => a.Admin_id === task.TaskAssignBy
+                                  )?.FullName || "Unknown"}
                               </strong>
                             </Typography>
                             <Typography
@@ -463,9 +467,8 @@ const TaskUpdate = () => {
                             >
                               Priority:
                               <Box
-                                className={`priority-badge priority-${
-                                  task.Priority?.toLowerCase() || "default"
-                                }`}
+                                className={`priority-badge priority-${task.Priority?.toLowerCase() || "default"
+                                  }`}
                               >
                                 {task.Priority}
                               </Box>
@@ -521,34 +524,6 @@ const TaskUpdate = () => {
                               >
                                 Current Progress
                               </Button>
-                              <Box
-                                sx={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  // mt: 1,
-                                }}
-                              >
-                                <Typography variant="body2">
-                                  <label htmlFor="file-upload">
-                                    Upload File:
-                                  </label>
-                                </Typography>
-                                <IconButton component="label">
-                                  <AttachFile style={{ padding: "0px" }} />
-                                  <input
-                                    type="file"
-                                    hidden
-                                    id="file-upload"
-                                    ref={fileInputRef}
-                                    onChange={(event) =>
-                                      handleFileUpload(
-                                        event,
-                                        subtask[0]?.TUM_Id
-                                      )
-                                    }
-                                  />
-                                </IconButton>
-                              </Box>
                             </CardActions>
                           )}
                         </Card>
@@ -572,7 +547,8 @@ const TaskUpdate = () => {
               <Typography variant="body2">{selectedDescription}</Typography>
             </DialogContent>
             <DialogActions>
-              <Button onClick={() => setDescriptionDialogOpen(false)}>
+              <Button onClick={() => setDescriptionDialogOpen(false)} style={{background: "red",
+    color: "white"}}>
                 Close
               </Button>
             </DialogActions>
@@ -617,9 +593,38 @@ const TaskUpdate = () => {
                     border: "1px solid #ccc",
                   }}
                 >
+                  <Typography>Update Date: {st.updated_at}</Typography>
                   <Typography>Progress: {st.TUM_Progress}%</Typography>
                   <Typography>Comment: {st.TUM_Comment}</Typography>
                   {/* Show the attached file if available */}
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      // mt: 1,
+                    }}
+                  >
+                    <Typography variant="body2">
+                      <label htmlFor="file-upload">
+                        Upload File:
+                      </label>
+                    </Typography>
+                    <IconButton component="label">
+                      <AttachFile style={{ padding: "0px" }} />
+                      <input
+                        type="file"
+                        hidden
+                        id="file-upload"
+                        ref={fileInputRef}
+                        onChange={(event) =>
+                          handleFileUpload(
+                            event,
+                            subtask[0]?.TUM_Id
+                          )
+                        }
+                      />
+                    </IconButton>
+                  </Box>
                   {st.TUM_Attach_File && (
                     <Typography variant="body2">
                       <a
@@ -647,9 +652,11 @@ const TaskUpdate = () => {
             </Box>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpen(false)}>Cancel</Button>
-          <Button onClick={handleSubmit}>Submit</Button>
+        <DialogActions style={{    justifyContent: "space-between"}}>
+          <Button onClick={handleSubmit}style={{background: "#007bff",
+    color: "white"}}>Submit</Button>
+          <Button onClick={() => setOpen(false)}style={{background: "red",
+    color: "white"}}>Cancel</Button>
         </DialogActions>
       </Dialog>
     </DragDropContext>

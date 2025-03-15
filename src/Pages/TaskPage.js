@@ -159,15 +159,15 @@ const TaskPage = () => {
     setLoading(true);
     try {
       let taskUrl;
-      if (userData.role == "admin") {
+      // if (userData.role == "admin") {
         taskUrl = `https://aligndesk.dropyourbusiness.com/api/tasks`;
-      } else {
-        taskUrl = `https://aligndesk.dropyourbusiness.com/api/project-tasks/assigner/${userId}`;
-      }
+      // } else {
+      //   taskUrl = `https://aligndesk.dropyourbusiness.com/api/project-tasks/assigner/${userId}`;
+      // }
       // Fetch task data
       const response = await axios.get(taskUrl);
       const taskData = response.data.task.map((t) => ({
-        TaskId: t.project_task_id,
+        TaskId: t.project_task_id, 
         ProjectId: t.project_task_project_id,
         TaskAssignTo: t.project_task_assignto,
         TaskAssignBy: t.project_task_assignby,
@@ -513,7 +513,7 @@ const TaskPage = () => {
   };
 
   //Handle Progress for showing a progress data in modal
-  const handleProgress = async (project_task_id) => {
+ const handleProgress = async (project_task_id) => {
     console.log("Fetching progress for TaskId:", project_task_id);
     // setLoading(true);
 
@@ -527,9 +527,9 @@ const TaskPage = () => {
       }
 
       const data = await response.json();
-
+      
       if (response.status === 200 || response.status === 201) {
-        setSubtaskData(data); // Store the fetched data in state
+        setSubtaskData(data); // Reverse the fetched data before setting state
         setIsProgressModalOpen(true); // Open the modal
       } else {
         toast.error("No progress data available for this task.");
@@ -541,6 +541,7 @@ const TaskPage = () => {
       setLoading(false);
     }
   };
+
 
   // Function to handle status update
   const handleStatusChange = async (taskId, newStatus) => {
@@ -806,7 +807,7 @@ const TaskPage = () => {
         </button>
       </div>
 
-      {/* //For modal show  */}
+      {/* //For progress modal show  */}
       <Modal
         isOpen={isProgressModalOpen}
         onRequestClose={() => setIsProgressModalOpen(false)}
@@ -823,6 +824,7 @@ const TaskPage = () => {
                 <thead>
                   <tr>
                     {/* <th>Updated By</th> */}
+                    <th>Updated Date</th>
                     <th>Progress</th>
                     <th>Comment</th>
                     <th>File</th>
@@ -832,6 +834,7 @@ const TaskPage = () => {
                   {subtaskData.subtasks.map((subtask, index) => (
                     <tr key={index}>
                       {/* <td>{subtask.task_Updateby}</td> */}
+                      <td>{subtask.task_updated_at}</td>
                       <td>{subtask.task_progress}%</td>
                       <td>{subtask.task_comment}</td>
                       <td>
