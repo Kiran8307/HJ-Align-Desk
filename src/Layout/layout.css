@@ -1,7 +1,6 @@
 .layout-container {
   display: flex;
 }
-
 .sidebar-content {
   width: 250px;
   position: fixed;
@@ -11,10 +10,3 @@
   height: 100vh;
   z-index: 1000;
 }
-
-/* .main-content {
-  margin-left: 100px;
-  padding: 20px;
-  width: calc(100% - 250px);
-  min-height: 80vh;
-} */

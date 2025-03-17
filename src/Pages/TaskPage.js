@@ -86,9 +86,7 @@ const TaskPage = () => {
     project_task_status: "Pending", //by default set
     project_task_attach_file: "",
   });
-
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-
   // Fetch employees, managers, team leader data from the API
   const fetchEmployees = async () => {
     setLoading(true);
@@ -97,11 +95,9 @@ const TaskPage = () => {
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
       console.log("response------->", response.data.employees.employee_role);
-
       // Filter both employees and managers
       const employeeData = response.data.employees
         // Include both roles
-
         .map((emp) => ({
           Employee_id: emp.employee_id,
           EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
@@ -165,7 +161,7 @@ const TaskPage = () => {
       // Fetch task data
       const response = await axios.get(taskUrl);
       const taskData = response.data.task.map((t) => ({
-        TaskId: t.project_task_id, 
+        TaskId: t.project_task_id,
         ProjectId: t.project_task_project_id,
         TaskAssignTo: t.project_task_assignto,
         TaskAssignBy: t.project_task_assignby,
@@ -252,7 +248,6 @@ const TaskPage = () => {
     let previewUrl =
       file.url ||
       (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
-
     if (previewUrl) {
       setPreviewImage(previewUrl);
       setPreviewVisible(true);
@@ -261,7 +256,6 @@ const TaskPage = () => {
       console.error("Invalid file for preview:", file);
     }
   };
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -294,7 +288,6 @@ const TaskPage = () => {
     setErrors({});
     setIsModalOpen(true);
   };
-
   const closeModal = () => {
     setIsModalOpen(false);
   };
@@ -311,7 +304,6 @@ const TaskPage = () => {
     });
     setShowDatePicker(false); // Hide the date picker after selecting a range
   };
-
   const toggleDatePicker = () => {
     setShowDatePicker(!showDatePicker); // Toggle date picker visibility
   };
@@ -336,13 +328,11 @@ const TaskPage = () => {
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
-
   //delete
   // Handle delete action, set task name and ID
   const handleDelete = async (t) => {
     const task_id = t.TaskId;
     const task_name = t.TaskTitle;
-
     if (!task_id) {
       toast.error("Invalid task ID. Please try again.");
       return;
@@ -352,11 +342,9 @@ const TaskPage = () => {
     setDeleteServiceId(task_id); // Dynamically sets the task ID
     setShowDeleteBox(true); // Show the confirmation popup
   };
-
   // Confirm delete action
   const confirmDelete = async () => {
     if (!deleteServiceId) return;
-
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/task/delete/${deleteServiceId}`
@@ -376,17 +364,14 @@ const TaskPage = () => {
       setShowDeleteBox(false); // Close the box on error
     }
   };
-
   // Cancel delete action
   const cancelDelete = () => {
     setShowDeleteBox(false); // Close the confirmation box without deleting
   };
-
   // Handle Form Submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     console.log("submit--->");
-
     // Validate the form
     const validateForm = () => {
       const newErrors = {};
@@ -407,13 +392,11 @@ const TaskPage = () => {
       }
       return newErrors;
     };
-
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setErrors(errors);
       return;
     }
-
     // Check for duplicates only when adding a new task
     if (!editMode) {
       const isTitleExists = tasks.some(
@@ -422,14 +405,17 @@ const TaskPage = () => {
           formData.project_task_title.toLowerCase()
       );
 
+
       const isProjectExists = tasks.some(
         (task) => task.ProjectId === formData.project_task_project_id
       );
+
 
       const isEmployeeAssigned = tasks.some(
         (task) => task.TaskAssignTo === formData.project_task_assignto
       );
     }
+
 
     try {
       const url = editMode
@@ -453,6 +439,7 @@ const TaskPage = () => {
       toast.error("Failed to submit data. Please try again.");
     }
   };
+
 
   //for upload file attachment in task
   const handleFileUpload = async (taskId, file) => {
@@ -479,7 +466,7 @@ const TaskPage = () => {
       }
     } catch (error) {
       console.error("File upload error:", error);
-      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt");
+      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt, png, jpg, jpeg");
     }
   };
   //function for delete the file
@@ -510,22 +497,26 @@ const TaskPage = () => {
     }
   };
 
+
   //Handle Progress for showing a progress data in modal
  const handleProgress = async (project_task_id) => {
     console.log("Fetching progress for TaskId:", project_task_id);
     // setLoading(true);
+
 
     try {
       const response = await fetch(
         `https://aligndesk.dropyourbusiness.com/api/subtasks/projecttask/${project_task_id.TaskId}`
       );
 
+
       if (!response.ok) {
         throw new Error("Failed to fetch progress data");
       }
 
+
       const data = await response.json();
-      
+     
       if (response.status === 200 || response.status === 201) {
         setSubtaskData(data); // Reverse the fetched data before setting state
         setIsProgressModalOpen(true); // Open the modal
@@ -541,6 +532,8 @@ const TaskPage = () => {
   };
 
 
+
+
   // Function to handle status update
   const handleStatusChange = async (taskId, newStatus) => {
     if (!newStatus) {
@@ -554,6 +547,7 @@ const TaskPage = () => {
         { headers: { "Content-Type": "application/json" } }
       );
 
+
       if (response.status === 200) {
         toast.success("Task status updated successfully!");
         // fetchTasks(); // Refresh task list after update
@@ -565,6 +559,7 @@ const TaskPage = () => {
       toast.error("Error updating task status.");
     }
   };
+
 
   //Table columns
   const columns = [
@@ -580,6 +575,7 @@ const TaskPage = () => {
           fullDescription.length > 15
             ? `${fullDescription.substring(0, 15)}...`
             : fullDescription;
+
 
         return (
           <>
@@ -600,6 +596,7 @@ const TaskPage = () => {
         );
       },
     },
+
 
     { Header: "Project", accessor: "ProjectName" },
     {
@@ -636,11 +633,13 @@ const TaskPage = () => {
         const [status, setStatus] = useState(row.original.TaskStatus);
         const [showDropdown, setShowDropdown] = useState(false);
 
+
         const handleDropdownChange = (newStatus) => {
           setStatus(newStatus);
           handleStatusChange(row.original.TaskId, newStatus);
           setShowDropdown(false); // Close dropdown after selection
         };
+
 
         return (
           <div
@@ -672,6 +671,7 @@ const TaskPage = () => {
               {status}
             </span>
 
+
             {showDropdown && (
               <div
                 className="dropdown-menu"
@@ -687,7 +687,7 @@ const TaskPage = () => {
                   zIndex: 100,
                 }}
               >
-                {["Ongoing", "InReview", "Completed"].map((option) => (
+                {["Ongoing","Completed"].map((option) => (
                   <div
                     key={option}
                     style={{
@@ -707,12 +707,14 @@ const TaskPage = () => {
       },
     },
 
+
     {
       Header: "File",
       accessor: "TaskFile",
       Cell: ({ row }) => {
         const [isHovered, setIsHovered] = useState(false);
         const hasFile = !!row.original.TaskFile; // Check if file exists
+
 
         return (
           <div
@@ -730,6 +732,7 @@ const TaskPage = () => {
                   <FaFileUpload className="file-icon" />
                 </label>
 
+
                 <input
                   type="file"
                   id={`file-upload-${row.original.TaskId}`}
@@ -744,6 +747,7 @@ const TaskPage = () => {
                 {/* Show Preview Icon */}
                 <MdPreview className="file-icon" />
 
+
                 {/* Show options on hover */}
                 {isHovered && (
                   <div className="file-hover-options">
@@ -756,6 +760,7 @@ const TaskPage = () => {
                       <MdPreview className="file-icon" />
                       Preview
                     </a>
+
 
                     <button
                       onClick={() => handleFileDelete(row.original)}
@@ -774,10 +779,12 @@ const TaskPage = () => {
     },
   ];
 
+
   const hasAccess = (allowedRoles) => {
     const userRole = localStorage.getItem("role");
     return allowedRoles.includes(userRole);
   };
+
 
   return (
     <div>
@@ -802,6 +809,7 @@ const TaskPage = () => {
         </button>
       </div>
 
+
       {/* //For progress modal show  */}
       <Modal
         isOpen={isProgressModalOpen}
@@ -812,6 +820,7 @@ const TaskPage = () => {
       >
         <div className="progress-modal-content">
           <h2 className="progress-modal-title">Task Progress</h2>
+
 
           {subtaskData ? (
             <div className="progress-modal-data">
@@ -826,7 +835,7 @@ const TaskPage = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {subtaskData.subtasks.map((subtask, index) => (
+                {subtaskData.subtasks.slice().reverse().map((subtask, index) =>  (
                     <tr key={index}>
                       {/* <td>{subtask.task_Updateby}</td> */}
                       <td>{subtask.task_updated_at}</td>
@@ -835,7 +844,7 @@ const TaskPage = () => {
                       <td>
                         {subtask.task_attach_file && (
                           <img
-                            src="../images/file.png" // Replace with your image path
+                            src="../images/file.png"
                             alt="Open File"
                             className="open-file-icon"
                             onClick={() =>
@@ -852,7 +861,6 @@ const TaskPage = () => {
           ) : (
             <p className="loading-text">Loading task progress...</p>
           )}
-
           <button
             className="close-button"
             onClick={() => setIsProgressModalOpen(false)}
@@ -937,7 +945,6 @@ const TaskPage = () => {
         }}
       >
         <h2>{editMode ? "Edit Task" : "Add Task"}</h2>
-
         <form className="task-form" onSubmit={handleSubmit}>
           <div className="form-container">
             {/* Row 1 */}
@@ -995,7 +1002,6 @@ const TaskPage = () => {
                 </TextField>
               </div>
             </div>
-
             {/* Row 2 */}
             <div className="form-row">
               <div className="form-field">
@@ -1068,7 +1074,6 @@ const TaskPage = () => {
                 </TextField>
               </div>
             </div>
-
             {/* Row 3 */}
             <div className="form-row">
               <div className="form-field">
@@ -1094,7 +1099,6 @@ const TaskPage = () => {
                   readOnly // Make the input field readonly
                 />
               </div>
-
               {/* Conditional Rendering of DateRangePicker */}
               {showDatePicker && (
                 <div
@@ -1151,3 +1155,6 @@ const TaskPage = () => {
   );
 };
 export default TaskPage;
+
+
+

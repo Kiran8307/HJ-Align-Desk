@@ -2,11 +2,8 @@ import React, { useState } from "react";
 import { DateRangePicker } from "react-date-range";
 import "react-date-range/dist/styles.css"; // Main CSS file
 import "react-date-range/dist/theme/default.css"; // Theme CSS file
-
-
 // Import locale data
 import { enUS } from "date-fns/locale";
-
 
 const Report = () => {
   const [dateRange, setDateRange] = useState([
@@ -17,22 +14,15 @@ const Report = () => {
     },
   ]);
 
-
   const handleSelect = (ranges) => {
     const selectedRange = ranges.selection;
     setDateRange([selectedRange]);
-
-
     // Create the taskDuration payload
     const taskDuration = {
       startDate: selectedRange.startDate.toISOString(), // Convert to ISO string
       endDate: selectedRange.endDate.toISOString(), // Convert to ISO string
     };
-
-
     console.log("Task Duration Payload:", taskDuration);
-
-
     // You can now send this payload to an API or use it elsewhere
     // For example:
     // fetch('/api/task-duration', {
@@ -41,7 +31,6 @@ const Report = () => {
     //   body: JSON.stringify(taskDuration),
     // });
   };
-
 
   return (
     <div>
@@ -62,6 +51,4 @@ const Report = () => {
     </div>
   );
 };
-
-
 export default Report;

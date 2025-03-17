@@ -3,25 +3,10 @@
   display: flex;
   justify-content: space-between;
   padding: 10px 20px;
-  color: #ecf0f1;
-  /* background-color: #004A8F; */
+  color: #ecf0f1; 
   background-color: #004A78;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-  /* margin-top: 10px; */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);  
 }
-/* .header {
-    height: 60px;
-    width: 83%;
-    background-color:#002946 ;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-left: 200px;
-    padding: 0 20px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    color: #ecf0f1;
-    /* position: fixed; */
-/* } 
 /* Left section of the header (logo, optional) */
 .header-left {
   flex: 1;
@@ -82,13 +67,6 @@
   margin-left: -30px;
   width: 100px;
 }
-/* Dropdown Hover Effect */
-/* .dropdown li:hover {
-  background: #75B7FF;
-  color: #fff;
-  transform: scale(1.02);
-  box-shadow: 3px 0 8px rgba(0, 0, 0, 0.15);
-} */
 .dropdown li:hover,
 .dropdown li:focus {
   background: rgba(255, 255, 255, 0.15);
@@ -97,12 +75,6 @@
   /* Small slide effect */
   width: 80px;
 }
-/* Active/Selected Dropdown Item */
-/* .dropdown li.active {
-  background: #003B5C;
-  color: white;
-  font-weight: bold;
-} */
 /* Dropdown Divider */
 .dropdown .divider {
   height: 1px;
@@ -150,13 +122,6 @@
   width: 450px;
   /* width: 50%; */
 }
-/* .close-button {
-  position: absolute;
-  top: 10px;
-  right: 15px;
-  font-size: 20px;
-  cursor: pointer;
-} */
 .profile-img {
   width: 40px;
   /* Adjust the size as needed */

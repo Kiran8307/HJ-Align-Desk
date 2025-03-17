@@ -9,7 +9,6 @@ import { BsTextParagraph } from "react-icons/bs";
 import Modal from "react-modal";
 import "../style/modal.css";
 import "./../style/common.css";
-// import "./../Table/table.css";
 import { CiWarning } from "react-icons/ci";
 //for modal textfield
 import { TextField, MenuItem } from "@mui/material";
@@ -48,7 +47,6 @@ const Project = () => {
   const [errors, setErrors] = useState({}); //error show state
   const [filteredProject, setFilteredProjects] = useState([]); // For search functionality
   const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
-
   const [dateRange, setDateRange] = useState([
     //daterange
     {
@@ -57,7 +55,6 @@ const Project = () => {
       key: "selection",
     },
   ]);
-
   // State to store project deletion details
   const [deleteProjectName, setDeleteProjectName] = useState("");
   const [deleteProjectId, setDeleteProjectId] = useState(null);
@@ -107,13 +104,11 @@ const Project = () => {
   const handleSelect = (ranges) => {
     const selectedRange = ranges.selection;
     setDateRange([selectedRange]);
-
     // Create the taskDuration payload
     const taskDuration = {
       startDate: selectedRange.startDate.toISOString(), // Convert to ISO string
       endDate: selectedRange.endDate.toISOString(), // Convert to ISO string
     };
-
     console.log("Task Duration Payload:", taskDuration);
   };
 
@@ -133,7 +128,6 @@ const Project = () => {
         map[company.company_id] = company.company_name;
         return map;
       }, {});
-
       const projectData = projectResponse.data.project.map((pro) => ({
         id: pro.project_id,
         company_id: pro.project_company_id,
@@ -191,7 +185,6 @@ const Project = () => {
       console.error("Invalid file for preview:", file);
     }
   };
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -256,7 +249,6 @@ const Project = () => {
       if (!formData.project_company_id) {
         newErrors.project_company_id = "Please Select Company.";
       }
-
       if (!formData.project_name) {
         newErrors.project_name = "Project name is required.";
       } else if (!editMode) {
@@ -270,23 +262,19 @@ const Project = () => {
           newErrors.project_name = "Project name already exists!";
         }
       }
-
       if (!formData.project_duration) {
         newErrors.project_duration = "Duratation is required.";
       }
-
       if (!formData.project_priority) {
         newErrors.project_priority = "Please Select Priority.";
       }
       return newErrors;
     };
-
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/project/update/${formData.project_id}`
@@ -310,7 +298,6 @@ const Project = () => {
           ? "Project updated successfully!"
           : "Project added successfully!"
       );
-
       fetchProjects(); // Refresh data
       closeModal();
       setErrors({}); // Clear errors after successful submission
@@ -337,7 +324,6 @@ const Project = () => {
       project_status: pro.ProjectStatus || "",
       project_attach_file: pro.ProjectAttachFile || "",
     });
-
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
@@ -350,7 +336,6 @@ const Project = () => {
       toast.error("Invalid project ID. Please try again.");
       return;
     }
-
     // Set the project name and ID to state before showing the pop-up
     setDeleteProjectName(project_name);
     setDeleteProjectId(project_id);
@@ -358,7 +343,6 @@ const Project = () => {
   };
   const confirmDeleteProject = async () => {
     if (!deleteProjectId) return;
-
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/project/delete/${deleteProjectId}`
@@ -388,12 +372,9 @@ const Project = () => {
       toast.error("Please select a file.");
       return;
     }
-
     const formData = new FormData();
     formData.append("project_attach_file", file);
-
     setLoading(true);
-
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/project/add-attachment/${id}`,
@@ -402,7 +383,6 @@ const Project = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }
       );
-
       if (response.status === 200 || response.status === 201) {
         toast.success("File uploaded successfully!");
         fetchProjects(); // Refresh project after upload
@@ -411,10 +391,9 @@ const Project = () => {
       }
     } catch (error) {
       console.error("File upload error:", error);
-      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt");
+      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt, png, jpg, jpeg");
     }
   };
-
   const handleFileDelete = async (pro) => {
     const project_id = pro.id;
     if (!project_id) {
@@ -441,7 +420,6 @@ const Project = () => {
       toast.error("An error occurred while deleting the Project File.");
     }
   };
-
   // Function to handle status update
   const handleStatusChange = async (id, newStatus) => {
     if (!newStatus) {
@@ -482,7 +460,6 @@ const Project = () => {
           fullDescription.length > 15
             ? `${fullDescription.substring(0, 15)}...`
             : fullDescription;
-
         return (
           <>
             <span>{truncatedDescription}</span>
@@ -539,7 +516,6 @@ const Project = () => {
           handleStatusChange(row.original.id, newStatus);
           setShowDropdown(false); // Close dropdown after selection
         };
-
         return (
           <div
             style={{
@@ -834,7 +810,6 @@ const Project = () => {
                 />
               </div>
             </div>
-
             {/* Row 2 */}
             <div className="form-row">
               <div className="form-field">
@@ -860,7 +835,6 @@ const Project = () => {
                   readOnly // Make the input field readonly
                 />
               </div>
-
               {/* Conditional Rendering of DateRangePicker */}
               {showDatePicker && (
                 <div
@@ -929,7 +903,6 @@ const Project = () => {
                 }}
               />
             </div>
-
             {/* Actions */}
             <div className="form-actions">
               <button variant="contained" color="primary" type="submit">

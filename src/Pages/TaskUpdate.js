@@ -22,6 +22,8 @@ import "../style/cards.css";
 import { AttachFile, Pending } from "@mui/icons-material";
 import { BsListCheck } from "react-icons/bs";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+import "../login/Login.css";
+
 
 const TaskUpdate = () => {
   const [open, setOpen] = useState(false);
@@ -47,6 +49,7 @@ const TaskUpdate = () => {
   const userData = JSON.parse(localStorage.getItem("user"));
   const userId = userData?.id;
 
+
   //fetch tasks from API
   const fetchTasks = async () => {
     setLoading(true);
@@ -70,6 +73,7 @@ const TaskUpdate = () => {
         TaskStatus: t.project_task_status,
         TaskFile: t.project_task_attach_file,
       }));
+
 
       // Fix: Categorize tasks correctly
       const categorizedTasks = {
@@ -95,6 +99,7 @@ const TaskUpdate = () => {
     return () => clearInterval(interval); // Cleanup on unmount
   }, []);
 
+
   const fetchAdmin = async () => {
     setLoading(true);
     try {
@@ -114,6 +119,7 @@ const TaskUpdate = () => {
   useEffect(() => {
     fetchAdmin();
   }, []);
+
 
   const fetchSubTasks = async (TaskId) => {
     setLoading(true);
@@ -148,6 +154,7 @@ const TaskUpdate = () => {
     setLoading(false);
   };
 
+
   // Fetch Project data from the API
   const fetchProject = async () => {
     setLoading(true);
@@ -171,6 +178,7 @@ const TaskUpdate = () => {
     fetchProject();
   }, []);
 
+
   const fetchEmployees = async () => {
     setLoading(true);
     try {
@@ -178,6 +186,7 @@ const TaskUpdate = () => {
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
       console.log(response);
+
 
       // Filter both employees and managers
       const employeeData = response.data.employees
@@ -203,6 +212,7 @@ const TaskUpdate = () => {
     fetchEmployees();
   }, []);
 
+
   // Handle drag event
   const handleDragEnd = async (result) => {
     if (!result.destination) return;
@@ -210,26 +220,33 @@ const TaskUpdate = () => {
     const sourceColumn = source.droppableId;
     const destinationColumn = destination.droppableId;
 
+
     if (sourceColumn === "Completed" || destinationColumn === "Completed")
       return; // Do not drag tasks into Completed
+
 
     // Prevent dragging tasks in Completed column
     if (sourceColumn === "Completed") return;
 
+
     const movedTask = tasks[sourceColumn][source.index];
+
 
     // Remove from source column
     const updatedSourceTasks = [...tasks[sourceColumn]];
     updatedSourceTasks.splice(source.index, 1);
 
+
     // Add to destination column
     const updatedDestinationTasks = [...tasks[destinationColumn], movedTask];
+
 
     setTasks((prevTasks) => ({
       ...prevTasks,
       [sourceColumn]: updatedSourceTasks,
       [destinationColumn]: updatedDestinationTasks,
     }));
+
 
     // If moved to "Completed", notify admin for approval
     if (destinationColumn === "InReview") {
@@ -259,6 +276,7 @@ const TaskUpdate = () => {
     }
   };
 
+
   const handleAddSubTask = async (TaskId) => {
     const payload = {
       task_ptm_id: TaskId,
@@ -287,6 +305,7 @@ const TaskUpdate = () => {
     }
   };
 
+
   // const handleProgressChange = (e, val) => {
   //   setProgress((prevProgress) => Math.max(prevProgress, val)); // Prevent decreasing progress
   // };
@@ -302,6 +321,7 @@ const TaskUpdate = () => {
       task_updated_at: "",
     };
 
+
     try {
       const response = await fetch(
         "https://aligndesk.dropyourbusiness.com/api/subtask/add",
@@ -312,7 +332,9 @@ const TaskUpdate = () => {
         }
       );
 
+
       const result = await response.json();
+
 
       if (response.ok) {
         toast.success("Data submitted successfully!");
@@ -325,6 +347,7 @@ const TaskUpdate = () => {
       alert("Error submitting data: " + error.message);
     }
   };
+
 
   // Open description dialog
   const handleSeeMore = (fullDescription) => {
@@ -342,6 +365,7 @@ const TaskUpdate = () => {
   const handleFileUpload = async (event, TUM_Id) => {
     const file = event.target.files[0];
     if (!file) return;
+    setLoading(true);
     setSelectedFile(file);
     setSelectedTaskId(TUM_Id);
     const formData = new FormData();
@@ -360,6 +384,7 @@ const TaskUpdate = () => {
         { headers: { "Content-Type": "multipart/form-data" } }
       );
 
+
       if (response.status === 200 || response.status === 201) {
         toast.success("File uploaded successfully!");
         fetchTasks();
@@ -368,9 +393,12 @@ const TaskUpdate = () => {
       }
     } catch (error) {
       console.error("Error uploading file:", error);
-      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt");
+      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt, png, jpg, jpeg");
+    } finally {
+      setLoading(false); // Hide loading indicator after completion
     }
   };
+
 
   // Function to handle status update
   const handleStatusChange = async (taskId, newStatus) => {
@@ -397,10 +425,12 @@ const TaskUpdate = () => {
     }
   };
 
+
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <ToastContainer />
-      {loading}
+
+
       <div className="task-container">
         {Object.entries(tasks).map(([status, taskList]) => (
           <Droppable key={status} droppableId={status}>
@@ -428,8 +458,9 @@ const TaskUpdate = () => {
                           {...(status !== "Completed"
                             ? provided.dragHandleProps
                             : {})}
-                          className={`task-card task-status-${task.TaskStatus?.toLowerCase() || "default"
-                            }`}
+                          className={`task-card task-status-${
+                            task.TaskStatus?.toLowerCase() || "default"
+                          }`}
                         >
                           <CardContent>
                             <Typography variant="h6" fontWeight="bold">
@@ -454,12 +485,12 @@ const TaskUpdate = () => {
                                   (emp) => emp.Employee_id === task.TaskAssignBy
                                 )
                                   ? employee.find(
-                                    (emp) =>
-                                      emp.Employee_id === task.TaskAssignBy
-                                  )?.EmployeeName
+                                      (emp) =>
+                                        emp.Employee_id === task.TaskAssignBy
+                                    )?.EmployeeName
                                   : admin.find(
-                                    (a) => a.Admin_id === task.TaskAssignBy
-                                  )?.FullName || "Unknown"}
+                                      (a) => a.Admin_id === task.TaskAssignBy
+                                    )?.FullName || "Unknown"}
                               </strong>
                             </Typography>
                             <Typography
@@ -468,8 +499,9 @@ const TaskUpdate = () => {
                             >
                               Priority:
                               <Box
-                                className={`priority-badge priority-${task.Priority?.toLowerCase() || "default"
-                                  }`}
+                                className={`priority-badge priority-${
+                                  task.Priority?.toLowerCase() || "default"
+                                }`}
                               >
                                 {task.Priority}
                               </Box>
@@ -503,6 +535,7 @@ const TaskUpdate = () => {
                             <Typography variant="body2" color="textSecondary">
                               Duration: {task.TaskDuration}
                             </Typography>
+
 
                             {task.TaskFile && (
                               <img
@@ -548,8 +581,10 @@ const TaskUpdate = () => {
               <Typography variant="body2">{selectedDescription}</Typography>
             </DialogContent>
             <DialogActions>
-              <Button onClick={() => setDescriptionDialogOpen(false)} style={{background: "red",
-    color: "white"}}>
+              <Button
+                onClick={() => setDescriptionDialogOpen(false)}
+                style={{ background: "red", color: "white" }}
+              >
                 Close
               </Button>
             </DialogActions>
@@ -579,6 +614,7 @@ const TaskUpdate = () => {
             fullWidth
           />
 
+
           <br />
           {/* Subtasks Section */}
           {/* Subtasks Section - Display only the latest update */}
@@ -606,9 +642,7 @@ const TaskUpdate = () => {
                     }}
                   >
                     <Typography variant="body2">
-                      <label htmlFor="file-upload">
-                        Upload File:
-                      </label>
+                      <label htmlFor="file-upload">Upload File:</label>
                     </Typography>
                     <IconButton component="label">
                       <AttachFile style={{ padding: "0px" }} />
@@ -618,12 +652,15 @@ const TaskUpdate = () => {
                         id="file-upload"
                         ref={fileInputRef}
                         onChange={(event) =>
-                          handleFileUpload(
-                            event,
-                            subtask[0]?.TUM_Id
-                          )
+                          handleFileUpload(event, subtask[0]?.TUM_Id)
                         }
                       />
+                      {loading && (
+                        <div className="login-loader-container">
+                          <div className="login-loader"></div>
+                          {/* <p>Uploading file, please wait...</p> */}
+                        </div>
+                      )}
                     </IconButton>
                   </Box>
                   {st.TUM_Attach_File && (
@@ -653,14 +690,25 @@ const TaskUpdate = () => {
             </Box>
           )}
         </DialogContent>
-        <DialogActions style={{    justifyContent: "space-between"}}>
-          <Button onClick={handleSubmit}style={{background: "#007bff",
-    color: "white"}}>Submit</Button>
-          <Button onClick={() => setOpen(false)}style={{background: "red",
-    color: "white"}}>Cancel</Button>
+        <DialogActions style={{ justifyContent: "space-between" }}>
+          <Button
+            onClick={handleSubmit}
+            style={{ background: "#007bff", color: "white" }}
+          >
+            Submit
+          </Button>
+          <Button
+            onClick={() => setOpen(false)}
+            style={{ background: "red", color: "white" }}
+          >
+            Cancel
+          </Button>
         </DialogActions>
       </Dialog>
     </DragDropContext>
   );
 };
 export default TaskUpdate;
+
+
+

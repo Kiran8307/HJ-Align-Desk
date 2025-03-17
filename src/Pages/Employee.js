@@ -27,8 +27,6 @@ import { SlOrganization } from "react-icons/sl";
 import { FaMobileRetro, FaTreeCity } from "react-icons/fa6";
 import { InputAdornment } from "@mui/material";
 import { GiWorld } from "react-icons/gi";
-// import Radio from '@mui/material/Radio';
-// import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
@@ -42,7 +40,6 @@ import {
   Button,
   Typography,
 } from "@mui/material";
-
 
 const Employee = () => {
   const [password, setPassword] = useState("");
@@ -69,19 +66,13 @@ const Employee = () => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
   const [selectedEmployeeName, setSelectedEmployeeName] = useState("");
-
-
   const userRole = localStorage.getItem("role"); // Get user role from local storage
   const [addressDialogOpen, setAddressDialogOpen] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState("");
-
-
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
-
-
   const [formData, setFormData] = useState({
     employee_first_name: "",
     employee_middle_name: "",
@@ -105,21 +96,15 @@ const Employee = () => {
     employee_isactive: false,
     employee_attachfile: "",
   });
-
-
   const [editMode, setEditMode] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploadStatus, setUploadStatus] = useState("");
-
-
   const userData = JSON.parse(localStorage.getItem("user"));
   // console.log("user",userData)
   const userId = userData.id;
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files[0]);
   };
-
-
   // Fetch Department data from the API
   const fetchDepartment = async () => {
     setLoading(true);
@@ -144,7 +129,6 @@ const Employee = () => {
     fetchDepartment();
   }, []);
 
-
   // Fetch Country data from the API
   const fetchCountry = async () => {
     setLoading(true);
@@ -163,7 +147,6 @@ const Employee = () => {
     }
     setLoading(false);
   };
-
 
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
@@ -186,7 +169,6 @@ const Employee = () => {
     setLoading(false);
   };
 
-
   // Fetch City data based on selected State
   const fetchCity = async (stateId) => {
     setLoading(true);
@@ -207,21 +189,16 @@ const Employee = () => {
   useEffect(() => {
     fetchCountry();
   }, []);
-
-
   useEffect(() => {
     if (formData.employee_country) {
       fetchState(formData.employee_country); // Fetch states when a country is selected
     }
   }, [formData.employee_country]);
-
-
   useEffect(() => {
     if (formData.employee_state) {
       fetchCity(formData.employee_state); // Fetch cities when a state is selected
     }
   }, [formData.employee_state]);
-
 
   // Fetch employee data from the API
   const fetchEmployees = async () => {
@@ -276,12 +253,10 @@ const Employee = () => {
     fetchEmployees();
   }, []);
 
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
-
 
   const openModal = (employee = null) => {
     if (employee) {
@@ -317,13 +292,9 @@ const Employee = () => {
     setErrors({}); // Reset validation errors
     setIsModalOpen(true);
   };
-
-
   const closeModal = () => {
     setIsModalOpen(false);
   };
-
-
   //code for delete Employee
   const handleDelete = async (emp) => {
     const employee_id = emp.Employee_id;
@@ -332,25 +303,18 @@ const Employee = () => {
     }`
       .trim()
       .replace(/\s+/g, " ");
-
-
     if (!employee_id) {
       toast.error("Invalid Employee ID. Please try again.");
       return;
     }
-
-
     // Set the employee full name and ID before showing the confirmation box
     setDeleteEmployeeName(employee_fullName);
     setDeleteEmployeeId(employee_id);
     setShowDeleteEmployeeBox(true); // Show the custom confirmation box
   };
 
-
   const confirmDeleteEmployee = async () => {
     if (!deleteEmployeeId) return;
-
-
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/emp/delete/${deleteEmployeeId}`
@@ -370,12 +334,9 @@ const Employee = () => {
       setShowDeleteEmployeeBox(false); // Close the box on error
     }
   };
-
-
   const cancelDeleteEmployee = () => {
     setShowDeleteEmployeeBox(false); // Close the box
   };
-
 
   //confirmation for image
   const handleImageSelection = (
@@ -396,12 +357,8 @@ const Employee = () => {
     setSelectedEmployeeName(fullName);
     setIsUploadModalOpen(true); // Open confirmation modal
   };
-
-
   const confirmImageUpload = async () => {
     if (!selectedImage || !selectedEmployeeId) return;
-
-
     const formData = new FormData();
     formData.append("employee_image", selectedImage);
     setIsUploadModalOpen(false);
@@ -414,8 +371,6 @@ const Employee = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }
       );
-
-
       if (response.status === 200 || response.status === 201) {
         toast.success("Image uploaded successfully!");
         fetchEmployees(); // Refresh employee data after upload
@@ -432,14 +387,12 @@ const Employee = () => {
     setSelectedEmployeeName("");
   };
 
-
   const cancelImageUpload = () => {
     setIsUploadModalOpen(false);
     setSelectedImage(null);
     setSelectedEmployeeId(null);
     setSelectedEmployeeName("");
   };
-
 
   const handleEdit = (employee) => {
     console.log("employee-->", employee);
@@ -473,11 +426,8 @@ const Employee = () => {
     setIsModalOpen(true); // Open modal with pre-filled data
   };
 
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-
     // Validation Logic
     const validateForm = () => {
       const newErrors = {};
@@ -485,18 +435,12 @@ const Employee = () => {
       if (!formData.employee_first_name) {
         newErrors.employee_first_name = "First name is required.";
       }
-
-
       if (!formData.employee_last_name) {
         newErrors.employee_last_name = "Last name is required.";
       }
-
-
       if (!formData.employee_middle_name) {
         newErrors.employee_middle_name = "Middle name is required.";
       }
-
-
       if (!formData.employee_email) {
         newErrors.employee_email = "Email is required.";
       } else if (!/\S+@\S+\.\S+/.test(formData.employee_email)) {
@@ -509,15 +453,11 @@ const Employee = () => {
       if (emailExists && !editMode) {
         toast.error("Email already exists!");
       }
-
-
       if (!editMode && !formData.employee_password) {
         newErrors.employee_password = "Password is required.";
       } else if (!editMode && formData.employee_password.length < 6) {
         newErrors.employee_password = "Password must be at least 6 characters.";
       }
-
-
       if (!editMode && !formData.employee_confirm_password) {
         newErrors.employee_confirm_password = "Confirm Password is required.";
       } else if (
@@ -527,58 +467,39 @@ const Employee = () => {
         newErrors.employee_confirm_password =
           "Confirm Password must be same as Password";
       }
-
-
       if (!/^\d{10}$/.test(formData.employee_contact)) {
         newErrors.employee_contact = "Contact number must be 10 digits.";
       }
-
-
       if (!formData.employee_dept_id) {
         newErrors.employee_dept_id = "Please select a department.";
       }
-
-
       if (!formData.employee_role) {
         newErrors.employee_role = "Please select a Role.";
       }
-
-
       if (!formData.employee_type) {
         newErrors.employee_type = "employee type is required.";
       }
-
-
       if (!/^\d{6}$/.test(formData.employee_pincode)) {
         newErrors.employee_pincode = "Pincode must be 6 digits.";
       }
       return newErrors;
     };
-
-
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setErrors(errors);
       return;
     }
-
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/emp/update/${formData.Employee_id}`
         : "https://aligndesk.dropyourbusiness.com/api/emp/add";
 
-
-      const method = editMode ? "put" : "post";
-
-
+        const method = editMode ? "put" : "post";
       await axios({
         method,
         url,
         data: formData,
       });
-
-
       toast.success(
         editMode
           ? "Employee updated successfully!"
@@ -590,7 +511,6 @@ const Employee = () => {
       console.error("Error submitting data:", error);
     }
   };
-
 
   // Table columns
   const columns = [
@@ -660,8 +580,6 @@ const Employee = () => {
       className: "table-cell capitalize-text",
     },
     { Header: "Contact", accessor: "Contact", className: "table-cell" },
-
-
     {
       Header: "Address",
       accessor: "Address",
@@ -673,8 +591,7 @@ const Employee = () => {
             ? `${fullAddress.substring(0, 15)}...`
             : fullAddress;
 
-
-        return (
+       return (
           <>
             <span>{truncatedAddress}</span>
             {fullAddress.length > 15 && (
@@ -735,12 +652,8 @@ const Employee = () => {
       toast.error("Please select a img.");
       return;
     }
-
-
     const formData = new FormData();
     formData.append("employee_image", img);
-
-
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/emp/add-image/${Employee_id}`,
@@ -749,8 +662,6 @@ const Employee = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }
       );
-
-
       if (response.status === 200 || response.status === 201) {
         toast.success("Image uploaded successfully!");
         fetchEmployees(); // Refresh tasks after upload
@@ -762,24 +673,18 @@ const Employee = () => {
       toast.error("An error occurred while uploading the image.");
     }
   };
-
-
-  // Open Reset Password Modal
+ // Open Reset Password Modal
   const openResetPasswordModal = (employee) => {
     setResetPasswordData(employee);
     setNewPassword("");
     setIsResetPasswordModalOpen(true);
   };
-
-
   // Close Reset Password Modal
   const closeResetPasswordModal = () => {
     setIsResetPasswordModalOpen(false);
     setResetPasswordData(null);
     setNewPassword("");
   };
-
-
   // Reset Password API Call
   const handleResetPassword = async () => {
     if (!newPassword.trim() || !confirmPassword.trim()) {
@@ -790,26 +695,18 @@ const Employee = () => {
       toast.error("Password must be at least 6 characters.");
       return;
     }
-
-
     if (newPassword !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
-
-
     setError(""); // Clear errors if validation passes
     // Proceed with password reset logic
     console.log("Password Reset successful!");
-
-
     try {
       const response = await axios.put(
         `https://aligndesk.dropyourbusiness.com/api/employee/reset-password/${resetPasswordData.Employee_id}`,
         { new_password: newPassword }
       );
-
-
       if (response.status === 200) {
         toast.success("Password reset successfully!");
         closeResetPasswordModal();
@@ -821,8 +718,6 @@ const Employee = () => {
       toast.error("An error occurred while resetting the password.");
     }
   };
-
-
   return (
     <div>
       <ToastContainer />
@@ -845,8 +740,6 @@ const Employee = () => {
           + Add
         </button>
       </div>
-
-
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
@@ -864,8 +757,6 @@ const Employee = () => {
           isEditAction={true === "manager" || "admin"}
         />
       )}
-
-
       {/* Address */}
       <Dialog
         open={addressDialogOpen}
@@ -879,8 +770,6 @@ const Employee = () => {
           <Button onClick={() => setAddressDialogOpen(false)}>Close</Button>
         </DialogActions>
       </Dialog>
-
-
       {/* Reset Password Modal */}
       <Modal
         isOpen={isResetPasswordModalOpen}
@@ -897,8 +786,6 @@ const Employee = () => {
             </strong>
           </p>
         )}
-
-
         {/* New Password Input */}
         <div className="password-container">
           <input
@@ -911,8 +798,6 @@ const Employee = () => {
       {showNewPassword ? <FaEyeSlash /> : <FaEye />}
     </span> */}
         </div>
-
-
         {/* Confirm Password Input */}
         <div className="password-container">
           <input
@@ -928,20 +813,14 @@ const Employee = () => {
             {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
           </span>
         </div>
-
-
         {/* Error Message */}
         {error && <p className="error-message">{error}</p>}
-
-
         {/* Action Buttons */}
         <div className="modal-actions">
           <button onClick={handleResetPassword}>Reset Password</button>
           <button onClick={closeResetPasswordModal}>Cancel</button>
         </div>
       </Modal>
-
-
       {showDeleteEmployeeBox && (
         <div className="popup-overlay">
           <div className="popup-box">
@@ -969,9 +848,7 @@ const Employee = () => {
           </div>
         </div>
       )}
-
-
-      {/*Upload Confirmation Modal for Employees */}
+     {/*Upload Confirmation Modal for Employees */}
       <Modal
         isOpen={isUploadModalOpen}
         onRequestClose={cancelImageUpload}
@@ -996,7 +873,6 @@ const Employee = () => {
         </div>
       </Modal>
 
-
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
@@ -1011,8 +887,6 @@ const Employee = () => {
         }}
       >
         <h2>{editMode ? "Edit Employee" : "Add Employee"}</h2>
-
-
         <form onSubmit={handleSubmit}>
           <div className="form-main">
             <div className="form-row">
@@ -1033,8 +907,6 @@ const Employee = () => {
                   ),
                 }}
               />
-
-
               <TextField
                 label="Middle Name"
                 name="employee_middle_name"
@@ -1070,8 +942,6 @@ const Employee = () => {
                 }}
               />
             </div>
-
-
             <div className="form-row">
               <TextField
                 label="Email"
@@ -1090,11 +960,10 @@ const Employee = () => {
                   ),
                 }}
               />
-
-
               {!editMode && (
                 <>
                   <TextField
+                    type="password"
                     label="Password"
                     name="employee_password"
                     value={formData.employee_password}
@@ -1134,8 +1003,6 @@ const Employee = () => {
                 </>
               )}
             </div>
-
-
             <div className="form-row" style={{ gap: "8px" }}>
               <div className="gender">
                 <FormControl
@@ -1243,8 +1110,6 @@ const Employee = () => {
                   </MenuItem>
                 ))}
               </TextField>
-
-
               {userRole === "admin" && (
                 <TextField
                   select
@@ -1302,8 +1167,6 @@ const Employee = () => {
                   <MenuItem value="E">Employee</MenuItem>
                 </TextField>
               )}
-
-
               <TextField
                 type="date"
                 label="Date Of Join"
@@ -1345,8 +1208,6 @@ const Employee = () => {
                   </MenuItem>
                 ))}
               </TextField>
-
-
               <TextField
                 select
                 label="State"
@@ -1371,8 +1232,6 @@ const Employee = () => {
                   </MenuItem>
                 ))}
               </TextField>
-
-
               <TextField
                 select
                 label="City"
@@ -1399,8 +1258,6 @@ const Employee = () => {
                 ))}
               </TextField>
             </div>
-
-
             <div className="form-row">
               <TextField
                 label="Residential Address"
@@ -1441,8 +1298,6 @@ const Employee = () => {
               />
             </div>
           </div>
-
-
           <div>
             <div className="all-button-form">
               <button type="submit" className="add-button">
@@ -1458,6 +1313,4 @@ const Employee = () => {
     </div>
   );
 };
-
-
 export default Employee;

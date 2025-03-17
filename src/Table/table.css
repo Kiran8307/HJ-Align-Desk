@@ -8,19 +8,16 @@
   width: 100%;
   margin-left: 0px;
 }
-
 /* Table Styling */
 .table {
   width: 100%;
   border-collapse: collapse;
   border-radius: 8px;
 }
-
 .table-header-row {
   background-color: #006DAE;
   color: #fff;
 }
-
 .table-header {
   padding: 14px;
   text-align: center;
@@ -29,16 +26,13 @@
   border-bottom: 3px solid #006DAE;
   letter-spacing: 0.5px;
 }
-
 .table-row:nth-child(even) {
   background-color: #f2f9ff;
 }
-
 .table-row:hover {
   background-color: #d4ecff;
   transition: background 0.3s ease-in-out;
 }
-
 .table-cell {
   padding: 10px;
   border-bottom: 1px solid #cfdde6;
@@ -47,14 +41,12 @@
   text-align: center;
   text-transform: capitalize;
 }
-
 /* Action Buttons */
 .tablebutton {
   display: flex;
   justify-content: center;
   gap: 8px;
 }
-
 .btn-progress,
 .btn-edit,
 .btn-delete,
@@ -65,44 +57,32 @@
   font-size: 18px;
   transition: transform 0.2s ease-in-out;
 }
-
-/* .btn-resetpassword{
-  height: 25px;
-  width: 25px;
-} */
 .btn-edit {
   color: #28a745;
 }
-
 .btn-edit:hover {
   color: #0dc939;
   transform: scale(1.1);
 }
-
 .btn-delete {
   color: #ff4d4d;
 }
-
 .btn-delete:hover {
   color: #cc0000;
   transform: scale(1.1);
 }
-
 /* Responsive Design */
 @media (max-width: 768px) {
-
   .table-header,
   .table-cell {
     font-size: 12px;
     padding: 10px;
   }
 }
-
 /* Ensure email text remains unchanged */
 .email-cell {
   text-transform: none !important;
 }
-
 .pagination-main {
   justify-self: end;
 }

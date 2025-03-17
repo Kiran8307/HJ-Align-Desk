@@ -8,7 +8,6 @@ import { CiWarning } from "react-icons/ci";
 
 const Modal = ({ isOpen, onClose, children }) => {
   if (!isOpen) return null;
-
   const user = JSON.parse(localStorage.getItem("user"));
   return (
     <div className="modal-overlay">
@@ -91,7 +90,6 @@ const Header = () => {
       setLoading(false);
     }
   };
-
   const openProfileModal = () => {
     setIsModalOpen(true);
     fetchUserProfile();
@@ -122,7 +120,6 @@ const Header = () => {
     console.log("User cancelled logout"); // Debugging line
     setShowLogoutConfirm(false); // Close the confirmation modal
   };
-
   return (
     <div className="header">
       <div className="header-left"></div>
@@ -154,12 +151,12 @@ const Header = () => {
             <img
               src={
                 role === "admin"
-                  ? userData.admin_profile || "../images/adminicon.jpg"
+                  ? userData.admin_profile || "../images/icon.png"
                   : role === "team_leader"
-                  ? userData.employee_profile || "../images/teamleadericon.png"
+                  ? userData.employee_profile || "../images/icon.png"
                   : role === "manager"
-                  ? userData.employee_profile || "../images/managericon.png"
-                  : userData.employee_profile || "../images/employeeicon.png"
+                  ? userData.employee_profile || "../images/icon.png"
+                  : userData.employee_profile || "../images/icon.png"
               }
               alt="Profile"
               className="profile-img"
@@ -168,10 +165,10 @@ const Header = () => {
             <img
               src={
                 role === "admin"
-                  ? "/images/adminicon.jpg"
+                  ? "/images/icon.png"
                   : role === "manager"
-                  ? "../images/managericon.png"
-                  : "../images/employeeicon.png"
+                  ? "../images/icon.png"
+                  : "../images/icon.png"
               }
               alt="Default Profile"
               className="header-profile-img"
@@ -238,14 +235,14 @@ const Header = () => {
                 <img
                   src={
                     role === "admin"
-                      ? userData.admin_profile || "../images/adminicon.jpg"
+                      ? userData.admin_profile || "../images/icon.png"
                       : role === "team_leader"
                       ? userData.employee_profile ||
-                        "../images/teamleadericon.png"
+                        "../images/icon.png"
                       : role === "manager"
-                      ? userData.employee_profile || "../images/managericon.png"
+                      ? userData.employee_profile || "../images/icon.png"
                       : userData.employee_profile ||
-                        "../images/employeeicon.png"
+                        "../images/icon.png"
                   }
                   alt="Profile"
                   className="mprofile-img"

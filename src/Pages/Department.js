@@ -24,9 +24,7 @@ const Department = () => {
     department_isactive: true,
   });
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-
   const [departments, setDepartments] = useState([]);
-
   // State for delete confirmation
   const [deleteDepartmentId, setDeleteDepartmentId] = useState(null);
   const [deleteDepartmentName, setDeleteDepartmentName] = useState("");
@@ -43,20 +41,16 @@ const Department = () => {
   // Confirm deletion
   const confirmDeleteDepartment = async () => {
     if (!deleteDepartmentId) return;
-
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/dept/delete/${deleteDepartmentId}`
       );
-
       if (response.status === 200) {
         toast.success("Department deleted successfully!");
-
         //Update the state correctly
         const updatedDepartments = department.filter(
           (item) => item.DepartmentId !== deleteDepartmentId
         );
-
         setDepartment(updatedDepartments); // Update department state
         setFilteredDepartments(updatedDepartments); // Update search results
       }
@@ -97,6 +91,7 @@ const Department = () => {
   useEffect(() => {
     fetchDepartment();
   }, []);
+
   //edit
   const handleEdit = (dept) => {
     setFormData({
@@ -149,7 +144,6 @@ const Department = () => {
           newErrors.department_name = "Department name already exists!";
         }
       }
-
       return newErrors;
     };
     const errors = validateForm();

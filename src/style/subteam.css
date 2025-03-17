@@ -2,17 +2,14 @@
   font-size: 1.2rem;
   font-weight: bold;
   margin-bottom: 10px;
-  text-align: center;
+  text-align: left;
 }
-
-
 .subteam-card-container {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  width: 100%;
 }
-
-
 /* Flex container to keep employee name and icons in the same row */
 .subteam-card-header {
   display: flex;
@@ -20,16 +17,6 @@
   justify-content: space-between;
   width: 100%;
 }
-
-
-/* Employee name styling */
-.subteam-employee {
-  font-size: 1rem;
-  font-weight: 500;
-  margin: 0;
-}
-
-
 /* Edit & Delete Icons */
 .edit-icon,
 .delete-icon {
@@ -37,18 +24,12 @@
   cursor: pointer;
   transition: color 0.2s ease-in-out;
 }
-
-
 .edit-icon:hover {
   color: #007bff;
 }
-
-
 .delete-icon:hover {
   color: #e74c3c;
 }
-
-
 /* Board Layout - Allows flexible column heights */
 .subteam-board {
   display: flex;
@@ -59,8 +40,6 @@
   align-items: flex-start;
   /* Ensures teams with fewer employees don’t stretch */
 }
-
-
 /* Team Column - Adapts height based on content */
 .subteam-column {
   background-color: #a8d5ef;
@@ -74,29 +53,9 @@
   height: auto;
   /* Allow columns to grow based on content */
 }
-
-
-/* Column Title Styling */
-.subteam-column-title {
-  font-size: 1.2rem;
-  font-weight: bold;
-  margin-bottom: 10px;
-  text-align: center;
-}
-
-
-/* Container for employee cards */
-.subteam-card-container {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-}
-
-
 /* Employee Cards - Adjust height based on content */
 .subteam-card {
-  background-color: white;
+  background-color: #ffffffc9;
   border-radius: 8px;
   padding: 10px;
   display: flex;
@@ -107,18 +66,15 @@
   align-items: center;
   height: 10vh
 }
-
-
 /* Employee Name */
 .subteam-employee {
-  font-size: 1rem;
-  font-weight: 500;
-  margin-bottom: 5px;
+   margin-bottom: 5px;
   white-space: normal;
   word-wrap: break-word;
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 0;
 }
-
-
 /* Action Icons - Stay aligned */
 .subteam-actions {
   display: flex;
@@ -128,25 +84,16 @@
   flex-direction: column;
   /* Keep actions aligned at the bottom */
 }
-
-/*  */
-
 .subteam-employee-details {
   display: flex;
   flex-direction: column;
   align-items: start;
   /* Ensures text alignment */
 }
-
-.subteam-employee {
-  /* font-weight: bold; */
-  margin-bottom: 4px;
-  /* Adds space between name and designation */
-}
-
 .subteam-designation {
   font-size: 10px;
   margin-top: 0px;
   color: gray;
   /* Optional: Makes designation look subtle */
 }
+

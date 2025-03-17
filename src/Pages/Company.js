@@ -42,40 +42,30 @@ const Company = () => {
   const [country, setCountry] = useState([]);
   const [state, setState] = useState([]);
   const [city, setCity] = useState([]);
-
   const [loading, setLoading] = useState(true); // Loading state for API calls
-
   const [isModalOpen, setIsModalOpen] = useState(false); // Modal state (for adding/editing a company)
-
   // State for filtered companies (search functionality)
   const [filteredCompany, setFilteredCompanys] = useState([]); // For search functionality store
-
   //This is for File uploading
   const [fileList, setFileList] = useState([]);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
   const [previewTitle, setPreviewTitle] = useState("");
-
   const [errors, setErrors] = useState({}); // Error handling state(Validation Errors)
-
   // Define state variables for deletion
   const [deleteCompanyName, setDeleteCompanyName] = useState("");
   const [deleteCompanyId, setDeleteCompanyId] = useState(null);
   const [showDeleteCompanyBox, setShowDeleteCompanyBox] = useState(false);
-
   const [companyProfile, setCompanyProfile] = useState(
     "../images/imageicon.png"
   ); // State to store profile image
-
   // Define state variables for logo uploading
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedCompanyId, setSelectedCompanyId] = useState(null);
   const [selectedCompanyName, setSelectedCompanyName] = useState("");
-
   const [addressDialogOpen, setAddressDialogOpen] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState("");
-
   // Form data for creating/updating a company
   const [formData, setFormData] = useState({
     company_country: "", //FK Country Master
@@ -90,7 +80,6 @@ const Company = () => {
     company_logo: "",
     company_attachfile: "",
   });
-
   const [editMode, setEditMode] = useState(false); // Edit mode flag
 
   // Handle file selection
@@ -155,7 +144,6 @@ const Company = () => {
       toast.error("Invalid company ID. Please try again.");
       return;
     }
-
     // Set company name and ID to state before showing the pop-up
     setDeleteCompanyName(company_name); // Dynamically set the company name
     setDeleteCompanyId(company_id); // Dynamically set the company ID
@@ -208,13 +196,10 @@ const Company = () => {
 
   const confirmImageUpload = async () => {
     if (!selectedImage || !selectedCompanyId) return;
-
     const formData = new FormData();
     formData.append("company_logo", selectedImage);
-
     setIsUploadModalOpen(false);
     setLoading(true);
-
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/companylogo/add-image/${selectedCompanyId}`,
@@ -223,7 +208,6 @@ const Company = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }
       );
-
       if (response.status === 200 || response.status === 201) {
         toast.success("Image uploaded successfully!");
         fetchCompanys(); // Refresh company after upload
@@ -239,7 +223,6 @@ const Company = () => {
     setSelectedCompanyId(null);
     setSelectedCompanyName("");
   };
-
   const cancelImageUpload = () => {
     setIsUploadModalOpen(false);
     setSelectedImage(null);
@@ -265,7 +248,6 @@ const Company = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchCountry();
   }, []);
@@ -415,7 +397,6 @@ const Company = () => {
           newErrors.company_name = "Company name already exists!";
         }
       }
-
       if (!formData.company_email) {
         newErrors.company_email = "Email is required.";
       } else if (!/\S+@\S+\.\S+/.test(formData.company_email)) {
@@ -444,19 +425,16 @@ const Company = () => {
     };
 
     const errors = validateForm();
-
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/company/update/${formData.company_id}`
         : "https://aligndesk.dropyourbusiness.com/api/company/add";
 
       const method = editMode ? "put" : "post";
-
       await axios({
         method,
         url,
@@ -495,7 +473,6 @@ const Company = () => {
     const formData = new FormData();
     formData.append("company_attachfile", file);
     setLoading(true);
-
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/company/add-document/${CompanyId}`,
@@ -504,7 +481,6 @@ const Company = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }
       );
-
       if (response.status === 200 || response.status === 201) {
         toast.success("File uploaded successfully!");
         fetchCompanys(); // Refresh tasks after upload
@@ -513,7 +489,7 @@ const Company = () => {
       }
     } catch (error) {
       console.error("File upload error:", error);
-      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt");
+      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt, png, jpg, jpeg");
     }
   };
 

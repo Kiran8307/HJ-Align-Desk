@@ -15,6 +15,8 @@ import { ToastContainer, toast } from "react-toastify";
 import { CiWarning } from "react-icons/ci";
 import { Multiselect } from "multiselect-react-dropdown";
 import { FaEdit, FaTrash } from "react-icons/fa";
+import { IoPersonAddSharp } from "react-icons/io5";
+import { Button } from "antd";
 
 const Msubteam = () => {
   const [subteam, setSubTeam] = useState([]);
@@ -24,19 +26,16 @@ const Msubteam = () => {
   const [employee, setEmployees] = useState([]); //emp
   const [filteredSubteam, setFilteredSubteams] = useState([]); // For search functionality
   const [errors, setErrors] = useState({}); //error show state
-
   const [formData, setFormData] = useState({
     subteam_teammaster_id: "", //FK Team Master
     subteam_employee_ids: [], //FK Employee_Master
   });
-
   // State to manage delete subteam details
   const [deleteSubTeamName, setDeleteSubTeamName] = useState("");
   const [deleteSubTeamEmp, setDeleteSubTeamEmp] = useState("");
   const [deleteSubTeamId, setDeleteSubTeamId] = useState(null);
   const [showDeleteSubTeamBox, setShowDeleteSubTeamBox] = useState(false);
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-
   //Group employees under their respective teams
   const groupedTeams = filteredSubteam.reduce((acc, subteam) => {
     if (!acc[subteam.TeamName]) {
@@ -112,7 +111,6 @@ const Msubteam = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchSubTeams();
   }, []);
@@ -170,23 +168,20 @@ const Msubteam = () => {
     fetchTeams();
   }, []);
 
-  //edit
+  //edit -- add
   const handleEdit = (st) => {
     console.log("Opening Edit Modal for:", st);
-
     // Find the selected employees based on their IDs
     const selectedEmployees = employee.filter((emp) =>
       Array.isArray(st.SubTeamEmployeeId)
         ? st.SubTeamEmployeeId.includes(emp.Employee_id)
         : emp.Employee_id === st.SubTeamEmployeeId
     );
-
     setFormData({
       subteam_id: st.SubTeamId,
       subteam_teammaster_id: st.SubTeamMasterId,
       subteam_employee_ids: selectedEmployees.map((emp) => emp.Employee_id), // Store only IDs
     });
-
     setEditMode(true);
     setIsModalOpen(true);
   };
@@ -203,19 +198,16 @@ const Msubteam = () => {
   // Confirm delete function
   const confirmDeleteSubTeam = async () => {
     if (!deleteSubTeamId) return;
-
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/subteam/delete/${deleteSubTeamId}`
       );
       if (response.status === 200) {
         toast.success("Employee deleted successfully!");
-
         // Remove the deleted subteam from both lists
         const updatedSubTeams = subteam.filter(
           (item) => item.SubTeamId !== deleteSubTeamId
         );
-
         setSubTeam(updatedSubTeams);
         setFilteredSubteams(updatedSubTeams); // Ensure filtered list is also updated
       }
@@ -231,12 +223,10 @@ const Msubteam = () => {
   const cancelDeleteSubTeam = () => {
     setShowDeleteSubTeamBox(false); // Close the confirmation box
   };
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
-
   const openModal = (subteamData = null) => {
     if (subteamData) {
       setFormData({
@@ -255,11 +245,9 @@ const Msubteam = () => {
       });
       setEditMode(false);
     }
-
     setIsModalOpen(true);
     setErrors({});
   };
-
   const closeModal = () => {
     setIsModalOpen(false);
   };
@@ -274,7 +262,6 @@ const Msubteam = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     // Validation function
     const validateForm = () => {
       const newErrors = {};
@@ -289,35 +276,21 @@ const Msubteam = () => {
       }
       return newErrors;
     };
-
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setErrors(errors);
       return;
     }
-
     // Proceed with API request if no errors
     try {
       let url, method, requestData;
-
       if (editMode) {
-        url = "https://aligndesk.dropyourbusiness.com/api/change-employee-team";
-        method = "PUT";
-
-        const employeeId =
-          Array.isArray(formData.subteam_employee_ids) &&
-          formData.subteam_employee_ids.length > 0
-            ? Number(formData.subteam_employee_ids[0])
-            : null;
-
-        if (!employeeId) {
-          toast.error("At least one employee must be selected!");
-          return;
-        }
-
+        url =
+          "https://aligndesk.dropyourbusiness.com/api/add-multiple-subteams";
+        method = "POST";
         requestData = {
-          subteam_employee_id: employeeId,
-          new_subteam_teammaster_id: Number(formData.subteam_teammaster_id),
+          subteam_teammaster_id: Number(formData.subteam_teammaster_id),
+          subteam_employee_ids: formData.subteam_employee_ids.map(Number),
         };
       } else {
         url =
@@ -328,19 +301,16 @@ const Msubteam = () => {
           subteam_employee_ids: formData.subteam_employee_ids.map(Number),
         };
       }
-
       const response = await axios({
         method,
         url,
         data: requestData,
       });
-
       toast.success(
         editMode
           ? "SubTeam updated successfully!"
           : "SubTeam added successfully!"
       );
-
       fetchSubTeams(); // Refresh data
       closeModal();
       setErrors({});
@@ -370,11 +340,10 @@ const Msubteam = () => {
         <h1>
           <MdGroups /> Team Member
         </h1>
-        <button className="add-button" onClick={() => openModal()}>
+        {/* <button className="add-button" onClick={() => openModal()}>
           + Add
-        </button>
+        </button> */}
       </div>
-
       {/* Display Trello-Style Cards */}
       {loading ? (
         <div className="loader-container">
@@ -383,64 +352,72 @@ const Msubteam = () => {
         </div>
       ) : (
         <div className="subteam-board">
-          {Object.keys(groupedTeams).map((teamName) => (
-            <div key={teamName} className="subteam-column">
-              <h3 className="subteam-column-title">{teamName}</h3>
-              <div className="subteam-card-container">
-                {groupedTeams[teamName].map((subteam) => {
-                  // Find the employee details
-                  const employeeDetails = employee.find(
-                    (emp) => emp.Employee_id === subteam.SubTeamEmployeeId
-                  );
+          {team.map((teamItem) => {
+            const teamName = teamItem.TeamName;
+            const subteams = groupedTeams[teamName] || []; // Ensure all teams show up, even if empty
 
-                  return (
-                    <div key={subteam.SubTeamId} className="subteam-card">
-                      {/* Employee Image */}
-                      <img
-                        src={subteam.EmployeeProfile}
-                        alt={subteam.EmployeeName}
-                        className="subteam-employee-image"
-                        style={{
-                          width: "50px",
-                          height: "50px",
-                          borderRadius: "50%",
-                          objectFit: "cover",
-                        }}
-                      />
+            return (
+              <div key={teamItem.TeamId} className="subteam-column">
+                <div className="subteam-header">
+                  <h3 className="subteam-column-title">{teamName}</h3>
+                  <Button
+                    className="add-member-button"
+                    onClick={() => openModal()} 
+                  >
+                    <IoPersonAddSharp />
+                  </Button>
+                </div>
+                <div className="subteam-card-container">
+                  {subteams.length > 0 ? (
+                    subteams.map((subteam) => {
+                      const employeeDetails = employee.find(
+                        (emp) => emp.Employee_id === subteam.SubTeamEmployeeId
+                      );
 
-                      <div>
-                        {/* Employee Name */}
-                        <p className="subteam-employee">
-                          {subteam.EmployeeName}
-                        </p>
-
-                        {/* Employee Designation */}
-                        <p className="subteam-designation">
-                          {employeeDetails?.EmployeeDesignation ||
-                            "Not Assigned"}
-                        </p>
-                      </div>
-
-                      {/* Actions */}
-                      <div className="subteam-actions">
-                        <FaEdit
-                          className="btn-edit"
-                          onClick={() => handleEdit(subteam)}
-                        />
-                        <FaTrash
-                          className="btn-delete"
-                          onClick={() => handleDelete(subteam)}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+                      return (
+                        <div key={subteam.SubTeamId} className="subteam-card">
+                          {/* Employee Image */}
+                          <img
+                            src={subteam.EmployeeProfile}
+                            alt={subteam.EmployeeName}
+                            className="subteam-employee-image"
+                            style={{
+                              width: "50px",
+                              height: "50px",
+                              borderRadius: "50%",
+                              objectFit: "cover",
+                            }}
+                          />
+                          <div>
+                            {/* Employee Name */}
+                            <p className="subteam-employee">
+                              {subteam.EmployeeName}
+                            </p>
+                            {/* Employee Designation */}
+                            <p className="subteam-designation">
+                              {employeeDetails?.EmployeeDesignation ||
+                                "Not Assigned"}
+                            </p>
+                          </div>
+                          {/* Actions */}
+                          <div className="subteam-actions">
+                            <FaTrash
+                              className="btn-delete"
+                              onClick={() => handleDelete(subteam)}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <p className="no-members">No Members Assigned</p>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
-
       {showDeleteSubTeamBox && (
         <div className="popup-overlay">
           <div className="popup-box">
@@ -465,7 +442,6 @@ const Msubteam = () => {
           </div>
         </div>
       )}
-
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
@@ -478,8 +454,7 @@ const Msubteam = () => {
           },
         }}
       >
-        <h2>{editMode ? "Edit Team Member" : "Add Team Member"}</h2>
-
+        <h2>{editMode ? "Team Member" : "Add Team Member"}</h2>
         <form
           className="team-form"
           onSubmit={handleSubmit}
@@ -497,6 +472,7 @@ const Msubteam = () => {
                   error={!!errors.subteam_teammaster_id}
                   helperText={errors.subteam_teammaster_id}
                   onChange={handleInputChange}
+                  // disabled = {true}
                   fullWidth
                   style={{ width: "450px" }}
                   InputProps={{
@@ -560,10 +536,9 @@ const Msubteam = () => {
                 )}
               </div>
             </div>
-
             <div className="form-actions">
               <button variant="contained" color="primary" type="submit">
-                {editMode ? "Edit" : "Add"}
+                {editMode ? "+Add" : "+Add"}
               </button>
               <button
                 variant="outlined"

@@ -27,8 +27,6 @@ import { SlOrganization } from "react-icons/sl";
 import { FaMobileRetro, FaTreeCity } from "react-icons/fa6";
 import { InputAdornment } from "@mui/material";
 import { GiWorld } from "react-icons/gi";
-// import Radio from '@mui/material/Radio';
-// import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
@@ -44,17 +42,13 @@ const Manager = () => {
   const [state, setState] = useState([]);
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
-  const [filteredManager, setFilteredManager] = useState([]); // For search functionality
-  // const [file,s etFile]=useState(null);  // for profile upload
-  // const [preview,setPreview]=useState(null);// for profile upload
+  const [filteredManager, setFilteredManager] = useState([]); // For search functionality 
   const [managerProfile, setManagerProfile] = useState(
     "../images/imageicon.png"
   ); // State to store profile image
-
   const [showDeleteEmployeeBox, setShowDeleteEmployeeBox] = useState(false);
   const [deleteEmployeeName, setDeleteEmployeeName] = useState("");
   const [deleteEmployeeId, setDeleteEmployeeId] = useState(null);
-
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
@@ -286,7 +280,6 @@ const Manager = () => {
     setErrors({});
     setIsModalOpen(true);
   };
-
   const closeModal = () => {
     setIsModalOpen(false);
   };
@@ -310,10 +303,8 @@ const Manager = () => {
     setDeleteEmployeeId(employee_id);
     setShowDeleteEmployeeBox(true); // Show the custom confirmation box
   };
-
   const confirmDeleteEmployee = async () => {
     if (!deleteEmployeeId) return;
-
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/emp/delete/${deleteEmployeeId}`
@@ -373,7 +364,6 @@ const Manager = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }
       );
-
       if (response.status === 200 || response.status === 201) {
         toast.success("Image uploaded successfully!");
         fetchEmployees(); // Refresh employee data after upload
@@ -428,7 +418,6 @@ const Manager = () => {
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -439,15 +428,12 @@ const Manager = () => {
       if (!formData.employee_first_name) {
         newErrors.employee_first_name = "First name is required.";
       }
-
       if (!formData.employee_last_name) {
         newErrors.employee_last_name = "Last name is required.";
       }
-
       if (!formData.employee_middle_name) {
         newErrors.employee_middle_name = "Middle name is required.";
       }
-
       if (!formData.employee_email) {
         newErrors.employee_email = "Email is required.";
       } else if (!/\S+@\S+\.\S+/.test(formData.employee_email)) {
@@ -457,18 +443,15 @@ const Manager = () => {
       const emailExists = employees.some(
         (emp) => emp.Email === formData.employee_email
       );
-
       if (emailExists && !editMode) {
         toast.error("Email already exists!");
         return; // Stop form submission
       }
-
       if (!editMode && !formData.employee_password) {
         newErrors.employee_password = "Password is required.";
       } else if (!editMode && formData.employee_password.length < 6) {
         newErrors.employee_password = "Password must be at least 6 characters.";
       }
-
       if (!editMode && !formData.employee_confirm_password) {
         newErrors.employee_confirm_password = "Confirm Password is required.";
       } else if (
@@ -478,19 +461,15 @@ const Manager = () => {
         newErrors.employee_confirm_password =
           "Confirm Password must be same as Password";
       }
-
       if (!/^\d{10}$/.test(formData.employee_contact)) {
         newErrors.employee_contact = "Contact number must be 10 digits.";
       }
-
       if (!formData.employee_dept_id) {
         newErrors.employee_dept_id = "Please select a department.";
       }
-
       if (!formData.employee_type) {
         newErrors.employee_type = "employee type is required.";
       }
-
       if (!/^\d{6}$/.test(formData.employee_pincode)) {
         newErrors.employee_pincode = "Pincode must be 6 digits.";
       }
@@ -502,20 +481,17 @@ const Manager = () => {
       setErrors(errors);
       return;
     }
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/emp/update/${formData.Employee_id}`
         : "https://aligndesk.dropyourbusiness.com/api/emp/add";
 
       const method = editMode ? "put" : "post";
-
       await axios({
         method,
         url,
         data: formData,
       });
-
       toast.success(
         editMode
           ? "Manager updated successfully!"
@@ -525,8 +501,7 @@ const Manager = () => {
       closeModal();
     } catch (error) {
       console.error("Error submitting data:", error);
-
-      // 🔹 2. Check if API returned "Email already exists"
+      //Check if API returned "Email already exists"
       if (
         error.response &&
         error.response.data.message.includes("Email already exists")
@@ -641,10 +616,8 @@ const Manager = () => {
       toast.error("Please select a img.");
       return;
     }
-
     const formData = new FormData();
     formData.append("employee_image", img);
-
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/emp/add-image/${Employee_id}`,
@@ -653,7 +626,6 @@ const Manager = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }
       );
-
       if (response.status === 200 || response.status === 201) {
         toast.success("Image uploaded successfully!");
         fetchEmployees(); // Refresh tasks after upload
@@ -665,7 +637,6 @@ const Manager = () => {
       toast.error("An error occurred while uploading the image.");
     }
   };
-
   return (
     <div>
       <ToastContainer />
@@ -688,7 +659,6 @@ const Manager = () => {
           + Add
         </button>
       </div>
-
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
@@ -702,7 +672,6 @@ const Manager = () => {
           handleDelete={handleDelete}
         />
       )}
-
       {showDeleteEmployeeBox && (
         <div className="popup-overlay">
           <div className="popup-box">
@@ -791,7 +760,6 @@ const Manager = () => {
                   ),
                 }}
               />
-
               <TextField
                 label="Middle Name"
                 name="employee_middle_name"
@@ -827,7 +795,6 @@ const Manager = () => {
                 }}
               />
             </div>
-
             <div className="form-row">
               <TextField
                 label="Email"
@@ -846,7 +813,6 @@ const Manager = () => {
                   ),
                 }}
               />
-
               <TextField
                 label="Password"
                 name="employee_password"
@@ -863,7 +829,6 @@ const Manager = () => {
                   ),
                 }}
               />
-
               <TextField
                 label="Confirm Password"
                 name="employee_confirm_password"
@@ -880,7 +845,6 @@ const Manager = () => {
                 }}
               />
             </div>
-
             <div className="form-row" style={{ gap: "145px" }}>
               <div className="gender">
                 <FormControl
@@ -988,7 +952,6 @@ const Manager = () => {
                   ),
                 }}
               />
-
               <TextField
                 type="date"
                 label="Date Of Join"
@@ -1030,7 +993,6 @@ const Manager = () => {
                   </MenuItem>
                 ))}
               </TextField>
-
               <TextField
                 select
                 label="State"
@@ -1055,7 +1017,6 @@ const Manager = () => {
                   </MenuItem>
                 ))}
               </TextField>
-
               <TextField
                 select
                 label="City"
@@ -1082,7 +1043,6 @@ const Manager = () => {
                 ))}
               </TextField>
             </div>
-
             <div className="form-row">
               <TextField
                 label="Residential Address"
@@ -1123,7 +1083,6 @@ const Manager = () => {
               />
             </div>
           </div>
-
           <div>
             <div className="all-button-form">
               <button type="submit" className="add-button">
@@ -1139,5 +1098,4 @@ const Manager = () => {
     </div>
   );
 };
-
 export default Manager;
