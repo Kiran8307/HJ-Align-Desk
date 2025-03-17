@@ -2,12 +2,10 @@ import { useEffect, useState } from "react";
 import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
-import { FaSearch } from "react-icons/fa";
 import { AiOutlineProject } from "react-icons/ai";
 import {
   MdAssignmentInd,
   MdDelete,
-  MdFilePresent,
   MdOutlineLowPriority,
   MdPreview,
 } from "react-icons/md";
@@ -33,8 +31,8 @@ import {
   DialogActions,
   Button,
   Typography,
+  Slider,
 } from "@mui/material";
-
 const TaskPage = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true); //loader
@@ -47,7 +45,7 @@ const TaskPage = () => {
   const [errors, setErrors] = useState({}); //error show state
   const [filteredTask, setFilteredTasks] = useState([]); // For search functionality
   const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
-  const [subtask, setSubTasks] = useState([]);
+  // const [subtask, setSubTasks] = useState([]);
   const [dateRange, setDateRange] = useState([
     //daterange
     {
@@ -66,10 +64,24 @@ const TaskPage = () => {
   const userData = JSON.parse(localStorage.getItem("user")); //get id from local storage
   const userId = userData.id;
   const userRole = userData.role;
-  console.log("user Role-->", userRole);
-  console.log("userId-->", userId);
   const [DescriptionDialogOpen, setDescriptionDialogOpen] = useState(false);
   const [selectedDescription, setSelectedDescription] = useState("");
+  const [isReplyModalOpen, setIsReplyModalOpen] = useState(false);
+  const [selectedSubtask, setSelectedSubtask] = useState(null);
+  const [progress, setProgress] = useState(0);
+  const [comment, setComment] = useState("");
+  const handleOpenReplyModal = (subtask) => {
+    console.log("Opening Reply Modal for Subtask:", subtask);
+    if (!subtask.task_update_id) {
+      toast.error("Error: Subtask is missing!");
+      console.error("Error: Subtask ID (task_update_id) is missing!");
+      return;
+    }
+    setSelectedSubtask(subtask);  // Store the selected subtask correctly
+    setProgress(subtask.task_progress || 0);
+    setComment(subtask.task_comment || "");
+    setIsReplyModalOpen(true);
+  };
 
   //set data
   const [formData, setFormData] = useState({
@@ -88,7 +100,6 @@ const TaskPage = () => {
   });
 
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-
   // Fetch employees, managers, team leader data from the API
   const fetchEmployees = async () => {
     setLoading(true);
@@ -97,11 +108,9 @@ const TaskPage = () => {
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
       console.log("response------->", response.data.employees.employee_role);
-
       // Filter both employees and managers
       const employeeData = response.data.employees
         // Include both roles
-
         .map((emp) => ({
           Employee_id: emp.employee_id,
           EmployeeName: `${emp.employee_first_name} ${emp.employee_last_name}`, // Full name
@@ -158,14 +167,14 @@ const TaskPage = () => {
     try {
       let taskUrl;
       // if (userData.role == "admin") {
-        taskUrl = `https://aligndesk.dropyourbusiness.com/api/tasks`;
+      taskUrl = `https://aligndesk.dropyourbusiness.com/api/tasks`;
       // } else {
       //   taskUrl = `https://aligndesk.dropyourbusiness.com/api/project-tasks/assigner/${userId}`;
       // }
       // Fetch task data
       const response = await axios.get(taskUrl);
       const taskData = response.data.task.map((t) => ({
-        TaskId: t.project_task_id, 
+        TaskId: t.project_task_id,
         ProjectId: t.project_task_project_id,
         TaskAssignTo: t.project_task_assignto,
         TaskAssignBy: t.project_task_assignby,
@@ -185,13 +194,11 @@ const TaskPage = () => {
         "https://aligndesk.dropyourbusiness.com/api/projects"
       );
       const projectData = projectResponse.data.project;
-
       // Fetch employee data
       const employeeResponse = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
       const employeeData = employeeResponse.data.employees;
-
       // Map task data with project and employee details
       const taskDataWithDetails = taskData.map((task) => {
         // Find the corresponding project
@@ -203,7 +210,6 @@ const TaskPage = () => {
           (emp) => emp.employee_id === task.TaskAssignTo
         );
         console.log("employeeemployeeemployee-->", employee.employee_role);
-
         if (!employee) {
           console.error(
             `No employee found for TaskAssignTo: ${task.TaskAssignTo}`
@@ -252,7 +258,6 @@ const TaskPage = () => {
     let previewUrl =
       file.url ||
       (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
-
     if (previewUrl) {
       setPreviewImage(previewUrl);
       setPreviewVisible(true);
@@ -266,7 +271,6 @@ const TaskPage = () => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
-
   //open modal
   const openModal = (taskData = null) => {
     if (taskData) {
@@ -342,7 +346,6 @@ const TaskPage = () => {
   const handleDelete = async (t) => {
     const task_id = t.TaskId;
     const task_name = t.TaskTitle;
-
     if (!task_id) {
       toast.error("Invalid task ID. Please try again.");
       return;
@@ -356,7 +359,6 @@ const TaskPage = () => {
   // Confirm delete action
   const confirmDelete = async () => {
     if (!deleteServiceId) return;
-
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/task/delete/${deleteServiceId}`
@@ -511,21 +513,17 @@ const TaskPage = () => {
   };
 
   //Handle Progress for showing a progress data in modal
- const handleProgress = async (project_task_id) => {
+  const handleProgress = async (project_task_id) => {
     console.log("Fetching progress for TaskId:", project_task_id);
     // setLoading(true);
-
     try {
       const response = await fetch(
         `https://aligndesk.dropyourbusiness.com/api/subtasks/projecttask/${project_task_id.TaskId}`
       );
-
       if (!response.ok) {
         throw new Error("Failed to fetch progress data");
       }
-
       const data = await response.json();
-      
       if (response.status === 200 || response.status === 201) {
         setSubtaskData(data); // Reverse the fetched data before setting state
         setIsProgressModalOpen(true); // Open the modal
@@ -539,8 +537,6 @@ const TaskPage = () => {
       setLoading(false);
     }
   };
-
-
   // Function to handle status update
   const handleStatusChange = async (taskId, newStatus) => {
     if (!newStatus) {
@@ -553,7 +549,6 @@ const TaskPage = () => {
         { project_task_status: newStatus },
         { headers: { "Content-Type": "application/json" } }
       );
-
       if (response.status === 200) {
         toast.success("Task status updated successfully!");
         // fetchTasks(); // Refresh task list after update
@@ -564,8 +559,78 @@ const TaskPage = () => {
       console.error("Error updating task status:", error);
       toast.error("Error updating task status.");
     }
-  };
+  }; useEffect(() => {
+    const fetchSubtasks = async () => {
+      try {
+        const response = await fetch("https://aligndesk.dropyourbusiness.com/api/subtasks");
+        if (!response.ok) {
+          throw new Error("Failed to fetch subtasks");
+        }
+        const data = await response.json();
+        console.log("Fetched Subtasks:", data); // Debugging
+        setSubtaskData(data); // Update state with fetched data
+      } catch (error) {
+        console.error("Error fetching subtasks:", error);
+      }
+    };
+    fetchSubtasks();
+  }, []);
 
+  const handleReplySubmit = async () => {
+    console.log("Selected Subtask in handleReplySubmit:", selectedSubtask);
+    // Ensure a subtask is selected
+    if (!selectedSubtask) {
+      console.error("Error: No subtask selected!");
+      return;
+    }
+    // Extract subtask ID
+    const subtaskId = selectedSubtask.task_update_id;
+    if (!subtaskId) {
+      toast.error("Error: No valid subtask ID found! Cannot update.");
+      console.error("Error: No valid subtask ID found! Cannot update.");
+      return;
+    }
+    // Prepare data (match Postman format) 
+    const updatedData = {
+      task_Updateby: selectedSubtask.task_Updateby, // Ensure correct user ID
+      task_ptm_id: selectedSubtask.task_ptm_id,
+      task_progress: String(progress), // Convert to string (matches Postman)
+      task_comment: comment.trim(),
+      task_isactive: true,
+      task_attach_file: null,
+      task_created_at: selectedSubtask.task_created_at, // Keep original
+      task_updated_at: new Date().toISOString(), // Current timestamp
+    };
+
+    try {
+      console.log(`Updating Subtask ID: ${subtaskId}`);
+      console.log("Payload being sent:", updatedData);
+      const response = await fetch(
+        `https://aligndesk.dropyourbusiness.com/api/subtask/update/${subtaskId}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(updatedData),
+        }
+      );
+      console.log("Response Status:", response.status);
+      const responseText = await response.text();
+      console.log("Response Body:", responseText);
+      if (!response.ok) {
+        throw new Error("Failed to update subtask");
+      }
+      const result = JSON.parse(responseText);
+      toast.success("Subtask updated successfully");
+      console.log("Subtask updated successfully:", result);
+      // Close modal on success
+      setIsReplyModalOpen(false);
+    } catch (error) {
+      toast.error("Error Updating Subtask");
+      console.error("Error updating subtask:", error);
+    }
+  };
   //Table columns
   const columns = [
     { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
@@ -580,7 +645,6 @@ const TaskPage = () => {
           fullDescription.length > 15
             ? `${fullDescription.substring(0, 15)}...`
             : fullDescription;
-
         return (
           <>
             <span>{truncatedDescription}</span>
@@ -618,10 +682,10 @@ const TaskPage = () => {
               value === "High"
                 ? "#e74c3c"
                 : value === "Medium"
-                ? "#f39c12"
-                : value === "Low"
-                ? "#27ae60"
-                : "black", // Default color
+                  ? "#f39c12"
+                  : value === "Low"
+                    ? "#27ae60"
+                    : "black", // Default color
             fontWeight: "bold",
           }}
         >
@@ -635,7 +699,6 @@ const TaskPage = () => {
       Cell: ({ row }) => {
         const [status, setStatus] = useState(row.original.TaskStatus);
         const [showDropdown, setShowDropdown] = useState(false);
-
         const handleDropdownChange = (newStatus) => {
           setStatus(newStatus);
           handleStatusChange(row.original.TaskId, newStatus);
@@ -655,12 +718,12 @@ const TaskPage = () => {
                   status === "Pending"
                     ? "#fd9696" // Soft red
                     : status === "Ongoing"
-                    ? "#FFA726" // Soft Orange
-                    : status === "InReview"
-                    ? "#42A5F5" // Soft Blue
-                    : status === "Completed"
-                    ? "#66BB6A" // Soft Green
-                    : "#FFA726", // Soft Gray
+                      ? "#FFA726" // Soft Orange
+                      : status === "InReview"
+                        ? "#42A5F5" // Soft Blue
+                        : status === "Completed"
+                          ? "#66BB6A" // Soft Green
+                          : "#FFA726", // Soft Gray
                 fontWeight: "bold",
                 borderRadius: "10px",
                 padding: "5px",
@@ -729,7 +792,6 @@ const TaskPage = () => {
                 >
                   <FaFileUpload className="file-icon" />
                 </label>
-
                 <input
                   type="file"
                   id={`file-upload-${row.original.TaskId}`}
@@ -743,7 +805,6 @@ const TaskPage = () => {
               <>
                 {/* Show Preview Icon */}
                 <MdPreview className="file-icon" />
-
                 {/* Show options on hover */}
                 {isHovered && (
                   <div className="file-hover-options">
@@ -778,7 +839,6 @@ const TaskPage = () => {
     const userRole = localStorage.getItem("role");
     return allowedRoles.includes(userRole);
   };
-
   return (
     <div>
       <ToastContainer />
@@ -801,7 +861,6 @@ const TaskPage = () => {
           + Add
         </button>
       </div>
-
       {/* //For progress modal show  */}
       <Modal
         isOpen={isProgressModalOpen}
@@ -818,24 +877,23 @@ const TaskPage = () => {
               <table className="progress-table" style={{ border: "none" }}>
                 <thead>
                   <tr>
-                    {/* <th>Updated By</th> */}
                     <th>Updated Date</th>
                     <th>Progress</th>
                     <th>Comment</th>
                     <th>File</th>
+                    <th>Reply</th> {/* Added Reply column */}
                   </tr>
                 </thead>
                 <tbody>
                   {subtaskData.subtasks.map((subtask, index) => (
                     <tr key={index}>
-                      {/* <td>{subtask.task_Updateby}</td> */}
                       <td>{subtask.task_updated_at}</td>
                       <td>{subtask.task_progress}%</td>
                       <td>{subtask.task_comment}</td>
                       <td>
                         {subtask.task_attach_file && (
                           <img
-                            src="../images/file.png" // Replace with your image path
+                            src="../images/file.png"
                             alt="Open File"
                             className="open-file-icon"
                             onClick={() =>
@@ -843,6 +901,10 @@ const TaskPage = () => {
                             }
                           />
                         )}
+                      </td>
+                      <td>
+                        {/* Added Reply button to open reply modal */}
+                        <button onClick={() => handleOpenReplyModal(subtask)}>Reply</button>
                       </td>
                     </tr>
                   ))}
@@ -852,13 +914,50 @@ const TaskPage = () => {
           ) : (
             <p className="loading-text">Loading task progress...</p>
           )}
-
           <button
             className="close-button"
             onClick={() => setIsProgressModalOpen(false)}
           >
             Close
           </button>
+        </div>
+      </Modal>
+      {/* modal for reply subtask  */}
+      <Modal
+        isOpen={isReplyModalOpen}
+        onRequestClose={() => setIsReplyModalOpen(false)}
+        contentLabel="Update Progress"
+        className="reply-modal"
+      >
+        <div className="reply-modal-content">
+          <div className="reply-modal-progress">
+          <h2>Update Progress</h2>
+          <Slider
+            value={progress}
+            onChange={(e, val) => setProgress(val)}
+            min={0}
+            max={100}
+            step={10}
+            valueLabelDisplay="auto"
+          />
+          <Typography>Progress: {progress}%</Typography>
+          </div>
+          <div className="reply-bodal-comment">
+          <TextField
+            label="Task Comment"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            fullWidth
+          />
+          </div>
+          <div className="reply-modal-btn">
+          <button className="reply-submit-button" onClick={handleReplySubmit}>
+            Submit
+          </button>
+          <button className="reply-close-button" onClick={() => setIsReplyModalOpen(false)}>
+            Cancel
+          </button>
+          </div>
         </div>
       </Modal>
 
@@ -889,7 +988,7 @@ const TaskPage = () => {
           <Typography variant="body2">{selectedDescription}</Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDescriptionDialogOpen(false)}>Close</Button>
+          <Button onClick={() => setDescriptionDialogOpen(false)} style={{backgroundColor:"red",color:"white"}}>Close</Button>
         </DialogActions>
       </Dialog>
       {/* Custom Delete Confirmation Box */}
@@ -937,7 +1036,6 @@ const TaskPage = () => {
         }}
       >
         <h2>{editMode ? "Edit Task" : "Add Task"}</h2>
-
         <form className="task-form" onSubmit={handleSubmit}>
           <div className="form-container">
             {/* Row 1 */}
@@ -995,7 +1093,6 @@ const TaskPage = () => {
                 </TextField>
               </div>
             </div>
-
             {/* Row 2 */}
             <div className="form-row">
               <div className="form-field">
@@ -1068,7 +1165,6 @@ const TaskPage = () => {
                 </TextField>
               </div>
             </div>
-
             {/* Row 3 */}
             <div className="form-row">
               <div className="form-field">
@@ -1094,7 +1190,6 @@ const TaskPage = () => {
                   readOnly // Make the input field readonly
                 />
               </div>
-
               {/* Conditional Rendering of DateRangePicker */}
               {showDatePicker && (
                 <div

@@ -14,7 +14,7 @@
 
 .task-column {
     flex: 1 1;
-    background: #94363685;
+    background: #7e7d7d85;
     padding: 20px;
     border-radius: 10px;
     min-height: 420px;   
@@ -43,7 +43,8 @@
     text-align: Left;
     font-size: 20px;
     font-weight: bold;
-    margin-bottom: 18px;
+    margin-bottom: 10px;
+    margin-top: 0px;
     color: #333;
 }
 
