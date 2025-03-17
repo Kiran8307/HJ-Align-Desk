@@ -14,13 +14,11 @@ import {
   Slider,
   IconButton,
   TextField,
-  autocompleteClasses,
 } from "@mui/material";
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
 import "../style/cards.css";
-import { AttachFile, Pending } from "@mui/icons-material";
-import { BsListCheck } from "react-icons/bs";
+import { AttachFile} from "@mui/icons-material";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 import "../login/Login.css";
 
@@ -48,6 +46,40 @@ const TaskUpdate = () => {
   const fileInputRef = useRef(null); // Reference for file input
   const userData = JSON.parse(localStorage.getItem("user"));
   const userId = userData?.id;
+  const [recentUpdates, setRecentUpdates] = useState(new Set());//state for recetupdated subtask
+  const getDueDateColor = (toDate) => {
+    if (!toDate) {
+      // alert("ToDate is missing!"); // Shows alert if the date is missing
+      return "#666"; // Default color if no date is provided
+    }
+    // alert("Received ToDate: " + toDate); // Show the date before processing
+    // Convert "DD-MM-YYYY" to "YYYY-MM-DD" for correct Date parsing
+    const [day, month, year] = toDate.split("-");
+    const formattedDate = new Date(`${year}-${month}-${day}T00:00:00`);
+    if (isNaN(formattedDate)) {
+      // alert("Invalid Date Format: " + toDate); //Show error alert
+      return "#666"; // Return default if date is invalid
+    }
+    const currentDate = new Date();
+    currentDate.setHours(0, 0, 0, 0); // Remove time from system date
+    const timeDiff = formattedDate - currentDate;
+    const daysRemaining = timeDiff / (1000 * 60 * 60 * 24); // Convert to days
+    // alert("Days Remaining: " + daysRemaining); //  Show days difference
+    if (daysRemaining === 0) {
+      return "green"; //  Task is due today
+    } else if (daysRemaining < 0) {
+      return "red"; //  Missed Deadline (Past Date)
+    } else if (daysRemaining <= 2) {
+      return "orange"; //  Due in 2 Days or Less
+    } else {
+      return "black"; // Normal
+    }
+  };
+  const extractToDate = (taskDuration) => {
+    if (!taskDuration) return null; // If empty, return null
+    const dates = taskDuration.split(" - "); // Split by " - "
+    return dates.length > 1 ? dates[1] : null; // Return the second date (ToDate)
+  };
 
 
   //fetch tasks from API
@@ -73,8 +105,6 @@ const TaskUpdate = () => {
         TaskStatus: t.project_task_status,
         TaskFile: t.project_task_attach_file,
       }));
-
-
       // Fix: Categorize tasks correctly
       const categorizedTasks = {
         Pending: taskData.filter(
@@ -186,8 +216,6 @@ const TaskUpdate = () => {
         "https://aligndesk.dropyourbusiness.com/api/emp"
       );
       console.log(response);
-
-
       // Filter both employees and managers
       const employeeData = response.data.employees
         .filter(
@@ -219,28 +247,16 @@ const TaskUpdate = () => {
     const { source, destination } = result;
     const sourceColumn = source.droppableId;
     const destinationColumn = destination.droppableId;
-
-
     if (sourceColumn === "Completed" || destinationColumn === "Completed")
       return; // Do not drag tasks into Completed
-
-
     // Prevent dragging tasks in Completed column
     if (sourceColumn === "Completed") return;
-
-
     const movedTask = tasks[sourceColumn][source.index];
-
-
     // Remove from source column
     const updatedSourceTasks = [...tasks[sourceColumn]];
     updatedSourceTasks.splice(source.index, 1);
-
-
     // Add to destination column
     const updatedDestinationTasks = [...tasks[destinationColumn], movedTask];
-
-
     setTasks((prevTasks) => ({
       ...prevTasks,
       [sourceColumn]: updatedSourceTasks,
@@ -285,6 +301,7 @@ const TaskUpdate = () => {
       task_comment: "",
       task_isactive: true,
       task_attach_file: selectedFile ? selectedFile : "",
+      task_created_at: "",
       task_updated_at: "",
     };
     try {
@@ -318,6 +335,7 @@ const TaskUpdate = () => {
       task_comment: comment,
       task_isactive: true,
       task_attach_file: "", // Keeping it empty as in your example
+      task_created_at: "",
       task_updated_at: "",
     };
 
@@ -334,8 +352,6 @@ const TaskUpdate = () => {
 
 
       const result = await response.json();
-
-
       if (response.ok) {
         toast.success("Data submitted successfully!");
         setOpen(false);
@@ -376,6 +392,7 @@ const TaskUpdate = () => {
     formData.append("task_comment", comment);
     formData.append("task_isactive", true);
     formData.append("task_attach_file", file);
+    formData.append("task_created_at", TUM_Id);
     formData.append("task_updated_at", TUM_Id);
     try {
       const response = await axios.post(
@@ -383,8 +400,6 @@ const TaskUpdate = () => {
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
-
-
       if (response.status === 200 || response.status === 201) {
         toast.success("File uploaded successfully!");
         fetchTasks();
@@ -424,8 +439,22 @@ const TaskUpdate = () => {
       toast.error("Error updating task status.");
     }
   };
-
-
+// Identify newly updated subtasks 
+  useEffect(() => {
+    if (subtask.length > 0) {
+      // Identify newly updated subtasks (where updated_at has changed)
+      const updatedTaskIds = new Set(
+        subtask.filter(st => new Date(st.updated_at) > Date.now() - 10000) // Tasks updated within 1 min
+          .map(st => st.TUM_Id)
+      );
+      setRecentUpdates(updatedTaskIds);
+      // Remove highlight after 1 minute
+      const timer = setTimeout(() => {
+        setRecentUpdates(new Set());
+      }, 10000);
+      return () => clearTimeout(timer); 
+    }
+  }, [subtask]); // Runs whenever `subtask` updates
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <ToastContainer />
@@ -532,11 +561,12 @@ const TaskUpdate = () => {
                                   See More
                                 </Button>
                               )}
-                            <Typography variant="body2" color="textSecondary">
-                              Duration: {task.TaskDuration}
+                            <Typography
+                              variant="body2"
+                              style={{ color: getDueDateColor(extractToDate(task.TaskDuration)) }}
+                            >
+                              Duration: {task.TaskDuration ? task.TaskDuration : "Date not available"}
                             </Typography>
-
-
                             {task.TaskFile && (
                               <img
                                 src="../images/file.png" // Replace with your image path
@@ -581,10 +611,10 @@ const TaskUpdate = () => {
               <Typography variant="body2">{selectedDescription}</Typography>
             </DialogContent>
             <DialogActions>
-              <Button
-                onClick={() => setDescriptionDialogOpen(false)}
-                style={{ background: "red", color: "white" }}
-              >
+              <Button onClick={() => setDescriptionDialogOpen(false)} style={{
+                background: "red",
+                color: "white"
+              }}>
                 Close
               </Button>
             </DialogActions>
@@ -613,10 +643,7 @@ const TaskUpdate = () => {
             // disabled={editMode} //Disable when editing
             fullWidth
           />
-
-
           <br />
-          {/* Subtasks Section */}
           {/* Subtasks Section - Display only the latest update */}
           {subtask.length > 0 && (
             <Box>
@@ -626,11 +653,17 @@ const TaskUpdate = () => {
                   key={st.TUM_Id}
                   sx={{
                     marginBottom: "10px",
-                    padding: "5px",
-                    border: "1px solid #ccc",
+                    padding: "10px",
+                    border: "2px solid #ccc",
+                    backgroundColor: recentUpdates.has(st.TUM_Id) ? "#ffff99" : "transparent", // Highlight only updated tasks
+                    transition: "background-color 0.5s ease-in-out",
                   }}
                 >
-                  <Typography>Update Date: {st.updated_at}</Typography>
+                  <Typography>
+                    {st.updated_at && st.updated_at !== st.created_at
+                      ? `Update Date: ${st.updated_at}`
+                      : `Created Date: ${st.created_at}`}
+                  </Typography>
                   <Typography>Progress: {st.TUM_Progress}%</Typography>
                   <Typography>Comment: {st.TUM_Comment}</Typography>
                   {/* Show the attached file if available */}
@@ -663,6 +696,7 @@ const TaskUpdate = () => {
                       )}
                     </IconButton>
                   </Box>
+                  {/* Attached File Section */}
                   {st.TUM_Attach_File && (
                     <Typography variant="body2">
                       <a
@@ -709,6 +743,3 @@ const TaskUpdate = () => {
   );
 };
 export default TaskUpdate;
-
-
-
