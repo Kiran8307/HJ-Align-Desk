@@ -2,12 +2,10 @@ import React, { useEffect, useState, useRef } from "react";
 import {
   Box,
   Button,
-  Grid,
   Typography,
   Card,
   CardContent,
   CardActions,
-  Divider,
   Dialog,
   DialogContent,
   DialogActions,
@@ -18,16 +16,17 @@ import {
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
 import "../style/cards.css";
-import { AttachFile} from "@mui/icons-material";
+import { AttachFile } from "@mui/icons-material";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 import "../login/Login.css";
-
 
 const TaskUpdate = () => {
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadingFiles, setLoadingFiles] = useState({}); // Track loading per file
+
   // const [tasks, setTasks] = useState([]);
   const [tasks, setTasks] = useState({
     pending: [],
@@ -46,7 +45,7 @@ const TaskUpdate = () => {
   const fileInputRef = useRef(null); // Reference for file input
   const userData = JSON.parse(localStorage.getItem("user"));
   const userId = userData?.id;
-  const [recentUpdates, setRecentUpdates] = useState(new Set());//state for recetupdated subtask
+  const [recentUpdates, setRecentUpdates] = useState(new Set()); //state for recetupdated subtask
   const getDueDateColor = (toDate) => {
     if (!toDate) {
       // alert("ToDate is missing!"); // Shows alert if the date is missing
@@ -80,7 +79,6 @@ const TaskUpdate = () => {
     const dates = taskDuration.split(" - "); // Split by " - "
     return dates.length > 1 ? dates[1] : null; // Return the second date (ToDate)
   };
-
 
   //fetch tasks from API
   const fetchTasks = async () => {
@@ -129,7 +127,6 @@ const TaskUpdate = () => {
     return () => clearInterval(interval); // Cleanup on unmount
   }, []);
 
-
   const fetchAdmin = async () => {
     setLoading(true);
     try {
@@ -149,7 +146,6 @@ const TaskUpdate = () => {
   useEffect(() => {
     fetchAdmin();
   }, []);
-
 
   const fetchSubTasks = async (TaskId) => {
     setLoading(true);
@@ -184,7 +180,6 @@ const TaskUpdate = () => {
     setLoading(false);
   };
 
-
   // Fetch Project data from the API
   const fetchProject = async () => {
     setLoading(true);
@@ -207,7 +202,6 @@ const TaskUpdate = () => {
   useEffect(() => {
     fetchProject();
   }, []);
-
 
   const fetchEmployees = async () => {
     setLoading(true);
@@ -240,7 +234,6 @@ const TaskUpdate = () => {
     fetchEmployees();
   }, []);
 
-
   // Handle drag event
   const handleDragEnd = async (result) => {
     if (!result.destination) return;
@@ -262,8 +255,6 @@ const TaskUpdate = () => {
       [sourceColumn]: updatedSourceTasks,
       [destinationColumn]: updatedDestinationTasks,
     }));
-
-
     // If moved to "Completed", notify admin for approval
     if (destinationColumn === "InReview") {
       try {
@@ -291,7 +282,6 @@ const TaskUpdate = () => {
       }
     }
   };
-
 
   const handleAddSubTask = async (TaskId) => {
     const payload = {
@@ -322,10 +312,10 @@ const TaskUpdate = () => {
     }
   };
 
-
   // const handleProgressChange = (e, val) => {
   //   setProgress((prevProgress) => Math.max(prevProgress, val)); // Prevent decreasing progress
   // };
+
   // Handle Submit Button Click
   const handleSubmit = async () => {
     const payload = {
@@ -338,8 +328,6 @@ const TaskUpdate = () => {
       task_created_at: "",
       task_updated_at: "",
     };
-
-
     try {
       const response = await fetch(
         "https://aligndesk.dropyourbusiness.com/api/subtask/add",
@@ -349,8 +337,6 @@ const TaskUpdate = () => {
           body: JSON.stringify(payload),
         }
       );
-
-
       const result = await response.json();
       if (response.ok) {
         toast.success("Data submitted successfully!");
@@ -363,8 +349,6 @@ const TaskUpdate = () => {
       alert("Error submitting data: " + error.message);
     }
   };
-
-
   // Open description dialog
   const handleSeeMore = (fullDescription) => {
     setSelectedDescription(fullDescription);
@@ -377,43 +361,47 @@ const TaskUpdate = () => {
     setOpen(true);
     fetchSubTasks(taskId);
   };
+
   // Handle File Upload
-  const handleFileUpload = async (event, TUM_Id) => {
+  const handleFileUpload = async (event, selectedTUMId) => {
     const file = event.target.files[0];
     if (!file) return;
-    setLoading(true);
+
+    setLoadingFiles((prev) => ({ ...prev, [selectedTUMId]: true })); // Start loader for the specific task
     setSelectedFile(file);
-    setSelectedTaskId(TUM_Id);
+    setSelectedTaskId(selectedTUMId);
+
     const formData = new FormData();
-    formData.append("task_update_id", TUM_Id);
-    // formData.append("task_ptm_id", taskId);
+    formData.append("task_update_id", selectedTUMId);
     formData.append("task_Updateby", userId);
     formData.append("task_progress", progress.toString());
     formData.append("task_comment", comment);
     formData.append("task_isactive", true);
     formData.append("task_attach_file", file);
-    formData.append("task_created_at", TUM_Id);
-    formData.append("task_updated_at", TUM_Id);
+    formData.append("task_updated_at", new Date().toISOString());
+
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/subtask/add-attachment/${TUM_Id}`,
+        `https://aligndesk.dropyourbusiness.com/api/subtask/add-attachment/${selectedTUMId}`,
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
+
       if (response.status === 200 || response.status === 201) {
         toast.success("File uploaded successfully!");
-        fetchTasks();
+        fetchSubTasks(selectedTUMId);
       } else {
         toast.error("Failed to upload file.");
       }
     } catch (error) {
       console.error("Error uploading file:", error);
-      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt, png, jpg, jpeg");
+      toast.error(
+        "File Type Must Be: pdf, doc, docx, xlsx, csv, txt, png, jpg, jpeg"
+      );
     } finally {
-      setLoading(false); // Hide loading indicator after completion
+      setLoadingFiles((prev) => ({ ...prev, [selectedTUMId]: false })); // Stop loader for the specific task
     }
   };
-
 
   // Function to handle status update
   const handleStatusChange = async (taskId, newStatus) => {
@@ -439,27 +427,26 @@ const TaskUpdate = () => {
       toast.error("Error updating task status.");
     }
   };
-// Identify newly updated subtasks 
+  // Identify newly updated subtasks
   useEffect(() => {
     if (subtask.length > 0) {
       // Identify newly updated subtasks (where updated_at has changed)
       const updatedTaskIds = new Set(
-        subtask.filter(st => new Date(st.updated_at) > Date.now() - 10000) // Tasks updated within 1 min
-          .map(st => st.TUM_Id)
+        subtask
+          .filter((st) => new Date(st.updated_at) > Date.now() - 10000) // Tasks updated within 1 min
+          .map((st) => st.TUM_Id)
       );
       setRecentUpdates(updatedTaskIds);
       // Remove highlight after 1 minute
       const timer = setTimeout(() => {
         setRecentUpdates(new Set());
       }, 10000);
-      return () => clearTimeout(timer); 
+      return () => clearTimeout(timer);
     }
   }, [subtask]); // Runs whenever `subtask` updates
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <ToastContainer />
-
-
       <div className="task-container">
         {Object.entries(tasks).map(([status, taskList]) => (
           <Droppable key={status} droppableId={status}>
@@ -563,9 +550,16 @@ const TaskUpdate = () => {
                               )}
                             <Typography
                               variant="body2"
-                              style={{ color: getDueDateColor(extractToDate(task.TaskDuration)) }}
+                              style={{
+                                color: getDueDateColor(
+                                  extractToDate(task.TaskDuration)
+                                ),
+                              }}
                             >
-                              Duration: {task.TaskDuration ? task.TaskDuration : "Date not available"}
+                              Duration:{" "}
+                              {task.TaskDuration
+                                ? task.TaskDuration
+                                : "Date not available"}
                             </Typography>
                             {task.TaskFile && (
                               <img
@@ -611,10 +605,13 @@ const TaskUpdate = () => {
               <Typography variant="body2">{selectedDescription}</Typography>
             </DialogContent>
             <DialogActions>
-              <Button onClick={() => setDescriptionDialogOpen(false)} style={{
-                background: "red",
-                color: "white"
-              }}>
+              <Button
+                onClick={() => setDescriptionDialogOpen(false)}
+                style={{
+                  background: "red",
+                  color: "white",
+                }}
+              >
                 Close
               </Button>
             </DialogActions>
@@ -655,7 +652,9 @@ const TaskUpdate = () => {
                     marginBottom: "10px",
                     padding: "10px",
                     border: "2px solid #ccc",
-                    backgroundColor: recentUpdates.has(st.TUM_Id) ? "#ffff99" : "transparent", // Highlight only updated tasks
+                    backgroundColor: recentUpdates.has(st.TUM_Id)
+                      ? "#ffff99"
+                      : "transparent", // Highlight only updated tasks
                     transition: "background-color 0.5s ease-in-out",
                   }}
                 >
@@ -682,16 +681,13 @@ const TaskUpdate = () => {
                       <input
                         type="file"
                         hidden
-                        id="file-upload"
+                        id={`file-upload-${st.TUM_Id}`} // Unique ID for each subtask
                         ref={fileInputRef}
-                        onChange={(event) =>
-                          handleFileUpload(event, subtask[0]?.TUM_Id)
-                        }
+                        onChange={(event) => handleFileUpload(event, st.TUM_Id)} // Pass the correct subtask ID
                       />
-                      {loading && (
+                      {loadingFiles[st.TUM_Id] && ( // Show loader only for the specific file
                         <div className="login-loader-container">
                           <div className="login-loader"></div>
-                          {/* <p>Uploading file, please wait...</p> */}
                         </div>
                       )}
                     </IconButton>

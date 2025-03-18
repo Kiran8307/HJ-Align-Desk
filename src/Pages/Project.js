@@ -309,24 +309,26 @@ const Project = () => {
 
   //edit
   const handleEdit = (pro) => {
+    // Find the latest project details before editing
+    const latestProject = projects.find((p) => p.id === pro.id);
+  
     setFormData({
-      project_id: pro.id,
-      // project_company_id: pro.CompanyName || "",
-      // CompanyName:"Unknown", // Map company ID to name
-      project_company_id: pro.company_id || "",
-      project_name: pro.ProjectName || "",
-      project_description: pro.ProjectDescription || "",
-      project_priority: pro.ProjectPriority || "",
-      project_duration: pro.ProjectDuration || "",
-      project_isstart: pro.ProjectIsStart || "",
-      project_iscompleted: pro.ProjectIsCompleted || "",
+      project_id: latestProject?.id || "",
+      project_company_id: latestProject?.company_id || "",
+      project_name: latestProject?.ProjectName || "",
+      project_description: latestProject?.ProjectDescription || "",
+      project_priority: latestProject?.ProjectPriority || "",
+      project_duration: latestProject?.ProjectDuration || "",
+      project_isstart: latestProject?.ProjectIsStart || "",
+      project_iscompleted: latestProject?.ProjectIsCompleted || "",
       project_isactive: true,
-      project_status: pro.ProjectStatus || "",
-      project_attach_file: pro.ProjectAttachFile || "",
-    });
+      project_status: latestProject?.ProjectStatus || "", // Fetch latest status
+      project_attach_file: latestProject?.ProjectAttachFile || "",
+    });  
     setEditMode(true); // Enable edit mode
-    setIsModalOpen(true); // Open modal with pre-filled data
+    setIsModalOpen(true); // Open modal with updated data
   };
+  
 
   //delete
   const handleDelete = async (pro) => {
@@ -425,17 +427,27 @@ const Project = () => {
     if (!newStatus) {
       toast.error("Invalid status update");
       return;
-    }
+    }  
     try {
       const response = await axios.put(
         `https://aligndesk.dropyourbusiness.com/api/projects/${id}/status`,
         { project_status: newStatus },
         { headers: { "Content-Type": "application/json" } }
       );
-
+  
       if (response.status === 200) {
         toast.success("Task status updated successfully!");
-        //    fetchProjects(); // Refresh project list after update
+        // Update projects state properly
+        setProjects((prevProjects) =>
+          prevProjects.map((proj) =>
+            proj.id === id ? { ...proj, ProjectStatus: newStatus } : proj
+          )
+        );  
+        setFilteredProjects((prevFiltered) =>
+          prevFiltered.map((proj) =>
+            proj.id === id ? { ...proj, ProjectStatus: newStatus } : proj
+          )
+        );
       } else {
         toast.error("Failed to update task status.");
       }
@@ -444,6 +456,7 @@ const Project = () => {
       toast.error("Error updating task status.");
     }
   };
+  
 
   // Table columns
   const columns = [
@@ -505,17 +518,14 @@ const Project = () => {
       Header: "Status",
       accessor: "ProjectStatus",
       Cell: ({ row }) => {
-        const [status, setStatus] = useState(row.original.ProjectStatus);
         const [showDropdown, setShowDropdown] = useState(false);
-
-        // Get user role from local storage
         const userRole = localStorage.getItem("role");
-
-        const handleDropdownChange = (newStatus) => {
-          setStatus(newStatus);
-          handleStatusChange(row.original.id, newStatus);
-          setShowDropdown(false); // Close dropdown after selection
+        
+        const handleDropdownChange = async (newStatus) => {
+          await handleStatusChange(row.original.id, newStatus);
+          setShowDropdown(false);
         };
+    
         return (
           <div
             style={{
@@ -523,9 +533,7 @@ const Project = () => {
               cursor: userRole === "manager" ? "not-allowed" : "pointer",
             }}
             onClick={() => {
-              if (userRole !== "manager") {
-                setShowDropdown(!showDropdown);
-              }
+              if (userRole !== "manager") setShowDropdown(!showDropdown);
             }}
           >
             <span
@@ -533,26 +541,24 @@ const Project = () => {
               style={{
                 color: "white",
                 background:
-                  status === "Pending"
-                    ? "#fd9696" // Soft red
-                    : status === "Ongoing"
-                    ? "#FFA726" // Soft Orange
-                    : status === "InReview"
-                    ? "#42A5F5" // Soft Blue
-                    : status === "Completed"
-                    ? "#66BB6A" // Soft Green
-                    : "#FFA726", // Soft Gray
+                  row.original.ProjectStatus === "Pending"
+                    ? "#fd9696"
+                    : row.original.ProjectStatus === "Ongoing"
+                    ? "#FFA726"
+                    : row.original.ProjectStatus === "InReview"
+                    ? "#42A5F5"
+                    : row.original.ProjectStatus === "Completed"
+                    ? "#66BB6A"
+                    : "#fd9696",
                 fontWeight: "bold",
                 borderRadius: "10px",
                 padding: "5px",
-                cursor: userRole === "manager" ? "not-allowed" : "pointer",
-                opacity: userRole === "manager" ? 0.6 : 1, // Slightly faded for disabled
+                opacity: userRole === "manager" ? 0.6 : 1,
               }}
             >
-              {status}
+              {row.original.ProjectStatus}
             </span>
-
-            {/* Dropdown only opens if user is NOT a manager */}
+    
             {showDropdown && userRole !== "manager" && (
               <div
                 className="dropdown-menu"
@@ -568,27 +574,27 @@ const Project = () => {
                   zIndex: 100,
                 }}
               >
-                {["Pending", "Ongoing", "InReview", "Completed"].map(
-                  (option) => (
-                    <div
-                      key={option}
-                      style={{
-                        padding: "5px",
-                        cursor: "pointer",
-                        background: option === status ? "#f0f0f0" : "white",
-                      }}
-                      onClick={() => handleDropdownChange(option)}
-                    >
-                      {option}
-                    </div>
-                  )
-                )}
+                {["Pending", "Ongoing", "InReview", "Completed"].map((option) => (
+                  <div
+                    key={option}
+                    style={{
+                      padding: "5px",
+                      cursor: "pointer",
+                      background:
+                        option === row.original.ProjectStatus ? "#f0f0f0" : "white",
+                    }}
+                    onClick={() => handleDropdownChange(option)}
+                  >
+                    {option}
+                  </div>
+                ))}
               </div>
             )}
           </div>
         );
       },
     },
+    
     {
       Header: "File",
       accessor: "ProjectAttachFile",
