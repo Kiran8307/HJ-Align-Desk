@@ -321,12 +321,13 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   text-align: center;
 }
 .reset-password-modal input {
-  width: 300px;
-  padding: 10px;
+  width: 430px !important;
+  padding: 10px !important;
   font-size: 1rem;
   border: 1px solid #ccc;
   border-radius: 5px;
   outline: none;
+  margin-bottom: 10px !important;
 }
 .modal-actions {
   display: flex;
