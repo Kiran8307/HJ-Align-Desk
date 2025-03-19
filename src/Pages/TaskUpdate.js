@@ -433,14 +433,14 @@ const TaskUpdate = () => {
       // Identify newly updated subtasks (where updated_at has changed)
       const updatedTaskIds = new Set(
         subtask
-          .filter((st) => new Date(st.updated_at) > Date.now() - 10000) // Tasks updated within 1 min
+          .filter((st) => new Date(st.updated_at) > Date.now() - 30000) // Tasks updated within 1 min
           .map((st) => st.TUM_Id)
       );
       setRecentUpdates(updatedTaskIds);
       // Remove highlight after 1 minute
       const timer = setTimeout(() => {
         setRecentUpdates(new Set());
-      }, 10000);
+      }, 30000);
       return () => clearTimeout(timer);
     }
   }, [subtask]); // Runs whenever `subtask` updates
@@ -663,6 +663,20 @@ const TaskUpdate = () => {
                       ? `Update Date: ${st.updated_at}`
                       : `Created Date: ${st.created_at}`}
                   </Typography>
+                  {/* Display Updated By */}
+                  {st.TUM_UpdatedBy && st.updated_at && (
+                    <Typography>Updated By: {" "}
+                    {employee.some(
+                      (emp) => emp.Employee_id === st.TUM_UpdatedBy
+                    )
+                      ? employee.find(
+                        (emp) =>
+                          emp.Employee_id === st.TUM_UpdatedBy
+                      )?.EmployeeName
+                      : admin.find(
+                        (a) => a.Admin_id === st.TUM_UpdatedBy
+                      )?.FullName || "Unknown"}</Typography>
+                  )}
                   <Typography>Progress: {st.TUM_Progress}%</Typography>
                   <Typography>Comment: {st.TUM_Comment}</Typography>
                   {/* Show the attached file if available */}

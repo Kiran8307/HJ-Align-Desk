@@ -82,7 +82,6 @@ const TaskPage = () => {
     setComment(subtask.task_comment || "");
     setIsReplyModalOpen(true);
   };
-
   //set data
   const [formData, setFormData] = useState({
     project_task_project_id: "",
@@ -412,19 +411,13 @@ const TaskPage = () => {
           task.TaskTitle.toLowerCase() ===
           formData.project_task_title.toLowerCase()
       );
-
-
       const isProjectExists = tasks.some(
         (task) => task.ProjectId === formData.project_task_project_id
       );
-
-
       const isEmployeeAssigned = tasks.some(
         (task) => task.TaskAssignTo === formData.project_task_assignto
       );
     }
-
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/task/update/${formData.project_task_id}`
@@ -447,7 +440,6 @@ const TaskPage = () => {
       toast.error("Failed to submit data. Please try again.");
     }
   };
-
 
   //for upload file attachment in task
   const handleFileUpload = async (taskId, file) => {
@@ -504,7 +496,6 @@ const TaskPage = () => {
       toast.error("An error occurred while deleting the Task.");
     }
   };
-
 
   //Handle Progress for showing a progress data in modal
   const handleProgress = async (project_task_id) => {
@@ -572,6 +563,8 @@ const TaskPage = () => {
 
   const handleReplySubmit = async () => {
     console.log("Selected Subtask in handleReplySubmit:", selectedSubtask);
+    // Retrieve logged-in user details (Modify this based on how authentication is handled)
+    const loggedInUser = JSON.parse(localStorage.getItem("user"));
     // Ensure a subtask is selected
     if (!selectedSubtask) {
       console.error("Error: No subtask selected!");
@@ -584,17 +577,17 @@ const TaskPage = () => {
       console.error("Error: No valid subtask ID found! Cannot update.");
       return;
     }
-    // Prepare data (match Postman format) 
+    // Prepare data for update
     const updatedData = {
-      task_Updateby: selectedSubtask.task_Updateby, // Ensure correct user ID
+      task_Updateby: loggedInUser.id,  // Dynamically set the logged-in user ID
       task_ptm_id: selectedSubtask.task_ptm_id,
-      task_progress: String(progress), // Convert to string (matches Postman)
+      task_progress: String(progress), 
       task_comment: comment.trim(),
       task_isactive: true,
       task_attach_file: null,
-      task_created_at: selectedSubtask.task_created_at, // Keep original
-      task_updated_at: new Date().toISOString(), // Current timestamp
-    };
+      task_created_at: selectedSubtask.task_created_at,
+      task_updated_at: new Date().toISOString(),
+  };
 
     try {
       console.log(`Updating Subtask ID: ${subtaskId}`);
@@ -658,8 +651,6 @@ const TaskPage = () => {
         );
       },
     },
-
-
     { Header: "Project", accessor: "ProjectName" },
     {
       Header: "Employee",
@@ -699,8 +690,6 @@ const TaskPage = () => {
           handleStatusChange(row.original.TaskId, newStatus);
           setShowDropdown(false); // Close dropdown after selection
         };
-
-
         return (
           <div
             style={{ position: "relative", cursor: "pointer" }}
@@ -730,8 +719,6 @@ const TaskPage = () => {
             >
               {status}
             </span>
-
-
             {showDropdown && (
               <div
                 className="dropdown-menu"
@@ -766,16 +753,12 @@ const TaskPage = () => {
         );
       },
     },
-
-
     {
       Header: "File",
       accessor: "TaskFile",
       Cell: ({ row }) => {
         const [isHovered, setIsHovered] = useState(false);
         const hasFile = !!row.original.TaskFile; // Check if file exists
-
-
         return (
           <div
             className="file-cell"
@@ -816,8 +799,6 @@ const TaskPage = () => {
                       <MdPreview className="file-icon" />
                       Preview
                     </a>
-
-
                     <button
                       onClick={() => handleFileDelete(row.original)}
                       className="file-delete-button"
@@ -834,8 +815,6 @@ const TaskPage = () => {
       },
     },
   ];
-
-
   const hasAccess = (allowedRoles) => {
     const userRole = localStorage.getItem("role");
     return allowedRoles.includes(userRole);
@@ -872,8 +851,6 @@ const TaskPage = () => {
       >
         <div className="progress-modal-content">
           <h2 className="progress-modal-title">Task Progress</h2>
-
-
           {subtaskData ? (
             <div className="progress-modal-data">
               <table className="progress-table" style={{ border: "none" }}>
@@ -962,7 +939,6 @@ const TaskPage = () => {
           </div>
         </div>
       </Modal>
-
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
@@ -1024,7 +1000,6 @@ const TaskPage = () => {
           </div>
         </div>
       )}
-
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal} //other click on screen, never close form modal
