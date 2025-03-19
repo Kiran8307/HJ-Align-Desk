@@ -336,6 +336,7 @@ const TaskPage = () => {
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
+
   //delete
   // Handle delete action, set task name and ID
   const handleDelete = async (t) => {
@@ -412,19 +413,13 @@ const TaskPage = () => {
           task.TaskTitle.toLowerCase() ===
           formData.project_task_title.toLowerCase()
       );
-
-
       const isProjectExists = tasks.some(
         (task) => task.ProjectId === formData.project_task_project_id
       );
-
-
       const isEmployeeAssigned = tasks.some(
         (task) => task.TaskAssignTo === formData.project_task_assignto
       );
     }
-
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/task/update/${formData.project_task_id}`
@@ -447,7 +442,6 @@ const TaskPage = () => {
       toast.error("Failed to submit data. Please try again.");
     }
   };
-
 
   //for upload file attachment in task
   const handleFileUpload = async (taskId, file) => {
@@ -504,7 +498,6 @@ const TaskPage = () => {
       toast.error("An error occurred while deleting the Task.");
     }
   };
-
 
   //Handle Progress for showing a progress data in modal
   const handleProgress = async (project_task_id) => {
@@ -595,7 +588,6 @@ const TaskPage = () => {
       task_created_at: selectedSubtask.task_created_at, // Keep original
       task_updated_at: new Date().toISOString(), // Current timestamp
     };
-
     try {
       console.log(`Updating Subtask ID: ${subtaskId}`);
       console.log("Payload being sent:", updatedData);
@@ -658,8 +650,6 @@ const TaskPage = () => {
         );
       },
     },
-
-
     { Header: "Project", accessor: "ProjectName" },
     {
       Header: "Employee",
@@ -699,8 +689,6 @@ const TaskPage = () => {
           handleStatusChange(row.original.TaskId, newStatus);
           setShowDropdown(false); // Close dropdown after selection
         };
-
-
         return (
           <div
             style={{ position: "relative", cursor: "pointer" }}
@@ -730,8 +718,6 @@ const TaskPage = () => {
             >
               {status}
             </span>
-
-
             {showDropdown && (
               <div
                 className="dropdown-menu"
@@ -766,8 +752,6 @@ const TaskPage = () => {
         );
       },
     },
-
-
     {
       Header: "File",
       accessor: "TaskFile",
@@ -834,8 +818,6 @@ const TaskPage = () => {
       },
     },
   ];
-
-
   const hasAccess = (allowedRoles) => {
     const userRole = localStorage.getItem("role");
     return allowedRoles.includes(userRole);
@@ -872,8 +854,6 @@ const TaskPage = () => {
       >
         <div className="progress-modal-content">
           <h2 className="progress-modal-title">Task Progress</h2>
-
-
           {subtaskData ? (
             <div className="progress-modal-data">
               <table className="progress-table" style={{ border: "none" }}>
@@ -962,7 +942,6 @@ const TaskPage = () => {
           </div>
         </div>
       </Modal>
-
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
