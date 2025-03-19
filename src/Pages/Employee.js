@@ -40,6 +40,8 @@ import {
   Button,
   Typography,
 } from "@mui/material";
+import emailjs from "emailjs-com";
+
 
 const Employee = () => {
   const [password, setPassword] = useState("");
@@ -685,39 +687,67 @@ const Employee = () => {
     setResetPasswordData(null);
     setNewPassword("");
   };
+  console.log("resetPasswordData",resetPasswordData);
   // Reset Password API Call
-  const handleResetPassword = async () => {
-    if (!newPassword.trim() || !confirmPassword.trim()) {
-      setError("Both fields are required.");
-      return;
+
+
+const handleResetPassword = async () => {
+  if (!newPassword.trim() || !confirmPassword.trim()) {
+    setError("Both fields are required.");
+    return;
+  }
+  if (!newPassword || newPassword.length < 6) {
+    toast.error("Password must be at least 6 characters.");
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    setError("Passwords do not match.");
+    return;
+  }
+  setError(""); // Clear errors if validation passes
+
+  console.log("Password Reset successful!");
+  try {
+    const response = await axios.put(
+      `https://aligndesk.dropyourbusiness.com/api/employee/reset-password/${resetPasswordData.Employee_id}`,
+      { new_password: newPassword }
+    );
+
+    if (response.status === 200) {
+      toast.success("Password reset successfully!");
+      
+      // Send confirmation email using EmailJS
+      const emailParams = {
+        user_email: resetPasswordData.Email, 
+        message: newPassword ,
+        name: resetPasswordData.FirstName      
+      };
+
+      emailjs
+        .send(
+          "service_f5e1n5a", // Replace with your actual EmailJS Service ID
+          "template_6x9pp0s", // Replace with your actual EmailJS Template ID
+          emailParams,
+          "kJlfMgqOZEvNKqUpw" // Replace with your actual EmailJS Public Key
+        )
+        .then(() => {
+          toast.success("Password reset email sent successfully!");
+        })
+        .catch((emailError) => {
+          console.error("Error sending email:", emailError);
+          toast.error("Failed to send password reset email.");
+        });
+
+      closeResetPasswordModal();
+    } else {
+      toast.error("Failed to reset password. Try again.");
     }
-    if (!newPassword || newPassword.length < 6) {
-      toast.error("Password must be at least 6 characters.");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-    setError(""); // Clear errors if validation passes
-    // Proceed with password reset logic
-    console.log("Password Reset successful!");
-    try {
-      const response = await axios.put(
-        `https://aligndesk.dropyourbusiness.com/api/employee/reset-password/${resetPasswordData.Employee_id}`,
-        { new_password: newPassword }
-      );
-      if (response.status === 200) {
-        toast.success("Password reset successfully!");
-        closeResetPasswordModal();
-      } else {
-        toast.error("Failed to reset password. Try again.");
-      }
-    } catch (error) {
-      console.error("Error resetting password:", error);
-      toast.error("An error occurred while resetting the password.");
-    }
-  };
+  } catch (error) {
+    console.error("Error resetting password:", error);
+    toast.error("An error occurred while resetting the password.");
+  }
+};
+
   return (
     <div>
       <ToastContainer />
