@@ -41,7 +41,18 @@ import {
   Typography,
 } from "@mui/material";
 import emailjs from "emailjs-com";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
 
+Modal.setAppElement("#root");
+  
+const COLORS = ["#fd9696", "#FFA726", "#42A5F5", "#66BB6A", "#FF0000"];
 
 const Employee = () => {
   const [password, setPassword] = useState("");
@@ -75,6 +86,17 @@ const Employee = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
+  const [selectedTaskId, setSelectedTaskId] = useState(null);
+  const userId = JSON.parse(localStorage.getItem("user"))?.id; // Fetch userId from local storage
+  const [isDashBoardModal, setIsDashBoardModal] = useState(false);
+  const [dashboardData, setDashboardData] = useState({
+    pending: 0,
+    ongoing: 0,
+    completed: 0,
+    inReview: 0,
+    deadline: 0,
+  });
+
   const [formData, setFormData] = useState({
     employee_first_name: "",
     employee_middle_name: "",
@@ -103,7 +125,8 @@ const Employee = () => {
   const [uploadStatus, setUploadStatus] = useState("");
   const userData = JSON.parse(localStorage.getItem("user"));
   // console.log("user",userData)
-  const userId = userData.id;
+  // const userId = userData.id;
+
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files[0]);
   };
@@ -496,7 +519,7 @@ const Employee = () => {
         ? `https://aligndesk.dropyourbusiness.com/api/emp/update/${formData.Employee_id}`
         : "https://aligndesk.dropyourbusiness.com/api/emp/add";
 
-        const method = editMode ? "put" : "post";
+      const method = editMode ? "put" : "post";
       await axios({
         method,
         url,
@@ -513,6 +536,47 @@ const Employee = () => {
       console.error("Error submitting data:", error);
     }
   };
+
+  //display piechart for particular selected id
+  const OpenDashBoardModal = (employee) => {
+    setIsDashBoardModal(true);
+    handleDashboard(employee); // Fetches and sets pie data
+  };
+
+  const handleDashboard = async (employee) => {
+    if (!employee || !employee.Employee_id) {
+      console.error("Invalid employee object passed to dashboard");
+      return;
+    }
+
+    setLoading(true);
+    setErrors(null);
+
+    try {
+      const response = await axios.get(
+        `https://aligndesk.dropyourbusiness.com/api/dashboard/${employee.Employee_id}`
+      );
+
+      if (response.status === 200 && response.data.total_tasks > 0) {
+        setDashboardData(response.data.task_status_counts);
+      } else {
+        throw new Error(response.data.message || "No tasks found.");
+      }
+    } catch (error) {
+      console.error("Error fetching dashboard data:", error);
+      setErrors(error.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const pieData = [
+    { name: "Pending", value: dashboardData.pending || 0 },
+    { name: "Ongoing", value: dashboardData.ongoing || 0 },
+    { name: "Completed", value: dashboardData.completed || 0 },
+    { name: "InReview", value: dashboardData.inReview || 0 },
+    { name: "Deadline", value: dashboardData.deadline || 0 },
+  ];
 
   // Table columns
   const columns = [
@@ -593,7 +657,7 @@ const Employee = () => {
             ? `${fullAddress.substring(0, 15)}...`
             : fullAddress;
 
-       return (
+        return (
           <>
             <span>{truncatedAddress}</span>
             {fullAddress.length > 15 && (
@@ -675,7 +739,7 @@ const Employee = () => {
       toast.error("An error occurred while uploading the image.");
     }
   };
- // Open Reset Password Modal
+  // Open Reset Password Modal
   const openResetPasswordModal = (employee) => {
     setResetPasswordData(employee);
     setNewPassword("");
@@ -687,66 +751,65 @@ const Employee = () => {
     setResetPasswordData(null);
     setNewPassword("");
   };
-  console.log("resetPasswordData",resetPasswordData);
+  // console.log("resetPasswordData", resetPasswordData);
   // Reset Password API Call
 
-
-const handleResetPassword = async () => {
-  if (!newPassword.trim() || !confirmPassword.trim()) {
-    setError("Both fields are required.");
-    return;
-  }
-  if (!newPassword || newPassword.length < 6) {
-    toast.error("Password must be at least 6 characters.");
-    return;
-  }
-  if (newPassword !== confirmPassword) {
-    setError("Passwords do not match.");
-    return;
-  }
-  setError(""); // Clear errors if validation passes
-
-  console.log("Password Reset successful!");
-  try {
-    const response = await axios.put(
-      `https://aligndesk.dropyourbusiness.com/api/employee/reset-password/${resetPasswordData.Employee_id}`,
-      { new_password: newPassword }
-    );
-
-    if (response.status === 200) {
-      toast.success("Password reset successfully!");
-      
-      // Send confirmation email using EmailJS
-      const emailParams = {
-        user_email: resetPasswordData.Email, 
-        message: newPassword ,
-        name: resetPasswordData.FirstName      
-      };
-
-      emailjs
-        .send(
-          "service_f5e1n5a", // Replace with your actual EmailJS Service ID
-          "template_6x9pp0s", // Replace with your actual EmailJS Template ID
-          emailParams,
-          "kJlfMgqOZEvNKqUpw" // Replace with your actual EmailJS Public Key
-        )
-        .then(() => {
-          toast.success("Password reset email sent successfully!");
-        })
-        .catch((emailError) => {
-          console.error("Error sending email:", emailError);
-          toast.error("Failed to send password reset email.");
-        });
-
-      closeResetPasswordModal();
-    } else {
-      toast.error("Failed to reset password. Try again.");
+  const handleResetPassword = async () => {
+    if (!newPassword.trim() || !confirmPassword.trim()) {
+      setError("Both fields are required.");
+      return;
     }
-  } catch (error) {
-    console.error("Error resetting password:", error);
-    toast.error("An error occurred while resetting the password.");
-  }
-};
+    if (!newPassword || newPassword.length < 6) {
+      toast.error("Password must be at least 6 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setError(""); // Clear errors if validation passes
+
+    console.log("Password Reset successful!");
+    try {
+      const response = await axios.put(
+        `https://aligndesk.dropyourbusiness.com/api/employee/reset-password/${resetPasswordData.Employee_id}`,
+        { new_password: newPassword }
+      );
+
+      if (response.status === 200) {
+        toast.success("Password reset successfully!");
+
+        // Send confirmation email using EmailJS
+        const emailParams = {
+          user_email: resetPasswordData.Email,
+          message: newPassword,
+          name: resetPasswordData.FirstName,
+        };
+
+        emailjs
+          .send(
+            "service_f5e1n5a", // Replace with your actual EmailJS Service ID
+            "template_6x9pp0s", // Replace with your actual EmailJS Template ID
+            emailParams,
+            "kJlfMgqOZEvNKqUpw" // Replace with your actual EmailJS Public Key
+          )
+          .then(() => {
+            toast.success("Password reset email sent successfully!");
+          })
+          .catch((emailError) => {
+            console.error("Error sending email:", emailError);
+            toast.error("Failed to send password reset email.");
+          });
+
+        closeResetPasswordModal();
+      } else {
+        toast.error("Failed to reset password. Try again.");
+      }
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      toast.error("An error occurred while resetting the password.");
+    }
+  };
 
   return (
     <div>
@@ -785,8 +848,89 @@ const handleResetPassword = async () => {
           isResetPassword={true === "manager" || "admin"}
           isDeleteAction={true === "manager" || "admin"}
           isEditAction={true === "manager" || "admin"}
+          isDashboardProgress={true}
+          handleDashboard={(employee) => OpenDashBoardModal(employee)}
         />
       )}
+
+      {/* Pie Chart Modal */}
+      <Modal
+        isOpen={isDashBoardModal}
+        onRequestClose={() => setIsDashBoardModal(false)} // Add this line
+        contentLabel="Dashboard Progress"
+        className="dashboard-pie-modal"
+      >
+        <div className="modal-container">
+          {/* <h3>Task Status Overview for Task ID: {employee.Employee_id}</h3> */}
+
+          {loading ? (
+            <p>Loading...</p>
+          ) : errors ? (
+            <p style={{ color: "red" }}>{errors}</p>
+          ) : (
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  outerRadius={100}
+                  fill="#8884d8"
+                  dataKey="value"
+                  label={({ name, percent }) =>
+                    `${name} ${(percent * 100).toFixed(0)}%`
+                  }
+                >
+                  {pieData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={COLORS[index % COLORS.length]}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          )}
+
+          {/* <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  outerRadius={100}
+                  fill="#8884d8"
+                  dataKey="value"
+                  label={({ name, percent }) =>
+                    `${name} ${(percent * 100).toFixed(0)}%`
+                  }
+                >
+                  {pieData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={COLORS[index % COLORS.length]}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer> */}
+
+          {/* <Button
+            onClick={() => setIsModalOpen(false)}
+            variant="contained"
+            color="primary"
+          >
+            Close
+          </Button> */}
+        </div>
+      </Modal>
+
       {/* Address */}
       <Dialog
         open={addressDialogOpen}
@@ -878,7 +1022,7 @@ const handleResetPassword = async () => {
           </div>
         </div>
       )}
-     {/*Upload Confirmation Modal for Employees */}
+      {/*Upload Confirmation Modal for Employees */}
       <Modal
         isOpen={isUploadModalOpen}
         onRequestClose={cancelImageUpload}
@@ -1191,7 +1335,6 @@ const handleResetPassword = async () => {
                   }}
                 >
                   {/* Admin can assign all roles */}
-
 
                   <MenuItem value="T">Team Leader</MenuItem>
                   <MenuItem value="E">Employee</MenuItem>

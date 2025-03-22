@@ -1,0 +1,109 @@
+/* Dashboard Grid Layout */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+  .card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.2); /* Transparent glass effect */
+    border-radius: 15px;
+    padding: 10px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px); /* Blur effect */
+    transition: transform 0.2s ease-in-out;
+    color: white;
+    font-weight: bold;
+    overflow: hidden;
+  }
+  /* Hover effect */
+.card:hover {
+  transform: translateY(-5px);
+}
+  /* Titles */
+.card h3 {
+  font-size: 18px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+ /* Numbers */
+.card p {
+  font-size: 20px;
+  font-weight: bold;
+  z-index: 2;
+  padding-bottom:0px;
+  color:white;
+}
+.card-text{
+  text-align:left;
+  padding-left: 10px;
+}
+  .total {
+    background: #93c5fd;
+    color: white;
+  }  
+  .pending {
+    background: #fd9696;
+    color: white;
+  }  
+  .ongoing {
+    background: #FFA726;
+    color: white;
+  }  
+  .completed {
+    background: #66BB6A;
+    color: white;
+  }  
+    .in-review {
+    background: #42A5F5;
+    color: white;
+  }  
+  .deadline {
+    background: #ff5454;
+    color: white;
+  }
+ /* Icon in the Background */
+.icon-bg {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  font-size: 50px;
+  opacity: 0.2; /* Faded icon effect */
+}
+.chart-main-container{
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+.chart-container{
+  display:flex;
+  flex-direction: column;
+  background-color: #ebebebda;
+  justify-content: center;
+  /* align-items: flex-start; */
+  width: 49%;
+}
+/*Specific colors for card backgrounds */
+.total { background: linear-gradient(135deg, #b3d4fc, #5a9dfc); } /* Vibrant Blue */
+.pending { background: linear-gradient(135deg, #ffdab3, #ff9f45); } /* Warm Orange */
+.ongoing { background: linear-gradient(135deg, #ffb3b3, #ff4d4d); } /* Soft but Bright Red */
+.completed { background: linear-gradient(135deg, #aaf0d1, #45d69e); } /* Refreshing Green */
+.in-review { background: linear-gradient(135deg, #d4b3ff, #9f45ff); } /* Gentle Purple */
+.deadline { background: linear-gradient(135deg, #ffb3c6, #ff4f79); } /* Soft but Striking Pink */
+
+.total-companies { background: linear-gradient(135deg, #b3d4fc, #5a9dfc); } /* Vibrant Blue */
+.total-employees { background: linear-gradient(135deg, #ffdab3, #ff9f45); } /* Warm Orange */
+.total-tasks { background: linear-gradient(135deg, #ffb3b3, #ff4d4d); } /* Soft but Bright Red */
+.total-departments { background: linear-gradient(135deg, #aaf0d1, #45d69e); } /* Refreshing Green */
+.total-teams{ background: linear-gradient(135deg, #d4b3ff, #9f45ff); } /* Gentle Purple */
+.total-projects{ background: linear-gradient(135deg, #ffb3c6, #ff4f79); } /* Soft but Striking Pink */
+/* .chart-main-container{
+  display: flex;
+  flex-direction: row; */
+  /* justify-content: center;
+  align-items: center;
+  width: 100%; */
+/* } */
+

@@ -25,6 +25,7 @@ import { ToastContainer, toast } from "react-toastify";
 import { BsListCheck } from "react-icons/bs";
 import dayjs from "dayjs";
 import { CiWarning } from "react-icons/ci";
+import { MdDashboard } from "react-icons/md";
 import {
   Dialog,
   DialogContent,
@@ -44,7 +45,7 @@ const TaskPage = () => {
   const [deleteServiceId, setDeleteServiceId] = useState(null);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredTask, setFilteredTasks] = useState([]); // For search functionality
-  const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
+  const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click  
   // const [subtask, setSubTasks] = useState([]);
   const [dateRange, setDateRange] = useState([
     //daterange
@@ -222,7 +223,6 @@ const TaskPage = () => {
             : "Unknown Employee",
         };
       });
-
       // Update tasks state with the enriched data
       setTasks(taskDataWithDetails);
       setFilteredTasks(taskDataWithDetails);
@@ -618,7 +618,8 @@ const TaskPage = () => {
       toast.error("Error Updating Subtask");
       console.error("Error updating subtask:", error);
     }
-  };
+  }; 
+  
   //Table columns
   const columns = [
     { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
@@ -954,7 +955,7 @@ const TaskPage = () => {
           handleProgress={handleProgress}
           isTaskProgress={true}
           isDeleteAction={userRole === "admin"} // Only show delete action for admin
-          isEditAction={true}
+          isEditAction={true}         
         />
       )}
       {/* Address */}

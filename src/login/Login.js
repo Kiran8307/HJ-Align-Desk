@@ -68,9 +68,15 @@ const Login = () => {
         const user = result.data.data;
         localStorage.setItem("user", JSON.stringify(user));
         localStorage.setItem("role", user.role);
+        const role = localStorage.getItem("role");
+        console.log("role-->",role)
         // sessionStorage.setItem("user", JSON.stringify(user)); // Store user data in sessionStorage
         // sessionStorage.setItem("role", user.role); // Store user role in sessionStorage
-        navigate("/dashboard");
+        if (role === "admin") {
+          navigate("/admindashboard"); 
+        } else {
+          navigate("/dashboard");
+        }
       } else {
         toast.error("Invalid email or password");
       }

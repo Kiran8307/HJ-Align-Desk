@@ -14,6 +14,7 @@ import { TiArrowUnsorted } from "react-icons/ti";
 import { FaSortDown, FaSortUp } from "react-icons/fa6";
 import { GiProgression } from "react-icons/gi";
 import { MdOutlineLockReset } from "react-icons/md";
+import { MdDashboard } from "react-icons/md";
 
 const GlobalFilter = ({ globalFilter, setGlobalFilter }) => {
   return (
@@ -41,6 +42,8 @@ const TableOne = ({
   handleEdit,
   handleProgress,
   isTaskProgress,
+  handleDashboard,
+  isDashboardProgress,
   isResetPassword,
   handleResetPassword,
   isEditAction,
@@ -130,6 +133,14 @@ const TableOne = ({
                   {!hideActions && (
                     <td className="table-cell">
                       <div className="tablebutton">
+                      {isDashboardProgress && (
+                          <button
+                            className="btn-progress"
+                            onClick={() => handleDashboard(row.original)}
+                          >
+                            <MdDashboard />
+                          </button>
+                        )}
                         {isTaskProgress && (
                           <button
                             className="btn-progress"
@@ -137,7 +148,7 @@ const TableOne = ({
                           >
                             <GiProgression />
                           </button>
-                        )}
+                        )}                        
                         {isResetPassword && (
                           <button
                             className="btn-resetpassword"

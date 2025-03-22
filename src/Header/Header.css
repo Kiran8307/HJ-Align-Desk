@@ -51,6 +51,7 @@
   top: 55px;
   right: 10px;
   border: 1px solid #ccc;
+  z-index: 1;
 }
 /* Dropdown Items */
 .dropdown li {

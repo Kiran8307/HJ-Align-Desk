@@ -13,10 +13,16 @@ const Sidebar = () => {
 
   const menuItems = [
     {
+      path: "/admindashboard",
+      icon: <MdDashboard />,
+      label: "Dashboard",
+      roles: ["admin"],
+    },
+    {
       path: "/dashboard",
       icon: <MdDashboard />,
       label: "Dashboard",
-      roles: ["admin", "manager", "employee", "Team Leader"],
+      roles: ["manager", "employee", "Team Leader"],
     },
     {
       path: "/clientcompany",
