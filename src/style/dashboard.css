@@ -5,18 +5,18 @@
   gap: 20px;
   padding: 20px;
 }
-.card {
-  position: relative;
-  background: rgba(255, 255, 255, 0.2); /* Transparent glass effect */
-  border-radius: 15px;
-  padding: 10px;
-  text-align: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(10px); /* Blur effect */
-  transition: transform 0.2s ease-in-out;
-  color: white;
-  font-weight: bold;
-  overflow: hidden;
+  .card {
+    position: relative;
+    background: rgba(170, 32, 32, 0.2); /* Transparent glass effect */
+    border-radius: 15px;
+    padding: 10px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px); /* Blur effect */
+    transition: transform 0.2s ease-in-out;
+    color: white;
+    font-weight: bold;
+    overflow: hidden;
   }
   /* Hover effect */
 .card:hover {
@@ -74,16 +74,27 @@
 }
 .chart-main-container{
   display: flex;
-  justify-content: space-around;
-  align-items: center;
-}
-.chart-container{
-  display:flex;
-  flex-direction: column;
-  background-color: #ebebebda;
   justify-content: center;
-  /* align-items: flex-start; */
+  align-items: center;
+  gap: 10px;
+}
+.chart-container {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  justify-content: space-between;
+  gap: 10px;
   width: 49%;
+  padding: 20px;
+  border-radius: 12px; /* Soft rounded corners */
+  box-shadow: 0px 0px 5px 10px rgba(180, 178, 178, 0.1); /* Subtle shadow */
+  transition: all 0.3s ease-in-out; /* Smooth transition effect */
+}
+
+/* Optional: Hover effect */
+.chart-container:hover {
+  transform: translateY(-2px);
+  box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.15);
 }
 /*Specific colors for card backgrounds */
 .total { background: linear-gradient(135deg, #b3d4fc, #5a9dfc); } /* Vibrant Blue */

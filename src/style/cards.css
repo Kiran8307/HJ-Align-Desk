@@ -19,16 +19,16 @@
     gap: 8px;   
 }
 .task-column:nth-child(1) {
-    background: #fd9696;
+    background: linear-gradient(135deg, #ffb3b3, #ff4d4d);
 }
 .task-column:nth-child(2) {
-    background: #f0d35385;
+    background: linear-gradient(135deg, #ffdab3, #ff9f45);
 }
 .task-column:nth-child(3) {
-    background: #65acd385;
+    background: linear-gradient(135deg, #b3d4fc, #5a9dfc);
 }
 .task-column:nth-child(4) {
-    background: #64d66485;
+    background: linear-gradient(135deg, #aaf0d1, #45d69e);
 }
 .task-column h3 {
     text-align: Left;
