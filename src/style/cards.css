@@ -1,17 +1,13 @@
 .task-container {
     display: flex;
-    gap: 7px;
-    /* padding: 24px; */
+    gap: 7px;  
     padding-top: 15px;
     padding-left: 10px;
     justify-content: center;
     align-items: flex-start;
-    overflow-x: auto;
-    /* background: linear-gradient(to right, #f4f4f4, #eaeaea); */
-    border-radius: 12px;
-    /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);*/
+    overflow-x: auto;   
+    border-radius: 12px;   
 }
-
 .task-column {
     flex: 1 1;
     background: #7e7d7d85;
@@ -22,23 +18,18 @@
     flex-direction: column;
     gap: 8px;   
 }
-
 .task-column:nth-child(1) {
     background: #fd9696;
 }
-
 .task-column:nth-child(2) {
     background: #f0d35385;
 }
-
 .task-column:nth-child(3) {
     background: #65acd385;
 }
-
 .task-column:nth-child(4) {
     background: #64d66485;
 }
-
 .task-column h3 {
     text-align: Left;
     font-size: 20px;
@@ -47,7 +38,6 @@
     margin-top: 0px;
     color: #333;
 }
-
 .task-card {   
     border-radius: 20px !important;
     text-align: left;
@@ -55,52 +45,41 @@
     background-color: #ffffff;   
     border-left: 6px solid #ccc;
 }
-
 .priority-high {   
     color: #e74c3c;
 }
-
 .priority-medium {  
     color: #f39c12;
 }
-
 .priority-low {    
     color: #27ae60;
 }
-
 .task-status-pending {
     border-left-color: #ff0000;
 }
-
 .task-status-ongoing {
     border-left-color: #ffa500;
 }
-
 .task-status-inreview {
     border-left-color: #0080ff;
 }
-
 .task-status-completed {
     border-left-color: #00ff00;
 }
-
 .task-card h4 {
     margin: 0;
     font-size: 18px;
     font-weight: bold;
     color: #222;
 }
-
 .task-card p {
     margin: 6px 0 0;
     font-size: 15px;
     color: #555;
 }
-
 .task-column h6 {
     font-size: 0.95em;
 }
-
 .priority-badge {
     display: inline-block;
     padding: 0px 5px;
@@ -109,12 +88,10 @@
     font-weight: bold;
     margin-left: 1px;
 }
-
 .progressbtn {
     padding: 5px !important;
     border-radius: 30px!important;
     width: 100% !important;
     font-size: 10PX !important;
-    line-height: none !important;
-    /* padding-bottom: 0px !important; */
+    line-height: none !important;   
 }

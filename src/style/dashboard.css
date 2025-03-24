@@ -5,18 +5,18 @@
   gap: 20px;
   padding: 20px;
 }
-  .card {
-    position: relative;
-    background: rgba(255, 255, 255, 0.2); /* Transparent glass effect */
-    border-radius: 15px;
-    padding: 10px;
-    text-align: center;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    backdrop-filter: blur(10px); /* Blur effect */
-    transition: transform 0.2s ease-in-out;
-    color: white;
-    font-weight: bold;
-    overflow: hidden;
+.card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.2); /* Transparent glass effect */
+  border-radius: 15px;
+  padding: 10px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px); /* Blur effect */
+  transition: transform 0.2s ease-in-out;
+  color: white;
+  font-weight: bold;
+  overflow: hidden;
   }
   /* Hover effect */
 .card:hover {
@@ -99,11 +99,4 @@
 .total-departments { background: linear-gradient(135deg, #aaf0d1, #45d69e); } /* Refreshing Green */
 .total-teams{ background: linear-gradient(135deg, #d4b3ff, #9f45ff); } /* Gentle Purple */
 .total-projects{ background: linear-gradient(135deg, #ffb3c6, #ff4f79); } /* Soft but Striking Pink */
-/* .chart-main-container{
-  display: flex;
-  flex-direction: row; */
-  /* justify-content: center;
-  align-items: center;
-  width: 100%; */
-/* } */
 

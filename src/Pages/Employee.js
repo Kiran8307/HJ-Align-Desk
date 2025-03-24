@@ -50,8 +50,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-Modal.setAppElement("#root");
-  
+// Modal.setAppElement("#root");  
 const COLORS = ["#fd9696", "#FFA726", "#42A5F5", "#66BB6A", "#FF0000"];
 
 const Employee = () => {
@@ -65,21 +64,17 @@ const Employee = () => {
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredEmployee, setFilteredEmployee] = useState([]); // For search functionality
-  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] =
-    useState(false);
+  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] = useState(false);
   const [resetPasswordData, setResetPasswordData] = useState(null);
   const [newPassword, setNewPassword] = useState("");
   const [showDeleteEmployeeBox, setShowDeleteEmployeeBox] = useState(false);
   const [deleteEmployeeName, setDeleteEmployeeName] = useState("");
   const [deleteEmployeeId, setDeleteEmployeeId] = useState(null);
-  const [employeeProfile, setEmployeeProfile] = useState(
-    "../images/imageicon.png"
-  ); // State to store profile image
+  const [employeeProfile, setEmployeeProfile] = useState("../images/imageicon.png"); // State to store profile image
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
-  const [selectedEmployeeName, setSelectedEmployeeName] = useState("");
-  const userRole = localStorage.getItem("role"); // Get user role from local storage
+  const [selectedEmployeeName, setSelectedEmployeeName] = useState("");  
   const [addressDialogOpen, setAddressDialogOpen] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -87,6 +82,7 @@ const Employee = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [selectedTaskId, setSelectedTaskId] = useState(null);
+  const userRole = localStorage.getItem("role"); // Get user role from local storage
   const userId = JSON.parse(localStorage.getItem("user"))?.id; // Fetch userId from local storage
   const [isDashBoardModal, setIsDashBoardModal] = useState(false);
   const [dashboardData, setDashboardData] = useState({
@@ -123,9 +119,7 @@ const Employee = () => {
   const [editMode, setEditMode] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploadStatus, setUploadStatus] = useState("");
-  const userData = JSON.parse(localStorage.getItem("user"));
-  // console.log("user",userData)
-  // const userId = userData.id;
+  const userData = JSON.parse(localStorage.getItem("user")); 
 
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files[0]);
@@ -145,8 +139,7 @@ const Employee = () => {
       console.log("department-->", deptData.DepartmentName);
       setDepartment(deptData);
     } catch (error) {
-      console.error("Error fetching department data:", error);
-      //   toast.error("Error fetching employee data.");
+      console.error("Error fetching department data:", error);      
     }
     setLoading(false);
   };
@@ -751,8 +744,6 @@ const Employee = () => {
     setResetPasswordData(null);
     setNewPassword("");
   };
-  // console.log("resetPasswordData", resetPasswordData);
-  // Reset Password API Call
 
   const handleResetPassword = async () => {
     if (!newPassword.trim() || !confirmPassword.trim()) {
@@ -768,24 +759,20 @@ const Employee = () => {
       return;
     }
     setError(""); // Clear errors if validation passes
-
     console.log("Password Reset successful!");
     try {
       const response = await axios.put(
         `https://aligndesk.dropyourbusiness.com/api/employee/reset-password/${resetPasswordData.Employee_id}`,
         { new_password: newPassword }
       );
-
       if (response.status === 200) {
-        toast.success("Password reset successfully!");
-
+        toast.success("Password reset successfully!");      
         // Send confirmation email using EmailJS
         const emailParams = {
           user_email: resetPasswordData.Email,
           message: newPassword,
           name: resetPasswordData.FirstName,
         };
-
         emailjs
           .send(
             "service_f5e1n5a", // Replace with your actual EmailJS Service ID
@@ -860,9 +847,7 @@ const Employee = () => {
         contentLabel="Dashboard Progress"
         className="dashboard-pie-modal"
       >
-        <div className="modal-container">
-          {/* <h3>Task Status Overview for Task ID: {employee.Employee_id}</h3> */}
-
+        <div className="modal-container">    
           {loading ? (
             <p>Loading...</p>
           ) : errors ? (
@@ -893,41 +878,7 @@ const Employee = () => {
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
-          )}
-
-          {/* <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  outerRadius={100}
-                  fill="#8884d8"
-                  dataKey="value"
-                  label={({ name, percent }) =>
-                    `${name} ${(percent * 100).toFixed(0)}%`
-                  }
-                >
-                  {pieData.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={COLORS[index % COLORS.length]}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer> */}
-
-          {/* <Button
-            onClick={() => setIsModalOpen(false)}
-            variant="contained"
-            color="primary"
-          >
-            Close
-          </Button> */}
+          )}      
         </div>
       </Modal>
 
@@ -967,10 +918,7 @@ const Employee = () => {
             placeholder="Enter new password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-          />
-          {/* <span className="eye-icon" onClick={() => setShowNewPassword(!showNewPassword)}>
-      {showNewPassword ? <FaEyeSlash /> : <FaEye />}
-    </span> */}
+          />       
         </div>
         {/* Confirm Password Input */}
         <div className="password-container">
@@ -1052,8 +1000,7 @@ const Employee = () => {
         onRequestClose={closeModal}
         contentLabel="Employee Form"
         shouldCloseOnOverlayClick={false}
-        className="add-employee-modal"
-        // shouldCloseOnOverlayClick={false}
+        className="add-employee-modal"       
         style={{
           content: {
             width: "625px",
@@ -1070,8 +1017,7 @@ const Employee = () => {
                 value={formData.employee_first_name}
                 error={!!errors.employee_first_name}
                 helperText={errors.employee_first_name}
-                onChange={handleInputChange}
-                // disabled={editMode} // Disable when editing
+                onChange={handleInputChange}                
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -1087,8 +1033,7 @@ const Employee = () => {
                 value={formData.employee_middle_name}
                 error={!!errors.employee_middle_name}
                 helperText={errors.employee_middle_name}
-                onChange={handleInputChange}
-                // disabled={editMode} // Disable when editing
+                onChange={handleInputChange}               
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -1104,8 +1049,7 @@ const Employee = () => {
                 value={formData.employee_last_name}
                 error={!!errors.employee_last_name}
                 helperText={errors.employee_last_name}
-                onChange={handleInputChange}
-                // disabled={editMode} // Disable when editing
+                onChange={handleInputChange}              
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -1123,8 +1067,7 @@ const Employee = () => {
                 value={formData.employee_email}
                 error={!!errors.employee_email}
                 helperText={errors.employee_email}
-                onChange={handleInputChange}
-                // disabled={editMode} // Disable when editing
+                onChange={handleInputChange}              
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -1335,7 +1278,6 @@ const Employee = () => {
                   }}
                 >
                   {/* Admin can assign all roles */}
-
                   <MenuItem value="T">Team Leader</MenuItem>
                   <MenuItem value="E">Employee</MenuItem>
                 </TextField>

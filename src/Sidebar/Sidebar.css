@@ -2,7 +2,7 @@
 .sidebar {
   height: 100vh;
   width: 215px;
-  background: linear-gradient(135deg, #004A78, #004A78);
+  background: linear-gradient(135deg, #004A78, #0088C7); /* Deep Ocean Blue to Vibrant Aqua Blue */
   color: #ecf0f1;
   display: flex;
   flex-direction: column;
@@ -12,13 +12,11 @@
   position: fixed;
   transition: width 0.3s ease-in-out;
 }
-
 /* Logo/Image */
 .image img {
   height: 65px;
   margin-bottom: 15px;
 }
-
 /* Sidebar Title */
 .sidebar-title {
   font-size: 22px;
@@ -27,7 +25,6 @@
   letter-spacing: 1.2px;
   margin-bottom: 20px;
 }
-
 /* Sidebar Menu */
 .sidebar-menu {
   list-style: none;
@@ -35,13 +32,11 @@
   margin: 0;
   width: 100%;
 }
-
 /* Sidebar List Items */
 .sidebar-menu li {
   width: 90%;
   margin: 5px;
 }
-
 /* Sidebar Links */
 .sidebar-menu li a {
   text-decoration: none;
@@ -56,14 +51,12 @@
   font-weight: 500;
   position: relative;
 }
-
 /* Highlight active link */
 .sidebar-menu li a.active {
-  background: #006DAE;
-  color: white;
+  background: #eff4f7;
+  color: rgb(44, 168, 235);
   /* font-weight: bold; */
 }
-
 /* Hover Effect - Smooth Background */
 .sidebar-menu li a:hover {
   background: rgba(255, 255, 255, 0.15);
@@ -71,7 +64,6 @@
   transform: translateX(5px);
   /* Small slide effect */
 }
-
 /* Collapsible Sidebar for Mobile Screens */
 /* @media (max-width: 768px) {
   .sidebar {
@@ -79,17 +71,14 @@
     align-items: flex-start;
     padding: 20px 10px;
   }
-
   .sidebar-title {
     display: none;
   }
-
   .sidebar-menu li a {
     justify-content: center;
     padding: 12px;
     font-size: 14px;
   }
-
   .sidebar-menu li a span {
     display: none;
   }

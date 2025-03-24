@@ -20,7 +20,7 @@ import {
 const COLORS = [
   "#0088FE",
   "#00C49F",
-  " #ff66cc",
+  "#ff66cc",
   "#FF8042",
   "#845EC2",
   "#FF0000",
@@ -40,11 +40,9 @@ const Admindashboard = () => {
     setLoading(true);
     try {
       const taskUrl = `https://aligndesk.dropyourbusiness.com/api/tasks`;
-  
       // Fetch task data
       const response = await axios.get(taskUrl);
       const taskData = response.data.task;
-  
       // Count tasks based on status
       const statusCounts = {
         completed: 0,
@@ -52,48 +50,43 @@ const Admindashboard = () => {
         ongoing: 0,
         inreview: 0,
       };
-  
       taskData.forEach((task) => {
         const status = task.project_task_status?.toLowerCase();
         if (statusCounts.hasOwnProperty(status)) {
           statusCounts[status]++;
         }
       });
-  
       // Prepare Pie Chart Data
       const pieChartData = [
-        { name: "Completed", value: statusCounts.completed },
         { name: "Pending", value: statusCounts.pending },
         { name: "Ongoing", value: statusCounts.ongoing },
-        { name: "In Review", value: statusCounts.inreview },
+        { name: "InReview", value: statusCounts.inreview },
+        { name: "Completed", value: statusCounts.completed },
       ];
-  
       setTaskStatusData(pieChartData);
       setTasks(taskData.length); // Store only task count, not the entire array
     } catch (error) {
       console.error("Error fetching task data:", error);
     }
     setLoading(false);
-  };  
+  };
   useEffect(() => {
     fetchTasks();
   }, []);
 
   const TASK_STATUS_COLORS = {
-    pending: "#fd9696", 
-    ongoing: "#FFA726", 
-    completed: "#42A5F5",
-    inreview: "#ccc", 
-    // deadline: "#FF0000", // Striking Pink
+    pending: "#fd9696",
+    ongoing: "#FFA726",
+    inreview: "#42A5F5",
+    completed: "#66BB6A",
+    deadline: "#FF0000",
   };
-  
 
   const EMPLOYEE_ROLE_COLORS = {
-    employees: "#45d69e", // Refreshing Green
-    teamleaders: "#ff9f45", // Warm Orange
-    managers: "#9f45ff", // Gentle Purple
+    employees: "#1D3557", // Dark Navy (Professional & Reliable)
+    teamleaders: "#E63946", // Strong Red (Power & Influence)
+    managers: "#A8DADC", // Soft Cyan (Calm & Strategic)
   };
-  
 
   const fetchEmployees = async () => {
     setLoading(true);
@@ -110,14 +103,12 @@ const Admindashboard = () => {
       const managers = employeeData.filter((emp) => emp.Role === "M").length;
       const teamLeaders = employeeData.filter((emp) => emp.Role === "T").length;
       const employees = employeeData.filter((emp) => emp.Role === "E").length;
-
       // Set Pie Chart Data
       const pieChartData = [
         { name: "Managers", value: managers },
         { name: "Team Leaders", value: teamLeaders },
         { name: "Employees", value: employees },
       ];
-
       setEmployeeRolesData(pieChartData);
       setEmployees(employeeData.length);
     } catch (error) {
@@ -125,11 +116,9 @@ const Admindashboard = () => {
     }
     setLoading(false);
   };
-
   useEffect(() => {
     fetchEmployees();
   }, []);
-
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -244,83 +233,71 @@ const Admindashboard = () => {
           </div>
         </div>
       </div>
-
-      {/* <div className="chart-main-container">
-    <div className="chart-container">
-        <h3>OverAll Overview</h3>
-        <ResponsiveContainer height={300}>
-          <PieChart>
-            <Pie
-              data={Data}
-              cx="50%"
-              cy="50%"
-              labelLine={false}
-              outerRadius={100}
-              fill="#8884d8"
-              dataKey="value"
-              label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-            >
-              {Data.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip />
-            <Legend />
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
-      </div> */}
       <div className="chart-main-container">
-      <div className="chart-container">
-  <h3>Employee Role Distribution</h3>
-  <ResponsiveContainer height={300}>
-    <PieChart>
-      <Pie
-        data={employeeRolesData}
-        cx="50%"
-        cy="50%"
-        labelLine={false}
-        outerRadius={100}
-        fill="#8884d8"
-        dataKey="value"
-        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-      >
-        {employeeRolesData.map((entry) => (
-          <Cell key={entry.name} fill={EMPLOYEE_ROLE_COLORS[entry.name.toLowerCase().replace(" ", "")] || "#8884d8"} />
-        ))}
-      </Pie>
-      <Tooltip />
-      <Legend />
-    </PieChart>
-  </ResponsiveContainer>
-</div>
-      <div className="chart-container">
-  <h3>Task Status Distribution</h3>
-  <ResponsiveContainer height={300}>
-    <PieChart>
-      <Pie
-        data={taskStatusData}
-        cx="50%"
-        cy="50%"
-        labelLine={false}
-        outerRadius={100}
-        fill="#8884d8"
-        dataKey="value"
-        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-      >
-        {taskStatusData.map((entry) => (
-          <Cell key={entry.name} fill={TASK_STATUS_COLORS[entry.name.toLowerCase()] || "#8884d8"} />
-        ))}
-      </Pie>
-      <Tooltip />
-      <Legend />
-    </PieChart>
-  </ResponsiveContainer>
-</div>
-    </div>
+        <div className="chart-container">
+          <h3>Employee Role Distribution</h3>
+          <ResponsiveContainer height={300}>
+            <PieChart>
+              <Pie
+                data={employeeRolesData}
+                cx="50%"
+                cy="50%"
+                labelLine={false}
+                outerRadius={100}
+                fill="#8884d8"
+                dataKey="value"
+                label={({ name, percent }) =>
+                  `${name} ${(percent * 100).toFixed(0)}%`
+                }
+              >
+                {employeeRolesData.map((entry) => (
+                  <Cell
+                    key={entry.name}
+                    fill={
+                      EMPLOYEE_ROLE_COLORS[
+                        entry.name.toLowerCase().replace(" ", "")
+                      ] || "#8884d8"
+                    }
+                  />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="chart-container">
+          <h3>Task Status Distribution</h3>
+          <ResponsiveContainer height={300}>
+            <PieChart>
+              <Pie
+                data={taskStatusData}
+                cx="50%"
+                cy="50%"
+                labelLine={false}
+                outerRadius={100}
+                fill="#8884d8"
+                dataKey="value"
+                label={({ name, percent }) =>
+                  `${name} ${(percent * 100).toFixed(0)}%`
+                }
+              >
+                {taskStatusData.map((entry) => (
+                  <Cell
+                    key={entry.name}
+                    fill={
+                      TASK_STATUS_COLORS[entry.name.toLowerCase()] || "#8884d8"
+                    }
+                  />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
     </div>
   );
 };
-
-
 export default Admindashboard;

@@ -519,8 +519,7 @@ const Project = () => {
       accessor: "ProjectStatus",
       Cell: ({ row }) => {
         const [showDropdown, setShowDropdown] = useState(false);
-        const userRole = localStorage.getItem("role");
-        
+        const userRole = localStorage.getItem("role");        
         const handleDropdownChange = async (newStatus) => {
           await handleStatusChange(row.original.id, newStatus);
           setShowDropdown(false);

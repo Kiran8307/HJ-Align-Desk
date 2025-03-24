@@ -4,7 +4,7 @@
   justify-content: space-between;
   padding: 10px 20px;
   color: #ecf0f1; 
-  background-color: #004A78;
+  background: linear-gradient(135deg, #004A78, #0088C7); /* Deep Ocean Blue to Vibrant Aqua Blue */
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);  
 }
 /* Left section of the header (logo, optional) */
@@ -41,7 +41,7 @@
 }
 /* Dropdown Container */
 .dropdown {
-  background: #004A78;
+  background: linear-gradient(135deg, #004A78, #0088C7); /* Deep Ocean Blue to Vibrant Aqua Blue */
   border-radius: 10px;
   box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
   min-width: 80px;
@@ -60,7 +60,7 @@
   transition: all 0.3sease-in-out;
   font-size: 16px;
   color: #ffffff;
-  background-color: #004A78;
+  background: linear-gradient(135deg, #004A78, #0088C7); /* Deep Ocean Blue to Vibrant Aqua Blue */
   display: flex;
   align-items: center;
   border-radius: 12px;

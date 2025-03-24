@@ -15,7 +15,7 @@
   border-radius: 8px;
 }
 .table-header-row {
-  background-color: #006DAE;
+  background: linear-gradient(135deg, #004A78, #0088C7); /* Lighter shade of sidebar color */
   color: #fff;
 }
 .table-header {
@@ -23,7 +23,7 @@
   text-align: center;
   font-size: 16px;
   font-weight: 600;
-  border-bottom: 3px solid #006DAE;
+  border-bottom: 3px solid #1E7FBF; /* Slightly darker for contrast */
   letter-spacing: 0.5px;
 }
 .table-row:nth-child(even) {
@@ -85,4 +85,9 @@
 }
 .pagination-main {
   justify-self: end;
+}
+.global{ 
+  margin-left: 1%;
+  margin-bottom: 1vh;
+  width: 200px;
 }

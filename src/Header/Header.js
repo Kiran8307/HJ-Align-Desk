@@ -100,21 +100,18 @@ const Header = () => {
     console.log("Logout button clicked"); // Debugging line
     setShowLogoutConfirm(true); // Set the state to show the confirmation modal
   };
-
   // Actual logout function
   const handleLogout = () => {
     localStorage.clear();
     setDropdownOpen(false);
     navigate("/");
   };
-
   // When the user confirms the logout action
   const handleConfirmLogout = () => {
     console.log("User confirmed logout"); // Debugging line
     handleLogout(); // Proceed with logout
     setShowLogoutConfirm(false); // Hide the confirmation modal
   };
-
   // When the user cancels the logout action
   const handleCancelLogout = () => {
     console.log("User cancelled logout"); // Debugging line
@@ -176,7 +173,6 @@ const Header = () => {
           )}
         </div>
       </div>
-
       {dropdownOpen && (
         <div className="dropdown">
           <ul>
@@ -185,7 +181,6 @@ const Header = () => {
           </ul>
         </div>
       )}
-
       {/* Confirmation Modal */}
       {showLogoutConfirm && (
         <div className="modal-overlay">
@@ -273,7 +268,6 @@ const Header = () => {
                   </div>
                 </>
               )}
-
               {(role === "manager" ||
                 role === "employee" ||
                 role === "Team Leader") && (
@@ -311,5 +305,4 @@ const Header = () => {
     </div>
   );
 };
-
 export default Header;

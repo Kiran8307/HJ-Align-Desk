@@ -18,6 +18,7 @@ import { MdDashboard } from "react-icons/md";
 
 const GlobalFilter = ({ globalFilter, setGlobalFilter }) => {
   return (
+    <div className="global">
     <TextField
       variant="outlined"
       placeholder="Filter..."
@@ -29,9 +30,9 @@ const GlobalFilter = ({ globalFilter, setGlobalFilter }) => {
             <FaSearch />
           </InputAdornment>
         ),
-      }}
-      style={{ marginLeft: "-80%", marginBottom: "1vh", width: "200px" }}
+      }}     
     />
+    </div>
   );
 };
 

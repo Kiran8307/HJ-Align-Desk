@@ -174,7 +174,6 @@ const Team = () => {
   // Confirm delete function
   const confirmDeleteTeam = async () => {
     if (!deleteTeamId) return;
-
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/team/delete/${deleteTeamId}`
@@ -248,11 +247,9 @@ const Team = () => {
           newErrors.team_name = "Team name already exists!";
         }
       }
-
       if (!formData.team_project_id) {
         newErrors.team_project_id = "Project name is required.";
       }
-
       if (!formData.team_employee_id) {
         newErrors.team_employee_id = "Team Leader is required.";
       }
@@ -265,7 +262,6 @@ const Team = () => {
       setErrors(errors); // Set errors in state for display
       return; // Stop the submission
     }
-
     try {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/team/update/${formData.team_id}`
@@ -407,7 +403,6 @@ const Team = () => {
                   ),
                 }}
               />
-
               <TextField
                 select
                 label="Project Name"
@@ -469,7 +464,6 @@ const Team = () => {
               </div>
             </div>
           </div>
-
           <div className="all-button-form">
             <button type="submit">{editMode ? "Edit" : "+Add"}</button>
             <button type="button" onClick={closeModal} className="close-button">
