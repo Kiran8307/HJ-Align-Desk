@@ -115,7 +115,7 @@ const Company = () => {
 
   //edit
   const handleEdit = (c) => {
-    console.log("cccc---->", c);
+    console.log("Editing Company Data:", c);
     setFormData({
       company_id: c.CompanyId,
       company_country: c.Country || "",
@@ -130,8 +130,15 @@ const Company = () => {
       company_logo: c.CompanyLogo || "",
       company_attachfile: c.CompanyAttach || "",
     });
-    setEditMode(true); // Enable edit mode
-    setIsModalOpen(true); // Open modal with pre-filled data
+    setEditMode(true);
+    setIsModalOpen(true);
+    // Fetch states and cities when editing
+    if (c.Country) {
+      fetchState(c.Country);
+    }
+    if (c.State) {
+      fetchCity(c.State);
+    }
   };
 
   //delete
@@ -139,7 +146,6 @@ const Company = () => {
   const handleDelete = async (c) => {
     const company_id = c.CompanyId;
     const company_name = c.CompanyName; // Get the company name for display
-
     if (!company_id) {
       toast.error("Invalid company ID. Please try again.");
       return;
@@ -153,7 +159,6 @@ const Company = () => {
   // Confirm delete action for company
   const confirmDeleteCompany = async () => {
     if (!deleteCompanyId) return;
-
     try {
       const response = await axios.delete(
         `https://aligndesk.dropyourbusiness.com/api/company/delete/${deleteCompanyId}`
@@ -237,66 +242,73 @@ const Company = () => {
       const response = await axios.get(
         "https://aligndesk.dropyourbusiness.com/api/countries"
       );
-      const countryData = response.data.data.map((country) => ({
-        CountryId: country.id,
-        CountryName: country.name,
-      }));
-      console.log("Fetched Countries:", countryData);
-      setCountry(countryData);
+      if (response.data && response.data.success) {
+        const countryData = response.data.data.map((country) => ({
+          CountryId: country.id,
+          CountryName: country.name,
+        }));
+        setCountry(countryData);
+      } else {
+        console.error("Invalid country response format:", response.data);
+      }
     } catch (error) {
       console.error("Error fetching country data:", error);
     }
     setLoading(false);
   };
-  useEffect(() => {
-    fetchCountry();
-  }, []);
-
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
-    if (!countryId) return; // Prevent API call if country is not selected
-    setLoading(true);
+    if (!countryId) return;
     try {
       const response = await axios.get(
         `https://aligndesk.dropyourbusiness.com/api/states/${countryId}`
       );
-      const stateData = response.data.data.map((state) => ({
-        StateId: state.id,
-        StateName: state.name,
-      }));
-      console.log("stateName-->", stateData.StateId);
-      setState(stateData);
+      if (response.data && response.data.success) {
+        const stateData = response.data.data.map((state) => ({
+          StateId: state.id,
+          StateName: state.name,
+        }));
+        setState(stateData);
+      } else {
+        console.error("Invalid state response format:", response.data);
+      }
     } catch (error) {
-      console.error("Error fetching state data:", error);
+      console.error("Error fetching states:", error);
     }
-    setLoading(false);
   };
-
   // Fetch City data based on selected State
   const fetchCity = async (stateId) => {
-    setLoading(true);
+    if (!stateId) return;
     try {
       const response = await axios.get(
         `https://aligndesk.dropyourbusiness.com/api/cities/${stateId}`
       );
-      const cityData = response.data.data.map((city) => ({
-        CityId: city.id,
-        CityName: city.name,
-      }));
-      setCity(cityData);
+      if (response.data && response.data.success) {
+        const cityData = response.data.data.map((city) => ({
+          CityId: city.id,
+          CityName: city.name,
+        }));
+        setCity(cityData);
+      } else {
+        console.error("Invalid city response format:", response.data);
+      }
     } catch (error) {
-      console.error("Error fetching city data:", error);
+      console.error("Error fetching cities:", error);
     }
-    setLoading(false);
   };
   useEffect(() => {
+    fetchCountry(); // Fetch countries on component mount
+  }, []);
+  useEffect(() => {
     if (formData.company_country) {
-      fetchState(formData.company_country); // Fetch states when a country is selected
+      fetchState(formData.company_country);
+      setFormData((prev) => ({ ...prev, company_state: "", company_city: "" }));
     }
   }, [formData.company_country]);
   useEffect(() => {
     if (formData.company_state) {
-      fetchCity(formData.company_state); // Fetch cities when a state is selected
+      fetchCity(formData.company_state);
+      setFormData((prev) => ({ ...prev, company_city: "" }));
     }
   }, [formData.company_state]);
 
@@ -310,9 +322,9 @@ const Company = () => {
       );
       const companyData = response.data.company.map((c) => ({
         CompanyId: c.company_id,
-        Country: c.country.id,
-        State: c.state.id,
-        City: c.city.id,
+        Country: c.country?.name || "N/A", // Fetch name directly if API provides it
+        State: c.state?.name || "N/A", // Fetch name directly if API provides it
+        City: c.city?.name || "N/A", // Fetch name directly if API provides it
         CompanyName: c.company_name,
         CompanyEmail: c.company_email,
         CompanyContact: c.company_contact,
@@ -392,7 +404,6 @@ const Company = () => {
               formData.company_name.toLowerCase() &&
             c.CompanyId !== formData.company_id // Allow same company to keep its name
         );
-
         if (duplicateCompany) {
           newErrors.company_name = "Company name already exists!";
         }
@@ -408,7 +419,6 @@ const Company = () => {
               formData.company_email.toLowerCase() &&
             c.CompanyId !== formData.company_id // Allow same company to keep its email
         );
-
         if (duplicateEmail) {
           newErrors.company_email = "Email already exists!";
         }
@@ -489,7 +499,9 @@ const Company = () => {
       }
     } catch (error) {
       console.error("File upload error:", error);
-      toast.error("File Type Must Be: pdf, doc, docx, xlsx, csv, txt, png, jpg, jpeg");
+      toast.error(
+        "File Type Must Be: pdf, doc, docx, xlsx, csv, txt, png, jpg, jpeg"
+      );
     }
   };
 
@@ -519,6 +531,7 @@ const Company = () => {
       toast.error("An error occurred while deleting the Company File.");
     }
   };
+
   //for upload image attachment in  company
   const handleImageUpload = async (CompanyId, img) => {
     console.log("image upload", img);
@@ -526,10 +539,8 @@ const Company = () => {
       toast.error("Please select a image.");
       return;
     }
-
     const formData = new FormData();
     formData.append("company_logo", img);
-
     try {
       const response = await axios.post(
         `https://aligndesk.dropyourbusiness.com/api/companylogo/add-image/${CompanyId}`,
@@ -538,7 +549,6 @@ const Company = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }
       );
-
       if (response.status === 200 || response.status === 201) {
         toast.success("Image uploaded successfully!");
         fetchCompanys(); // Refresh company after upload
@@ -610,7 +620,6 @@ const Company = () => {
       ),
     },
     { Header: "Contact", accessor: "CompanyContact", className: "table-cell" },
-
     {
       Header: "Address",
       accessor: "CompanyAddress",
@@ -681,7 +690,6 @@ const Company = () => {
       Cell: ({ row }) => {
         const [isHovered, setIsHovered] = useState(false);
         const hasFile = !!row.original.CompanyAttach; // Check if file exists
-
         return (
           <div
             className="file-cell"
@@ -966,28 +974,29 @@ const Company = () => {
                 label="Country"
                 name="company_country"
                 value={formData.company_country}
-                error={!!errors.company_country}
-                helperText={errors.company_country}
-                onChange={handleInputChange}
-                fullWidth
-                style={{ width: "190px" }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <GiWorld />
-                    </InputAdornment>
-                  ),
+                onChange={(e) => {
+                  setFormData({
+                    ...formData,
+                    company_country: e.target.value,
+                    company_state: "",
+                    company_city: "",
+                  });
+                  fetchState(e.target.value); // Fetch states when a country is selected
                 }}
+                fullWidth
               >
-                {/* <MenuItem value="">Select Company</MenuItem> */}
-                {country.map((countryData) => (
-                  <MenuItem
-                    key={countryData.CountryId}
-                    value={countryData.CountryId}
-                  >
-                    {countryData.CountryName}
-                  </MenuItem>
-                ))}
+                {country.length > 0 ? (
+                  country.map((countryData) => (
+                    <MenuItem
+                      key={countryData.CountryId}
+                      value={countryData.CountryId}
+                    >
+                      {countryData.CountryName}
+                    </MenuItem>
+                  ))
+                ) : (
+                  <MenuItem value="">No countries available</MenuItem>
+                )}
               </TextField>
 
               <TextField
@@ -995,25 +1004,25 @@ const Company = () => {
                 label="State"
                 name="company_state"
                 value={formData.company_state}
-                error={!!errors.company_state}
-                helperText={errors.company_state}
-                onChange={handleInputChange}
-                fullWidth
-                style={{ width: "190px" }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <FaCity />
-                    </InputAdornment>
-                  ),
+                onChange={(e) => {
+                  setFormData({
+                    ...formData,
+                    company_state: e.target.value,
+                    company_city: "",
+                  });
+                  fetchCity(e.target.value); // Fetch cities when a state is selected
                 }}
+                fullWidth
               >
-                {/* <MenuItem value="">Select State</MenuItem> */}
-                {state.map((stateData) => (
-                  <MenuItem key={stateData.StateId} value={stateData.StateId}>
-                    {stateData.StateName}
-                  </MenuItem>
-                ))}
+                {state.length > 0 ? (
+                  state.map((stateData) => (
+                    <MenuItem key={stateData.StateId} value={stateData.StateId}>
+                      {stateData.StateName}
+                    </MenuItem>
+                  ))
+                ) : (
+                  <MenuItem value="">No states available</MenuItem>
+                )}
               </TextField>
 
               <TextField
@@ -1021,26 +1030,20 @@ const Company = () => {
                 label="City"
                 name="company_city"
                 value={formData.company_city}
-                error={!!errors.company_city}
-                helperText={errors.company_city}
-                onChange={handleInputChange}
+                onChange={(e) =>
+                  setFormData({ ...formData, company_city: e.target.value })
+                }
                 fullWidth
-                style={{ width: "190px" }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
-                      <FaTreeCity />
-                    </InputAdornment>
-                  ),
-                }}
-                FaTreeCity
               >
-                {/* <MenuItem value="">Select State</MenuItem> */}
-                {city.map((cityData) => (
-                  <MenuItem key={cityData.CityId} value={cityData.CityId}>
-                    {cityData.CityName}
-                  </MenuItem>
-                ))}
+                {city.length > 0 ? (
+                  city.map((cityData) => (
+                    <MenuItem key={cityData.CityId} value={cityData.CityId}>
+                      {cityData.CityName}
+                    </MenuItem>
+                  ))
+                ) : (
+                  <MenuItem value="">No cities available</MenuItem>
+                )}
               </TextField>
             </div>
             {/* Row-4 */}

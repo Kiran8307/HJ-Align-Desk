@@ -50,7 +50,6 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-// Modal.setAppElement("#root");  
 const COLORS = ["#fd9696", "#FFA726", "#42A5F5", "#66BB6A", "#FF0000"];
 
 const Employee = () => {
@@ -74,7 +73,7 @@ const Employee = () => {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
-  const [selectedEmployeeName, setSelectedEmployeeName] = useState("");  
+  const [selectedEmployeeName, setSelectedEmployeeName] = useState("");
   const [addressDialogOpen, setAddressDialogOpen] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -119,7 +118,7 @@ const Employee = () => {
   const [editMode, setEditMode] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploadStatus, setUploadStatus] = useState("");
-  const userData = JSON.parse(localStorage.getItem("user")); 
+  const userData = JSON.parse(localStorage.getItem("user"));
 
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files[0]);
@@ -139,7 +138,7 @@ const Employee = () => {
       console.log("department-->", deptData.DepartmentName);
       setDepartment(deptData);
     } catch (error) {
-      console.error("Error fetching department data:", error);      
+      console.error("Error fetching department data:", error);
     }
     setLoading(false);
   };
@@ -425,16 +424,10 @@ const Employee = () => {
       employee_address: employee.Address || "",
       employee_pincode: employee.Pincode || "",
       employee_gender: employee.Gender || "",
-      employee_country:
-        country.find((c) => c.CountryName === employee.Country)?.CountryId ||
-        "",
-      employee_state:
-        state.find((s) => s.StateName === employee.State)?.StateId || "",
-      employee_city:
-        city.find((ct) => ct.CityName === employee.City)?.CityId || "",
-      employee_dept_id:
-        department.find((d) => d.DepartmentName === employee.DeptName)
-          ?.DepartmentId || "",
+      employee_country:country.find((c) => c.CountryName === employee.Country)?.CountryId || "",
+      employee_state:state.find((s) => s.StateName === employee.State)?.StateId || "",
+      employee_city:city.find((ct) => ct.CityName === employee.City)?.CityId || "",
+      employee_dept_id:department.find((d) => d.DepartmentName === employee.DeptName)?.DepartmentId || "",
       employee_dateofjoin: employee.DateofJoin || "",
       employee_dateofleave: employee.DateofLeave || "",
       employee_isactive: employee.IsActive || false,
@@ -523,6 +516,15 @@ const Employee = () => {
           ? "Employee updated successfully!"
           : "Employee added successfully!"
       );
+      if (!editMode) {
+        sendEmail(
+        formData.employee_email,
+        formData.employee_first_name,
+        formData.employee_password,
+        "template_1pamk3l" // Replace with your EmailJS template ID for new employees
+      );
+
+      }
       fetchEmployees(); // Refresh the table
       closeModal();
     } catch (error) {
@@ -541,10 +543,8 @@ const Employee = () => {
       console.error("Invalid employee object passed to dashboard");
       return;
     }
-
     setLoading(true);
     setErrors(null);
-
     try {
       const response = await axios.get(
         `https://aligndesk.dropyourbusiness.com/api/dashboard/${employee.Employee_id}`
@@ -562,7 +562,6 @@ const Employee = () => {
       setLoading(false);
     }
   };
-
   const pieData = [
     { name: "Pending", value: dashboardData.pending || 0 },
     { name: "Ongoing", value: dashboardData.ongoing || 0 },
@@ -766,37 +765,98 @@ const Employee = () => {
         { new_password: newPassword }
       );
       if (response.status === 200) {
-        toast.success("Password reset successfully!");      
+        toast.success("Password reset successfully!");
         // Send confirmation email using EmailJS
-        const emailParams = {
-          user_email: resetPasswordData.Email,
-          message: newPassword,
-          name: resetPasswordData.FirstName,
-        };
-        emailjs
-          .send(
-            "service_f5e1n5a", // Replace with your actual EmailJS Service ID
-            "template_6x9pp0s", // Replace with your actual EmailJS Template ID
-            emailParams,
-            "kJlfMgqOZEvNKqUpw" // Replace with your actual EmailJS Public Key
-          )
-          .then(() => {
-            toast.success("Password reset email sent successfully!");
-          })
-          .catch((emailError) => {
-            console.error("Error sending email:", emailError);
-            toast.error("Failed to send password reset email.");
-          });
+      //   const emailParams = {
+      //     user_email: resetPasswordData.Email,
+      //     message: newPassword,
+      //     name: resetPasswordData.FirstName,
+      //   };
+      //   emailjs
+      //     .send(
+      //       "service_f5e1n5a", // Replace with your actual EmailJS Service ID
+      //       "template_6x9pp0s", // Replace with your actual EmailJS Template ID
+      //       emailParams,
+      //       "kJlfMgqOZEvNKqUpw" // Replace with your actual EmailJS Public Key
+      //     )
+      //     .then(() => {
+      //       toast.success("Password reset email sent successfully!");
+      //     })
+      //     .catch((emailError) => {
+      //       console.error("Error sending email:", emailError);
+      //       toast.error("Failed to send password reset email.");
+      //     });
 
-        closeResetPasswordModal();
-      } else {
-        toast.error("Failed to reset password. Try again.");
-      }
+      //   closeResetPasswordModal();
+      // } else {
+      //   toast.error("Failed to reset password. Try again.");
+      // }
+      sendEmail(
+        resetPasswordData.Email,
+        resetPasswordData.FirstName,
+        newPassword,
+        "template_6x9pp0s" // Replace with your EmailJS template ID for password reset
+      );
+
+      closeResetPasswordModal();
+    } else {
+      toast.error("Failed to reset password. Try again.");
+    }
+
     } catch (error) {
       console.error("Error resetting password:", error);
       toast.error("An error occurred while resetting the password.");
     }
   };
+
+  // Function to send email
+// const sendEmail = (Email, FirstName, password) => {
+//   const emailParams = {
+//     user_email: Email,
+//     name: FirstName,
+//     message: `Your password is: ${password}`,
+//   };
+
+//   emailjs
+//     .send(
+//       "service_f5e1n5a", 
+//       "template_6x9pp0s", 
+//       emailParams,
+//       "kJlfMgqOZEvNKqUpw" 
+//     )
+//     .then(() => {
+//       toast.success("Email Through Password sent successfully!");
+//     })
+//     .catch((emailError) => {
+//       console.error("Error sending email:", emailError);
+//       toast.error("Failed to send password email.");
+//     });
+// };
+// Function to send an email using a dynamic template
+const sendEmail = (Email, FirstName, password, templateId) => {
+  const emailParams = {
+    user_email: Email,
+    name: FirstName,
+    message: `${password}`,
+  };
+
+  emailjs
+    .send(
+      "service_f5e1n5a", // Replace with your actual EmailJS Service ID
+      templateId, // Pass different template IDs
+      emailParams,
+      "kJlfMgqOZEvNKqUpw" // Replace with your actual EmailJS Public Key
+    )
+    .then(() => {
+      toast.success("Email sent successfully!");
+    })
+    .catch((emailError) => {
+      console.error("Error sending email:", emailError);
+      toast.error("Failed to send email.");
+    });
+};
+
+
 
   return (
     <div>
@@ -847,7 +907,7 @@ const Employee = () => {
         contentLabel="Dashboard Progress"
         className="dashboard-pie-modal"
       >
-        <div className="modal-container">    
+        <div className="modal-container">
           {loading ? (
             <p>Loading...</p>
           ) : errors ? (
@@ -878,7 +938,7 @@ const Employee = () => {
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
-          )}      
+          )}
         </div>
       </Modal>
 
@@ -918,7 +978,7 @@ const Employee = () => {
             placeholder="Enter new password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-          />       
+          />
         </div>
         {/* Confirm Password Input */}
         <div className="password-container">
@@ -1000,7 +1060,7 @@ const Employee = () => {
         onRequestClose={closeModal}
         contentLabel="Employee Form"
         shouldCloseOnOverlayClick={false}
-        className="add-employee-modal"       
+        className="add-employee-modal"
         style={{
           content: {
             width: "625px",
@@ -1017,7 +1077,7 @@ const Employee = () => {
                 value={formData.employee_first_name}
                 error={!!errors.employee_first_name}
                 helperText={errors.employee_first_name}
-                onChange={handleInputChange}                
+                onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -1033,7 +1093,7 @@ const Employee = () => {
                 value={formData.employee_middle_name}
                 error={!!errors.employee_middle_name}
                 helperText={errors.employee_middle_name}
-                onChange={handleInputChange}               
+                onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -1049,7 +1109,7 @@ const Employee = () => {
                 value={formData.employee_last_name}
                 error={!!errors.employee_last_name}
                 helperText={errors.employee_last_name}
-                onChange={handleInputChange}              
+                onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
@@ -1067,7 +1127,7 @@ const Employee = () => {
                 value={formData.employee_email}
                 error={!!errors.employee_email}
                 helperText={errors.employee_email}
-                onChange={handleInputChange}              
+                onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
