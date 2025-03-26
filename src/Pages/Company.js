@@ -842,7 +842,7 @@ const Company = () => {
         contentLabel="Confirm Upload"
         className="upload-confirmation-modal"
       >
-        <h2>
+        <h2 style={{color:"#e74c3c"}}>
           <CiWarning />
           Confirm Upload
         </h2>

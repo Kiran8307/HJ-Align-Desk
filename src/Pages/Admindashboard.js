@@ -82,12 +82,16 @@ const Admindashboard = () => {
     deadline: "#FF0000",
   };
 
+  // const EMPLOYEE_ROLE_COLORS = {
+  //   employees: "#1D3557", // Dark Navy (Professional & Reliable)
+  //   teamleaders: "#E63946", // Strong Red (Power & Influence)
+  //   managers: "#A8DADC", // Soft Cyan (Calm & Strategic)
+  // };
   const EMPLOYEE_ROLE_COLORS = {
-    employees: "#1D3557", // Dark Navy (Professional & Reliable)
-    teamleaders: "#E63946", // Strong Red (Power & Influence)
-    managers: "#A8DADC", // Soft Cyan (Calm & Strategic)
+    employees: "#1E3A8A", // Royal Blue (Professional & Dependable)
+    teamleaders: "#FF6B6B", // Coral Red (Energy & Authority)
+    managers: "#48CAE4", // Sky Blue (Innovation & Vision)
   };
-
   const fetchEmployees = async () => {
     setLoading(true);
     try {

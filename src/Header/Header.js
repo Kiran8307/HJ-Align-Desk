@@ -127,19 +127,34 @@ const Header = () => {
         <div className="greeting-container">
           {/* Display Name */}
           <span className="user-name">
-            {" "}
             {role === "admin"
               ? userData?.admin_fullname
-              : `${userData?.employee_first_name} ${userData?.employee_last_name}`}
+                  ?.split(" ")
+                  .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                  .join(" ")
+              : `${
+                  userData?.employee_first_name?.charAt(0).toUpperCase() +
+                  userData?.employee_first_name?.slice(1)
+                } 
+         ${
+           userData?.employee_last_name?.charAt(0).toUpperCase() +
+           userData?.employee_last_name?.slice(1)
+         }`}
             ,
           </span>
           {/* Display Designation Only for Employee, Manager, Team Leader */}
           {role === "admin" ? (
-            <span className="designation">{role || "No Role"}</span>
+            <span className="designation">
+              {role.charAt(0).toUpperCase() + role.slice(1)}
+            </span>
           ) : (
             <span className="designation">
-              {userData?.employee_type || "No Designation"} |{" "}
-              {role || "No Role"}
+              {userData?.employee_type
+                ? userData.employee_type.charAt(0).toUpperCase() +
+                  userData.employee_type.slice(1)
+                : "No Designation"}{" "}
+              |{" "}
+              {role ? role.charAt(0).toUpperCase() + role.slice(1) : "No Role"}
             </span>
           )}
         </div>
@@ -232,12 +247,10 @@ const Header = () => {
                     role === "admin"
                       ? userData.admin_profile || "../images/icon.png"
                       : role === "team_leader"
-                      ? userData.employee_profile ||
-                        "../images/icon.png"
+                      ? userData.employee_profile || "../images/icon.png"
                       : role === "manager"
                       ? userData.employee_profile || "../images/icon.png"
-                      : userData.employee_profile ||
-                        "../images/icon.png"
+                      : userData.employee_profile || "../images/icon.png"
                   }
                   alt="Profile"
                   className="mprofile-img"

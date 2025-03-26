@@ -63,13 +63,16 @@ const Employee = () => {
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredEmployee, setFilteredEmployee] = useState([]); // For search functionality
-  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] = useState(false);
+  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] =
+    useState(false);
   const [resetPasswordData, setResetPasswordData] = useState(null);
   const [newPassword, setNewPassword] = useState("");
   const [showDeleteEmployeeBox, setShowDeleteEmployeeBox] = useState(false);
   const [deleteEmployeeName, setDeleteEmployeeName] = useState("");
   const [deleteEmployeeId, setDeleteEmployeeId] = useState(null);
-  const [employeeProfile, setEmployeeProfile] = useState("../images/imageicon.png"); // State to store profile image
+  const [employeeProfile, setEmployeeProfile] = useState(
+    "../images/imageicon.png"
+  ); // State to store profile image
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(null);
@@ -83,14 +86,8 @@ const Employee = () => {
   const [selectedTaskId, setSelectedTaskId] = useState(null);
   const userRole = localStorage.getItem("role"); // Get user role from local storage
   const userId = JSON.parse(localStorage.getItem("user"))?.id; // Fetch userId from local storage
-  const [isDashBoardModal, setIsDashBoardModal] = useState(false);
-  const [dashboardData, setDashboardData] = useState({
-    pending: 0,
-    ongoing: 0,
-    completed: 0,
-    inReview: 0,
-    deadline: 0,
-  });
+  const [isDashboardModalOpen, setIsDashboardModalOpen] = useState(false);
+  const [openDashboardModalData, setDashboardOpenModalData] = useState(null);
 
   const [formData, setFormData] = useState({
     employee_first_name: "",
@@ -312,6 +309,7 @@ const Employee = () => {
   const closeModal = () => {
     setIsModalOpen(false);
   };
+
   //code for delete Employee
   const handleDelete = async (emp) => {
     const employee_id = emp.Employee_id;
@@ -351,6 +349,7 @@ const Employee = () => {
       setShowDeleteEmployeeBox(false); // Close the box on error
     }
   };
+
   const cancelDeleteEmployee = () => {
     setShowDeleteEmployeeBox(false); // Close the box
   };
@@ -424,10 +423,16 @@ const Employee = () => {
       employee_address: employee.Address || "",
       employee_pincode: employee.Pincode || "",
       employee_gender: employee.Gender || "",
-      employee_country:country.find((c) => c.CountryName === employee.Country)?.CountryId || "",
-      employee_state:state.find((s) => s.StateName === employee.State)?.StateId || "",
-      employee_city:city.find((ct) => ct.CityName === employee.City)?.CityId || "",
-      employee_dept_id:department.find((d) => d.DepartmentName === employee.DeptName)?.DepartmentId || "",
+      employee_country:
+        country.find((c) => c.CountryName === employee.Country)?.CountryId ||
+        "",
+      employee_state:
+        state.find((s) => s.StateName === employee.State)?.StateId || "",
+      employee_city:
+        city.find((ct) => ct.CityName === employee.City)?.CityId || "",
+      employee_dept_id:
+        department.find((d) => d.DepartmentName === employee.DeptName)
+          ?.DepartmentId || "",
       employee_dateofjoin: employee.DateofJoin || "",
       employee_dateofleave: employee.DateofLeave || "",
       employee_isactive: employee.IsActive || false,
@@ -442,7 +447,6 @@ const Employee = () => {
     // Validation Logic
     const validateForm = () => {
       const newErrors = {};
-      // const employee_confirm_password="";
       if (!formData.employee_first_name) {
         newErrors.employee_first_name = "First name is required.";
       }
@@ -518,12 +522,11 @@ const Employee = () => {
       );
       if (!editMode) {
         sendEmail(
-        formData.employee_email,
-        formData.employee_first_name,
-        formData.employee_password,
-        "template_1pamk3l" // Replace with your EmailJS template ID for new employees
-      );
-
+          formData.employee_email,
+          formData.employee_first_name,
+          formData.employee_password,
+          "template_1pamk3l" // Replace with your EmailJS template ID for new employees
+        );
       }
       fetchEmployees(); // Refresh the table
       closeModal();
@@ -531,44 +534,6 @@ const Employee = () => {
       console.error("Error submitting data:", error);
     }
   };
-
-  //display piechart for particular selected id
-  const OpenDashBoardModal = (employee) => {
-    setIsDashBoardModal(true);
-    handleDashboard(employee); // Fetches and sets pie data
-  };
-
-  const handleDashboard = async (employee) => {
-    if (!employee || !employee.Employee_id) {
-      console.error("Invalid employee object passed to dashboard");
-      return;
-    }
-    setLoading(true);
-    setErrors(null);
-    try {
-      const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/dashboard/${employee.Employee_id}`
-      );
-
-      if (response.status === 200 && response.data.total_tasks > 0) {
-        setDashboardData(response.data.task_status_counts);
-      } else {
-        throw new Error(response.data.message || "No tasks found.");
-      }
-    } catch (error) {
-      console.error("Error fetching dashboard data:", error);
-      setErrors(error.message || "Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
-  };
-  const pieData = [
-    { name: "Pending", value: dashboardData.pending || 0 },
-    { name: "Ongoing", value: dashboardData.ongoing || 0 },
-    { name: "Completed", value: dashboardData.completed || 0 },
-    { name: "InReview", value: dashboardData.inReview || 0 },
-    { name: "Deadline", value: dashboardData.deadline || 0 },
-  ];
 
   // Table columns
   const columns = [
@@ -704,6 +669,7 @@ const Employee = () => {
     },
     { Header: "DOJ", accessor: "DateofJoin", className: "table-cell" },
   ];
+
   //for upload image attachment in emp
   const handleImageUpload = async (Employee_id, img) => {
     if (!img) {
@@ -731,12 +697,14 @@ const Employee = () => {
       toast.error("An error occurred while uploading the image.");
     }
   };
+
   // Open Reset Password Modal
   const openResetPasswordModal = (employee) => {
     setResetPasswordData(employee);
     setNewPassword("");
     setIsResetPasswordModalOpen(true);
   };
+
   // Close Reset Password Modal
   const closeResetPasswordModal = () => {
     setIsResetPasswordModalOpen(false);
@@ -766,97 +734,121 @@ const Employee = () => {
       );
       if (response.status === 200) {
         toast.success("Password reset successfully!");
-        // Send confirmation email using EmailJS
-      //   const emailParams = {
-      //     user_email: resetPasswordData.Email,
-      //     message: newPassword,
-      //     name: resetPasswordData.FirstName,
-      //   };
-      //   emailjs
-      //     .send(
-      //       "service_f5e1n5a", // Replace with your actual EmailJS Service ID
-      //       "template_6x9pp0s", // Replace with your actual EmailJS Template ID
-      //       emailParams,
-      //       "kJlfMgqOZEvNKqUpw" // Replace with your actual EmailJS Public Key
-      //     )
-      //     .then(() => {
-      //       toast.success("Password reset email sent successfully!");
-      //     })
-      //     .catch((emailError) => {
-      //       console.error("Error sending email:", emailError);
-      //       toast.error("Failed to send password reset email.");
-      //     });
-
-      //   closeResetPasswordModal();
-      // } else {
-      //   toast.error("Failed to reset password. Try again.");
-      // }
-      sendEmail(
-        resetPasswordData.Email,
-        resetPasswordData.FirstName,
-        newPassword,
-        "template_6x9pp0s" // Replace with your EmailJS template ID for password reset
-      );
-
-      closeResetPasswordModal();
-    } else {
-      toast.error("Failed to reset password. Try again.");
-    }
-
+        sendEmail(
+          resetPasswordData.Email,
+          resetPasswordData.FirstName,
+          newPassword,
+          "template_6x9pp0s" // Replace with your EmailJS template ID for password reset
+        );
+        closeResetPasswordModal();
+      } else {
+        toast.error("Failed to reset password. Try again.");
+      }
     } catch (error) {
       console.error("Error resetting password:", error);
       toast.error("An error occurred while resetting the password.");
     }
   };
 
-  // Function to send email
-// const sendEmail = (Email, FirstName, password) => {
-//   const emailParams = {
-//     user_email: Email,
-//     name: FirstName,
-//     message: `Your password is: ${password}`,
-//   };
-
-//   emailjs
-//     .send(
-//       "service_f5e1n5a", 
-//       "template_6x9pp0s", 
-//       emailParams,
-//       "kJlfMgqOZEvNKqUpw" 
-//     )
-//     .then(() => {
-//       toast.success("Email Through Password sent successfully!");
-//     })
-//     .catch((emailError) => {
-//       console.error("Error sending email:", emailError);
-//       toast.error("Failed to send password email.");
-//     });
-// };
-// Function to send an email using a dynamic template
-const sendEmail = (Email, FirstName, password, templateId) => {
-  const emailParams = {
-    user_email: Email,
-    name: FirstName,
-    message: `${password}`,
+  // Function to send an email using a dynamic template
+  const sendEmail = (Email, FirstName, password, templateId) => {
+    const emailParams = {
+      user_email: Email,
+      name: FirstName,
+      message: `${password}`,
+    };
+    emailjs
+      .send(
+        "service_f5e1n5a", // Replace with your actual EmailJS Service ID
+        templateId, // Pass different template IDs
+        emailParams,
+        "kJlfMgqOZEvNKqUpw" // Replace with your actual EmailJS Public Key
+      )
+      .then(() => {
+        toast.success("Email sent successfully!");
+      })
+      .catch((emailError) => {
+        console.error("Error sending email:", emailError);
+        toast.error("Failed to send email.");
+      });
   };
 
-  emailjs
-    .send(
-      "service_f5e1n5a", // Replace with your actual EmailJS Service ID
-      templateId, // Pass different template IDs
-      emailParams,
-      "kJlfMgqOZEvNKqUpw" // Replace with your actual EmailJS Public Key
-    )
-    .then(() => {
-      toast.success("Email sent successfully!");
-    })
-    .catch((emailError) => {
-      console.error("Error sending email:", emailError);
-      toast.error("Failed to send email.");
-    });
-};
+  const pieData = [
+    {
+      name: "Pending",
+      value: openDashboardModalData?.taskStatusCounts?.pending || 0,
+    },
+    {
+      name: "Ongoing",
+      value: openDashboardModalData?.taskStatusCounts?.ongoing || 0,
+    },
+    {
+      name: "InReview",
+      value: openDashboardModalData?.taskStatusCounts?.inReview || 0,
+    },
+    {
+      name: "Completed",
+      value: openDashboardModalData?.taskStatusCounts?.completed || 0,
+    },
+    {
+      name: "Deadline",
+      value: openDashboardModalData?.taskStatusCounts?.deadline || 0,
+    },
+  ];
 
+  // Open Reset Password Modal
+  const openDashboardModal = (employee) => {
+    setIsDashboardModalOpen(true);
+    handleDashboard(employee);
+  };
 
+  // Close Reset Password Modal
+  const closeDashboardModal = () => {
+    setIsDashboardModalOpen(false);
+    setDashboardOpenModalData(null);
+  };
+
+  const handleDashboard = async (employee) => {
+    if (!employee || !employee.Employee_id) {
+      console.error("Invalid employee object passed to dashboard", employee);
+      return;
+    }
+    console.log("Dashboard clicked for-->");
+    setLoading(true);
+    setErrors(null);
+    try {
+      const response = await axios.get(
+        `https://aligndesk.dropyourbusiness.com/api/dashboard/${employee.Employee_id}`
+      );
+      console.log("API Response:", response.data);
+      if (response.status === 200 && response.data.total_tasks > 0) {
+        console.log("Task Status Data:", response.data.task_status_counts);
+        const taskStatusCounts = response.data.task_status_counts || {};
+
+        const cleanedTaskStatusCounts = {
+          pending: Number(taskStatusCounts.pending) || 0,
+          ongoing: Number(taskStatusCounts.ongoing) || 0,
+          inReview: Number(taskStatusCounts.inReview) || 0,
+          completed: Number(taskStatusCounts.completed) || 0,
+        };
+        console.log("Cleaned Task Status Data:", cleanedTaskStatusCounts);
+        setDashboardOpenModalData({
+          taskStatusCounts: cleanedTaskStatusCounts,
+          employeeName: `${employee.FirstName || ""} ${
+            employee.LastName || ""
+          }`,
+        });
+        setIsDashboardModalOpen(true);
+      } else {
+        throw new Error(response.data.message || "No tasks found.");
+      }
+    } catch (error) {
+      console.error("Error fetching dashboard data:", error);
+      setErrors(error.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div>
@@ -896,50 +888,61 @@ const sendEmail = (Email, FirstName, password, templateId) => {
           isDeleteAction={true === "manager" || "admin"}
           isEditAction={true === "manager" || "admin"}
           isDashboardProgress={true}
-          handleDashboard={(employee) => OpenDashBoardModal(employee)}
+          handleDashboard={openDashboardModal}
         />
       )}
 
-      {/* Pie Chart Modal */}
+      {/* PieChart */}
       <Modal
-        isOpen={isDashBoardModal}
-        onRequestClose={() => setIsDashBoardModal(false)} // Add this line
-        contentLabel="Dashboard Progress"
-        className="dashboard-pie-modal"
+        isOpen={isDashboardModalOpen}
+        onRequestClose={closeDashboardModal}
+        contentLabel="Task Status"
+        className="task-status-modal"
+        style={{
+          content: {
+            width: "625px",
+          },
+        }}
       >
-        <div className="modal-container">
-          {loading ? (
-            <p>Loading...</p>
-          ) : errors ? (
-            <p style={{ color: "red" }}>{errors}</p>
-          ) : (
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  outerRadius={100}
-                  fill="#8884d8"
-                  dataKey="value"
-                  label={({ name, percent }) =>
-                    `${name} ${(percent * 100).toFixed(0)}%`
-                  }
-                >
-                  {pieData.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={COLORS[index % COLORS.length]}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          )}
-        </div>
+        {openDashboardModalData ? (
+          <>
+            <h2>Hello, {openDashboardModalData?.FirstName || "Employee"}</h2>
+
+            {loading ? (
+              <p>Loading...</p>
+            ) : errors ? (
+              <p style={{ color: "red" }}>{errors}</p>
+            ) : (
+              <ResponsiveContainer width="100%" height={300}>
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    outerRadius={100}
+                    fill="#8884d8"
+                    dataKey="value"
+                    label={({ name, percent }) =>
+                      `${name} ${(percent * 100).toFixed(0)}%`
+                    }
+                  >
+                    {pieData.map((entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={COLORS[index % COLORS.length]}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </>
+        ) : (
+          <h2>Loading...</h2> 
+        )}
       </Modal>
 
       {/* Address */}
@@ -962,7 +965,7 @@ const sendEmail = (Email, FirstName, password, templateId) => {
         contentLabel="Reset Password"
         className="reset-password-modal"
       >
-        <h2>Reset Password</h2>
+        <h2 style={{fontWeight:"bold"}}>Reset Password</h2>
         {resetPasswordData && (
           <p>
             Reset password for{" "}
@@ -1037,7 +1040,7 @@ const sendEmail = (Email, FirstName, password, templateId) => {
         contentLabel="Confirm Upload"
         className="upload-confirmation-modal"
       >
-        <h2>
+        <h2 style={{color:"#e74c3c"}}>
           <CiWarning />
           Confirm Upload
         </h2>
@@ -1182,15 +1185,9 @@ const sendEmail = (Email, FirstName, password, templateId) => {
             </div>
             <div className="form-row" style={{ gap: "8px" }}>
               <div className="gender">
-                <FormControl
-                  style={{ display: "flex" }}
-                  error={!!errors.employee_gender}
-                >
+                <FormControl style={{ display: "flex" }}>
                   <FormLabel id="demo-row-radio-buttons-group-label">
                     Gender
-                    {errors.employee_gender && (
-                      <FormHelperText>{errors.employee_gender}</FormHelperText>
-                    )}
                   </FormLabel>
                   <RadioGroup
                     row
@@ -1347,8 +1344,6 @@ const sendEmail = (Email, FirstName, password, templateId) => {
                 label="Date Of Join"
                 name="employee_dateofjoin"
                 value={formData.employee_dateofjoin}
-                error={!!errors.employee_dateofjoin}
-                helperText={errors.employee_dateofjoin}
                 onChange={handleInputChange}
                 InputLabelProps={{ shrink: true }}
                 fullWidth
@@ -1361,8 +1356,6 @@ const sendEmail = (Email, FirstName, password, templateId) => {
                 label="Country"
                 name="employee_country"
                 value={formData.employee_country}
-                error={!!errors.employee_country}
-                helperText={errors.employee_country}
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "190px" }}
@@ -1388,8 +1381,6 @@ const sendEmail = (Email, FirstName, password, templateId) => {
                 label="State"
                 name="employee_state"
                 value={formData.employee_state}
-                error={!!errors.employee_state}
-                helperText={errors.employee_state}
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "190px" }}
@@ -1412,8 +1403,6 @@ const sendEmail = (Email, FirstName, password, templateId) => {
                 label="City"
                 name="employee_city"
                 value={formData.employee_city}
-                error={!!errors.employee_city}
-                helperText={errors.employee_city}
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "190px" }}
@@ -1439,8 +1428,6 @@ const sendEmail = (Email, FirstName, password, templateId) => {
                 name="employee_address"
                 id="outlined-textarea"
                 value={formData.employee_address}
-                error={!!errors.employee_address}
-                helperText={errors.employee_address}
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "400px" }}
