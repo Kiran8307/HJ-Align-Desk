@@ -34,6 +34,7 @@ import {
   Typography,
   Slider,
 } from "@mui/material";
+
 const TaskPage = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true); //loader
@@ -71,6 +72,7 @@ const TaskPage = () => {
   const [selectedSubtask, setSelectedSubtask] = useState(null);
   const [progress, setProgress] = useState(0);
   const [comment, setComment] = useState("");
+
   const handleOpenReplyModal = (subtask) => {
     console.log("Opening Reply Modal for Subtask:", subtask);
     if (!subtask.task_update_id) {
@@ -208,7 +210,7 @@ const TaskPage = () => {
         const employee = employeeData.find(
           (emp) => emp.employee_id === task.TaskAssignTo
         );
-        console.log("employeeemployeeemployee-->", employee.employee_role);
+        // console.log("employeeemployeeemployee-->", employee.employee_role);
         if (!employee) {
           console.error(
             `No employee found for TaskAssignTo: ${task.TaskAssignTo}`
