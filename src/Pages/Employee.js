@@ -590,6 +590,25 @@ const Employee = () => {
       className: "table-cell capitalize-text",
     },
     {
+      Header: "Department",
+      accessor: "DeptName",
+      className: "table-cell capitalize-text",
+    },
+    {
+      Header: "Role",
+      accessor: "Role",
+      Cell: ({ value }) => {
+        // Mapping values to readable role names
+        const roleMapping = {
+          T: "Team Leader",
+          E: "Employee",
+          M: "Manager",
+        };
+        return roleMapping[value] || value; // Default to the value if not found in mapping
+      },
+      className: "table-cell capitalize-text",
+    },
+    {
       Header: "Email",
       accessor: "Email",
       className: "table-cell email-cell",
@@ -646,25 +665,6 @@ const Employee = () => {
     {
       Header: "Country",
       accessor: "Country",
-      className: "table-cell capitalize-text",
-    },
-    {
-      Header: "Department",
-      accessor: "DeptName",
-      className: "table-cell capitalize-text",
-    },
-    {
-      Header: "Role",
-      accessor: "Role",
-      Cell: ({ value }) => {
-        // Mapping values to readable role names
-        const roleMapping = {
-          T: "Team Leader",
-          E: "Employee",
-          M: "Manager",
-        };
-        return roleMapping[value] || value; // Default to the value if not found in mapping
-      },
       className: "table-cell capitalize-text",
     },
     { Header: "DOJ", accessor: "DateofJoin", className: "table-cell" },

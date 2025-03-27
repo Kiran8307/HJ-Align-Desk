@@ -83,11 +83,20 @@
 .email-cell {
   text-transform: none !important;
 }
-.pagination-main {
+/* .pagination-main {
   justify-self: end;
-}
+} */
 .global{ 
   margin-left: 1%;
   margin-bottom: 1vh;
   width: 200px;
+}
+.pagination-main{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+.pagination-show-page{
+  justify-self: start;
 }

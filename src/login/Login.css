@@ -43,7 +43,7 @@
   justify-content: center;
   align-items: center;
   padding: 100px;
-  background: white;
+  background: linear-gradient(170deg, #036daf, #deeff7);
 }
 .logo img {
   width: 200px;
@@ -54,7 +54,7 @@ h2 {
 }
 .login-subtitle {
   font-size: 14px;
-  color: #666;
+  color: #333;
   margin-bottom: 20px;
 }
 .input-field {

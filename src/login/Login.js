@@ -104,7 +104,7 @@ const Login = () => {
       </div>
       <div className="form-section">
         <div className="logo">
-          <img src="./images/aligndesk.png" alt="Align Desk" />
+          <img src="./images/Align-Desk.png" alt="Align Desk" />
         </div>
         <h2>Welcome Back</h2>
         <p className="login-subtitle">Log in to access your account</p>

@@ -186,7 +186,19 @@ const TableOne = ({
         </table>
       </div>
 
-      <div className="pagination-main">
+<div className="pagination-main">
+        <div className="pagination-show-page">
+          <select
+            value={pageSize}
+            onChange={(e) => setPageSize(Number(e.target.value))}
+            >
+            {[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map((size) => (
+              <option key={size} value={size}>
+                Show {size}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="pagination">
           <button
             onClick={() => previousPage()}
@@ -208,20 +220,8 @@ const TableOne = ({
           >
             <FaArrowRight />
           </button>
-        </div>
-        <div className="pagination-show-page">
-          <select
-            value={pageSize}
-            onChange={(e) => setPageSize(Number(e.target.value))}
-          >
-            {[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map((size) => (
-              <option key={size} value={size}>
-                Show {size}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+            </div>
+            </div>
     </div>
   );
 };
