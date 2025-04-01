@@ -11,7 +11,7 @@
     border-radius: 15px;
     padding: 10px;
     text-align: center;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    /* box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); */
     backdrop-filter: blur(10px); /* Blur effect */
     transition: transform 0.2s ease-in-out;
     color: white;
@@ -41,27 +41,27 @@
   padding-left: 10px;
 }
   .total {
-    background: #93c5fd;
+    /* background: #93c5fd; */
     color: white;
   }  
   .pending {
-    background: #fd9696;
+    /* background: #fd9696; */
     color: white;
   }  
   .ongoing {
-    background: #FFA726;
+    /* background: #FFA726; */
     color: white;
   }  
   .completed {
-    background: #66BB6A;
+    /* background: #66BB6A; */
     color: white;
   }  
     .in-review {
-    background: #42A5F5;
+    /* background: #42A5F5; */
     color: white;
   }  
   .deadline {
-    background: #ff5454;
+    /* background: #ff5454; */
     color: white;
   }
  /* Icon in the Background */
@@ -87,27 +87,30 @@
   width: 49%;
   padding: 20px;
   border-radius: 12px; /* Soft rounded corners */
-  box-shadow: 0px 0px 5px 10px rgba(180, 178, 178, 0.1); /* Subtle shadow */
+  /* box-shadow: 0px 0px 5px 10px rgba(180, 178, 178, 0.1); Subtle shadow */
   transition: all 0.3s ease-in-out; /* Smooth transition effect */
 }
-
 /* Optional: Hover effect */
-.chart-container:hover {
+/* .chart-container:hover {
   transform: translateY(-2px);
   box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.15);
-}
+} */
 /*Specific colors for card backgrounds */
-.total { background: linear-gradient(135deg, #b3d4fc, #5a9dfc); } /* Vibrant Blue */
-.pending { background: linear-gradient(135deg, #ffdab3, #ff9f45); } /* Warm Orange */
-.ongoing { background: linear-gradient(135deg, #ffb3b3, #ff4d4d); } /* Soft but Bright Red */
-.completed { background: linear-gradient(135deg, #aaf0d1, #45d69e); } /* Refreshing Green */
-.in-review { background: linear-gradient(135deg, #d4b3ff, #9f45ff); } /* Gentle Purple */
-.deadline { background: linear-gradient(135deg, #ffb3c6, #ff4f79); } /* Soft but Striking Pink */
+.total { background: #64a4fd } /* Vibrant Blue */
+.pending { background:  hsl(0, 100%, 76%) } /* Warm Orange */
+.ongoing { background: #ffc46c } /* Soft but Bright Red */
+.completed { background:  #81fd87 } /* Refreshing Green */
+.in-review { background:  #7ac1fb } /* Gentle Purple */
+.deadline { background: #ff7474 } /* Soft but Striking Pink */
 
-.total-companies { background: linear-gradient(135deg, #b3d4fc, #5a9dfc); } /* Vibrant Blue */
-.total-employees { background: linear-gradient(135deg, #ffdab3, #ff9f45); } /* Warm Orange */
-.total-tasks { background: linear-gradient(135deg, #ffb3b3, #ff4d4d); } /* Soft but Bright Red */
-.total-departments { background: linear-gradient(135deg, #aaf0d1, #45d69e); } /* Refreshing Green */
-.total-teams{ background: linear-gradient(135deg, #d4b3ff, #9f45ff); } /* Gentle Purple */
-.total-projects{ background: linear-gradient(135deg, #ffb3c6, #ff4f79); } /* Soft but Striking Pink */
+.total-companies { background:  #93c0ff } /* Vibrant Blue */
+.total-employees { background: #ffc690} /* Warm Orange */
+.total-tasks { background:  #ff9494} /* Soft but Bright Red */
+.total-departments { background: #52bc93 } /* Refreshing Green */
+.total-teams{ background:  #c894ff } /* Gentle Purple */
+.total-projects{ background:  #ff4f79 } /* Soft but Striking Pink */
+
+
+
+
 

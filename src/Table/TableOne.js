@@ -30,7 +30,7 @@ const GlobalFilter = ({ globalFilter, setGlobalFilter }) => {
             <FaSearch />
           </InputAdornment>
         ),
-      }}     
+      }}    
     />
     </div>
   );
@@ -78,7 +78,6 @@ const TableOne = ({
 
   // Hide Actions column only if userRole is "Manager"
   const hideActions = userRole?.toLowerCase() === "manager";
-
   return (
     <div>
       <div className="global-filter-container">
@@ -87,7 +86,6 @@ const TableOne = ({
           setGlobalFilter={setGlobalFilter}
         />
       </div>
-
       <div className="table-container">
         <table {...getTableProps()} className="table">
           <thead>
@@ -185,19 +183,17 @@ const TableOne = ({
           </tbody>
         </table>
       </div>
-
 <div className="pagination-main">
-        <div className="pagination-show-page">
-          <select
-            value={pageSize}
-            onChange={(e) => setPageSize(Number(e.target.value))}
-            >
-            {[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map((size) => (
-              <option key={size} value={size}>
-                Show {size}
-              </option>
-            ))}
-          </select>
+        <div className="pagination-container">
+        Record Per Page: <select
+    className="pagination-dropdown"
+    value={pageSize}
+    onChange={(e) => setPageSize(Number(e.target.value))}
+  >
+    {[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map((size) => (
+      <option key={size} value={size}>{size}</option>
+    ))}
+  </select>
         </div>
         <div className="pagination">
           <button
@@ -225,5 +221,5 @@ const TableOne = ({
     </div>
   );
 };
-
 export default TableOne;
+

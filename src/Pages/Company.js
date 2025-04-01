@@ -36,6 +36,7 @@ import {
   Typography,
 } from "@mui/material";
 
+
 const Company = () => {
   // Store company, country, state, and city data
   const [company, setCompany] = useState([]);
@@ -82,11 +83,13 @@ const Company = () => {
   });
   const [editMode, setEditMode] = useState(false); // Edit mode flag
 
+
   // Handle file selection
   const handleFileChange = (info) => {
     let files = info.fileList.map((file) => file.originFileObj || file);
     setFileList(files);
   };
+
 
   //Handle remove file
   const handleRemoveFile = (fileToRemove) => {
@@ -98,11 +101,13 @@ const Company = () => {
     }
   };
 
+
   // Handle file preview
   const handlePreview = async (file) => {
     let previewUrl =
       file.url ||
       (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
+
 
     if (previewUrl) {
       setPreviewImage(previewUrl);
@@ -112,6 +117,7 @@ const Company = () => {
       console.error("Invalid file for preview:", file);
     }
   };
+
 
   //edit
   const handleEdit = (c) => {
@@ -141,6 +147,7 @@ const Company = () => {
     }
   };
 
+
   //delete
   // Handle delete action for company, set company name and ID
   const handleDelete = async (c) => {
@@ -155,6 +162,7 @@ const Company = () => {
     setDeleteCompanyId(company_id); // Dynamically set the company ID
     setShowDeleteCompanyBox(true); // Show the confirmation popup
   };
+
 
   // Confirm delete action for company
   const confirmDeleteCompany = async () => {
@@ -181,10 +189,12 @@ const Company = () => {
     }
   };
 
+
   // Cancel delete action for company
   const cancelDeleteCompany = () => {
     setShowDeleteCompanyBox(false); // Close the confirmation box without deleting
   };
+
 
   //logo confirmation
   const handleImageSelection = (CompanyId, CompanyName, img) => {
@@ -198,6 +208,7 @@ const Company = () => {
     setSelectedCompanyName(CompanyName);
     setIsUploadModalOpen(true); // Open confirmation modal
   };
+
 
   const confirmImageUpload = async () => {
     if (!selectedImage || !selectedCompanyId) return;
@@ -234,6 +245,7 @@ const Company = () => {
     setSelectedCompanyId(null);
     setSelectedCompanyName("");
   };
+
 
   // Fetch Country data from the API
   const fetchCountry = async () => {
@@ -312,6 +324,7 @@ const Company = () => {
     }
   }, [formData.company_state]);
 
+
   //featch Company data from the API
   const fetchCompanys = async () => {
     setLoading(true);
@@ -351,10 +364,12 @@ const Company = () => {
     console.log("Component Mounted!");
   }, []); // Runs only once, when the component first appears
 
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
+
 
   const openModal = (companyData = null) => {
     if (companyData) {
@@ -382,18 +397,22 @@ const Company = () => {
     setErrors({});
   };
 
+
   const closeModal = () => {
     setIsModalOpen(false);
   };
+
 
   // Handle Form Submission both adding and updating a company.
   const handleSubmit = async (e) => {
     e.preventDefault();
     console.log("submit--->");
 
+
     //Validate the form
     const validateForm = () => {
       const newErrors = {};
+
 
       if (!formData.company_name) {
         newErrors.company_name = "Company name is required.";
@@ -434,6 +453,7 @@ const Company = () => {
       return newErrors;
     };
 
+
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setErrors(errors); // Set errors in state for display
@@ -443,6 +463,7 @@ const Company = () => {
       const url = editMode
         ? `https://aligndesk.dropyourbusiness.com/api/company/update/${formData.company_id}`
         : "https://aligndesk.dropyourbusiness.com/api/company/add";
+
 
       const method = editMode ? "put" : "post";
       await axios({
@@ -472,6 +493,7 @@ const Company = () => {
     }
   };
 
+
   //for upload file attachment
   const handleFileUpload = async (CompanyId, file) => {
     console.log("file uplpoad", file);
@@ -479,6 +501,7 @@ const Company = () => {
       toast.error("Please select a file.");
       return;
     }
+
 
     const formData = new FormData();
     formData.append("company_attachfile", file);
@@ -504,6 +527,7 @@ const Company = () => {
       );
     }
   };
+
 
   const handleFileDelete = async (c) => {
     const company_id = c.CompanyId;
@@ -531,6 +555,7 @@ const Company = () => {
       toast.error("An error occurred while deleting the Company File.");
     }
   };
+
 
   //for upload image attachment in  company
   const handleImageUpload = async (CompanyId, img) => {
@@ -561,21 +586,62 @@ const Company = () => {
     }
   };
 
+
   //Table columns
   const columns = [
     { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
+    // {
+    //   Header: "Profile",
+    //   accessor: "CompanyLogo",
+    //   Cell: ({ row }) => (
+    //     <div>
+    //       <label
+    //         htmlFor={`img-upload-${row.original.CompanyId}`}
+    //         style={{ cursor: "pointer" }}
+    //       >
+    //         <img
+    //           src={row.original.CompanyLogo}
+    //           alt="Profile"
+    //           style={{
+    //             width: "40px",
+    //             height: "40px",
+    //             borderRadius: "50%",
+    //             objectFit: "cover",
+    //           }}
+    //         />
+    //       </label>
+    //       <input
+    //         type="file"
+    //         id={`img-upload-${row.original.CompanyId}`}
+    //         style={{ display: "none" }}
+    //         onChange={(e) =>
+    //           handleImageSelection(
+    //             row.original.CompanyId,
+    //             row.original.CompanyName,
+    //             e.target.files[0]
+    //           )
+    //         }
+    //       />
+    //     </div>
+    //   ),
+    // },
+    // {
+    //   Header: "Client Company",
+    //   accessor: "CompanyName",
+    //   className: "table-cell capitalize-text",
+    // },
     {
       Header: "Profile",
       accessor: "CompanyLogo",
       Cell: ({ row }) => (
-        <div>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <label
             htmlFor={`img-upload-${row.original.CompanyId}`}
             style={{ cursor: "pointer" }}
           >
             <img
               src={row.original.CompanyLogo}
-              alt="Profile"
+              alt={row.original.CompanyName}
               style={{
                 width: "40px",
                 height: "40px",
@@ -584,6 +650,7 @@ const Company = () => {
               }}
             />
           </label>
+          <span className="capitalize-text">{row.original.CompanyName}</span>
           <input
             type="file"
             id={`img-upload-${row.original.CompanyId}`}
@@ -599,11 +666,7 @@ const Company = () => {
         </div>
       ),
     },
-    {
-      Header: "Client Company",
-      accessor: "CompanyName",
-      className: "table-cell capitalize-text",
-    },
+   
     {
       Header: "Company Type",
       accessor: "CompanyType",
@@ -620,69 +683,83 @@ const Company = () => {
       ),
     },
     { Header: "Contact", accessor: "CompanyContact", className: "table-cell" },
+    // {
+    //   Header: "Address",
+    //   accessor: "CompanyAddress",
+    //   className: "table-cell capitalize-text",
+    //   Cell: ({ row }) => {
+    //     const fullAddress = `${row.original.CompanyAddress}, ${row.original.CompanyPincode}`;
+    //     const truncatedAddress =
+    //       fullAddress.length > 15
+    //         ? `${fullAddress.substring(0, 15)}...`
+    //         : fullAddress;
+
+
+    //     return (
+    //       <>
+    //         <span>{truncatedAddress}</span>
+    //         {fullAddress.length > 15 && (
+    //           <Button
+    //             size="small"
+    //             color="primary"
+    //             onClick={() => {
+    //               setSelectedAddress(fullAddress);
+    //               setAddressDialogOpen(true);
+    //             }}
+    //           >
+    //             See More
+    //           </Button>
+    //         )}
+    //       </>
+    //     );
+    //   },
+    // },
+    // {
+    //   Header: "City",
+    //   accessor: "City",    
+    //   className: "table-cell capitalize-text",
+    // },
+    // {
+    //   Header: "State",
+    //   accessor: "State",
+   
+    //   className: "table-cell capitalize-text",
+    // },
+    // {
+    //   Header: "Country",
+    //   accessor: "Country",
+    //   className: "table-cell capitalize-text",    
+    // },
     {
       Header: "Address",
       accessor: "CompanyAddress",
       className: "table-cell capitalize-text",
       Cell: ({ row }) => {
-        const fullAddress = `${row.original.CompanyAddress}, ${row.original.CompanyPincode}`;
+        const fullAddress = `${row.original.CompanyAddress}, ${row.original.CompanyPincode}, ${row.original.City}, ${row.original.State}, ${row.original.Country}`;
         const truncatedAddress =
-          fullAddress.length > 15
-            ? `${fullAddress.substring(0, 15)}...`
-            : fullAddress;
-
+          fullAddress.length > 15 ? `${fullAddress.substring(0, 15)}...` : fullAddress;
+   
         return (
           <>
-            <span>{truncatedAddress}</span>
-            {fullAddress.length > 15 && (
-              <Button
-                size="small"
-                color="primary"
-                onClick={() => {
-                  setSelectedAddress(fullAddress);
-                  setAddressDialogOpen(true);
-                }}
-              >
-                See More
-              </Button>
+          <span>{truncatedAddress}</span>
+        {fullAddress.length > 15 && (
+          <Button
+            size="small"
+            color="primary"
+            onClick={() => {
+              setSelectedAddress(fullAddress);
+              setAddressDialogOpen(true);
+            }}
+          >
+            See More
+          </Button>
             )}
           </>
         );
       },
     },
-    {
-      Header: "City",
-      accessor: "City",
-      // Cell: ({ row }) => {
-      //   const cityName =
-      //     city.find((c) => c.CityId === row.original.City)
-      //       ?.CityName || "N/A";
-      //   return <span>{cityName}</span>;
-      // },
-      className: "table-cell capitalize-text",
-    },
-    {
-      Header: "State",
-      accessor: "State",
-      // Cell: ({ row }) => {
-      //   const stateName =
-      //     state.find((c) => c.StateId === row.original.State)
-      //       ?.StateName || "N/A";
-      //   return <span>{stateName}</span>;
-      // },
-      className: "table-cell capitalize-text",
-    },
-    {
-      Header: "Country",
-      accessor: "Country",
-      className: "table-cell capitalize-text",
-      // Cell: ({ row }) => {
-      //   const countryName =
-      //     country.find((c) => c.CountryId === row.original.Country)
-      //       ?.CountryName || "N/A";
-      //   return <span>{countryName}</span>;
-      // },
-    },
+
+
     // Single File Upload & Preview
     {
       Header: "File",
@@ -719,6 +796,7 @@ const Company = () => {
                 {/* Show Preview Icon */}
                 <MdPreview className="file-icon" />
 
+
                 {/* Show options on hover */}
                 {isHovered && (
                   <div className="file-hover-options">
@@ -731,6 +809,7 @@ const Company = () => {
                       <MdPreview className="file-icon" />
                       Preview
                     </a>
+
 
                     <button
                       onClick={() => handleFileDelete(row.original)}
@@ -748,6 +827,7 @@ const Company = () => {
       },
     },
   ];
+
 
   return (
     <div>
@@ -772,6 +852,7 @@ const Company = () => {
         </button>
       </div>
 
+
       {loading ? (
         <div className="loader-container">
           <div className="loader"></div>
@@ -788,6 +869,7 @@ const Company = () => {
         />
       )}
 
+
       {/* Address */}
       <Dialog
         open={addressDialogOpen}
@@ -802,6 +884,7 @@ const Company = () => {
         </DialogActions>
       </Dialog>
 
+
       {showDeleteCompanyBox && (
         <div className="popup-overlay">
           <div className="popup-box">
@@ -809,6 +892,7 @@ const Company = () => {
               <CiWarning />
               Confirm Delete
             </div>
+
 
             <div className="popup-message">
               Are you sure you want to remove the company{" "}
@@ -835,6 +919,7 @@ const Company = () => {
         </div>
       )}
 
+
       {/* // Upload Confirmation Modal for Company */}
       <Modal
         isOpen={isUploadModalOpen}
@@ -860,6 +945,7 @@ const Company = () => {
         </div>
       </Modal>
 
+
       <Modal
         isOpen={isModalOpen}
         onRequestClose={closeModal}
@@ -873,6 +959,7 @@ const Company = () => {
         shouldCloseOnOverlayClick={false} //other click on screen, never close form modal
       >
         <h2>{editMode ? "Edit Client Company" : "Add Client Company"}</h2>
+
 
         <form className="company-form" onSubmit={handleSubmit}>
           {/* Row 1 */}
@@ -999,6 +1086,7 @@ const Company = () => {
                 )}
               </TextField>
 
+
               <TextField
                 select
                 label="State"
@@ -1024,6 +1112,7 @@ const Company = () => {
                   <MenuItem value="">No states available</MenuItem>
                 )}
               </TextField>
+
 
               <TextField
                 select
@@ -1106,3 +1195,4 @@ const Company = () => {
   );
 };
 export default Company;
+

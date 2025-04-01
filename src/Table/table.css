@@ -86,7 +86,7 @@
 /* .pagination-main {
   justify-self: end;
 } */
-.global{ 
+.global{
   margin-left: 1%;
   margin-bottom: 1vh;
   width: 200px;
@@ -97,6 +97,26 @@
   justify-content: space-between;
   align-items: center;
 }
-.pagination-show-page{
+/* .pagination-show-page{
   justify-self: start;
+} */
+.pagination-container {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+ 
+  border-radius: 8px;
 }
+.pagination-dropdown {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s ease-in-out;
+}
+.pagination-dropdown:hover {
+  border-color: #007bff;
+}
+

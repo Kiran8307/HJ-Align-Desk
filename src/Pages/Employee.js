@@ -50,7 +50,9 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
+
 const COLORS = ["#fd9696", "#FFA726", "#42A5F5", "#66BB6A", "#FF0000"];
+
 
 const Employee = () => {
   const [password, setPassword] = useState("");
@@ -89,6 +91,7 @@ const Employee = () => {
   const [isDashboardModalOpen, setIsDashboardModalOpen] = useState(false);
   const [openDashboardModalData, setDashboardOpenModalData] = useState(null);
 
+
   const [formData, setFormData] = useState({
     employee_first_name: "",
     employee_middle_name: "",
@@ -117,6 +120,7 @@ const Employee = () => {
   const [uploadStatus, setUploadStatus] = useState("");
   const userData = JSON.parse(localStorage.getItem("user"));
 
+
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files[0]);
   };
@@ -143,6 +147,7 @@ const Employee = () => {
     fetchDepartment();
   }, []);
 
+
   // Fetch Country data from the API
   const fetchCountry = async () => {
     setLoading(true);
@@ -161,6 +166,7 @@ const Employee = () => {
     }
     setLoading(false);
   };
+
 
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
@@ -182,6 +188,7 @@ const Employee = () => {
     }
     setLoading(false);
   };
+
 
   // Fetch City data based on selected State
   const fetchCity = async (stateId) => {
@@ -213,6 +220,7 @@ const Employee = () => {
       fetchCity(formData.employee_state); // Fetch cities when a state is selected
     }
   }, [formData.employee_state]);
+
 
   // Fetch employee data from the API
   const fetchEmployees = async () => {
@@ -267,10 +275,12 @@ const Employee = () => {
     fetchEmployees();
   }, []);
 
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
+
 
   const openModal = (employee = null) => {
     if (employee) {
@@ -310,6 +320,7 @@ const Employee = () => {
     setIsModalOpen(false);
   };
 
+
   //code for delete Employee
   const handleDelete = async (emp) => {
     const employee_id = emp.Employee_id;
@@ -327,6 +338,7 @@ const Employee = () => {
     setDeleteEmployeeId(employee_id);
     setShowDeleteEmployeeBox(true); // Show the custom confirmation box
   };
+
 
   const confirmDeleteEmployee = async () => {
     if (!deleteEmployeeId) return;
@@ -350,9 +362,11 @@ const Employee = () => {
     }
   };
 
+
   const cancelDeleteEmployee = () => {
     setShowDeleteEmployeeBox(false); // Close the box
   };
+
 
   //confirmation for image
   const handleImageSelection = (
@@ -403,12 +417,14 @@ const Employee = () => {
     setSelectedEmployeeName("");
   };
 
+
   const cancelImageUpload = () => {
     setIsUploadModalOpen(false);
     setSelectedImage(null);
     setSelectedEmployeeId(null);
     setSelectedEmployeeName("");
   };
+
 
   const handleEdit = (employee) => {
     console.log("employee-->", employee);
@@ -441,6 +457,7 @@ const Employee = () => {
     setEditMode(true); // Enable edit mode
     setIsModalOpen(true); // Open modal with pre-filled data
   };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -509,6 +526,7 @@ const Employee = () => {
         ? `https://aligndesk.dropyourbusiness.com/api/emp/update/${formData.Employee_id}`
         : "https://aligndesk.dropyourbusiness.com/api/emp/add";
 
+
       const method = editMode ? "put" : "post";
       await axios({
         method,
@@ -535,21 +553,68 @@ const Employee = () => {
     }
   };
 
+
   // Table columns
   const columns = [
     { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
+    // {
+    //   Header: "Profile",
+    //   accessor: "Profile",
+    //   Cell: ({ row }) => (
+    //     <div>
+    //       <label
+    //         htmlFor={`file-upload-${row.original.Employee_id}`}
+    //         style={{ cursor: "pointer" }}
+    //       >
+    //         <img
+    //           src={row.original.Profile}
+    //           alt="Profile"
+    //           style={{
+    //             width: "40px",
+    //             height: "40px",
+    //             borderRadius: "50%",
+    //             objectFit: "cover",
+    //           }}
+    //         />
+    //       </label>
+    //       <input
+    //         type="file"
+    //         id={`file-upload-${row.original.Employee_id}`}
+    //         style={{ display: "none" }}
+    //         onChange={(e) =>
+    //           handleImageSelection(
+    //             row.original.Employee_id,
+    //             row.original.FirstName,
+    //             row.original.MiddleName,
+    //             row.original.LastName,
+    //             e.target.files[0]
+    //           )
+    //         }
+    //       />
+    //     </div>
+    //   ),
+    // },
+    // {
+    //   Header: "Name",
+    //   accessor: (row) =>
+    //     `${row.FirstName || ""} ${row.MiddleName || ""} ${
+    //       row.LastName || ""
+    //     }`.trim(),
+    //   id: "FullName", // Provide a unique ID for the column
+    //   className: "table-cell capitalize-text",
+    // },
     {
       Header: "Profile",
       accessor: "Profile",
       Cell: ({ row }) => (
-        <div>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <label
             htmlFor={`file-upload-${row.original.Employee_id}`}
             style={{ cursor: "pointer" }}
           >
             <img
               src={row.original.Profile}
-              alt="Profile"
+              alt={`${row.original.FirstName} ${row.original.LastName}`}
               style={{
                 width: "40px",
                 height: "40px",
@@ -558,6 +623,11 @@ const Employee = () => {
               }}
             />
           </label>
+          <span className="capitalize-text">
+            {`${row.original.FirstName || ""} ${row.original.MiddleName || ""} ${
+              row.original.LastName || ""
+            }`.trim()}
+          </span>
           <input
             type="file"
             id={`file-upload-${row.original.Employee_id}`}
@@ -574,16 +644,7 @@ const Employee = () => {
           />
         </div>
       ),
-    },
-    {
-      Header: "Name",
-      accessor: (row) =>
-        `${row.FirstName || ""} ${row.MiddleName || ""} ${
-          row.LastName || ""
-        }`.trim(),
-      id: "FullName", // Provide a unique ID for the column
-      className: "table-cell capitalize-text",
-    },
+    },    
     {
       Header: "Designation",
       accessor: "EmpType",
@@ -622,17 +683,61 @@ const Employee = () => {
       className: "table-cell capitalize-text",
     },
     { Header: "Contact", accessor: "Contact", className: "table-cell" },
+    // {
+    //   Header: "Address",
+    //   accessor: "Address",
+    //   className: "table-cell capitalize-text",
+    //   Cell: ({ row }) => {
+    //     const fullAddress = `${row.original.Address}, ${row.original.Pincode}`;
+    //     const truncatedAddress =
+    //       fullAddress.length > 15
+    //         ? `${fullAddress.substring(0, 15)}...`
+    //         : fullAddress;
+
+
+    //     return (
+    //       <>
+    //         <span>{truncatedAddress}</span>
+    //         {fullAddress.length > 15 && (
+    //           <Button
+    //             size="small"
+    //             color="primary"
+    //             onClick={() => {
+    //               setSelectedAddress(fullAddress);
+    //               setAddressDialogOpen(true);
+    //             }}
+    //           >
+    //             See More
+    //           </Button>
+    //         )}
+    //       </>
+    //     );
+    //   },
+    // },
+    // {
+    //   Header: "City",
+    //   accessor: "City",
+    //   className: "table-cell capitalize-text",
+    // },
+    // {
+    //   Header: "State",
+    //   accessor: "State",
+    //   className: "table-cell capitalize-text",
+    // },
+    // {
+    //   Header: "Country",
+    //   accessor: "Country",
+    //   className: "table-cell capitalize-text",
+    // },
     {
       Header: "Address",
       accessor: "Address",
       className: "table-cell capitalize-text",
       Cell: ({ row }) => {
-        const fullAddress = `${row.original.Address}, ${row.original.Pincode}`;
+        const fullAddress = `${row.original.Address}, ${row.original.Pincode}, ${row.original.City}, ${row.original.State}, ${row.original.Country}`;
         const truncatedAddress =
-          fullAddress.length > 15
-            ? `${fullAddress.substring(0, 15)}...`
-            : fullAddress;
-
+          fullAddress.length > 15 ? `${fullAddress.substring(0, 15)}...` : fullAddress;
+   
         return (
           <>
             <span>{truncatedAddress}</span>
@@ -652,23 +757,10 @@ const Employee = () => {
         );
       },
     },
-    {
-      Header: "City",
-      accessor: "City",
-      className: "table-cell capitalize-text",
-    },
-    {
-      Header: "State",
-      accessor: "State",
-      className: "table-cell capitalize-text",
-    },
-    {
-      Header: "Country",
-      accessor: "Country",
-      className: "table-cell capitalize-text",
-    },
+   
     { Header: "DOJ", accessor: "DateofJoin", className: "table-cell" },
   ];
+
 
   //for upload image attachment in emp
   const handleImageUpload = async (Employee_id, img) => {
@@ -698,6 +790,7 @@ const Employee = () => {
     }
   };
 
+
   // Open Reset Password Modal
   const openResetPasswordModal = (employee) => {
     setResetPasswordData(employee);
@@ -705,12 +798,14 @@ const Employee = () => {
     setIsResetPasswordModalOpen(true);
   };
 
+
   // Close Reset Password Modal
   const closeResetPasswordModal = () => {
     setIsResetPasswordModalOpen(false);
     setResetPasswordData(null);
     setNewPassword("");
   };
+
 
   const handleResetPassword = async () => {
     if (!newPassword.trim() || !confirmPassword.trim()) {
@@ -750,6 +845,7 @@ const Employee = () => {
     }
   };
 
+
   // Function to send an email using a dynamic template
   const sendEmail = (Email, FirstName, password, templateId) => {
     const emailParams = {
@@ -772,6 +868,7 @@ const Employee = () => {
         toast.error("Failed to send email.");
       });
   };
+
 
   const pieData = [
     {
@@ -796,17 +893,20 @@ const Employee = () => {
     },
   ];
 
+
   // Open Reset Password Modal
   const openDashboardModal = (employee) => {
     setIsDashboardModalOpen(true);
     handleDashboard(employee);
   };
 
+
   // Close Reset Password Modal
   const closeDashboardModal = () => {
     setIsDashboardModalOpen(false);
     setDashboardOpenModalData(null);
   };
+
 
   const handleDashboard = async (employee) => {
     if (!employee || !employee.Employee_id) {
@@ -824,6 +924,7 @@ const Employee = () => {
       if (response.status === 200 && response.data.total_tasks > 0) {
         console.log("Task Status Data:", response.data.task_status_counts);
         const taskStatusCounts = response.data.task_status_counts || {};
+
 
         const cleanedTaskStatusCounts = {
           pending: Number(taskStatusCounts.pending) || 0,
@@ -849,6 +950,7 @@ const Employee = () => {
       setLoading(false);
     }
   };
+
 
   return (
     <div>
@@ -892,6 +994,7 @@ const Employee = () => {
         />
       )}
 
+
       {/* PieChart */}
       <Modal
         isOpen={isDashboardModalOpen}
@@ -907,6 +1010,7 @@ const Employee = () => {
         {openDashboardModalData ? (
           <>
             <h2>Hello, {openDashboardModalData?.FirstName || "Employee"}</h2>
+
 
             {loading ? (
               <p>Loading...</p>
@@ -941,9 +1045,10 @@ const Employee = () => {
             )}
           </>
         ) : (
-          <h2>Loading...</h2> 
+          <h2>Loading...</h2>
         )}
       </Modal>
+
 
       {/* Address */}
       <Dialog
@@ -1057,6 +1162,7 @@ const Employee = () => {
           </button>
         </div>
       </Modal>
+
 
       <Modal
         isOpen={isModalOpen}
@@ -1476,3 +1582,4 @@ const Employee = () => {
   );
 };
 export default Employee;
+
