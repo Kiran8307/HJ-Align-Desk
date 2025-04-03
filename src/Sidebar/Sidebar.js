@@ -95,7 +95,7 @@ const Sidebar = () => {
   return (
     <div className="sidebar">
       <div className="image">
-        <img src="./images/Align-Desk.png" alt="Align Desk" />
+        <img src="./images/Logo New (1).png" alt="Align Desk" />
       </div>
       <ul className="sidebar-menu">
         {menuItems

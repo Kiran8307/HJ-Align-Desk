@@ -7,10 +7,10 @@ import axios from "axios";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const images = [
-  // "./images/img1.jpg",
+  "./images/img4.jpg",
+  "./images/img1.jpg",
   "./images/img2.jpg",
   "./images/img3.avif",
-  "./images/img4.jpg",
 ];
 
 const Login = () => {
@@ -104,7 +104,7 @@ const Login = () => {
       </div>
       <div className="form-section">
         <div className="logo">
-          <img src="./images/Align-Desk.png" alt="Align Desk" />
+          <img src="./images/Logo New (1).png" alt="Align Desk" />
         </div>
         <h2>Welcome Back</h2>
         <p className="login-subtitle">Log in to access your account</p>
