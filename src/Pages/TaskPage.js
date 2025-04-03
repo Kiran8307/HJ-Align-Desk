@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
@@ -34,6 +34,7 @@ import {
   Typography,
   Slider,
 } from "@mui/material";
+
 
 const TaskPage = () => {
   const [tasks, setTasks] = useState([]);
@@ -72,6 +73,7 @@ const TaskPage = () => {
   const [selectedSubtask, setSelectedSubtask] = useState(null);
   const [progress, setProgress] = useState(0);
   const [comment, setComment] = useState("");
+  const [prevTasks, setPrevTasks] = useState([]);
 
   const handleOpenReplyModal = (subtask) => {
     console.log("Opening Reply Modal for Subtask:", subtask);
@@ -215,7 +217,21 @@ const TaskPage = () => {
           console.error(
             `No employee found for TaskAssignTo: ${task.TaskAssignTo}`
           );
-        }
+        } 
+        
+         // Display toast notification based on TaskStatus
+           toast.info(
+          `Task "${task.TaskTitle}" status updated to "${task.TaskStatus}"`,
+          {
+            position: "top-right",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+          }
+        );    
+        
         // Return enriched task data
         return {
           ...task,
@@ -225,6 +241,7 @@ const TaskPage = () => {
             : "Unknown Employee",
         };
       });
+            
       // Update tasks state with the enriched data
       setTasks(taskDataWithDetails);
       setFilteredTasks(taskDataWithDetails);
@@ -237,6 +254,8 @@ const TaskPage = () => {
     fetchTasks();
   }, []);
 
+
+  
   // Handle file selection
   const handleFileChange = (info) => {
     let files = info.fileList.map((file) => file.originFileObj || file);
@@ -824,7 +843,7 @@ const TaskPage = () => {
     return allowedRoles.includes(userRole);
   };
   return (
-    <div>
+    <div>      
       <ToastContainer />
       {loading}
       <div
@@ -1001,6 +1020,7 @@ const TaskPage = () => {
                 Cancel
               </button>
             </div>
+
           </div>
         </div>
       )}
