@@ -1007,15 +1007,9 @@ const Employee = () => {
           },
         }}
       >
-        {openDashboardModalData ? (
-          <>
-            <h2>Hello, {openDashboardModalData?.FirstName || "Employee"}</h2>
-
-
+        <h2>Hello, {openDashboardModalData?.employeeName || "Employee"}</h2>
             {loading ? (
               <p>Loading...</p>
-            ) : errors ? (
-              <p style={{ color: "red" }}>{errors}</p>
             ) : (
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
@@ -1043,10 +1037,6 @@ const Employee = () => {
                 </PieChart>
               </ResponsiveContainer>
             )}
-          </>
-        ) : (
-          <h2>Loading...</h2>
-        )}
       </Modal>
 
 
@@ -1184,8 +1174,8 @@ const Employee = () => {
                 label="First Name"
                 name="employee_first_name"
                 value={formData.employee_first_name}
-                error={!!errors.employee_first_name}
-                helperText={errors.employee_first_name}
+                error={!!errors?.employee_first_name||""}
+                helperText={errors?.employee_first_name||""}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -1200,8 +1190,8 @@ const Employee = () => {
                 label="Middle Name"
                 name="employee_middle_name"
                 value={formData.employee_middle_name}
-                error={!!errors.employee_middle_name}
-                helperText={errors.employee_middle_name}
+                error={!!errors?.employee_middle_name||""}
+                helperText={errors?.employee_middle_name||""}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -1216,8 +1206,8 @@ const Employee = () => {
                 label="Last Name"
                 name="employee_last_name"
                 value={formData.employee_last_name}
-                error={!!errors.employee_last_name}
-                helperText={errors.employee_last_name}
+                error={!!errors?.employee_last_name||""}
+                helperText={errors?.employee_last_name||""}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -1234,8 +1224,8 @@ const Employee = () => {
                 label="Email"
                 name="employee_email"
                 value={formData.employee_email}
-                error={!!errors.employee_email}
-                helperText={errors.employee_email}
+                error={!!errors?.employee_email||""}
+                helperText={errors?.employee_email||""}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
@@ -1253,8 +1243,8 @@ const Employee = () => {
                     label="Password"
                     name="employee_password"
                     value={formData.employee_password}
-                    error={!!errors.employee_password}
-                    helperText={errors.employee_password}
+                    error={!!errors?.employee_password||""}
+                    helperText={errors?.employee_password||""}
                     onChange={handleInputChange}
                     fullWidth
                     InputProps={{
@@ -1271,8 +1261,8 @@ const Employee = () => {
                   <TextField
                     label="Confirm Password"
                     name="employee_confirm_password"
-                    error={!!errors.employee_confirm_password}
-                    helperText={errors.employee_confirm_password}
+                    error={!!errors?.employee_confirm_password||""}
+                    helperText={errors?.employee_confirm_password||""}
                     onChange={handleInputChange}
                     fullWidth
                     InputProps={{
@@ -1325,8 +1315,8 @@ const Employee = () => {
                   label="Designation"
                   name="employee_type"
                   value={formData.employee_type}
-                  error={!!errors.employee_type}
-                  helperText={errors.employee_type}
+                  error={!!errors?.employee_type||""}
+                  helperText={errors?.employee_type||""}
                   onChange={handleInputChange}
                   fullWidth
                   style={{ width: "195px" }}
@@ -1347,8 +1337,8 @@ const Employee = () => {
                   label="Contact"
                   name="employee_contact"
                   value={formData.employee_contact}
-                  error={!!errors.employee_contact}
-                  helperText={errors.employee_contact}
+                  error={!!errors?.employee_contact||""}
+                  helperText={errors?.employee_contact||""}
                   onChange={handleInputChange}
                   fullWidth
                   style={{ marginLeft: "8px", width: "190px" }}
@@ -1371,8 +1361,8 @@ const Employee = () => {
                 label="Department"
                 name="employee_dept_id"
                 value={formData.employee_dept_id}
-                error={!!errors.employee_dept_id}
-                helperText={errors.employee_dept_id}
+                error={!!errors?.employee_dept_id||""}
+                helperText={errors?.employee_dept_id||""}
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "190px" }}
@@ -1396,8 +1386,8 @@ const Employee = () => {
                   label="Role"
                   name="employee_role"
                   value={formData.employee_role} // Ensure value is bound to state
-                  error={!!errors.employee_role}
-                  helperText={errors.employee_role}
+                  error={!!errors?.employee_role||""}
+                  helperText={errors?.employee_role||""}
                   onChange={handleInputChange} // Ensure selection updates formData
                   fullWidth
                   style={{ width: "190px" }}
@@ -1424,8 +1414,8 @@ const Employee = () => {
                   label="Role"
                   name="employee_role"
                   value={formData.employee_role} // Ensure value is bound to state
-                  error={!!errors.employee_role}
-                  helperText={errors.employee_role}
+                  error={!!errors?.employee_role||""}
+                  helperText={errors?.employee_role||""}
                   onChange={handleInputChange} // Ensure selection updates formData
                   fullWidth
                   style={{ width: "190px" }}
@@ -1551,8 +1541,8 @@ const Employee = () => {
                 label="Pincode"
                 name="employee_pincode"
                 value={formData.employee_pincode}
-                error={!!errors.employee_pincode}
-                helperText={errors.employee_pincode}
+                error={!!errors?.employee_pincode||""}
+                helperText={errors?.employee_pincode||""}
                 onChange={handleInputChange}
                 // fullWidth
                 style={{ width: "185px", marginLeft: "5px" }}
