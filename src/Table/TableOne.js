@@ -185,7 +185,7 @@ const TableOne = ({
       </div>
 <div className="pagination-main">
         <div className="pagination-container">
-        Record Per Page: <select
+        Rows Per Page: <select
     className="pagination-dropdown"
     value={pageSize}
     onChange={(e) => setPageSize(Number(e.target.value))}
