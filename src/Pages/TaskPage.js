@@ -224,11 +224,11 @@ const TaskPage = () => {
           `Task "${task.TaskTitle}" status updated to "${task.TaskStatus}"`,
           {
             position: "top-right",
-            autoClose: 3000,
+            // autoClose: 3000,
             hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
+            // closeOnClick: true,
+            // pauseOnHover: true,
+            // draggable: true,
           }
         );    
         
