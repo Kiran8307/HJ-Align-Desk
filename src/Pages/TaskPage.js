@@ -220,17 +220,17 @@ const TaskPage = () => {
         } 
         
          // Display toast notification based on TaskStatus
-           toast.info(
-          `Task "${task.TaskTitle}" status updated to "${task.TaskStatus}"`,
-          {
-            position: "top-right",
-            // autoClose: 3000,
-            hideProgressBar: false,
-            // closeOnClick: true,
-            // pauseOnHover: true,
-            // draggable: true,
-          }
-        );    
+        //    toast.info(
+        //   `Task "${task.TaskTitle}" status updated to "${task.TaskStatus}"`,
+        //   {
+        //     position: "top-right",
+        //     // autoClose: 3000,
+        //     hideProgressBar: false,
+        //     // closeOnClick: true,
+        //     // pauseOnHover: true,
+        //     // draggable: true,
+        //   }
+        // );    
         
         // Return enriched task data
         return {
