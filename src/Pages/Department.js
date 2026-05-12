@@ -43,7 +43,7 @@ const Department = () => {
     if (!deleteDepartmentId) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/dept/delete/${deleteDepartmentId}`
+        `/api/dept/delete/${deleteDepartmentId}`
       );
       if (response.status === 200) {
         toast.success("Department deleted successfully!");
@@ -72,7 +72,7 @@ const Department = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/dept"
+        "/api/dept"
       );
       const deptData = response.data.department.map((dept) => ({
         DepartmentId: dept.department_id,
@@ -154,8 +154,8 @@ const Department = () => {
 
     try {
       const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/dept/update/${formData.department_id}`
-        : "https://aligndesk.dropyourbusiness.com/api/dept/add";
+        ? `/api/dept/update/${formData.department_id}`
+        : "/api/dept/add";
 
       console.log("Submitting to URL:", url);
       const method = editMode ? "put" : "post";

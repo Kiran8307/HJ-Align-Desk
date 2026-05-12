@@ -1,9 +1,9 @@
 /* Button Styles */
 .main-content {
-  margin-left: 220px;
+  margin-left: 250px;
   min-height: 80vh;
   padding-right: 0px;
-  width: calc(100% - 230px);
+  width: calc(100% - 260px);
 }
 .loader-container {
   display: flex;
@@ -24,22 +24,31 @@
 p {
   margin-top: 10px;
   font-size: 18px;
-  color: #333;
+  color: var(--text-main);
 }
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
 .add-button {
-  width: 100px;
-  padding: 10px;
+  padding: 10px 24px;
   border: none;
-  border-radius: 5px;
-  background: #006DAE;
-  font-size: 16px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--primary) 0%, #3b82f6 100%);
+  font-size: 14px;
+  font-weight: 600;
   color: #fff;
   cursor: pointer;
-  transition: background-color 0.3s ease-in-out;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.add-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+  filter: brightness(1.1);
 }
 .page-head {
   margin-left: 50px;
@@ -155,13 +164,13 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 .task-description {
   font-size: 14px;
-  color: #555;
+  color: var(--text-muted);
   margin-top: 10px;
 }
 .task-details {
   margin-top: 15px;
   font-size: 14px;
-  color: #777;
+  color: var(--text-muted);
 }
 .task-footer {
   display: flex;
@@ -170,18 +179,23 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   margin-top: 15px;
 }
 .mark-complete-btn {
-  background-color: #5cb85c;
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
   color: white;
   border: none;
-  padding: 8px 12px;
-  border-radius: 5px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
   cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2);
 }
 .mark-complete-btn:hover {
-  background-color: #4cae4c;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(34, 197, 94, 0.3);
+  filter: brightness(1.1);
 }
 .attachment-link {
-  color: #004A78;
+  color: var(--primary);
   text-decoration: none;
   display: flex;
   align-items: center;
@@ -194,9 +208,9 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   -webkit-flex-grow: 1;
   -ms-flex-positive: 1;
   flex-grow: 1;
-  background-color: #f5f5f5;
+  background-color: var(--bg-dark);
   padding: 24px;
-  margin-left: 173px;
+  margin-left: 250px;
 }
 .search-bar {
   width: 20%;
@@ -211,16 +225,23 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   margin-top: 10px;
 }
 .pagination button {
-  background: none;
-  color: rgb(0, 0, 0);
-  border: 1px solid black;
-  padding: 5px 10px;
-  margin: 0 5px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 6px 12px;
+  margin: 0 4px;
   cursor: pointer;
-  border-radius: 5px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  font-size: 13px;
+}
+.pagination button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--primary);
 }
 .pagination button:disabled {
- cursor: not-allowed;
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 .file-cell {
   display: inline-block;
@@ -228,7 +249,7 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 .file-upload-label {
   cursor: pointer;
-  color: gray;
+  color: var(--text-muted);
   text-decoration: none;
 }
 .file-icon {
@@ -240,8 +261,8 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   top: -22px;
   left: -40px;
   transform: translateX(-60%);
-  background: #fff;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+  background: var(--bg-card);
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.4);
   border-radius: 5px;
   padding: 5px;
   display: flex;
@@ -250,13 +271,13 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 }
 .file-option {
   text-decoration: none;
-  color: black;
+  color: var(--text-main);
   padding: 5px;
   display: flex;
   align-items: center;
   gap: 5px;
   cursor: pointer;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
 }
 .file-delete-button {
   background: none;
@@ -287,10 +308,8 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
   padding: 5px 10px;
 }
 .option:hover {
-  background-color: transparent !important;
-  /* No blue background on hover */
-  color: #000 !important;
-  /* Keep text color black */
+  background-color: var(--bg-card-hover) !important;
+  color: var(--text-main) !important;
 }
 .highlighted {
   background-color: transparent !important;
@@ -311,18 +330,20 @@ span.ant-upload-wrapper.css-dev-only-do-not-override-7ny38l {
 .reset-password-modal h2 {
   margin: 0;
   font-size: 1.5rem;
-  color: #333;
+  color: var(--text-main);
 }
 .reset-password-modal p {
   font-size: 1rem;
-  color: #555;
+  color: var(--text-muted);
   text-align: center;
 }
 .reset-password-modal input {
   width: 430px !important;
   padding: 10px !important;
   font-size: 1rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
   border-radius: 5px;
   outline: none;
   margin-bottom: 10px !important;

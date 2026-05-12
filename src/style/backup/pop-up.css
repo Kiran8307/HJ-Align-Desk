@@ -1,0 +1,108 @@
+/* for delete */
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  /* Optional, adds a semi-transparent background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  /* High value to ensure it's on top */
+}
+.popup-box {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 300px;
+  /* Adjust size as needed */
+}
+.popup-header {
+  font-size: 1.2em;
+  margin-bottom: 10px;
+}
+.popup-message {
+  margin-bottom: 20px;
+}
+.popup-buttons {
+  display: flex;
+  justify-content: space-between;
+}
+.confirm-button,
+.cancel-button {
+  padding: 8px 15px;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.confirm-button {
+  background-color: #f44336;
+  /* Red color for the confirm button */
+  color: white;
+}
+.cancel-button {
+  background-color: #e0e0e0;
+  /* Light gray for the cancel button */
+}
+.popup-header {
+  font-size: 18px;
+  font-weight: bold;
+  color: #e74c3c;
+  /* Red color for the header */
+  display: flex;
+  align-items: center;
+}
+.popup-header i {
+  font-size: 24px;
+  /* Adjust the size */
+  margin-right: 10px;
+  /* Adds spacing between icon and text */
+  color: #e74c3c;
+  /* Red color for the icon */
+}
+/* for logo upload */
+/* CSS Styles */
+.upload-confirmation-modal {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  width: 300px;
+  text-align: center;
+}
+.upload-confirmation-modal h2 {
+  margin-bottom: 10px;
+}
+.upload-confirmation-modal p {
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+.upload-confirmation-modal .form-actions {
+  display: flex;
+  justify-content: space-around;
+}
+.confirm-button {
+  background: #28a745;
+  color: white;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.cancel-button {
+  background: #dc3545;
+  color: white;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.confirm-button:hover {
+  background: #218838;
+}
+.cancel-button:hover {
+  background: #c82333;
+}

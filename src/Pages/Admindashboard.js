@@ -17,15 +17,12 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-const COLORS = [
-  "#0088FE",
-  "#00C49F",
-  "#ff66cc",
-  "#FF8042",
-  "#845EC2",
-  "#FF0000",
-];
+// Premium Vibrant Status Colors
+const COLORS = ["#ff4d4d", "#ffa500", "#3b82f6", "#2ecc71", "#c0392b", "#845EC2"];
+
 const Admindashboard = () => {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [Data, setDashboardData] = useState([]);
   const [comapnys, setCompanys] = useState(0);
   const [projects, setProjects] = useState(0);
@@ -39,11 +36,9 @@ const Admindashboard = () => {
   const fetchTasks = async () => {
     setLoading(true);
     try {
-      const taskUrl = `https://aligndesk.dropyourbusiness.com/api/tasks`;
-      // Fetch task data
+      const taskUrl = `/api/tasks`;
       const response = await axios.get(taskUrl);
       const taskData = response.data.task;
-      // Count tasks based on status
       const statusCounts = {
         completed: 0,
         pending: 0,
@@ -56,7 +51,6 @@ const Admindashboard = () => {
           statusCounts[status]++;
         }
       });
-      // Prepare Pie Chart Data
       const pieChartData = [
         { name: "Pending", value: statusCounts.pending },
         { name: "Ongoing", value: statusCounts.ongoing },
@@ -64,50 +58,27 @@ const Admindashboard = () => {
         { name: "Completed", value: statusCounts.completed },
       ];
       setTaskStatusData(pieChartData);
-      setTasks(taskData.length); // Store only task count, not the entire array
+      setTasks(taskData.length);
     } catch (error) {
       console.error("Error fetching task data:", error);
     }
     setLoading(false);
   };
+
   useEffect(() => {
     fetchTasks();
   }, []);
 
-  const TASK_STATUS_COLORS = {
-    pending: "#fd9696",
-    ongoing: "#FFA726",
-    inreview: "#42A5F5",
-    completed: "#66BB6A",
-    deadline: "#FF0000",
-  };
-
-  // const EMPLOYEE_ROLE_COLORS = {
-  //   employees: "#1D3557", // Dark Navy (Professional & Reliable)
-  //   teamleaders: "#E63946", // Strong Red (Power & Influence)
-  //   managers: "#A8DADC", // Soft Cyan (Calm & Strategic)
-  // };
-  const EMPLOYEE_ROLE_COLORS = {
-    employees: "#1E3A8A", // Royal Blue (Professional & Dependable)
-    teamleaders: "#FF6B6B", // Coral Red (Energy & Authority)
-    managers: "#48CAE4", // Sky Blue (Innovation & Vision)
-  };
   const fetchEmployees = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
-      );
-
+      const response = await axios.get("/api/emp");
       const employeeData = response.data.employees.map((emp) => ({
         Role: emp.employee_role,
       }));
-
-      // Count each role
       const managers = employeeData.filter((emp) => emp.Role === "M").length;
       const teamLeaders = employeeData.filter((emp) => emp.Role === "T").length;
       const employees = employeeData.filter((emp) => emp.Role === "E").length;
-      // Set Pie Chart Data
       const pieChartData = [
         { name: "Managers", value: managers },
         { name: "Team Leaders", value: teamLeaders },
@@ -120,47 +91,31 @@ const Admindashboard = () => {
     }
     setLoading(false);
   };
+
   useEffect(() => {
     fetchEmployees();
   }, []);
+
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const companysData = await axios.get(
-          "https://aligndesk.dropyourbusiness.com/api/company"
-        );
+        const companysData = await axios.get("/api/company");
         setCompanys(companysData.data.company.length || 0);
-        const projectsData = await axios.get(
-          "https://aligndesk.dropyourbusiness.com/api/projects"
-        );
+        const projectsData = await axios.get("/api/projects");
         setProjects(projectsData.data.project.length || 0);
-        const employeesData = await axios.get(
-          "https://aligndesk.dropyourbusiness.com/api/emp"
-        );
+        const employeesData = await axios.get("/api/emp");
         setEmployees(employeesData.data.employees.length || 0);
-        const tasksData = await axios.get(
-          "https://aligndesk.dropyourbusiness.com/api/tasks"
-        );
+        const tasksData = await axios.get("/api/tasks");
         setTasks(tasksData.data.task.length || 0);
-        const teamsData = await axios.get(
-          "https://aligndesk.dropyourbusiness.com/api/teams"
-        );
+        const teamsData = await axios.get("/api/teams");
         setTeams(teamsData.data.team.length || 0);
-        const departmentsData = await axios.get(
-          "https://aligndesk.dropyourbusiness.com/api/dept"
-        );
+        const departmentsData = await axios.get("/api/dept");
         setDepartments(departmentsData.data.department.length || 0);
         const pieData = [
           { name: "Companies", value: companysData.data.company.length || 0 },
-          {
-            name: "Departments",
-            value: departmentsData.data.department.length || 0,
-          },
+          { name: "Departments", value: departmentsData.data.department.length || 0 },
           { name: "Projects", value: projectsData.data.project.length || 0 },
-          {
-            name: "Employees",
-            value: employeesData.data.employees.length || 0,
-          },
+          { name: "Employees", value: employeesData.data.employees.length || 0 },
           { name: "Teams", value: teamsData.data.team.length || 0 },
           { name: "Tasks", value: tasksData.data.task.length || 0 },
         ];
@@ -171,66 +126,50 @@ const Admindashboard = () => {
     };
     fetchData();
   }, []);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const userData = JSON.parse(localStorage.getItem("user"));
-  const userId = userData?.id;
-  // if (loading) return <p>Loading dashboard data...</p>;
-  //Only show the error message if there's an actual API failure, not when tasks are 0
+
+  if (loading) return <p className="loading">Loading dashboard data...</p>;
   if (error) return <p className="error">{error}</p>;
-  const noTasks = Object.values(Data).every((count) => count === 0);
+
   return (
     <div className="dashboard-main">
       <div className="dashboard">
         <div className="card total-companies">
-          <div className="icon-bg">
-            <FaBuilding />
-          </div>
+          <div className="icon-bg"><FaBuilding /></div>
           <div className="card-text">
             <h3>Total Companies</h3>
             <p>{comapnys}</p>
           </div>
         </div>
         <div className="card total-departments">
-          <div className="icon-bg">
-            <FaSitemap />
-          </div>
+          <div className="icon-bg"><FaSitemap /></div>
           <div className="card-text">
             <h3>Total Departments</h3>
             <p>{departments}</p>
           </div>
         </div>
         <div className="card total-projects">
-          <div className="icon-bg">
-            <FaProjectDiagram />
-          </div>
+          <div className="icon-bg"><FaProjectDiagram /></div>
           <div className="card-text">
             <h3>Total Projects</h3>
             <p>{projects}</p>
           </div>
         </div>
         <div className="card total-employees">
-          <div className="icon-bg">
-            <FaUsers />
-          </div>
+          <div className="icon-bg"><FaUsers /></div>
           <div className="card-text">
             <h3>Total Employees</h3>
             <p>{employees}</p>
           </div>
         </div>
         <div className="card total-teams">
-          <div className="icon-bg">
-            <FaUsersCog />
-          </div>
+          <div className="icon-bg"><FaUsersCog /></div>
           <div className="card-text">
             <h3>Total Teams</h3>
             <p>{teams}</p>
           </div>
         </div>
         <div className="card total-tasks">
-          <div className="icon-bg">
-            <FaTasks />
-          </div>
+          <div className="icon-bg"><FaTasks /></div>
           <div className="card-text">
             <h3>Total Tasks</h3>
             <p>{tasks}</p>
@@ -240,63 +179,139 @@ const Admindashboard = () => {
       <div className="chart-main-container">
         <div className="chart-container">
           <h3>Employee Role Distribution</h3>
-          <ResponsiveContainer height={300}>
+          <ResponsiveContainer height={380}>
             <PieChart>
               <Pie
                 data={employeeRolesData}
                 cx="50%"
                 cy="50%"
                 labelLine={false}
-                outerRadius={100}
-                fill="#8884d8"
+                innerRadius={82}
+                outerRadius={105}
+                paddingAngle={4}
                 dataKey="value"
-                label={({ name, percent }) =>
-                  `${name} ${(percent * 100).toFixed(0)}%`
-                }
+                stroke="none"
+                label={({ cx, cy, midAngle, innerRadius, outerRadius, value, name, percent }) => {
+                  if (value === 0) return null;
+                  const radius = outerRadius + 25;
+                  const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
+                  const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
+
+                  const lineX1 = cx + outerRadius * Math.cos(-midAngle * (Math.PI / 180));
+                  const lineY1 = cy + outerRadius * Math.sin(-midAngle * (Math.PI / 180));
+                  const lineX2 = cx + (outerRadius + 20) * Math.cos(-midAngle * (Math.PI / 180));
+                  const lineY2 = cy + (outerRadius + 20) * Math.sin(-midAngle * (Math.PI / 180));
+
+                  return (
+                    <g>
+                      <line x1={lineX1} y1={lineY1} x2={lineX2} y2={lineY2} stroke="#94a3b8" strokeWidth={1} />
+                      <text x={x} y={y - 8} fill="#ffffff" textAnchor={x > cx ? "start" : "end"} style={{ fontSize: "13px", fontWeight: "600" }}>
+                        {`${(percent * 100).toFixed(0)}%`}
+                      </text>
+                      <text x={x} y={y + 10} fill="#94a3b8" textAnchor={x > cx ? "start" : "end"} style={{ fontSize: "10px", fontWeight: "500", textTransform: 'uppercase' }}>
+                        {`${name} (${value})`}
+                      </text>
+                    </g>
+                  );
+                }}
               >
-                {employeeRolesData.map((entry) => (
-                  <Cell
-                    key={entry.name}
-                    fill={
-                      EMPLOYEE_ROLE_COLORS[
-                        entry.name.toLowerCase().replace(" ", "")
-                      ] || "#8884d8"
-                    }
-                  />
+                {employeeRolesData.map((entry, index) => (
+                  <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip />
-              <Legend />
+              <text x="50%" y="45%" textAnchor="middle" dominantBaseline="middle">
+                <tspan x="50%" dy="0" fill="#94a3b8" style={{ fontSize: '10px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '1.5px' }}>
+                  TOTAL ROLES
+                </tspan>
+                <tspan x="50%" dy="35" fill="#ffffff" style={{ fontSize: '38px', fontWeight: '800' }}>
+                  {employeeRolesData.reduce((acc, curr) => acc + curr.value, 0)}
+                </tspan>
+              </text>
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                  borderColor: 'rgba(255,255,255,0.1)',
+                  borderRadius: '10px',
+                  backdropFilter: 'blur(10px)',
+                  boxShadow: '0 10px 25px rgba(0,0,0,0.5)'
+                }}
+                itemStyle={{ color: '#ffffff', fontSize: '14px', fontWeight: '500' }}
+              />
+              <Legend
+                verticalAlign="bottom"
+                height={36}
+                iconType="circle"
+                formatter={(value) => <span style={{ color: '#e2e8f0', fontSize: '13px' }}>{value}</span>}
+              />
             </PieChart>
           </ResponsiveContainer>
         </div>
         <div className="chart-container">
           <h3>Task Status Distribution</h3>
-          <ResponsiveContainer height={300}>
+          <ResponsiveContainer height={380}>
             <PieChart>
               <Pie
                 data={taskStatusData}
                 cx="50%"
                 cy="50%"
-                labelLine={false}
-                outerRadius={100}
-                fill="#8884d8"
+                innerRadius={82}
+                outerRadius={105}
+                paddingAngle={4}
                 dataKey="value"
-                label={({ name, percent }) =>
-                  `${name} ${(percent * 100).toFixed(0)}%`
-                }
+                stroke="none"
+                labelLine={false}
+                label={({ cx, cy, midAngle, innerRadius, outerRadius, value, name, percent }) => {
+                  if (value === 0) return null;
+                  const radius = outerRadius + 25;
+                  const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
+                  const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
+
+                  const lineX1 = cx + outerRadius * Math.cos(-midAngle * (Math.PI / 180));
+                  const lineY1 = cy + outerRadius * Math.sin(-midAngle * (Math.PI / 180));
+                  const lineX2 = cx + (outerRadius + 20) * Math.cos(-midAngle * (Math.PI / 180));
+                  const lineY2 = cy + (outerRadius + 20) * Math.sin(-midAngle * (Math.PI / 180));
+
+                  return (
+                    <g>
+                      <line x1={lineX1} y1={lineY1} x2={lineX2} y2={lineY2} stroke="#94a3b8" strokeWidth={1} />
+                      <text x={x} y={y - 8} fill="#ffffff" textAnchor={x > cx ? "start" : "end"} style={{ fontSize: "13px", fontWeight: "600" }}>
+                        {`${(percent * 100).toFixed(0)}%`}
+                      </text>
+                      <text x={x} y={y + 10} fill="#94a3b8" textAnchor={x > cx ? "start" : "end"} style={{ fontSize: "10px", fontWeight: "500", textTransform: 'uppercase' }}>
+                        {`${name} (${value})`}
+                      </text>
+                    </g>
+                  );
+                }}
               >
-                {taskStatusData.map((entry) => (
-                  <Cell
-                    key={entry.name}
-                    fill={
-                      TASK_STATUS_COLORS[entry.name.toLowerCase()] || "#8884d8"
-                    }
-                  />
+                {taskStatusData.map((entry, index) => (
+                  <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip />
-              <Legend />
+              <text x="50%" y="45%" textAnchor="middle" dominantBaseline="middle">
+                <tspan x="50%" dy="0" fill="#94a3b8" style={{ fontSize: '10px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '1.5px' }}>
+                  TOTAL TASKS
+                </tspan>
+                <tspan x="50%" dy="35" fill="#ffffff" style={{ fontSize: '38px', fontWeight: '800' }}>
+                  {taskStatusData.reduce((acc, curr) => acc + curr.value, 0)}
+                </tspan>
+              </text>
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                  borderColor: 'rgba(255,255,255,0.1)',
+                  borderRadius: '10px',
+                  backdropFilter: 'blur(10px)',
+                  boxShadow: '0 10px 25px rgba(0,0,0,0.5)'
+                }}
+                itemStyle={{ color: '#ffffff', fontSize: '14px', fontWeight: '500' }}
+              />
+              <Legend
+                verticalAlign="bottom"
+                height={36}
+                iconType="circle"
+                formatter={(value) => <span style={{ color: '#e2e8f0', fontSize: '13px' }}>{value}</span>}
+              />
             </PieChart>
           </ResponsiveContainer>
         </div>

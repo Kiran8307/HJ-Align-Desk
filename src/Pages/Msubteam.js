@@ -51,7 +51,7 @@ const Msubteam = () => {
     try {
       // Fetch the teams
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/subteams"
+        "/api/subteams"
       );
       const reversedData = response.data.subteam.reverse(); // Reverse the fetched data
       setSubTeam(reversedData);
@@ -62,7 +62,7 @@ const Msubteam = () => {
       }));
       // Fetch employee data
       const employeeResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+        "/api/emp"
       );
       const employeeData = employeeResponse.data.employees.map((emp) => ({
         EmployeeId: emp.employee_id,
@@ -73,7 +73,7 @@ const Msubteam = () => {
       }));
       // Fetch team data
       const teamResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/teams"
+        "/api/teams"
       );
       const teamData = teamResponse.data.team.map((t) => ({
         TeamId: t.team_id,
@@ -120,7 +120,7 @@ const Msubteam = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+        "/api/emp"
       );
       console.log(response);
       const employeeData = response.data.employees
@@ -147,7 +147,7 @@ const Msubteam = () => {
     try {
       // Fetch the teams
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/teams"
+        "/api/teams"
       );
       console.log(response);
       const teamData = response.data.team.map((t) => ({
@@ -200,7 +200,7 @@ const Msubteam = () => {
     if (!deleteSubTeamId) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/subteam/delete/${deleteSubTeamId}`
+        `/api/subteam/delete/${deleteSubTeamId}`
       );
       if (response.status === 200) {
         toast.success("Employee deleted successfully!");
@@ -286,7 +286,7 @@ const Msubteam = () => {
       let url, method, requestData;
       if (editMode) {
         url =
-          "https://aligndesk.dropyourbusiness.com/api/add-multiple-subteams";
+          "/api/add-multiple-subteams";
         method = "POST";
         requestData = {
           subteam_teammaster_id: Number(formData.subteam_teammaster_id),
@@ -294,7 +294,7 @@ const Msubteam = () => {
         };
       } else {
         url =
-          "https://aligndesk.dropyourbusiness.com/api/add-multiple-subteams";
+          "/api/add-multiple-subteams";
         method = "POST";
         requestData = {
           subteam_teammaster_id: Number(formData.subteam_teammaster_id),

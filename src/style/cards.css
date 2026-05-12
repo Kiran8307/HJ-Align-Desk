@@ -9,41 +9,46 @@
     border-radius: 12px;  
 }
 .task-column {
-    flex: 1 1;
-    background: #7e7d7d85;
-    padding: 20px;
-    border-radius: 10px;
-    min-height: 420px;  
+    flex: 1;
+    background: rgba(255, 255, 255, 0.02);
+    padding: 16px;
+    border-radius: 16px;
+    min-height: 500px;  
     display: flex;
     flex-direction: column;
-    gap: 8px;  
+    gap: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
 }
-.task-column:nth-child(1) {
-    background: #ffb1b1;
-}
-.task-column:nth-child(2) {
-    background: #ffce84;
-}
-.task-column:nth-child(3) {
-    background: #a2d5ff;
-}
-.task-column:nth-child(4) {
-    background:  #a9ffad;
-}
+.task-column:nth-child(1) { background: linear-gradient(180deg, rgba(239, 68, 68, 0.05) 0%, transparent 100%); }
+.task-column:nth-child(2) { background: linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, transparent 100%); }
+.task-column:nth-child(3) { background: linear-gradient(180deg, rgba(59, 130, 246, 0.05) 0%, transparent 100%); }
+.task-column:nth-child(4) { background: linear-gradient(180deg, rgba(34, 197, 94, 0.05) 0%, transparent 100%); }
 .task-column h3 {
     text-align: Left;
     font-size: 20px;
     font-weight: bold;
     margin-bottom: 10px;
     margin-top: 0px;
-    color: #333;
+    color: var(--text-main);
 }
 .task-card {  
-    border-radius: 20px !important;
+    border-radius: 16px !important;
     text-align: left;
-    padding: 0px;
-    background-color: #ffffff;  
-    border-left: 6px solid #ccc;
+    padding: 16px;
+    background: rgba(30, 41, 59, 0.5);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 5px solid #ccc;
+    color: var(--text-main);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    cursor: grab;
+}
+.task-card:hover {
+    transform: translateY(-4px) scale(1.01);
+    background: rgba(30, 41, 59, 0.7);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
 }
 .priority-high {  
     color: #e74c3c;
@@ -70,12 +75,12 @@
     margin: 0;
     font-size: 18px;
     font-weight: bold;
-    color: #222;
+    color: var(--text-main);
 }
 .task-card p {
     margin: 6px 0 0;
     font-size: 15px;
-    color: #555;
+    color: var(--text-muted);
 }
 .task-column h6 {
     font-size: 0.95em;
@@ -89,10 +94,36 @@
     margin-left: 1px;
 }
 .progressbtn {
-    padding: 5px !important;
-    border-radius: 30px!important;
+    padding: 8px 16px !important;
+    border-radius: 12px !important;
     width: 100% !important;
-    font-size: 10PX !important;
-    line-height: none !important;  
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.5px !important;
+    text-transform: uppercase !important;
+    background: linear-gradient(135deg, var(--primary) 0%, #3b82f6 100%) !important;
+    border: none !important;
+    color: white !important;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3) !important;
+    transition: all 0.3s ease !important;
+    margin-top: 12px !important;
 }
+.progressbtn:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5) !important;
+    filter: brightness(1.1) !important;
+}
+
+/* Visibility Fix for Dark Mode */
+.task-card .MuiTypography-root {
+    color: var(--text-main) !important;
+}
+.task-card .MuiTypography-body2, 
+.task-card .MuiTypography-subtitle2 {
+    color: var(--text-muted) !important;
+}
+.task-card strong {
+    color: var(--text-main) !important;
+}
+
 

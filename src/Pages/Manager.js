@@ -99,7 +99,7 @@ const Manager = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/dept"
+        "/api/dept"
       );
       const deptData = response.data.department.map((dept) => ({
         DepartmentId: dept.department_id,
@@ -123,7 +123,7 @@ const Manager = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/countries"
+        "/api/countries"
       );
       const countryData = response.data.data.map((country) => ({
         CountryId: country.id,
@@ -145,7 +145,7 @@ const Manager = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/states/${countryId}`
+        `/api/states/${countryId}`
       );
       console.log("stateData-->", response.data);
       const stateData = response.data.data.map((state) => ({
@@ -167,7 +167,7 @@ const Manager = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/cities/${stateId}`
+        `/api/cities/${stateId}`
       );
       const cityData = response.data.data.map((city) => ({
         CityId: city.id,
@@ -197,7 +197,7 @@ const Manager = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+        "/api/emp"
       );
       console.log(response);
       const employeeData = response.data.employees
@@ -307,7 +307,7 @@ const Manager = () => {
     if (!deleteEmployeeId) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/emp/delete/${deleteEmployeeId}`
+        `/api/emp/delete/${deleteEmployeeId}`
       );
       if (response.status === 200) {
         toast.success("Manager deleted successfully!");
@@ -358,7 +358,7 @@ const Manager = () => {
     setLoading(true);
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/emp/add-image/${selectedEmployeeId}`,
+        `/api/emp/add-image/${selectedEmployeeId}`,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },
@@ -483,8 +483,8 @@ const Manager = () => {
     }
     try {
       const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/emp/update/${formData.Employee_id}`
-        : "https://aligndesk.dropyourbusiness.com/api/emp/add";
+        ? `/api/emp/update/${formData.Employee_id}`
+        : "/api/emp/add";
 
       const method = editMode ? "put" : "post";
       await axios({
@@ -620,7 +620,7 @@ const Manager = () => {
     formData.append("employee_image", img);
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/emp/add-image/${Employee_id}`,
+        `/api/emp/add-image/${Employee_id}`,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },

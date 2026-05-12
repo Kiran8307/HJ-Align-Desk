@@ -169,7 +169,7 @@ const Company = () => {
     if (!deleteCompanyId) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/company/delete/${deleteCompanyId}`
+        `/api/company/delete/${deleteCompanyId}`
       );
       console.log("response", response);
       if (response.status === 200) {
@@ -218,7 +218,7 @@ const Company = () => {
     setLoading(true);
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/companylogo/add-image/${selectedCompanyId}`,
+        `/api/companylogo/add-image/${selectedCompanyId}`,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },
@@ -252,7 +252,7 @@ const Company = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/countries"
+        "/api/countries"
       );
       if (response.data && response.data.success) {
         const countryData = response.data.data.map((country) => ({
@@ -273,7 +273,7 @@ const Company = () => {
     if (!countryId) return;
     try {
       const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/states/${countryId}`
+        `/api/states/${countryId}`
       );
       if (response.data && response.data.success) {
         const stateData = response.data.data.map((state) => ({
@@ -293,7 +293,7 @@ const Company = () => {
     if (!stateId) return;
     try {
       const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/cities/${stateId}`
+        `/api/cities/${stateId}`
       );
       if (response.data && response.data.success) {
         const cityData = response.data.data.map((city) => ({
@@ -331,7 +331,7 @@ const Company = () => {
     try {
       // Fetch the company
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/company"
+        "/api/company"
       );
       const companyData = response.data.company.map((c) => ({
         CompanyId: c.company_id,
@@ -461,8 +461,8 @@ const Company = () => {
     }
     try {
       const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/company/update/${formData.company_id}`
-        : "https://aligndesk.dropyourbusiness.com/api/company/add";
+        ? `/api/company/update/${formData.company_id}`
+        : "/api/company/add";
 
 
       const method = editMode ? "put" : "post";
@@ -508,7 +508,7 @@ const Company = () => {
     setLoading(true);
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/company/add-document/${CompanyId}`,
+        `/api/company/add-document/${CompanyId}`,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },
@@ -541,7 +541,7 @@ const Company = () => {
     if (!confirmed) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/company/delete-document/${company_id}`
+        `/api/company/delete-document/${company_id}`
       );
       console.log("response", response);
       if (response.status === 200 || response.status === 201) {
@@ -568,7 +568,7 @@ const Company = () => {
     formData.append("company_logo", img);
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/companylogo/add-image/${CompanyId}`,
+        `/api/companylogo/add-image/${CompanyId}`,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },

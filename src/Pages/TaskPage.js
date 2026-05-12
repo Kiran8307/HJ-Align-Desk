@@ -1,4 +1,5 @@
-import { useEffect, useState, useRef } from "react";
+
+import { useEffect, useState } from "react";
 import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
@@ -25,7 +26,7 @@ import { ToastContainer, toast } from "react-toastify";
 import { BsListCheck } from "react-icons/bs";
 import dayjs from "dayjs";
 import { CiWarning } from "react-icons/ci";
-import { MdDashboard } from "react-icons/md";
+
 import {
   Dialog,
   DialogContent,
@@ -60,10 +61,8 @@ const TaskPage = () => {
   const [subtaskData, setSubtaskData] = useState(null); // State to store subtask data
   const [isProgressModalOpen, setIsProgressModalOpen] = useState(false); // Modal open state
   //This is for File uploading
-  const [fileList, setFileList] = useState([]);
-  const [previewVisible, setPreviewVisible] = useState(false);
+  // eslint-disable-next-line
   const [previewImage, setPreviewImage] = useState("");
-  const [previewTitle, setPreviewTitle] = useState("");
   const userData = JSON.parse(localStorage.getItem("user")); //get id from local storage
   const userId = userData.id;
   const userRole = userData.role;
@@ -73,7 +72,7 @@ const TaskPage = () => {
   const [selectedSubtask, setSelectedSubtask] = useState(null);
   const [progress, setProgress] = useState(0);
   const [comment, setComment] = useState("");
-  const [prevTasks, setPrevTasks] = useState([]);
+
 
   const handleOpenReplyModal = (subtask) => {
     console.log("Opening Reply Modal for Subtask:", subtask);
@@ -108,7 +107,7 @@ const TaskPage = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+        "/api/emp"
       );
       console.log("response------->", response.data.employees.employee_role);
       // Filter both employees and managers
@@ -130,23 +129,14 @@ const TaskPage = () => {
     fetchEmployees();
   }, []);
 
-  const handleSelect = (ranges) => {
-    const selectedRange = ranges.selection;
-    setDateRange([selectedRange]);
-    // Create the taskDuration payload
-    const taskDuration = {
-      startDate: selectedRange.startDate.toISOString(), // Convert to ISO string
-      endDate: selectedRange.endDate.toISOString(), // Convert to ISO string
-    };
-    console.log("Task Duration Payload:", taskDuration);
-  };
+
 
   // Fetch Project data from the API
   const fetchProject = async () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/projects"
+        "/api/projects"
       );
       const projectData = response.data.project.map((project) => ({
         ProjectId: project.project_id,
@@ -170,9 +160,9 @@ const TaskPage = () => {
     try {
       let taskUrl;
       // if (userData.role == "admin") {
-      taskUrl = `https://aligndesk.dropyourbusiness.com/api/tasks`;
+      taskUrl = `/api/tasks`;
       // } else {
-      //   taskUrl = `https://aligndesk.dropyourbusiness.com/api/project-tasks/assigner/${userId}`;
+      //   taskUrl = `/api/project-tasks/assigner/${userId}`;
       // }
       // Fetch task data
       const response = await axios.get(taskUrl);
@@ -194,12 +184,12 @@ const TaskPage = () => {
       console.log("taskDatas--->", taskData);
       // Fetch project data
       const projectResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/projects"
+        "/api/projects"
       );
       const projectData = projectResponse.data.project;
       // Fetch employee data
       const employeeResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+        "/api/emp"
       );
       const employeeData = employeeResponse.data.employees;
       // Map task data with project and employee details
@@ -217,21 +207,9 @@ const TaskPage = () => {
           console.error(
             `No employee found for TaskAssignTo: ${task.TaskAssignTo}`
           );
-        } 
-        
-         // Display toast notification based on TaskStatus
-        //    toast.info(
-        //   `Task "${task.TaskTitle}" status updated to "${task.TaskStatus}"`,
-        //   {
-        //     position: "top-right",
-        //     // autoClose: 3000,
-        //     hideProgressBar: false,
-        //     // closeOnClick: true,
-        //     // pauseOnHover: true,
-        //     // draggable: true,
-        //   }
-        // );    
-        
+        }
+
+
         // Return enriched task data
         return {
           ...task,
@@ -241,7 +219,7 @@ const TaskPage = () => {
             : "Unknown Employee",
         };
       });
-            
+
       // Update tasks state with the enriched data
       setTasks(taskDataWithDetails);
       setFilteredTasks(taskDataWithDetails);
@@ -255,36 +233,8 @@ const TaskPage = () => {
   }, []);
 
 
-  
-  // Handle file selection
-  const handleFileChange = (info) => {
-    let files = info.fileList.map((file) => file.originFileObj || file);
-    setFileList(files);
-  };
 
-  //Handle remove file
-  const handleRemoveFile = (fileToRemove) => {
-    setFileList((prevFiles) =>
-      prevFiles.filter((file) => file !== fileToRemove)
-    );
-    if (previewImage === URL.createObjectURL(fileToRemove.originFileObj)) {
-      setPreviewImage(""); // Clear preview if removed
-    }
-  };
 
-  // Handle file preview
-  const handlePreview = async (file) => {
-    let previewUrl =
-      file.url ||
-      (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
-    if (previewUrl) {
-      setPreviewImage(previewUrl);
-      setPreviewVisible(true);
-      setPreviewTitle(file.name || "File Preview");
-    } else {
-      console.error("Invalid file for preview:", file);
-    }
-  };
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -376,7 +326,7 @@ const TaskPage = () => {
     if (!deleteServiceId) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/task/delete/${deleteServiceId}`
+        `/api/task/delete/${deleteServiceId}`
       );
       if (response.status === 200) {
         toast.success("Task deleted successfully!");
@@ -426,24 +376,11 @@ const TaskPage = () => {
       setErrors(errors);
       return;
     }
-    // Check for duplicates only when adding a new task
-    if (!editMode) {
-      const isTitleExists = tasks.some(
-        (task) =>
-          task.TaskTitle.toLowerCase() ===
-          formData.project_task_title.toLowerCase()
-      );
-      const isProjectExists = tasks.some(
-        (task) => task.ProjectId === formData.project_task_project_id
-      );
-      const isEmployeeAssigned = tasks.some(
-        (task) => task.TaskAssignTo === formData.project_task_assignto
-      );
-    }
+
     try {
       const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/task/update/${formData.project_task_id}`
-        : "https://aligndesk.dropyourbusiness.com/api/task/add";
+        ? `/api/task/update/${formData.project_task_id}`
+        : "/api/task/add";
       const method = editMode ? "put" : "post";
       // Send API request
       await axios({
@@ -474,7 +411,7 @@ const TaskPage = () => {
     setLoading(true);
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/task/add-attachment/${taskId}`,
+        `/api/task/add-attachment/${taskId}`,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },
@@ -504,7 +441,7 @@ const TaskPage = () => {
     if (!confirmed) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/task/delete-attachment/${task_id}`
+        `/api/task/delete-attachment/${task_id}`
       );
       console.log("response", response);
       if (response.status === 200 || response.status === 201) {
@@ -525,7 +462,7 @@ const TaskPage = () => {
     // setLoading(true);
     try {
       const response = await fetch(
-        `https://aligndesk.dropyourbusiness.com/api/subtasks/projecttask/${project_task_id.TaskId}`
+        `/api/subtasks/projecttask/${project_task_id.TaskId}`
       );
       if (!response.ok) {
         throw new Error("Failed to fetch progress data");
@@ -552,7 +489,7 @@ const TaskPage = () => {
     }
     try {
       const response = await axios.put(
-        `https://aligndesk.dropyourbusiness.com/api/task/${taskId}/status`,
+        `/api/task/${taskId}/status`,
         { project_task_status: newStatus },
         { headers: { "Content-Type": "application/json" } }
       );
@@ -569,7 +506,7 @@ const TaskPage = () => {
   }; useEffect(() => {
     const fetchSubtasks = async () => {
       try {
-        const response = await fetch("https://aligndesk.dropyourbusiness.com/api/subtasks");
+        const response = await fetch("/api/subtasks");
         if (!response.ok) {
           throw new Error("Failed to fetch subtasks");
         }
@@ -603,19 +540,19 @@ const TaskPage = () => {
     const updatedData = {
       task_Updateby: loggedInUser.id,  // Dynamically set the logged-in user ID
       task_ptm_id: selectedSubtask.task_ptm_id,
-      task_progress: String(progress), 
+      task_progress: String(progress),
       task_comment: comment.trim(),
       task_isactive: true,
       task_attach_file: null,
       task_created_at: selectedSubtask.task_created_at,
       task_updated_at: new Date().toISOString(),
-  };
+    };
 
     try {
       console.log(`Updating Subtask ID: ${subtaskId}`);
       console.log("Payload being sent:", updatedData);
       const response = await fetch(
-        `https://aligndesk.dropyourbusiness.com/api/subtask/update/${subtaskId}`,
+        `/api/subtask/update/${subtaskId}`,
         {
           method: "PUT",
           headers: {
@@ -639,8 +576,8 @@ const TaskPage = () => {
       toast.error("Error Updating Subtask");
       console.error("Error updating subtask:", error);
     }
-  }; 
-  
+  };
+
   //Table columns
   const columns = [
     { Header: "Sr.No", accessor: (row, index) => index + 1, id: "index" },
@@ -724,20 +661,22 @@ const TaskPage = () => {
                 color: "white",
                 background:
                   status === "Pending"
-                    ? "#fd9696" // Soft red
+                    ? "#ff4d4d" // Vibrant red
                     : status === "Ongoing"
-                      ? "#FFA726" // Soft Orange
+                      ? "#ffa500" // Vibrant Orange
                       : status === "InReview"
-                        ? "#42A5F5" // Soft Blue
+                        ? "#3b82f6" // Vibrant Blue
                         : status === "Completed"
-                          ? "#66BB6A" // Soft Green
-                          : "#FFA726", // Soft Gray
-                fontWeight: "bold",
-                borderRadius: "10px",
-                padding: "5px",
+                          ? "#2ecc71" // Vibrant Green
+                          : "#ffa500",
+                fontWeight: "700",
+                borderRadius: "8px",
+                padding: "6px 12px",
                 cursor: "pointer",
                 display: "inline-block",
-                transition: "all 0.3s ease-in-out",
+                fontSize: "12px",
+                boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
+                transition: "all 0.3s ease",
               }}
             >
               {status}
@@ -747,24 +686,33 @@ const TaskPage = () => {
                 className="dropdown-menu"
                 style={{
                   position: "absolute",
-                  background: "#fff",
-                  border: "1px solid #ddd",
-                  padding: "5px",
+                  background: "var(--bg-card)",
+                  backdropFilter: "blur(10px)",
+                  border: "1px solid var(--border)",
+                  padding: "8px",
                   marginLeft: "65px",
                   marginTop: "-85px",
-                  borderRadius: "5px",
-                  boxShadow: "0px 4px 6px rgba(0,0,0,0.1)",
-                  zIndex: 100,
+                  borderRadius: "12px",
+                  boxShadow: "0px 10px 30px rgba(0,0,0,0.5)",
+                  zIndex: 999,
+                  minWidth: "120px"
                 }}
               >
-                {["Ongoing","Completed"].map((option) => (
+                {["Ongoing", "Completed"].map((option) => (
                   <div
                     key={option}
                     style={{
-                      padding: "5px",
+                      padding: "8px 12px",
                       cursor: "pointer",
-                      background: option === status ? "#f0f0f0" : "white",
+                      borderRadius: "6px",
+                      color: "var(--text-main)",
+                      fontSize: "13px",
+                      fontWeight: "500",
+                      background: option === status ? "rgba(255,255,255,0.1)" : "transparent",
+                      transition: "all 0.2s ease"
                     }}
+                    onMouseEnter={(e) => e.target.style.background = "rgba(255,255,255,0.1)"}
+                    onMouseLeave={(e) => e.target.style.background = option === status ? "rgba(255,255,255,0.1)" : "transparent"}
                     onClick={() => handleDropdownChange(option)}
                   >
                     {option}
@@ -838,12 +786,13 @@ const TaskPage = () => {
       },
     },
   ];
+  // eslint-disable-next-line
   const hasAccess = (allowedRoles) => {
     const userRole = localStorage.getItem("role");
     return allowedRoles.includes(userRole);
   };
   return (
-    <div>      
+    <div>
       <ToastContainer />
       {loading}
       <div
@@ -887,7 +836,7 @@ const TaskPage = () => {
                   </tr>
                 </thead>
                 <tbody>
-                {subtaskData.subtasks.slice().reverse().map((subtask, index) =>  (
+                  {subtaskData.subtasks.slice().reverse().map((subtask, index) => (
                     <tr key={index}>
                       <td>{subtask.task_updated_at}</td>
                       <td>{subtask.task_progress}%</td>
@@ -933,32 +882,32 @@ const TaskPage = () => {
       >
         <div className="reply-modal-content">
           <div className="reply-modal-progress">
-          <h2>Update Progress</h2>
-          <Slider
-            value={progress}
-            onChange={(e, val) => setProgress(val)}
-            min={0}
-            max={100}
-            step={10}
-            valueLabelDisplay="auto"
-          />
-          <Typography>Progress: {progress}%</Typography>
+            <h2>Update Progress</h2>
+            <Slider
+              value={progress}
+              onChange={(e, val) => setProgress(val)}
+              min={0}
+              max={100}
+              step={10}
+              valueLabelDisplay="auto"
+            />
+            <Typography>Progress: {progress}%</Typography>
           </div>
           <div className="reply-bodal-comment">
-          <TextField
-            label="Task Comment"
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            fullWidth
-          />
+            <TextField
+              label="Task Comment"
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              fullWidth
+            />
           </div>
           <div className="reply-modal-btn">
-          <button className="reply-submit-button" onClick={handleReplySubmit}>
-            Submit
-          </button>
-          <button className="reply-close-button" onClick={() => setIsReplyModalOpen(false)}>
-            Cancel
-          </button>
+            <button className="reply-submit-button" onClick={handleReplySubmit}>
+              Submit
+            </button>
+            <button className="reply-close-button" onClick={() => setIsReplyModalOpen(false)}>
+              Cancel
+            </button>
           </div>
         </div>
       </Modal>
@@ -976,7 +925,7 @@ const TaskPage = () => {
           handleProgress={handleProgress}
           isTaskProgress={true}
           isDeleteAction={userRole === "admin"} // Only show delete action for admin
-          isEditAction={true}         
+          isEditAction={true}
         />
       )}
       {/* Address */}
@@ -989,7 +938,7 @@ const TaskPage = () => {
           <Typography variant="body2">{selectedDescription}</Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDescriptionDialogOpen(false)} style={{backgroundColor:"red",color:"white"}}>Close</Button>
+          <Button onClick={() => setDescriptionDialogOpen(false)} style={{ backgroundColor: "red", color: "white" }}>Close</Button>
         </DialogActions>
       </Dialog>
       {/* Custom Delete Confirmation Box */}

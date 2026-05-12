@@ -2,8 +2,9 @@
   margin: 15px;
   padding: 0px;
   border-radius: 12px;
-  background-color: #ffffff;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
   overflow-x: auto;
   width: 100%;
   margin-left: 0px;
@@ -15,29 +16,30 @@
   border-radius: 8px;
 }
 .table-header-row {
-  background: linear-gradient(135deg, #004A78, #0088C7); /* Lighter shade of sidebar color */
-  color: #fff;
+  background: linear-gradient(135deg, #1e293b, #334155);
+  color: var(--text-main);
 }
 .table-header {
   padding: 14px;
   text-align: center;
   font-size: 16px;
   font-weight: 600;
-  border-bottom: 3px solid #1E7FBF; /* Slightly darker for contrast */
+  border-bottom: 2px solid var(--border);
   letter-spacing: 0.5px;
+  color: var(--text-main);
 }
 .table-row:nth-child(even) {
-  background-color: #f2f9ff;
+  background-color: rgba(255, 255, 255, 0.02);
 }
 .table-row:hover {
-  background-color: #d4ecff;
+  background-color: rgba(255, 255, 255, 0.05);
   transition: background 0.3s ease-in-out;
 }
 .table-cell {
-  padding: 10px;
-  border-bottom: 1px solid #cfdde6;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border);
   font-size: 14px;
-  color: #333;
+  color: var(--text-main);
   text-align: center;
   text-transform: capitalize;
 }
@@ -109,14 +111,15 @@
 }
 .pagination-dropdown {
   padding: 6px 12px;
-  border:none;
-  border-radius: 10%;
-  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-main);
   font-size: 14px;
   cursor: pointer;
   transition: 0.2s ease-in-out;
 }
 .pagination-dropdown:hover {
-  background-color: #b1b1b1;
+  background-color: var(--bg-card-hover);
 }
 

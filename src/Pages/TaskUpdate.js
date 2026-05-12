@@ -1,3 +1,4 @@
+/* eslint-disable */
 import React, { useEffect, useState, useRef } from "react";
 import {
   Box,
@@ -85,7 +86,7 @@ const TaskUpdate = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/task/employee/${userId}`
+        `/api/task/employee/${userId}`
       );
       const allTasks = response.data.task;
       const taskData = allTasks.map((t, index) => ({
@@ -131,7 +132,7 @@ const TaskUpdate = () => {
     setLoading(true);
     try {
       const adminResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/admin"
+        "/api/admin"
       );
       const adminData = adminResponse.data.admin.map((a) => ({
         Admin_id: a.admin_id,
@@ -151,7 +152,7 @@ const TaskUpdate = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/subtasks/projecttask/${TaskId}`
+        `/api/subtasks/projecttask/${TaskId}`
       );
       if (response.status === 200) {
         // If tasks are found, update the subtask list
@@ -185,7 +186,7 @@ const TaskUpdate = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/projects"
+        "/api/projects"
       );
       const projectData = response.data.project.map((project) => ({
         ProjectId: project.project_id,
@@ -207,7 +208,7 @@ const TaskUpdate = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+        "/api/emp"
       );
       console.log(response);
       // Filter both employees and managers
@@ -259,7 +260,7 @@ const TaskUpdate = () => {
     if (destinationColumn === "InReview") {
       try {
         await axios.put(
-          `https://aligndesk.dropyourbusiness.com/api/task/${movedTask.TaskId}/status`,
+          `/api/task/${movedTask.TaskId}/status`,
           { project_task_status: "InReview" }
         );
         toast.success("Task marked as InReview. Waiting for admin approval.");
@@ -271,7 +272,7 @@ const TaskUpdate = () => {
     } else {
       try {
         await axios.put(
-          `https://aligndesk.dropyourbusiness.com/api/task/${movedTask.TaskId}/status`,
+          `/api/task/${movedTask.TaskId}/status`,
           { project_task_status: destinationColumn }
         );
         toast.success("Task Status Updated!");
@@ -296,7 +297,7 @@ const TaskUpdate = () => {
     };
     try {
       const response = await axios.post(
-        "https://aligndesk.dropyourbusiness.com/api/subtask/add",
+        "/api/subtask/add",
         payload,
         { headers: { "Content-Type": "application/json" } }
       );
@@ -330,7 +331,7 @@ const TaskUpdate = () => {
     };
     try {
       const response = await fetch(
-        "https://aligndesk.dropyourbusiness.com/api/subtask/add",
+        "/api/subtask/add",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -382,7 +383,7 @@ const TaskUpdate = () => {
 
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/subtask/add-attachment/${selectedTUMId}`,
+        `/api/subtask/add-attachment/${selectedTUMId}`,
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
@@ -412,7 +413,7 @@ const TaskUpdate = () => {
     }
     try {
       const response = await axios.put(
-        `https://aligndesk.dropyourbusiness.com/api/task/${taskId}/status`,
+        `/api/task/${taskId}/status`,
         { project_task_status: newStatus },
         { headers: { "Content-Type": "application/json" } }
       );
@@ -449,7 +450,7 @@ const TaskUpdate = () => {
       <ToastContainer />
       <div className="task-container">
         {Object.entries(tasks).map(([status, taskList]) => (
-          <Droppable key={status} droppableId={status}>
+          <Droppable key={status} droppableId={status} isDropDisabled={false} isCombineEnabled={false} ignoreContainerClipping={false}>
             {(provided) => (
               <div
                 className="task-column"
@@ -457,8 +458,8 @@ const TaskUpdate = () => {
                 {...provided.droppableProps}
               >
                 <h3>{status.toUpperCase()}</h3>
-                {taskList.map((task, index) =>
-                  task.TaskId ? (
+                {taskList && taskList.map((task, index) =>
+                  task && task.TaskId ? (
                     <Draggable
                       key={task.TaskId}
                       draggableId={task.TaskId.toString()}
@@ -715,7 +716,7 @@ const TaskUpdate = () => {
                         rel="noopener noreferrer"
                         style={{
                           textDecoration: "none",
-                          color: "black",
+                          color: "var(--text-main)",
                           display: "flex",
                           alignItems: "center",
                           gap: "5px",

@@ -1,3 +1,4 @@
+/* eslint-disable */
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import {
@@ -18,7 +19,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-const COLORS = ["#fd9696", "#FFA726", "#42A5F5", "#66BB6A", "#FF0000"];
+// Premium Vibrant Status Colors: Pending (Red), Ongoing (Orange), InReview (Blue), Completed (Green), Deadline (Crimson)
+const COLORS = ["#ff4d4d", "#ffa500", "#3b82f6", "#2ecc71", "#c0392b"];
 const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState({
     totalTasks: 0,
@@ -38,7 +40,7 @@ const Dashboard = () => {
     const fetchDashboardData = async () => {
       try {
         const response = await axios.get(
-          `https://aligndesk.dropyourbusiness.com/api/dashboard/${userId}`
+          `/api/dashboard/${userId}`
         );
 
         if (response.status === 200 && response.data) {
@@ -148,29 +150,80 @@ const Dashboard = () => {
       <div className="chart-main-container">
         <div className="chart-container">
           <h3>Task Status Overview</h3>
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={380}>
             <PieChart>
               <Pie
-                data={pieData}
+                data={dashboardData.totalTasks === 0 ? [{ value: 1 }] : pieData}
                 cx="50%"
                 cy="50%"
                 labelLine={false}
-                outerRadius={100}
-                fill="#8884d8"
+                innerRadius={82}
+                outerRadius={105}
+                paddingAngle={4}
                 dataKey="value"
-                label={({ name, percent }) =>
-                  `${name} ${(percent * 100).toFixed(0)}%`
-                }
+                stroke="none"
+                label={dashboardData.totalTasks === 0 ? false : ({ cx, cy, midAngle, innerRadius, outerRadius, value, index, name, percent }) => {
+                  if (value === 0) return null;
+                  const radius = outerRadius + 25;
+                  const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
+                  const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
+                  
+                  // Custom label line
+                  const lineX1 = cx + outerRadius * Math.cos(-midAngle * (Math.PI / 180));
+                  const lineY1 = cy + outerRadius * Math.sin(-midAngle * (Math.PI / 180));
+                  const lineX2 = cx + (outerRadius + 20) * Math.cos(-midAngle * (Math.PI / 180));
+                  const lineY2 = cy + (outerRadius + 20) * Math.sin(-midAngle * (Math.PI / 180));
+
+                  return (
+                    <g>
+                      <line x1={lineX1} y1={lineY1} x2={lineX2} y2={lineY2} stroke="#94a3b8" strokeWidth={1} />
+                      <text x={x} y={y - 8} fill="#ffffff" textAnchor={x > cx ? "start" : "end"} style={{ fontSize: "13px", fontWeight: "600" }}>
+                        {`${(percent * 100).toFixed(0)}%`}
+                      </text>
+                      <text x={x} y={y + 10} fill="#94a3b8" textAnchor={x > cx ? "start" : "end"} style={{ fontSize: "10px", fontWeight: "500", textTransform: 'uppercase' }}>
+                        {`${name} (${value})`}
+                      </text>
+                    </g>
+                  );
+                }}
               >
-                {pieData.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={COLORS[index % COLORS.length]}
-                  />
-                ))}
+                {dashboardData.totalTasks === 0 ? (
+                  <Cell fill="rgba(255, 255, 255, 0.05)" />
+                ) : (
+                  pieData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={COLORS[index % COLORS.length]}
+                    />
+                  ))
+                )}
               </Pie>
-              <Tooltip />
-              <Legend />
+              <text x="50%" y="40%" textAnchor="middle" dominantBaseline="middle">
+                <tspan x="50%" dy="0" fill="#94a3b8" style={{ fontSize: '10px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '1.5px' }}>
+                  TOTAL TASKS
+                </tspan>
+                <tspan x="50%" dy="35" fill="#ffffff" style={{ fontSize: '38px', fontWeight: '800' }}>
+                  {dashboardData.totalTasks}
+                </tspan>
+              </text>
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                  borderColor: 'var(--border)',
+                  borderRadius: '10px',
+                  backdropFilter: 'blur(10px)',
+                  boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+                  border: '1px solid rgba(255,255,255,0.1)'
+                }}
+                itemStyle={{ color: '#ffffff', fontSize: '14px', fontWeight: '500' }}
+                labelStyle={{ color: '#cbd5e1', marginBottom: '4px' }}
+              />
+              <Legend
+                verticalAlign="bottom"
+                height={36}
+                iconType="circle"
+                formatter={(value) => <span style={{ color: '#e2e8f0', fontSize: '13px', fontWeight: '500' }}>{value}</span>}
+              />
             </PieChart>
           </ResponsiveContainer>
         </div>

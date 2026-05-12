@@ -43,8 +43,8 @@
 
 //   try {
 //     const url = editMode
-//       ? `https://aligndesk.dropyourbusiness.com/api/task/edit/${formData.project_task_id}`
-//       : "https://aligndesk.dropyourbusiness.com/api/task/add";
+//       ? `/api/task/edit/${formData.project_task_id}`
+//       : "/api/task/add";
 
 //     const method = editMode ? "put" : "post";
 

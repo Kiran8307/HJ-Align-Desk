@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import "./Header.css";
 import { useNavigate } from "react-router-dom";
-import { FaUserTie } from "react-icons/fa";
 import "./../Header/profile.css";
 import "./../Header/logout-popup.css";
 import { CiWarning } from "react-icons/ci";
+import { FaUser, FaSignOutAlt } from "react-icons/fa";
 
 const Modal = ({ isOpen, onClose, children }) => {
   if (!isOpen) return null;
@@ -40,17 +40,21 @@ const Header = () => {
   const [error, setError] = useState(null);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false); // State to control the confirmation modal
   const navigate = useNavigate();
-  // Fetch user profile immediately when the page loads
-  useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("user"));
-    if (user && user.role) {
-      setRole(user.role);
-      fetchUserProfile(user); // Fetch profile immediately on load
-    } else {
-      setRole("Role not found.");
-    }
-  }, []);
+  const dropdownRef = useRef(null);
 
+  // Close dropdown if clicked outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+  // Fetch user profile immediately when the page loads
   const fetchUserProfile = async () => {
     setLoading(true);
     setError(null);
@@ -61,13 +65,13 @@ const Header = () => {
       }
       let apiUrl = "";
       if (user.role === "admin") {
-        apiUrl = `https://aligndesk.dropyourbusiness.com/api/admin/${user.id}`;
+        apiUrl = `/api/admin/${user.id}`;
       } else if (
         user.role === "employee" ||
         user.role === "manager" ||
         user.role === "Team Leader"
       ) {
-        apiUrl = `https://aligndesk.dropyourbusiness.com/api/emp/${user.id}`;
+        apiUrl = `/api/emp/${user.id}`;
       } else {
         throw new Error("Invalid role.");
       }
@@ -90,6 +94,16 @@ const Header = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (user && user.role) {
+      setRole(user.role);
+      fetchUserProfile(); // No argument needed
+    } else {
+      setRole("Role not found.");
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const openProfileModal = () => {
     setIsModalOpen(true);
     fetchUserProfile();
@@ -118,10 +132,12 @@ const Header = () => {
     setShowLogoutConfirm(false); // Close the confirmation modal
   };
   return (
+    <>
     <div className="header">
       <div className="header-left"></div>
       <div
         className="header-right"
+        ref={dropdownRef}
         onClick={() => setDropdownOpen((prev) => !prev)}
       >
         <div className="greeting-container">
@@ -187,18 +203,19 @@ const Header = () => {
             />
           )}
         </div>
+        {dropdownOpen && (
+          <div className="dropdown">
+            <ul>
+              <li onClick={openProfileModal}><FaUser className="dropdown-icon" /> My Profile</li>
+              <li onClick={handleLogoutClick} className="logout-item"><FaSignOutAlt className="dropdown-icon" /> Logout</li>
+            </ul>
+          </div>
+        )}
       </div>
-      {dropdownOpen && (
-        <div className="dropdown">
-          <ul>
-            <li onClick={openProfileModal}>My Profile</li>
-            <li onClick={handleLogoutClick}>Logout</li>
-          </ul>
-        </div>
-      )}
+      </div>
       {/* Confirmation Modal */}
       {showLogoutConfirm && (
-        <div className="modal-overlay">
+        <div className="logout-modal-overlay">
           <div className="modal">
             {/* Popup Header with Icon */}
             <div className="popup-header">
@@ -233,7 +250,6 @@ const Header = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        style={{ width: "500px" }}
       >
         <h2>My Profile</h2>
         {loading && <p>Loading...</p>}
@@ -315,7 +331,7 @@ const Header = () => {
           </div>
         )}
       </Modal>
-    </div>
+    </>
   );
 };
 export default Header;

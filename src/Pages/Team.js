@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import React from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
-import { FaSearch } from "react-icons/fa";
+
 import { FaUser } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
@@ -42,7 +42,7 @@ const Team = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/projects"
+        "/api/projects"
       );
       console.log("response-->", response);
       const projectData = response.data.project.map((pro) => ({
@@ -65,7 +65,7 @@ const Team = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+        "/api/emp"
       );
       const employeeData = response.data.employees
         .filter((emp) => emp.employee_role === "T") // Filter only employees with role "T"
@@ -89,7 +89,7 @@ const Team = () => {
     try {
       // Fetch the teams
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/teams"
+        "/api/teams"
       );
       const teamData = response.data.team.map((t) => ({
         TeamId: t.team_id,
@@ -101,13 +101,13 @@ const Team = () => {
 
       // Fetch the projects
       const projectResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/projects"
+        "/api/projects"
       );
       const projectData = projectResponse.data.project;
 
       // Fetch the employees
       const employeeResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+        "/api/emp"
       );
       const employeeData = employeeResponse.data.employees;
 
@@ -176,7 +176,7 @@ const Team = () => {
     if (!deleteTeamId) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/team/delete/${deleteTeamId}`
+        `/api/team/delete/${deleteTeamId}`
       );
       if (response.status === 200) {
         toast.success("Team deleted successfully!");
@@ -264,8 +264,8 @@ const Team = () => {
     }
     try {
       const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/team/update/${formData.team_id}`
-        : "https://aligndesk.dropyourbusiness.com/api/team/add";
+        ? `/api/team/update/${formData.team_id}`
+        : "/api/team/add";
 
       const method = editMode ? "put" : "post";
 
@@ -397,7 +397,7 @@ const Team = () => {
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
+                    <InputAdornment position="start">
                       <MdGroups />
                     </InputAdornment>
                   ),
@@ -414,7 +414,7 @@ const Team = () => {
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
+                    <InputAdornment position="start">
                       <AiOutlineProject />
                     </InputAdornment>
                   ),
@@ -444,7 +444,6 @@ const Team = () => {
                     startAdornment: (
                       <InputAdornment
                         position="start"
-                        style={{ color: "black" }}
                       >
                         <FaUser />
                       </InputAdornment>

@@ -1,57 +1,109 @@
-.modal-overlay {
+.logout-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.8) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   display: flex;
   justify-content: center;
   align-items: center;
+  z-index: 10000;
 }
+
 .modal {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 32px;
+  border-radius: 20px;
   text-align: center;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 400px;
+  animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
+@keyframes modalPop {
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 24px;
+}
+
 .modal-buttons button {
-  margin: 10px;
-  padding: 8px 16px;
+  padding: 10px 24px;
   border: none;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  min-width: 120px;
 }
+
 .modal-buttons button:first-child {
-  background: #218838;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   color: white;
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
 }
+
+.modal-buttons button:first-child:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+  filter: brightness(1.1);
+}
+
 .modal-buttons button:last-child {
-  background:#c82333;
+  background: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-buttons button:last-child:hover {
+  background: rgba(255, 255, 255, 0.1);
   color: white;
+  transform: translateY(-2px);
 }
+
 .p {
-  color: black;
-  margin-bottom: 20px;
+  color: #cbd5e1 !important;
+  margin-bottom: 24px;
+  font-size: 16px;
+  line-height: 1.5;
 }
-/* Styling for the header with icon in the modal */
+
+.p strong {
+  color: white !important;
+  font-weight: 700;
+}
+
 .popup-header {
   display: flex;
   align-items: center;
-  font-size: 18px;
-  justify-content: center;
-  margin-bottom: 15px;
-}
-.popup-header i {
-  margin-right: 10px;
   font-size: 20px;
-  /* Adjust icon size */
-  color: #e74c3c;
+  justify-content: center;
+  margin-bottom: 16px;
+  gap: 10px;
 }
+
+.popup-header svg {
+  font-size: 24px;
+  color: #ef4444;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.5));
+}
+
 .popup-header span {
-  font-weight: bold;
-  color: #e74c3c;
-  /* Dark text for better visibility */
-  align-content: center;
+  font-weight: 800;
+  color: #ef4444;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-size: 18px;
 }

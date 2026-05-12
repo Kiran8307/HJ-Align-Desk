@@ -83,7 +83,7 @@ const Project = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/company"
+        "/api/company"
       );
       const companyData = response.data.company.map((company) => ({
         CompanyId: company.company_id,
@@ -101,26 +101,17 @@ const Project = () => {
     fetchCompany();
   }, []);
 
-  const handleSelect = (ranges) => {
-    const selectedRange = ranges.selection;
-    setDateRange([selectedRange]);
-    // Create the taskDuration payload
-    const taskDuration = {
-      startDate: selectedRange.startDate.toISOString(), // Convert to ISO string
-      endDate: selectedRange.endDate.toISOString(), // Convert to ISO string
-    };
-    console.log("Task Duration Payload:", taskDuration);
-  };
+
 
   // Fetch Project data from the API
   const fetchProjects = async () => {
     setLoading(true);
     try {
       const projectResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/projects"
+        "/api/projects"
       );
       const companyResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/company"
+        "/api/company"
       );
 
       //using reduce fun it's work on reverse num in array
@@ -277,8 +268,8 @@ const Project = () => {
     }
     try {
       const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/project/update/${formData.project_id}`
-        : "https://aligndesk.dropyourbusiness.com/api/project/add";
+        ? `/api/project/update/${formData.project_id}`
+        : "/api/project/add";
 
       const method = editMode ? "put" : "post";
       const formDataToSend = new FormData();
@@ -347,7 +338,7 @@ const Project = () => {
     if (!deleteProjectId) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/project/delete/${deleteProjectId}`
+        `/api/project/delete/${deleteProjectId}`
       );
       if (response.status === 200) {
         toast.success("Project deleted successfully!");
@@ -379,7 +370,7 @@ const Project = () => {
     setLoading(true);
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/project/add-attachment/${id}`,
+        `/api/project/add-attachment/${id}`,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },
@@ -408,7 +399,7 @@ const Project = () => {
     if (!confirmed) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/project/delete-attachment/${project_id}`
+        `/api/project/delete-attachment/${project_id}`
       );
       console.log("response", response);
       if (response.status === 200) {
@@ -430,7 +421,7 @@ const Project = () => {
     }  
     try {
       const response = await axios.put(
-        `https://aligndesk.dropyourbusiness.com/api/projects/${id}/status`,
+        `/api/projects/${id}/status`,
         { project_status: newStatus },
         { headers: { "Content-Type": "application/json" } }
       );
@@ -541,18 +532,21 @@ const Project = () => {
                 color: "white",
                 background:
                   row.original.ProjectStatus === "Pending"
-                    ? "#fd9696"
+                    ? "#ff4d4d"
                     : row.original.ProjectStatus === "Ongoing"
-                    ? "#FFA726"
+                    ? "#ffa500"
                     : row.original.ProjectStatus === "InReview"
-                    ? "#42A5F5"
+                    ? "#3b82f6"
                     : row.original.ProjectStatus === "Completed"
-                    ? "#66BB6A"
-                    : "#fd9696",
-                fontWeight: "bold",
-                borderRadius: "10px",
-                padding: "5px",
+                    ? "#2ecc71"
+                    : "#ff4d4d",
+                fontWeight: "700",
+                borderRadius: "8px",
+                padding: "6px 12px",
+                fontSize: "12px",
+                boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
                 opacity: userRole === "manager" ? 0.6 : 1,
+                transition: "all 0.3s ease"
               }}
             >
               {row.original.ProjectStatus}
@@ -563,25 +557,33 @@ const Project = () => {
                 className="dropdown-menu"
                 style={{
                   position: "absolute",
-                  background: "#fff",
-                  border: "1px solid #ddd",
-                  padding: "5px",
+                  background: "var(--bg-card)",
+                  backdropFilter: "blur(10px)",
+                  border: "1px solid var(--border)",
+                  padding: "8px",
                   marginLeft: "-80px",
                   marginTop: "-85px",
-                  borderRadius: "5px",
-                  boxShadow: "0px 4px 6px rgba(0,0,0,0.1)",
-                  zIndex: 100,
+                  borderRadius: "12px",
+                  boxShadow: "0px 10px 30px rgba(0,0,0,0.5)",
+                  zIndex: 999,
+                  minWidth: "120px"
                 }}
               >
                 {["Pending", "Ongoing", "InReview", "Completed"].map((option) => (
                   <div
                     key={option}
                     style={{
-                      padding: "5px",
+                      padding: "8px 12px",
                       cursor: "pointer",
-                      background:
-                        option === row.original.ProjectStatus ? "#f0f0f0" : "white",
+                      borderRadius: "6px",
+                      color: "var(--text-main)",
+                      fontSize: "13px",
+                      fontWeight: "500",
+                      background: option === row.original.ProjectStatus ? "rgba(255,255,255,0.1)" : "transparent",
+                      transition: "all 0.2s ease"
                     }}
+                    onMouseEnter={(e) => e.target.style.background = "rgba(255,255,255,0.1)"}
+                    onMouseLeave={(e) => e.target.style.background = option === row.original.ProjectStatus ? "rgba(255,255,255,0.1)" : "transparent"}
                     onClick={() => handleDropdownChange(option)}
                   >
                     {option}

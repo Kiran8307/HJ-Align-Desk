@@ -5,20 +5,22 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.5);
-  /* Optional, adds a semi-transparent background */
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
-  /* High value to ensure it's on top */
+  z-index: 9999;
 }
 .popup-box {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  width: 300px;
-  /* Adjust size as needed */
+  background: var(--bg-card);
+  padding: 30px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  width: 380px;
+  color: var(--text-main);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  text-align: center;
 }
 .popup-header {
   font-size: 1.2em;
@@ -33,45 +35,59 @@
 }
 .confirm-button,
 .cancel-button {
-  padding: 8px 15px;
+  padding: 10px 20px;
   border: none;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  min-width: 120px;
 }
-.confirm-button {
-  background-color: #f44336;
-  /* Red color for the confirm button */
+.popup-box .confirm-button {
+  background-color: #ff4d4d;
   color: white;
+  box-shadow: 0 4px 15px rgba(255, 77, 77, 0.3);
 }
-.cancel-button {
-  background-color: #e0e0e0;
-  /* Light gray for the cancel button */
+.popup-box .confirm-button:hover {
+  background-color: #ff3333;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 77, 77, 0.4);
+}
+.popup-box .cancel-button {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+.popup-box .cancel-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
 }
 .popup-header {
-  font-size: 18px;
-  font-weight: bold;
-  color: #e74c3c;
-  /* Red color for the header */
+  font-size: 20px;
+  font-weight: 700;
+  color: #ff4d4d;
   display: flex;
   align-items: center;
+  justify-content: center;
+  margin-bottom: 15px;
 }
-.popup-header i {
+.popup-header i, .popup-header svg {
   font-size: 24px;
-  /* Adjust the size */
-  margin-right: 10px;
-  /* Adds spacing between icon and text */
-  color: #e74c3c;
-  /* Red color for the icon */
+  margin-right: 12px;
+  color: #ff4d4d;
 }
 /* for logo upload */
 /* CSS Styles */
 .upload-confirmation-modal {
-  background: white;
+  background: var(--bg-card);
   padding: 20px;
   border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
   width: 300px;
   text-align: center;
+  color: var(--text-main);
 }
 .upload-confirmation-modal h2 {
   margin-bottom: 10px;
@@ -85,7 +101,7 @@
   justify-content: space-around;
 }
 .confirm-button {
-  background: #28a745;
+  background: var(--success);
   color: white;
   padding: 8px 15px;
   border: none;
@@ -93,7 +109,7 @@
   cursor: pointer;
 }
 .cancel-button {
-  background: #dc3545;
+  background: var(--danger);
   color: white;
   padding: 8px 15px;
   border: none;

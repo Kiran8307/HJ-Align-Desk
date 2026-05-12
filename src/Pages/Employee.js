@@ -1,3 +1,4 @@
+/* eslint-disable */
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
@@ -51,7 +52,8 @@ import {
 } from "recharts";
 
 
-const COLORS = ["#fd9696", "#FFA726", "#42A5F5", "#66BB6A", "#FF0000"];
+// Premium Vibrant Status Colors: Pending (Red), Ongoing (Orange), InReview (Blue), Completed (Green), Deadline (Crimson)
+const COLORS = ["#ff4d4d", "#ffa500", "#3b82f6", "#2ecc71", "#c0392b"];
 
 
 const Employee = () => {
@@ -129,7 +131,7 @@ const Employee = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/dept"
+        "/api/dept"
       );
       const deptData = response.data.department.map((dept) => ({
         DepartmentId: dept.department_id,
@@ -153,7 +155,7 @@ const Employee = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/countries"
+        "/api/countries"
       );
       const countryData = response.data.data.map((country) => ({
         CountryId: country.id,
@@ -173,7 +175,7 @@ const Employee = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/states/${countryId}`
+        `/api/states/${countryId}`
       );
       console.log("stateData-->", response.data);
       const stateData = response.data.data.map((state) => ({
@@ -195,7 +197,7 @@ const Employee = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/cities/${stateId}`
+        `/api/cities/${stateId}`
       );
       const cityData = response.data.data.map((city) => ({
         CityId: city.id,
@@ -227,7 +229,7 @@ const Employee = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+        "/api/emp"
       );
       console.log(response);
       const employeeData = response.data.employees
@@ -324,9 +326,8 @@ const Employee = () => {
   //code for delete Employee
   const handleDelete = async (emp) => {
     const employee_id = emp.Employee_id;
-    const employee_fullName = `${emp.FirstName || ""} ${emp.MiddleName || ""} ${
-      emp.LastName || ""
-    }`
+    const employee_fullName = `${emp.FirstName || ""} ${emp.MiddleName || ""} ${emp.LastName || ""
+      }`
       .trim()
       .replace(/\s+/g, " ");
     if (!employee_id) {
@@ -344,7 +345,7 @@ const Employee = () => {
     if (!deleteEmployeeId) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/emp/delete/${deleteEmployeeId}`
+        `/api/emp/delete/${deleteEmployeeId}`
       );
       if (response.status === 200) {
         toast.success("Employee deleted successfully!");
@@ -395,7 +396,7 @@ const Employee = () => {
     setLoading(true);
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/emp/add-image/${selectedEmployeeId}`,
+        `/api/emp/add-image/${selectedEmployeeId}`,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },
@@ -523,8 +524,8 @@ const Employee = () => {
     }
     try {
       const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/emp/update/${formData.Employee_id}`
-        : "https://aligndesk.dropyourbusiness.com/api/emp/add";
+        ? `/api/emp/update/${formData.Employee_id}`
+        : "/api/emp/add";
 
 
       const method = editMode ? "put" : "post";
@@ -624,9 +625,8 @@ const Employee = () => {
             />
           </label>
           <span className="capitalize-text">
-            {`${row.original.FirstName || ""} ${row.original.MiddleName || ""} ${
-              row.original.LastName || ""
-            }`.trim()}
+            {`${row.original.FirstName || ""} ${row.original.MiddleName || ""} ${row.original.LastName || ""
+              }`.trim()}
           </span>
           <input
             type="file"
@@ -644,7 +644,7 @@ const Employee = () => {
           />
         </div>
       ),
-    },    
+    },
     {
       Header: "Designation",
       accessor: "EmpType",
@@ -737,7 +737,7 @@ const Employee = () => {
         const fullAddress = `${row.original.Address}, ${row.original.Pincode}, ${row.original.City}, ${row.original.State}, ${row.original.Country}`;
         const truncatedAddress =
           fullAddress.length > 15 ? `${fullAddress.substring(0, 15)}...` : fullAddress;
-   
+
         return (
           <>
             <span>{truncatedAddress}</span>
@@ -757,7 +757,7 @@ const Employee = () => {
         );
       },
     },
-   
+
     { Header: "DOJ", accessor: "DateofJoin", className: "table-cell" },
   ];
 
@@ -772,7 +772,7 @@ const Employee = () => {
     formData.append("employee_image", img);
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/emp/add-image/${Employee_id}`,
+        `/api/emp/add-image/${Employee_id}`,
         formData,
         {
           headers: { "Content-Type": "multipart/form-data" },
@@ -824,7 +824,7 @@ const Employee = () => {
     console.log("Password Reset successful!");
     try {
       const response = await axios.put(
-        `https://aligndesk.dropyourbusiness.com/api/employee/reset-password/${resetPasswordData.Employee_id}`,
+        `/api/employee/reset-password/${resetPasswordData.Employee_id}`,
         { new_password: newPassword }
       );
       if (response.status === 200) {
@@ -918,7 +918,7 @@ const Employee = () => {
     setErrors(null);
     try {
       const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/dashboard/${employee.Employee_id}`
+        `/api/dashboard/${employee.Employee_id}`
       );
       console.log("API Response:", response.data);
       if (response.status === 200 && response.data.total_tasks > 0) {
@@ -935,9 +935,8 @@ const Employee = () => {
         console.log("Cleaned Task Status Data:", cleanedTaskStatusCounts);
         setDashboardOpenModalData({
           taskStatusCounts: cleanedTaskStatusCounts,
-          employeeName: `${employee.FirstName || ""} ${
-            employee.LastName || ""
-          }`,
+          employeeName: `${employee.FirstName || ""} ${employee.LastName || ""
+            }`,
         });
         setIsDashboardModalOpen(true);
       } else {
@@ -1008,35 +1007,78 @@ const Employee = () => {
         }}
       >
         <h2>Hello, {openDashboardModalData?.employeeName || "Employee"}</h2>
-            {loading ? (
-              <p>Loading...</p>
-            ) : (
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={pieData}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    outerRadius={100}
-                    fill="#8884d8"
-                    dataKey="value"
-                    label={({ name, percent }) =>
-                      `${name} ${(percent * 100).toFixed(0)}%`
-                    }
-                  >
-                    {pieData.map((entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={COLORS[index % COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
+        {loading ? (
+          <p>Loading...</p>
+        ) : (
+          <ResponsiveContainer width="100%" height={380}>
+            <PieChart>
+              <Pie
+                data={pieData.reduce((acc, curr) => acc + curr.value, 0) === 0 ? [{ value: 1 }] : pieData}
+                cx="50%"
+                cy="50%"
+                labelLine={pieData.reduce((acc, curr) => acc + curr.value, 0) === 0 ? false : { stroke: '#94a3b8', strokeWidth: 1 }}
+                innerRadius={82}
+                outerRadius={105}
+                paddingAngle={4}
+                dataKey="value"
+                stroke="none"
+                label={pieData.reduce((acc, curr) => acc + curr.value, 0) === 0 ? false : ({ cx, cy, midAngle, innerRadius, outerRadius, value, index, name, percent }) => {
+                  if (value === 0) return null;
+                  const radius = outerRadius + 25;
+                  const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
+                  const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
+                  return (
+                    <g>
+                      <text x={x} y={y - 8} fill="#ffffff" textAnchor={x > cx ? "start" : "end"} style={{ fontSize: "13px", fontWeight: "600" }}>
+                        {`${(percent * 100).toFixed(0)}%`}
+                      </text>
+                      <text x={x} y={y + 10} fill="#94a3b8" textAnchor={x > cx ? "start" : "end"} style={{ fontSize: "10px", fontWeight: "500", textTransform: 'uppercase' }}>
+                        {`${name} (${value})`}
+                      </text>
+                    </g>
+                  );
+                }}
+              >
+                {pieData.reduce((acc, curr) => acc + curr.value, 0) === 0 ? (
+                  <Cell fill="rgba(255, 255, 255, 0.05)" />
+                ) : (
+                  pieData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={COLORS[index % COLORS.length]}
+                    />
+                  ))
+                )}
+              </Pie>
+              <text x="50%" y="48%" textAnchor="middle" dominantBaseline="middle">
+                <tspan x="50%" dy="-10" fill="#94a3b8" style={{ fontSize: '10px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '1.5px' }}>
+                  TOTAL TASKS
+                </tspan>
+                <tspan x="50%" dy="35" fill="#ffffff" style={{ fontSize: '38px', fontWeight: '800' }}>
+                  {pieData.reduce((acc, curr) => acc + curr.value, 0)}
+                </tspan>
+              </text>
+              <Tooltip 
+                contentStyle={{ 
+                  backgroundColor: 'rgba(15, 23, 42, 0.95)', 
+                  borderColor: 'var(--border)', 
+                  borderRadius: '10px',
+                  backdropFilter: 'blur(10px)',
+                  boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+                  border: '1px solid rgba(255,255,255,0.1)'
+                }}
+                itemStyle={{ color: '#ffffff', fontSize: '14px', fontWeight: '500' }}
+                labelStyle={{ color: '#cbd5e1', marginBottom: '4px' }}
+              />
+              <Legend 
+                verticalAlign="bottom" 
+                height={36} 
+                iconType="circle" 
+                formatter={(value) => <span style={{ color: '#e2e8f0', fontSize: '13px', fontWeight: '500' }}>{value}</span>}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        )}
       </Modal>
 
 
@@ -1060,7 +1102,7 @@ const Employee = () => {
         contentLabel="Reset Password"
         className="reset-password-modal"
       >
-        <h2 style={{fontWeight:"bold"}}>Reset Password</h2>
+        <h2 style={{ fontWeight: "bold" }}>Reset Password</h2>
         {resetPasswordData && (
           <p>
             Reset password for{" "}
@@ -1135,7 +1177,7 @@ const Employee = () => {
         contentLabel="Confirm Upload"
         className="upload-confirmation-modal"
       >
-        <h2 style={{color:"#e74c3c"}}>
+        <h2 style={{ color: "#e74c3c" }}>
           <CiWarning />
           Confirm Upload
         </h2>
@@ -1174,13 +1216,13 @@ const Employee = () => {
                 label="First Name"
                 name="employee_first_name"
                 value={formData.employee_first_name}
-                error={!!errors?.employee_first_name||""}
-                helperText={errors?.employee_first_name||""}
+                error={!!errors?.employee_first_name || ""}
+                helperText={errors?.employee_first_name || ""}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
+                    <InputAdornment position="start" style={{ color: "var(--text-main)" }}>
                       <FaUser />
                     </InputAdornment>
                   ),
@@ -1190,13 +1232,13 @@ const Employee = () => {
                 label="Middle Name"
                 name="employee_middle_name"
                 value={formData.employee_middle_name}
-                error={!!errors?.employee_middle_name||""}
-                helperText={errors?.employee_middle_name||""}
+                error={!!errors?.employee_middle_name || ""}
+                helperText={errors?.employee_middle_name || ""}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
+                    <InputAdornment position="start" style={{ color: "var(--text-main)" }}>
                       <FaUser />
                     </InputAdornment>
                   ),
@@ -1206,13 +1248,13 @@ const Employee = () => {
                 label="Last Name"
                 name="employee_last_name"
                 value={formData.employee_last_name}
-                error={!!errors?.employee_last_name||""}
-                helperText={errors?.employee_last_name||""}
+                error={!!errors?.employee_last_name || ""}
+                helperText={errors?.employee_last_name || ""}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
+                    <InputAdornment position="start" style={{ color: "var(--text-main)" }}>
                       <FaUser />
                     </InputAdornment>
                   ),
@@ -1224,13 +1266,13 @@ const Employee = () => {
                 label="Email"
                 name="employee_email"
                 value={formData.employee_email}
-                error={!!errors?.employee_email||""}
-                helperText={errors?.employee_email||""}
+                error={!!errors?.employee_email || ""}
+                helperText={errors?.employee_email || ""}
                 onChange={handleInputChange}
                 fullWidth
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
+                    <InputAdornment position="start" style={{ color: "var(--text-main)" }}>
                       <MdEmail />
                     </InputAdornment>
                   ),
@@ -1243,15 +1285,15 @@ const Employee = () => {
                     label="Password"
                     name="employee_password"
                     value={formData.employee_password}
-                    error={!!errors?.employee_password||""}
-                    helperText={errors?.employee_password||""}
+                    error={!!errors?.employee_password || ""}
+                    helperText={errors?.employee_password || ""}
                     onChange={handleInputChange}
                     fullWidth
                     InputProps={{
                       startAdornment: (
                         <InputAdornment
                           position="start"
-                          style={{ color: "black" }}
+                          style={{ color: "var(--text-main)" }}
                         >
                           <RiLockPasswordFill />
                         </InputAdornment>
@@ -1261,15 +1303,15 @@ const Employee = () => {
                   <TextField
                     label="Confirm Password"
                     name="employee_confirm_password"
-                    error={!!errors?.employee_confirm_password||""}
-                    helperText={errors?.employee_confirm_password||""}
+                    error={!!errors?.employee_confirm_password || ""}
+                    helperText={errors?.employee_confirm_password || ""}
                     onChange={handleInputChange}
                     fullWidth
                     InputProps={{
                       startAdornment: (
                         <InputAdornment
                           position="start"
-                          style={{ color: "black" }}
+                          style={{ color: "var(--text-main)" }}
                         >
                           <RiLockPasswordFill />
                         </InputAdornment>
@@ -1315,8 +1357,8 @@ const Employee = () => {
                   label="Designation"
                   name="employee_type"
                   value={formData.employee_type}
-                  error={!!errors?.employee_type||""}
-                  helperText={errors?.employee_type||""}
+                  error={!!errors?.employee_type || ""}
+                  helperText={errors?.employee_type || ""}
                   onChange={handleInputChange}
                   fullWidth
                   style={{ width: "195px" }}
@@ -1324,7 +1366,7 @@ const Employee = () => {
                     startAdornment: (
                       <InputAdornment
                         position="start"
-                        style={{ color: "black" }}
+                        style={{ color: "var(--text-main)" }}
                       >
                         <MdBadge />
                       </InputAdornment>
@@ -1337,8 +1379,8 @@ const Employee = () => {
                   label="Contact"
                   name="employee_contact"
                   value={formData.employee_contact}
-                  error={!!errors?.employee_contact||""}
-                  helperText={errors?.employee_contact||""}
+                  error={!!errors?.employee_contact || ""}
+                  helperText={errors?.employee_contact || ""}
                   onChange={handleInputChange}
                   fullWidth
                   style={{ marginLeft: "8px", width: "190px" }}
@@ -1346,7 +1388,7 @@ const Employee = () => {
                     startAdornment: (
                       <InputAdornment
                         position="start"
-                        style={{ color: "black" }}
+                        style={{ color: "var(--text-main)" }}
                       >
                         <FaMobileRetro />
                       </InputAdornment>
@@ -1361,14 +1403,14 @@ const Employee = () => {
                 label="Department"
                 name="employee_dept_id"
                 value={formData.employee_dept_id}
-                error={!!errors?.employee_dept_id||""}
-                helperText={errors?.employee_dept_id||""}
+                error={!!errors?.employee_dept_id || ""}
+                helperText={errors?.employee_dept_id || ""}
                 onChange={handleInputChange}
                 fullWidth
                 style={{ width: "190px" }}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
+                    <InputAdornment position="start" style={{ color: "var(--text-main)" }}>
                       <SlOrganization />
                     </InputAdornment>
                   ),
@@ -1386,8 +1428,8 @@ const Employee = () => {
                   label="Role"
                   name="employee_role"
                   value={formData.employee_role} // Ensure value is bound to state
-                  error={!!errors?.employee_role||""}
-                  helperText={errors?.employee_role||""}
+                  error={!!errors?.employee_role || ""}
+                  helperText={errors?.employee_role || ""}
                   onChange={handleInputChange} // Ensure selection updates formData
                   fullWidth
                   style={{ width: "190px" }}
@@ -1395,7 +1437,7 @@ const Employee = () => {
                     startAdornment: (
                       <InputAdornment
                         position="start"
-                        style={{ color: "black" }}
+                        style={{ color: "var(--text-main)" }}
                       >
                         <SlOrganization />
                       </InputAdornment>
@@ -1414,8 +1456,8 @@ const Employee = () => {
                   label="Role"
                   name="employee_role"
                   value={formData.employee_role} // Ensure value is bound to state
-                  error={!!errors?.employee_role||""}
-                  helperText={errors?.employee_role||""}
+                  error={!!errors?.employee_role || ""}
+                  helperText={errors?.employee_role || ""}
                   onChange={handleInputChange} // Ensure selection updates formData
                   fullWidth
                   style={{ width: "190px" }}
@@ -1423,7 +1465,7 @@ const Employee = () => {
                     startAdornment: (
                       <InputAdornment
                         position="start"
-                        style={{ color: "black" }}
+                        style={{ color: "var(--text-main)" }}
                       >
                         <SlOrganization />
                       </InputAdornment>
@@ -1457,7 +1499,7 @@ const Employee = () => {
                 style={{ width: "190px" }}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
+                    <InputAdornment position="start" style={{ color: "var(--text-main)" }}>
                       <GiWorld />
                     </InputAdornment>
                   ),
@@ -1482,7 +1524,7 @@ const Employee = () => {
                 style={{ width: "190px" }}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
+                    <InputAdornment position="start" style={{ color: "var(--text-main)" }}>
                       <FaCity />
                     </InputAdornment>
                   ),
@@ -1504,7 +1546,7 @@ const Employee = () => {
                 style={{ width: "190px" }}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
+                    <InputAdornment position="start" style={{ color: "var(--text-main)" }}>
                       <FaTreeCity />
                     </InputAdornment>
                   ),
@@ -1531,7 +1573,7 @@ const Employee = () => {
                 rows={1} // You can adjust the number of rows as needed
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
+                    <InputAdornment position="start" style={{ color: "var(--text-main)" }}>
                       <FaAddressCard />
                     </InputAdornment>
                   ),
@@ -1541,14 +1583,14 @@ const Employee = () => {
                 label="Pincode"
                 name="employee_pincode"
                 value={formData.employee_pincode}
-                error={!!errors?.employee_pincode||""}
-                helperText={errors?.employee_pincode||""}
+                error={!!errors?.employee_pincode || ""}
+                helperText={errors?.employee_pincode || ""}
                 onChange={handleInputChange}
                 // fullWidth
                 style={{ width: "185px", marginLeft: "5px" }}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start" style={{ color: "black" }}>
+                    <InputAdornment position="start" style={{ color: "var(--text-main)" }}>
                       <TbMapPinCode />
                     </InputAdornment>
                   ),

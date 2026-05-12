@@ -3,8 +3,8 @@ import "../login/Login.css";
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import axios from "axios";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import API_BASE_URL from "../config";
 
 const images = [
   "./images/img4.jpg",
@@ -35,62 +35,69 @@ const Login = () => {
   const handleLogin = async (event) => {
     event.preventDefault();
     setLoading(true);
-    const payload = { Email: email, Password: password };
-
-    const validateEmail = (email) => {
-      return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email);
-    };
-
-    if (!email) {
-      toast.error("Email is required.");
-      setLoading(false);
-      return;
-    }
-    if (!validateEmail(email)) {
-      toast.error("Please enter a valid email address.");
-      setLoading(false);
-      return;
-    }
-    if (!password) {
-      toast.error("Password is required.");
-      setLoading(false);
-      return;
-    }
-
+    
     try {
-      const result = await axios.post(
-        "https://aligndesk.dropyourbusiness.com/api/login",
-        payload
-      );
+      const details = {
+        'Email': email,
+        'Password': password
+      };
 
-      if (result.status === 200 && result.data.success) {
-        toast.success("Login successful");
-        const user = result.data.data;
-        localStorage.setItem("user", JSON.stringify(user));
-        localStorage.setItem("role", user.role);
-        const role = localStorage.getItem("role");
-        console.log("role-->",role)
-        // sessionStorage.setItem("user", JSON.stringify(user)); // Store user data in sessionStorage
-        // sessionStorage.setItem("role", user.role); // Store user role in sessionStorage
-        if (role === "admin") {
-          navigate("/admindashboard"); 
+      const formBody = Object.keys(details)
+        .map(key => encodeURIComponent(key) + '=' + encodeURIComponent(details[key]))
+        .join('&');
+
+      console.log("Attempting Login with Form Data to:", `${API_BASE_URL}/api/login`);
+
+      const response = await fetch(`${API_BASE_URL}/api/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formBody
+      });
+
+      const text = await response.text();
+      console.log("Raw Response Text:", text);
+
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        data = {};
+      }
+
+      if (response.ok && (data.success || data.user || data.data || data.token || data.id)) {
+        const user = data.user || data.data || (data.id ? data : null);
+        
+        if (user) {
+          let rawRole = user.role || user.A_Role || user.employee_role || "employee";
+          let role = "employee";
+          if (rawRole === "admin" || rawRole === "A") role = "admin";
+          else if (rawRole === "manager" || rawRole === "M") role = "manager";
+
+          localStorage.setItem("user", JSON.stringify(user));
+          localStorage.setItem("role", role);
+          
+          toast.success("Login successful!");
+          
+          setTimeout(() => {
+            if (role === "admin") {
+              navigate("/admindashboard");
+            } else {
+              navigate("/dashboard");
+            }
+          }, 1000);
         } else {
-          navigate("/dashboard");
+          toast.error("User data missing.");
         }
       } else {
-        toast.error("Invalid email or password");
+        toast.error(data.message || "Invalid credentials or Server Error");
       }
     } catch (error) {
-      console.error(error);
-      if (error.response) {
-        if (error.response.status === 401) {
-          toast.error("Invalid password");
-        } else {
-          toast.error(error.response.data.message || "Failed to login");
-        }
-      } else {
-        toast.error("Network error. Please try again.");
-      }
+      console.error("Login Error:", error);
+      toast.error("Connection failed. Check your internet or Server CORS.");
     } finally {
       setLoading(false);
     }
@@ -108,7 +115,7 @@ const Login = () => {
         </div>
         <h2>Welcome Back</h2>
         <p className="login-subtitle">Log in to access your account</p>
-        <div className="input-field">
+        <form onSubmit={handleLogin} className="input-field">
           <input
             type="text"
             placeholder="Email Address"
@@ -126,17 +133,10 @@ const Login = () => {
               {showPassword ? <FaEyeSlash /> : <FaEye />}
             </span>
           </div>
-          <button className="login-button" onClick={handleLogin}>
-            {loading ? (
-              <div className="login-loader-container">
-                <div className="login-loader"></div>
-                Loading...
-              </div>
-            ) : (
-              <>Log In</>
-            )}
+          <button type="submit" className="login-button" disabled={loading}>
+            {loading ? "Loading..." : "Log In"}
           </button>
-        </div>
+        </form>
       </div>
     </div>
   );

@@ -85,7 +85,7 @@ const Admin = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/company"
+        "/api/company"
       );
       const companyData = response.data.company.map((company) => ({
         CompanyId: company.company_id,
@@ -106,7 +106,7 @@ const Admin = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/countries"
+        "/api/countries"
       );
       const countryData = response.data.data.map((country) => ({
         CountryId: country.id,
@@ -125,7 +125,7 @@ const Admin = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/states/${countryId}`
+        `/api/states/${countryId}`
       );
       console.log("stateData-->", response.data);
       const stateData = response.data.data.map((state) => ({
@@ -145,7 +145,7 @@ const Admin = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `https://aligndesk.dropyourbusiness.com/api/cities/${stateId}`
+        `/api/cities/${stateId}`
       );
       const cityData = response.data.data.map((city) => ({
         CityId: city.id,
@@ -178,10 +178,10 @@ const Admin = () => {
     setLoading(true);
     try {
       const adminResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/admin"
+        "/api/admin"
       );
       const companyResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/company"
+        "/api/company"
       );
       //Mapping for company
       const companyMap = companyResponse.data.company.reduce((map, company) => {
@@ -269,7 +269,7 @@ const Admin = () => {
     if (!deleteAdminId) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/admin/delete/${deleteAdminId}`
+        `/api/admin/delete/${deleteAdminId}`
       );
       if (response.status === 200) {
         toast.success("Admin deleted successfully!");
@@ -378,8 +378,8 @@ const Admin = () => {
     }
     try {
       const url = editMode
-        ? `https://aligndesk.dropyourbusiness.com/api/admin/update/${formData.admin_id}`
-        : "https://aligndesk.dropyourbusiness.com/api/admin/add";
+        ? `/api/admin/update/${formData.admin_id}`
+        : "/api/admin/add";
       const method = editMode ? "put" : "post";
       await axios({
         method,
@@ -498,7 +498,7 @@ const Admin = () => {
     setLoading(true);
     try {
       const response = await axios.post(
-        `https://aligndesk.dropyourbusiness.com/api/admin/add-image/${pendingAdminId}`,
+        `/api/admin/add-image/${pendingAdminId}`,
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );

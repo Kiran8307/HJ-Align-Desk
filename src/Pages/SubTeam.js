@@ -39,7 +39,7 @@ const SubTeam = () => {
     try {
       // Fetch the teams
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/subteams"
+        "/api/subteams"
       );
       const subteamData = response.data.subteam.map((st) => ({
         SubTeamId: st.subteam_id,
@@ -48,12 +48,12 @@ const SubTeam = () => {
       }));
       // Fetch employee data
       const employeeResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+        "/api/emp"
       );
       const employeeData = employeeResponse.data.employees;
       // Fetch team data
       const teamResponse = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/teams"
+        "/api/teams"
       );
       const teamData = teamResponse.data.team.map((t) => ({
         TeamId: t.team_id,
@@ -96,7 +96,7 @@ const SubTeam = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/emp"
+        "/api/emp"
       );
       console.log(response);
       const employeeData = response.data.employees
@@ -122,7 +122,7 @@ const SubTeam = () => {
     try {
       // Fetch the teams
       const response = await axios.get(
-        "https://aligndesk.dropyourbusiness.com/api/teams"
+        "/api/teams"
       );
       console.log(response);
       const teamData = response.data.team.map((t) => ({
@@ -182,7 +182,7 @@ const SubTeam = () => {
     if (!deleteSubTeamId) return;
     try {
       const response = await axios.delete(
-        `https://aligndesk.dropyourbusiness.com/api/subteam/delete/${deleteSubTeamId}`
+        `/api/subteam/delete/${deleteSubTeamId}`
       );
       if (response.status === 200) {
         toast.success("SubTeam deleted successfully!");
@@ -269,7 +269,7 @@ const SubTeam = () => {
     try {
       let url, method, requestData;
       if (editMode) {
-        url = "https://aligndesk.dropyourbusiness.com/api/change-employee-team";
+        url = "/api/change-employee-team";
         method = "PUT";
         const employeeId =
           Array.isArray(formData.subteam_employee_ids) &&
@@ -286,7 +286,7 @@ const SubTeam = () => {
         };
       } else {
         url =
-          "https://aligndesk.dropyourbusiness.com/api/add-multiple-subteams";
+          "/api/add-multiple-subteams";
         method = "POST";
         requestData = {
           subteam_teammaster_id: Number(formData.subteam_teammaster_id),
