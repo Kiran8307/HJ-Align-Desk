@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import Modal from "react-modal";
@@ -18,7 +18,6 @@ import {
   FaUser,
   FaAddressCard,
   FaCity,
-  FaSearch,
   FaBuilding,
 } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
@@ -43,10 +42,6 @@ const Admin = () => {
   const [errors, setErrors] = useState({});
   const [filteredAdmin, setFilteredAdmin] = useState([]);
   const [company, setCompany] = useState([]);
-  const [selectedFile, setSelectedFile] = useState([]);
-  const [adminProfile, setAdminProfile] = useState("../images/imageicon.png"); // State to store profile image
-  const [admins, setAdmins] = useState([]);
-  const [filteredAdmins, setFilteredAdmins] = useState([]);
   // State for delete confirmation
   const [deleteAdminId, setDeleteAdminId] = useState(null);
   const [deleteAdminName, setDeleteAdminName] = useState("");
@@ -76,9 +71,6 @@ const Admin = () => {
   });
 
   const [editMode, setEditMode] = useState(false);
-  const handleFileChange = (event) => {
-    setSelectedFile(event.target.files[0]);
-  };
 
   // Fetch Company data from the API
   const fetchCompany = async () => {
@@ -102,7 +94,7 @@ const Admin = () => {
   }, []);
 
   // Fetch Country data from the API
-  const fetchCountry = async () => {
+  const fetchCountry = useCallback(async () => {
     setLoading(true);
     try {
       const response = await axios.get(
@@ -112,13 +104,13 @@ const Admin = () => {
         CountryId: country.id,
         CountryName: country.name,
       }));
-      console.log("countryData-->", country);
+      console.log("countryData-->", countryData);
       setCountry(countryData);
     } catch (error) {
       console.error("Error fetching country data:", error);
     }
     setLoading(false);
-  };
+  }, []); // country state is not used inside fetchCountry for updates, but setCountry is stable. Actually, console.log(country) uses country, but it's probably better to remove it.
 
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
@@ -159,7 +151,7 @@ const Admin = () => {
   };
   useEffect(() => {
     fetchCountry();
-  }, []);
+  }, [fetchCountry]);
 
   useEffect(() => {
     if (formData.admin_country) {
@@ -208,7 +200,7 @@ const Admin = () => {
         Profile: a.admin_profile || "../images/imageicon.png", // Default image callback
       }));
       if (adminData.length > 0) {
-        setAdminProfile(adminData[0].Profile); // Set first admin's profile as default
+        // setAdminProfile(adminData[0].Profile); // Set first admin's profile as default
       }
       setAdmin(adminData);
       setFilteredAdmin(adminData);

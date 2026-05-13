@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import React from "react";
 import axios from "axios";
-import { FaSearch } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
@@ -10,11 +9,10 @@ import "./../style/subteam.css";
 import { TextField, MenuItem } from "@mui/material";
 import { InputAdornment } from "@mui/material";
 import { MdGroups } from "react-icons/md";
-import { FaUser } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify";
 import { CiWarning } from "react-icons/ci";
 import { Multiselect } from "multiselect-react-dropdown";
-import { FaEdit, FaTrash } from "react-icons/fa";
+import { FaTrash } from "react-icons/fa";
 import { IoPersonAddSharp } from "react-icons/io5";
 import { Button } from "antd";
 
@@ -169,22 +167,6 @@ const Msubteam = () => {
   }, []);
 
   //edit -- add
-  const handleEdit = (st) => {
-    console.log("Opening Edit Modal for:", st);
-    // Find the selected employees based on their IDs
-    const selectedEmployees = employee.filter((emp) =>
-      Array.isArray(st.SubTeamEmployeeId)
-        ? st.SubTeamEmployeeId.includes(emp.Employee_id)
-        : emp.Employee_id === st.SubTeamEmployeeId
-    );
-    setFormData({
-      subteam_id: st.SubTeamId,
-      subteam_teammaster_id: st.SubTeamMasterId,
-      subteam_employee_ids: selectedEmployees.map((emp) => emp.Employee_id), // Store only IDs
-    });
-    setEditMode(true);
-    setIsModalOpen(true);
-  };
 
   //delete
   const handleDelete = async (subteamData) => {
@@ -301,7 +283,7 @@ const Msubteam = () => {
           subteam_employee_ids: formData.subteam_employee_ids.map(Number),
         };
       }
-      const response = await axios({
+      await axios({
         method,
         url,
         data: requestData,

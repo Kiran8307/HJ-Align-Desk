@@ -1,8 +1,8 @@
 import React from "react";
 import "./Sidebar.css";
-import { Link, NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { MdDashboard, MdGroups } from "react-icons/md";
-import { FaUserShield, FaBuilding, FaUserTie } from "react-icons/fa";
+import { FaBuilding } from "react-icons/fa";
 import { HiUserGroup } from "react-icons/hi";
 import { AiOutlineProject } from "react-icons/ai";
 import { BsListCheck } from "react-icons/bs";

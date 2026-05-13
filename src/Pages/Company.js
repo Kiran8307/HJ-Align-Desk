@@ -11,23 +11,17 @@ import "./../style/pop-up.css";
 import { CiWarning } from "react-icons/ci";
 import { ToastContainer, toast } from "react-toastify"; // Notifications
 // UI Components from Material UI & Ant Design
-import { TextField, MenuItem, InputAdornment, styled } from "@mui/material";
-import { Upload, Modal as AntdModal } from "antd";
-import { InboxOutlined } from "@ant-design/icons";
+import { TextField, MenuItem, InputAdornment } from "@mui/material";
 // Icons for UI elements
 import { AiOutlineProject } from "react-icons/ai";
-import { GiWorld } from "react-icons/gi";
 import { MdEmail, MdBadge, MdPreview, MdDelete } from "react-icons/md";
 import {
   FaBuilding,
-  FaSearch,
   FaAddressCard,
   FaFileUpload,
 } from "react-icons/fa";
 import { TbMapPinCode } from "react-icons/tb";
-import { FaMobileRetro, FaTreeCity, FaCity } from "react-icons/fa6";
-import { BiSolidShow } from "react-icons/bi";
-import { Exception } from "sass";
+import { FaMobileRetro } from "react-icons/fa6";
 import {
   Dialog,
   DialogContent,
@@ -47,19 +41,12 @@ const Company = () => {
   const [isModalOpen, setIsModalOpen] = useState(false); // Modal state (for adding/editing a company)
   // State for filtered companies (search functionality)
   const [filteredCompany, setFilteredCompanys] = useState([]); // For search functionality store
-  //This is for File uploading
-  const [fileList, setFileList] = useState([]);
-  const [previewVisible, setPreviewVisible] = useState(false);
-  const [previewImage, setPreviewImage] = useState("");
-  const [previewTitle, setPreviewTitle] = useState("");
-  const [errors, setErrors] = useState({}); // Error handling state(Validation Errors)
+  const [errors, setErrors] = useState({}); //error show statendling state(Validation Errors)
   // Define state variables for deletion
   const [deleteCompanyName, setDeleteCompanyName] = useState("");
   const [deleteCompanyId, setDeleteCompanyId] = useState(null);
   const [showDeleteCompanyBox, setShowDeleteCompanyBox] = useState(false);
-  const [companyProfile, setCompanyProfile] = useState(
-    "../images/imageicon.png"
-  ); // State to store profile image
+
   // Define state variables for logo uploading
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -84,39 +71,6 @@ const Company = () => {
   const [editMode, setEditMode] = useState(false); // Edit mode flag
 
 
-  // Handle file selection
-  const handleFileChange = (info) => {
-    let files = info.fileList.map((file) => file.originFileObj || file);
-    setFileList(files);
-  };
-
-
-  //Handle remove file
-  const handleRemoveFile = (fileToRemove) => {
-    setFileList((prevFiles) =>
-      prevFiles.filter((file) => file !== fileToRemove)
-    );
-    if (previewImage === URL.createObjectURL(fileToRemove.originFileObj)) {
-      setPreviewImage(""); // Clear preview if removed
-    }
-  };
-
-
-  // Handle file preview
-  const handlePreview = async (file) => {
-    let previewUrl =
-      file.url ||
-      (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
-
-
-    if (previewUrl) {
-      setPreviewImage(previewUrl);
-      setPreviewVisible(true);
-      setPreviewTitle(file.name || "File Preview");
-    } else {
-      console.error("Invalid file for preview:", file);
-    }
-  };
 
 
   //edit
@@ -348,7 +302,6 @@ const Company = () => {
         CompanyAttach: c.company_attachfile,
       }));
       if (companyData.length > 0) {
-        setCompanyProfile(companyData[0].Profile); // Set first admin's profile as default
       }
       console.log("Company Data main->>", companyData.state);
       // Update tasks state with the enriched data
@@ -557,34 +510,7 @@ const Company = () => {
   };
 
 
-  //for upload image attachment in  company
-  const handleImageUpload = async (CompanyId, img) => {
-    console.log("image upload", img);
-    if (!img) {
-      toast.error("Please select a image.");
-      return;
-    }
-    const formData = new FormData();
-    formData.append("company_logo", img);
-    try {
-      const response = await axios.post(
-        `/api/companylogo/add-image/${CompanyId}`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-        }
-      );
-      if (response.status === 200 || response.status === 201) {
-        toast.success("Image uploaded successfully!");
-        fetchCompanys(); // Refresh company after upload
-      } else {
-        toast.error("Failed to upload image.");
-      }
-    } catch (error) {
-      console.error("Image upload error:", error);
-      toast.error("The Company logo must be a file of type : jpg,jpeg,png.");
-    }
-  };
+
 
 
   //Table columns

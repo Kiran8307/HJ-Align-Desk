@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
-import { FaFileUpload, FaSearch } from "react-icons/fa";
+import { FaFileUpload } from "react-icons/fa";
 import { InputAdornment } from "@mui/material";
 import { AiOutlineProject } from "react-icons/ai";
 import { MdDelete, MdOutlineLowPriority, MdPreview } from "react-icons/md";
@@ -12,8 +12,6 @@ import "./../style/common.css";
 import { CiWarning } from "react-icons/ci";
 //for modal textfield
 import { TextField, MenuItem } from "@mui/material";
-import { Upload, message, Modal as AntdModal } from "antd";
-import { InboxOutlined } from "@ant-design/icons";
 //for daterangepicker
 import { DateRangePicker } from "react-date-range";
 import "react-date-range/dist/styles.css"; // Main CSS file
@@ -24,7 +22,6 @@ import { FaCalendarAlt } from "react-icons/fa";
 //daterange
 import dayjs from "dayjs";
 import { ToastContainer, toast } from "react-toastify";
-import { BiSolidShow } from "react-icons/bi";
 import {
   Dialog,
   DialogContent,
@@ -36,15 +33,10 @@ import {
 const Project = () => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
-  // const [companyMap, setCompanyMap] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [company, setCompany] = useState([]);
-  //This is for File uploading
-  const [fileList, setFileList] = useState([]);
-  const [previewVisible, setPreviewVisible] = useState(false);
-  const [previewImage, setPreviewImage] = useState("");
-  const [previewTitle, setPreviewTitle] = useState("");
   const [errors, setErrors] = useState({}); //error show state
+  const [fileList] = useState([]); // Keep if used in handleSubmit
   const [filteredProject, setFilteredProjects] = useState([]); // For search functionality
   const [showDatePicker, setShowDatePicker] = useState(false); //open calender on click
   const [dateRange, setDateRange] = useState([
@@ -147,35 +139,6 @@ const Project = () => {
   }, []);
 
   // Handle file selection
-  const handleFileChange = (info) => {
-    let files = info.fileList.map((file) => file.originFileObj || file);
-    setFileList(files);
-  };
-
-  //Handle remove file
-  const handleRemoveFile = (fileToRemove) => {
-    setFileList((prevFiles) =>
-      prevFiles.filter((file) => file !== fileToRemove)
-    );
-    if (previewImage === URL.createObjectURL(fileToRemove.originFileObj)) {
-      setPreviewImage(""); // Clear preview if removed
-    }
-  };
-
-  // Handle file preview
-  const handlePreview = async (file) => {
-    let previewUrl =
-      file.url ||
-      (file.originFileObj ? URL.createObjectURL(file.originFileObj) : null);
-
-    if (previewUrl) {
-      setPreviewImage(previewUrl);
-      setPreviewVisible(true);
-      setPreviewTitle(file.name || "File Preview");
-    } else {
-      console.error("Invalid file for preview:", file);
-    }
-  };
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });

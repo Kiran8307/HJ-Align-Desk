@@ -145,24 +145,9 @@ const SubTeam = () => {
 
   //edit
   const handleEdit = (st) => {
-    console.log("Opening Edit Modal for:", st);
-
-    // Find the selected employees based on their IDs
-    const selectedEmployees = employee.filter((emp) =>
-      Array.isArray(st.SubTeamEmployeeId)
-        ? st.SubTeamEmployeeId.includes(emp.Employee_id)
-        : emp.Employee_id === st.SubTeamEmployeeId
-    );
-
-    setFormData({
-      subteam_id: st.SubTeamId,
-      subteam_teammaster_id: st.SubTeamMasterId,
-      subteam_employee_ids: selectedEmployees.map((emp) => emp.Employee_id), // Store only IDs
-    });
-
-    setEditMode(true);
-    setIsModalOpen(true);
+    openModal(st);
   };
+
   // Handle delete action
   const handleDelete = async (subteamData) => {
     const subteam_id = subteamData.SubTeamId;
@@ -294,7 +279,7 @@ const SubTeam = () => {
         };
       }
 
-      const response = await axios({
+      await axios({
         method,
         url,
         data: requestData,

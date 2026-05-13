@@ -22,8 +22,8 @@ const COLORS = ["#ff4d4d", "#ffa500", "#3b82f6", "#2ecc71", "#c0392b", "#845EC2"
 
 const Admindashboard = () => {
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [Data, setDashboardData] = useState([]);
+  const [error] = useState(null);
+  const [, setDashboardData] = useState([]);
   const [comapnys, setCompanys] = useState(0);
   const [projects, setProjects] = useState(0);
   const [employees, setEmployees] = useState(0);

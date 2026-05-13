@@ -5,7 +5,7 @@ import {
   usePagination,
   useGlobalFilter,
 } from "react-table";
-import { FaEdit, FaTrashAlt, FaWpforms } from "react-icons/fa";
+import { FaEdit, FaTrashAlt } from "react-icons/fa";
 import "./table.css";
 import { TextField, InputAdornment } from "@mui/material";
 import { FaSearch } from "react-icons/fa";

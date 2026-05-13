@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
-import { FaSearch } from "react-icons/fa";
 import Modal from "react-modal";
 import "./../style/modal.css";
 import "./../style/common.css";
@@ -24,7 +23,6 @@ const Department = () => {
     department_isactive: true,
   });
   const [editMode, setEditMode] = useState(false); // Edit mode flag
-  const [departments, setDepartments] = useState([]);
   // State for delete confirmation
   const [deleteDepartmentId, setDeleteDepartmentId] = useState(null);
   const [deleteDepartmentName, setDeleteDepartmentName] = useState("");

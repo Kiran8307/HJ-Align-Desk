@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import TableOne from "../Table/TableOne"; // Import your table component
 import Modal from "react-modal";
@@ -18,7 +18,6 @@ import {
   FaUser,
   FaAddressCard,
   FaCity,
-  FaSearch,
 } from "react-icons/fa";
 import { MdEmail, MdBadge } from "react-icons/md";
 import { TbMapPinCode } from "react-icons/tb";
@@ -43,9 +42,6 @@ const Manager = () => {
   const [city, setCity] = useState([]);
   const [errors, setErrors] = useState({}); //error show state
   const [filteredManager, setFilteredManager] = useState([]); // For search functionality 
-  const [managerProfile, setManagerProfile] = useState(
-    "../images/imageicon.png"
-  ); // State to store profile image
   const [showDeleteEmployeeBox, setShowDeleteEmployeeBox] = useState(false);
   const [deleteEmployeeName, setDeleteEmployeeName] = useState("");
   const [deleteEmployeeId, setDeleteEmployeeId] = useState(null);
@@ -77,22 +73,9 @@ const Manager = () => {
     employee_isactive: false,
     employee_attachfile: "",
   });
-  const [imageUrl, setImageUrl] = useState(null); // State to store the selected image URL
   const [editMode, setEditMode] = useState(false);
 
   // Handle file input change
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      // Create a URL for the uploaded image file
-      const newImageUrl = URL.createObjectURL(file);
-      console.log("newImageUrl-->", newImageUrl);
-      const showImage = URL.revokeObjectURL(imageUrl);
-      console.log("showImage-->", showImage);
-
-      setImageUrl(newImageUrl);
-    }
-  };
 
   // Fetch Department data from the API
   const fetchDepartment = async () => {
@@ -119,7 +102,7 @@ const Manager = () => {
   }, []);
 
   // Fetch Country data from the API
-  const fetchCountry = async () => {
+  const fetchCountry = useCallback(async () => {
     setLoading(true);
     try {
       const response = await axios.get(
@@ -129,16 +112,15 @@ const Manager = () => {
         CountryId: country.id,
         CountryName: country.name,
       }));
-      console.log("countryData-->", country);
       setCountry(countryData);
     } catch (error) {
       console.error("Error fetching country data:", error);
     }
     setLoading(false);
-  };
+  }, []);
   useEffect(() => {
     fetchCountry();
-  }, []);
+  }, [fetchCountry]);
 
   // Fetch State data based on selected Country
   const fetchState = async (countryId) => {
@@ -226,7 +208,7 @@ const Manager = () => {
           EmpType: emp.employee_type,
         }));
       if (employeeData.length > 0) {
-        setManagerProfile(employeeData[0].Profile); // Set first admin's profile as default
+        // setManagerProfile(employeeData[0].Profile); // Set first admin's profile as default
       }
       console.log("Filtered employees:", employeeData);
       setEmployees(employeeData);
@@ -611,32 +593,7 @@ const Manager = () => {
   ];
 
   //for upload image attachment in emp
-  const handleImageUpload = async (Employee_id, img) => {
-    if (!img) {
-      toast.error("Please select a img.");
-      return;
-    }
-    const formData = new FormData();
-    formData.append("employee_image", img);
-    try {
-      const response = await axios.post(
-        `/api/emp/add-image/${Employee_id}`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-        }
-      );
-      if (response.status === 200 || response.status === 201) {
-        toast.success("Image uploaded successfully!");
-        fetchEmployees(); // Refresh tasks after upload
-      } else {
-        toast.error("Failed to upload image.");
-      }
-    } catch (error) {
-      console.error("Image upload error:", error);
-      toast.error("An error occurred while uploading the image.");
-    }
-  };
+
   return (
     <div>
       <ToastContainer />
