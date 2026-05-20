@@ -3,14 +3,11 @@ import "../login/Login.css";
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { FaEye, FaEyeSlash, FaUser, FaLock, FaGoogle, FaFacebookF, FaLinkedinIn } from "react-icons/fa";
 import API_BASE_URL from "../config";
 
 const images = [
-  "./images/img4.jpg",
-  "./images/img1.jpg",
-  "./images/img2.jpg",
-  "./images/img3.avif",
+  "./images/option_1_bg.png",
 ];
 
 const Login = () => {
@@ -106,37 +103,51 @@ const Login = () => {
   return (
     <div className="login-container">
       <ToastContainer />
-      <div className="image-section">
-        <img src={images[currentImageIndex]} alt="Login Illustration" />
-      </div>
-      <div className="form-section">
-        <div className="logo">
-          <img src="./images/Logo New (1).png" alt="Align Desk" />
-        </div>
-        <h2>Welcome Back</h2>
-        <p className="login-subtitle">Log in to access your account</p>
-        <form onSubmit={handleLogin} className="input-field">
-          <input
-            type="text"
-            placeholder="Email Address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <div className="password-container">
-            <input
-              type={showPassword ? "text" : "password"}
-              placeholder="Enter Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <span className="eye-icon" onClick={togglePasswordVisibility}>
-              {showPassword ? <FaEyeSlash /> : <FaEye />}
-            </span>
+      <div className="login-card-outer">
+        <div className="login-card-inner">
+          
+          <div className="logo-section">
+            <img src="./images/Logo New (1).png" alt="Align Desk" className="brand-logo" />
+            <p className="auth-subtitle">AUTHENTICATION</p>
           </div>
-          <button type="submit" className="login-button" disabled={loading}>
-            {loading ? "Loading..." : "Log In"}
-          </button>
-        </form>
+
+          <div className="welcome-header">
+            <h2 className="welcome-title">Welcome Back</h2>
+            <p className="welcome-subtitle">Log in to access your account</p>
+          </div>
+
+          <form onSubmit={handleLogin} className="login-form">
+            <div className="input-wrapper">
+              <FaUser className="input-icon" />
+              <input
+                type="text"
+                placeholder="admin@aligndesk.io"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            
+            <div className="input-wrapper">
+              <FaLock className="input-icon" />
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="•••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <span className="eye-icon" onClick={togglePasswordVisibility}>
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </span>
+            </div>
+
+            <button type="submit" className="login-button" disabled={loading}>
+              {loading ? "Loading..." : "Sign In ➔]"}
+            </button>
+          </form>
+
+
+
+        </div>
       </div>
     </div>
   );

@@ -1,11 +1,341 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
 /* Full Page Container */
 .login-container {
   display: flex;
+  justify-content: center;
+  align-items: center;
   height: 100vh;
   width: 100vw;
-  /* overflow: hidden; */
-  flex-direction: row;
+  background-image: url('../../public/images/server_bg.png'); /* The new generated background */
+  background-color: #030a10;
+  background-size: cover;
+  background-position: center;
+  font-family: 'Inter', sans-serif;
+  position: relative;
+  overflow: hidden;
 }
+
+/* Add a dark overlay to make background blend nicely */
+.login-container::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at center, transparent 0%, #02080d 100%), rgba(3, 10, 16, 0.4);
+  z-index: 0;
+}
+
+/* Outer Card Container */
+.login-card-outer {
+  background: rgba(10, 20, 30, 0.3);
+  border: 1px solid rgba(0, 210, 255, 0.2);
+  border-radius: 12px;
+  padding: 1px; /* Just enough for a tiny gap between outer and inner if we wanted, but let's pad it out */
+  padding-bottom: 0;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 210, 255, 0.1);
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-top-label {
+  padding: 12px 20px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 1px;
+}
+
+/* Inner Glass Card */
+.login-card-inner {
+  background: linear-gradient(180deg, rgba(15, 25, 35, 0.5) 0%, rgba(5, 10, 15, 0.7) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-bottom: none;
+  border-radius: 12px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: inset 0 0 40px rgba(0, 210, 255, 0.05);
+}
+
+/* Header Area */
+.logo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.brand-logo {
+  height: 45px;
+  margin-bottom: 8px;
+}
+
+.auth-subtitle {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.5);
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.welcome-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.welcome-title {
+  font-size: 28px;
+  color: #ffffff;
+  font-weight: 600;
+  margin-bottom: 10px;
+  letter-spacing: 0.5px;
+}
+
+.welcome-subtitle {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}
+
+/* Form Styling */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.input-icon {
+  position: absolute;
+  left: 20px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 16px;
+  z-index: 2;
+}
+
+.input-wrapper input {
+  width: 100%;
+  height: 50px;
+  padding: 0 45px 0 50px;
+  background-color: rgba(255, 255, 255, 0.05); /* very subtle light */
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50px; /* Pill shape */
+  color: #ffffff;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.input-wrapper input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.input-wrapper input:focus {
+  border-color: rgba(0, 210, 255, 0.8); /* Cyan border on focus */
+  background-color: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 15px rgba(0, 210, 255, 0.3), inset 0 0 8px rgba(0, 210, 255, 0.2);
+  outline: none;
+}
+
+/* Fix browser autofill styling so it stays dark */
+.input-wrapper input:-webkit-autofill,
+.input-wrapper input:-webkit-autofill:hover, 
+.input-wrapper input:-webkit-autofill:focus, 
+.input-wrapper input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 50px #0a111a inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+}
+
+.eye-icon {
+  position: absolute;
+  right: 20px;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.2s;
+  font-size: 16px;
+  z-index: 2;
+}
+
+.eye-icon:hover {
+  color: #ffffff;
+}
+
+/* Actions Row (Remember Me / Forgot Password) */
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 5px;
+  margin-bottom: 20px;
+  padding: 0 5px;
+}
+
+/* Custom Checkbox */
+.remember-me {
+  display: flex;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  user-select: none;
+}
+
+.remember-me input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.checkmark {
+  height: 16px;
+  width: 16px;
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  margin-right: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.2s;
+}
+
+.remember-me:hover input ~ .checkmark {
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.remember-me input:checked ~ .checkmark {
+  background-color: transparent;
+  border-color: #00d2ff;
+}
+
+.remember-me input:checked ~ .checkmark:after {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 8px;
+  border: solid #00d2ff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-bottom: 2px;
+}
+
+.forgot-password {
+  color: #00d2ff;
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.forgot-password:hover {
+  color: #8acaff;
+}
+
+/* Login Button - Cyan Glow */
+.login-button {
+  background: linear-gradient(90deg, #095a9d, #00b4db); /* Bright cyan gradient */
+  color: white;
+  height: 52px;
+  border: 1px solid rgba(0, 210, 255, 0.5);
+  border-radius: 50px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 0 20px rgba(0, 210, 255, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-button:hover:not(:disabled) {
+  box-shadow: 0 0 30px rgba(0, 210, 255, 0.6), inset 0 0 15px rgba(255, 255, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.login-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Social Login Section */
+.social-login-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 30px;
+  width: 100%;
+}
+
+.social-text {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}
+
+.social-icons {
+  display: flex;
+  gap: 8px;
+}
+
+.social-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.social-icon-btn:hover {
+  color: #ffffff;
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+/* Footer Text */
+.footer-text {
+  margin-top: 25px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}
+
+.footer-text a {
+  color: #00d2ff;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-text a:hover {
+  color: #8acaff;
+  text-decoration: underline;
+}
+
+/* Loading Spinner */
 .login-loader-container {
   display: flex;
   flex-direction: row;
@@ -13,112 +343,25 @@
   align-items: center;
   justify-content: center;  
 }
+
 .login-loader {
   width: 20px;
   height: 20px;
-  border: 5px solid #f3f3f3;
-  border-top: 5px solid #3498db;
-  /* Loader color */
+  border: 5px solid rgba(255, 255, 255, 0.1);
+  border-top: 5px solid #00d2ff;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
-/* Left Image Section - Covers 50% of Screen */
-.image-section {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  background: #f4f4f4;
-}
-.image-section img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-/* Right Login Form Section - Covers 50% of Screen */
-.form-section {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 100px;
-  background: linear-gradient(170deg, #036daf, #deeff7);
-}
-.logo img {
-  width: 200px;
-}
-h2 {
-  font-size: 24px;
-  color: #333;
-}
-.login-subtitle {
-  font-size: 14px;
-  color: #333;
-  margin-bottom: 20px;
-}
-.input-field {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  width: 100%;
-  max-width: 350px;
-}
-.input-field input {
-  padding: 12px;
-  border: 2px solid #ccc;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: 0.3s;
-}
-.input-field input:focus {
-  border-color: #74ebd5;
-  outline: none;
-}
-/* Password Visibility */
-.password-container {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.password-container input {
-  width: 100%;
-  padding-right: 40px;
-}
-.eye-icon {
-  position: absolute;
-  right: 12px;
-  cursor: pointer;
-  color: gray;
-}
-/* Login Button */
-.login-button {
-  background: #0092E8;
-  color: white;
-  padding: 12px;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  cursor: pointer;
-}
-.login-button:hover {
-  background: #0092E8;
 
-}
 /* Responsive Design */
-@media (max-width: 768px) {
-  .login-container {
-    flex-direction: column;
+@media (max-width: 500px) {
+  .login-card-outer {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    padding: 15px;
   }
-  .image-section {
-    flex: 1;
-    width: 100%;
-    height: 50vh;
-  }
-  .form-section {
-    flex: 1;
-    width: 100%;
-    /* height: 50vh; */
-    padding: 20px;
+  .login-card-inner {
+    padding: 40px 25px;
   }
 }

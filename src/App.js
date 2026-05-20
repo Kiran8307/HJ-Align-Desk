@@ -15,7 +15,9 @@ import SubTeam from "./Pages/SubTeam";
 import Msubteam from "./Pages/Msubteam";
 import ProtectedRoute from "./Auth/ProtectedRoute";
 import TaskUpdate from "./Pages/TaskUpdate";
-import Dashboard from  "./../src/Pages/Dashboard";
+import Dashboard from "./../src/Pages/Dashboard";
+
+
 
 function App() {
   return (
@@ -40,9 +42,9 @@ function App() {
             exact
             path="/dashboard"
             element={
-              <ProtectedRoute allowedRoles={["manager", "employee","Team Leader"]}>
+              <ProtectedRoute allowedRoles={["manager", "employee", "Team Leader"]}>
                 <Layout>
-                  <Dashboard/>
+                  <Dashboard />
                 </Layout>
               </ProtectedRoute>
             }
@@ -161,7 +163,7 @@ function App() {
             exact
             path="/workflowupdate"
             element={
-              <ProtectedRoute allowedRoles={["manager", "employee","Team Leader"]}>
+              <ProtectedRoute allowedRoles={["manager", "employee", "Team Leader"]}>
                 <Layout>
                   <TaskUpdate />
                 </Layout>
